@@ -156,15 +156,20 @@ def thyrse_paths(max_order: int) -> list[tuple]:
     return out
 
 
-def simulate_plant(rng: np.random.Generator, g: GrowthConfig, day: float) -> PlantState:
-    """정식 후 day 일째 포기 상태."""
+def simulate_plant(rng: np.random.Generator, g: GrowthConfig, day: float, orientation: int | None = None) -> PlantState:
+    """정식 후 day 일째 포기 상태.
+
+    orientation: 화방이 주로 나올 쪽(+1/-1). 정식할 때 런너 자국을 베드 안쪽으로 두어
+                 화방이 통로 쪽으로 나오게 맞추는 관행을 반영할 때 넘긴다. None 이면 무작위.
+    """
     vigor = max(0.5, 1.0 + rng.normal(0, g.vigor_sd))
     offset = rng.normal(0, g.plant_offset_sd)
     rate_f = g.gdd_per_day(g.tbase_fruit) * vigor
     rate_l = g.gdd_per_day(g.tbase_leaf) * vigor
     gf = max(0.0, day * rate_f + offset)
     gl = max(0.0, day * rate_l + offset * (rate_l / max(rate_f, 1e-9)))
-    st = PlantState(day=day, gdd_fruit=gf, gdd_leaf=gl, orientation=int(rng.choice([-1, 1])))
+    o = int(rng.choice([-1, 1]))  # 넘겨받아도 난수는 똑같이 소비 (다른 난수 순서 유지)
+    st = PlantState(day=day, gdd_fruit=gf, gdd_leaf=gl, orientation=o if orientation is None else int(orientation))
 
     # --- 잎 [C][D] ---
     n_emerged = g.leaves_at_planting + int(gl // g.phyllochron)

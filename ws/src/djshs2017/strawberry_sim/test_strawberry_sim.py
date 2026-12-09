@@ -48,7 +48,7 @@ def test_classify_stage():
 
 
 def test_layout_no_overlap_and_reproducible():
-    cfg = FarmConfig(seed=3)
+    cfg = FarmConfig(seed=3, n_rows=2, row_length=4.0)
     a, b = generate_berries(cfg), generate_berries(cfg)
     assert len(a) == len(b) and all(np.allclose(x.cut_point, y.cut_point) for x, y in zip(a, b))
     C = np.array([x.fruit_center for x in a])
@@ -61,7 +61,7 @@ def test_layout_no_overlap_and_reproducible():
 def test_plants_respect_gutter_and_cut_points_on_pedicel():
     from farm_layout import generate_farm, row_center_y
 
-    cfg = FarmConfig(seed=5)
+    cfg = FarmConfig(seed=5, n_rows=2, row_length=4.0)
     plants = generate_farm(cfg)
     assert all(p.n_leaves <= cfg.growth.max_leaves[1] for p in plants)  # 적엽 후 상한
     for p in plants:
@@ -79,6 +79,55 @@ def test_plants_respect_gutter_and_cut_points_on_pedicel():
             assert b.fruit_center[2] < cfg.gutter_height and b.direction[2] < -0.5
             if b.progress > 0.9:
                 assert b.direction[2] < -0.8
+
+
+def test_house_matches_korean_standard():
+    """농진청 고설재배용 단동 하우스(6벤치형): 폭 7.6 m, 이랑 폭 1.3 m, 통로 1.0 m."""
+    from farm_layout import aisle_waypoints, bed_plant_slots
+
+    cfg = FarmConfig()
+    h = cfg.house_info()
+    assert abs(h["width"] - 7.6) < 1e-9 and h["n_beds"] == 6 and abs(h["aisle_width"] - 1.0) < 1e-9
+    per_bed = len(bed_plant_slots(cfg, 0))
+    assert per_bed == 2 * round(cfg.row_length / cfg.plant_spacing)  # 2줄 재식
+    density_10a = per_bed * cfg.n_rows / h["area_m2"] * 1000
+    assert 6500 < density_10a < 8500  # 고설 베드 약 8,000주/10a
+    aisles = aisle_waypoints(cfg)
+    assert [a["robot_ok"] for a in aisles] == [False] + [True] * 5 + [False]
+    assert all(len(a["serves"]) == 2 for a in aisles[1:-1])  # 안쪽 통로 하나에서 양쪽 베드 면 수확
+
+
+def test_two_line_planting_and_partial_generation():
+    from farm_layout import generate_bed, row_center_y
+
+    full = FarmConfig(n_rows=1, row_length=3.0, seed=2)
+    part = FarmConfig(n_rows=1, row_length=3.0, seed=2, populate_x=(1.0, 2.0))
+    pf = {(p.line, round(float(p.crown[0]), 6)): p for p in generate_bed(full, 0)}
+    pp = generate_bed(part, 0)
+    assert pp and all(1.0 - 0.03 < p.crown[0] < 2.0 + 0.03 for p in pp)
+    for p in pp:  # 부분 생성해도 같은 포기는 같은 잎
+        q = pf[(p.line, round(float(p.crown[0]), 6))]
+        assert np.allclose(p.foliage.points, q.foliage.points)
+    y0 = row_center_y(full, 0)
+    plants = list(pf.values())
+    assert all(np.sign(p.crown[1] - y0) == p.line for p in plants)  # 줄 위치
+    B = [(b.side, p.line) for p in plants for b in p.berries]
+    assert np.mean([s == ln for s, ln in B]) > 0.8  # 화방은 주로 자기 줄 쪽(통로 쪽)으로
+
+
+def test_occupancy_grid_matches_bruteforce():
+    from plant_model import _Occupancy
+
+    rng = np.random.default_rng(0)
+    occ = _Occupancy([])
+    S = []
+    for _ in range(400):
+        c, r = rng.uniform(0, 0.6, 3), rng.uniform(0.008, 0.035)
+        brute = all(np.linalg.norm(c - c2) >= r + r2 for c2, r2 in S)
+        assert occ.free(c, r) == brute
+        if brute:
+            occ.add(c, r)
+            S.append((c, r))
 
 
 def test_growth_literature_relations():
@@ -157,9 +206,14 @@ def test_build_scene_if_pxr_available():
 
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "farm.usd")
-        main(["--out", out, "--rows", "1", "--length", "2", "--seed", "1"])
-        st = Usd.Stage.Open(out)
+        main(["--out", out, "--rows", "2", "--length", "2", "--seed", "1"])
+        st = Usd.Stage.Open(out)  # payload(베드 파일)까지 불러옴
         gt = json.load(open(os.path.join(d, "farm_gt.json"), encoding="utf-8"))
+        assert len(gt["bed_files"]) == 2 and not st.GetPrimAtPath("/World/Station").IsValid()  # 수거 구역 없음
+        assert st.GetPrimAtPath("/World/Farm/Row_01").HasPayload() and st.GetPrimAtPath("/World/House/Frame").IsValid()
+        assert all(st.GetPrimAtPath(p["prim"]).IsValid() for p in gt["plants"])
+        closed = Usd.Stage.Open(out, Usd.Stage.LoadNone)  # 베드를 안 불러오면 포기도 없음
+        assert not closed.GetPrimAtPath(gt["plants"][0]["prim"]).IsValid()
         for b in gt["berries"]:
             p = UsdGeom.Xformable(st.GetPrimAtPath(b["fruit_prim"])).ComputeLocalToWorldTransform(0)
             assert np.allclose(list(p.ExtractTranslation()), b["cut_point"], atol=1e-6)

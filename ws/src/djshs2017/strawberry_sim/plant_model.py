@@ -19,7 +19,7 @@
     수확됨  : 과실 없이 절단된 과경만 남음.  다 딴 화방은 제거
     겹침    : 과실끼리, 과실-거터가 겹치면 과경 방향·길이를 다시 뽑음(최대 8회) → 실패 시 낙과로 처리
 
-난수 흐름: 포기 키 [seed,row,plant] 에 부위별 번호를 붙여 독립 난수열을 만든다
+난수 흐름: 포기 키 [seed,row,line,i] 에 부위별 번호를 붙여 독립 난수열을 만든다
            → 날짜(--day)를 바꿔도 같은 잎·같은 화방·같은 꽃은 같은 모양으로 자란다(타임랩스 가능).
 """
 
@@ -49,6 +49,7 @@ from plant_mesh import (
 from strawberry_mesh import FruitShape, MeshData, random_shape
 
 DOWN = -UP
+LEAF_RES = {"high": (12, 7), "low": (7, 4)}  # 소엽 격자 해상도 (cfg.detail)
 
 
 @dataclass
@@ -93,6 +94,7 @@ class BerrySpec:
 class Plant:
     id: int
     row: int
+    line: int  # 베드 안 식재 줄: -1 = -Y 쪽 줄, +1 = +Y 쪽 줄 (2줄 재식)
     crown: np.ndarray
     foliage: MeshData  # 잎 + 잎자루
     stems: MeshData  # 크라운 + 화방대 + 분지 + 과경(절단점 위까지)
@@ -123,23 +125,40 @@ def _path_code(path: tuple) -> int:
 
 
 class _Occupancy:
-    """과실 겹침 + 거터 박스 겹침 검사."""
+    """과실 겹침 + 거터 박스 겹침 검사.
+
+    과실 구는 CELL 크기 격자(공간 해시)에 넣어 주변 칸만 검사한다
+    → 하우스 한 동(과실 2만 개 이상)에서도 검사 비용이 과실 수에 비례하지 않는다.
+    """
+
+    CELL = 0.1  # [m] 과실 반지름(최대 약 3.5 cm) × 2 보다 커야 이웃 칸만 보면 된다
 
     def __init__(self, gutter_boxes):
-        self.spheres: list[tuple[np.ndarray, float]] = []
+        self.grid: dict[tuple, list] = {}
+        self.n = 0
         self.gutters = gutter_boxes  # [(y_center, half_width, z_top, depth)]
+
+    def _key(self, c):
+        return (int(np.floor(c[0] / self.CELL)), int(np.floor(c[1] / self.CELL)), int(np.floor(c[2] / self.CELL)))
 
     def free(self, c, r) -> bool:
         for yc, hw, zt, dep in self.gutters:
             if zt - dep - r < c[2] < zt + r and abs(c[1] - yc) < hw + r:
                 return False
-        for c2, r2 in self.spheres:
-            if np.linalg.norm(c - c2) < r + r2:
-                return False
+        kx, ky, kz = self._key(c)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for c2, r2 in self.grid.get((kx + dx, ky + dy, kz + dz), ()):
+                        d = c - c2
+                        if d @ d < (r + r2) ** 2:
+                            return False
         return True
 
     def add(self, c, r):
-        self.spheres.append((np.asarray(c, float), r))
+        c = np.asarray(c, float)
+        self.grid.setdefault(self._key(c), []).append((c, r))
+        self.n += 1
 
 
 def _rest_on_substrate(m: MeshData, y_row: float, half_w: float, gutter_top: float, gap: float = 0.004):
@@ -185,7 +204,7 @@ def _grow_leaves(key, cfg, g: GrowthConfig, crown, y_row, state: PlantState) -> 
         size = rng.uniform(*cfg.leaflet_len) * (0.35 + 0.65 * unfold)
         young = 1.0 - unfold
         color = LEAF_YOUNG * max(young, 0.25 * (1 - old)) + LEAF_DARK * (1 - max(young, 0.25 * (1 - old)))
-        parts.append(trifoliate_leaf(rng, curve[-1], h, pitch, size, color))
+        parts.append(trifoliate_leaf(rng, curve[-1], h, pitch, size, color, res=LEAF_RES[cfg.detail]))
     for m in parts:
         _rest_on_substrate(m, y_row, half_w, cfg.gutter_height)
     return parts
@@ -314,12 +333,14 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
             calyx = full[-1]
             fdir = _unit(calyx - cut)
             center = calyx + fdir * 0.45 * shape.length
+            if fdir[2] > -(0.5 + 0.35 * fl.size_frac):  # 다 큰 과실은 무게로 거의 수직 → 너무 기운 후보는 다시 뽑음
+                continue
             if occ.free(center, r):
                 occ.add(center, r)
                 stem_parts.append(tube_mesh(upper, 0.0014, 0.0013, n_side=5, color0=STEM_GREEN))
                 berries.append(BerrySpec(
                     id=next_id + len(berries), row=row, plant=plant_id, side=side,
-                    truss=plant_id * 10 + truss.index, order=fl.order,
+                    truss=plant_id * 100 + truss.index, order=fl.order,
                     cut_point=cut.tolist(), calyx_point=calyx.tolist(), direction=fdir.tolist(),
                     stem_len=polyline_length(full), cut_offset=cfg.cut_offset, ripeness=fl.ripeness, shape=shape,
                     truss_index=truss.index, progress=fl.progress, gdd_since_anthesis=fl.gdd_since_anthesis,
@@ -333,16 +354,20 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
     return berries
 
 
-def grow_plant(key, cfg, plant_id: int, row: int, y_row: float, occ: _Occupancy, next_berry_id: int) -> Plant:
-    """key = [seed, row, plant]. cfg = FarmConfig (cfg.growth, cfg.day 사용)."""
+def grow_plant(key, cfg, plant_id: int, row: int, line: int, crown_xy, y_row: float, occ: _Occupancy,
+               next_berry_id: int) -> Plant:
+    """key = [seed, row, line, i]. crown_xy = 정식 위치(지터 전). cfg = FarmConfig (cfg.growth, cfg.day 사용).
+
+    화방은 주로 자기 줄 쪽 가장자리(통로 쪽)로 나온다: 정식할 때 화방 방향을 통로 쪽으로 맞추는 관행.
+    """
     g: GrowthConfig = cfg.growth
     crng = _sub_rng(key, 0)
     crown = np.array([
-        (key[2] + 0.5) * cfg.plant_spacing + crng.uniform(-0.03, 0.03),
-        y_row + crng.uniform(-0.02, 0.02),
+        crown_xy[0] + crng.uniform(-0.02, 0.02),
+        crown_xy[1] + crng.uniform(-0.01, 0.01),
         cfg.gutter_height + 0.008,
     ])
-    state = simulate_plant(_sub_rng(key, 9), g, cfg.day)
+    state = simulate_plant(_sub_rng(key, 9), g, cfg.day, orientation=line)
     leaf_parts = _grow_leaves(key, cfg, g, crown, y_row, state)
 
     stem_parts, flower_parts, berries = [crown_mesh(crown)], [], []
@@ -353,7 +378,7 @@ def grow_plant(key, cfg, plant_id: int, row: int, y_row: float, occ: _Occupancy,
     for m in stem_parts[1:] + flower_parts:  # 어린 화방의 꽃대·봉오리가 배지에 닿으면 배지 위에 얹힘
         _rest_on_substrate(m, y_row, cfg.gutter_width / 2, cfg.gutter_height)
     return Plant(
-        id=plant_id, row=row, crown=crown,
+        id=plant_id, row=row, line=line, crown=crown,
         foliage=merge_meshes(leaf_parts), stems=merge_meshes(stem_parts),
         flowers=merge_meshes(flower_parts) if flower_parts else None,
         berries=berries, state=state, n_leaves=len(state.leaves), n_trusses=len(state.trusses), counts=counts,

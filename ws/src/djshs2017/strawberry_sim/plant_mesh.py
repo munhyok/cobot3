@@ -51,23 +51,30 @@ def truncate_from_end(pts: np.ndarray, dist: float) -> tuple[np.ndarray, np.ndar
     return pts[:1].copy(), pts[0].copy()
 
 
+def _cross(a, b):
+    return np.array([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]])
+
+
 def _frames(pts: np.ndarray):
-    """평행 이동(parallel transport) 프레임 → 꼬임 없는 관."""
+    """평행 이동(parallel transport) 프레임 → 꼬임 없는 관. (점마다 np.cross 를 부르면 느려서 직접 계산)"""
     tan = np.gradient(pts, axis=0)
     tan /= np.linalg.norm(tan, axis=1, keepdims=True) + 1e-12
     ref = UP if abs(tan[0] @ UP) < 0.9 else np.array([1.0, 0.0, 0.0])
-    n = np.cross(tan[0], ref)
+    n = _cross(tan[0], ref)
     n /= np.linalg.norm(n)
     normals = [n]
     for i in range(1, len(pts)):
-        v = np.cross(tan[i - 1], tan[i])
-        s = np.linalg.norm(v)
+        t0, t1 = tan[i - 1], tan[i]
+        v = _cross(t0, t1)
+        s = float(np.sqrt(v @ v))
         if s > 1e-9:
             v /= s
-            ang = np.arctan2(s, tan[i - 1] @ tan[i])
-            n = n * np.cos(ang) + np.cross(v, n) * np.sin(ang) + v * (v @ n) * (1 - np.cos(ang))
-        n = n - tan[i] * (n @ tan[i])
-        n /= np.linalg.norm(n)
+            c = float(t0 @ t1)
+            ang = np.arctan2(s, c)
+            ca, sa = np.cos(ang), np.sin(ang)
+            n = n * ca + _cross(v, n) * sa + v * (v @ n) * (1 - ca)
+        n = n - t1 * (n @ t1)
+        n /= np.sqrt(n @ n)
         normals.append(n)
     normals = np.array(normals)
     binormals = np.cross(tan, normals)
@@ -188,8 +195,9 @@ def frame_from_heading(heading, pitch: float = 0.0, roll: float = 0.0) -> np.nda
     return np.stack([x, yr, zr], axis=1)
 
 
-def trifoliate_leaf(rng: np.random.Generator, attach, heading, pitch: float, size: float, color) -> MeshData:
-    """잎자루 끝(attach)에 소엽 3장. 가운데 소엽은 heading, 양쪽은 ±35~55° 벌어짐."""
+def trifoliate_leaf(rng: np.random.Generator, attach, heading, pitch: float, size: float, color, res=(12, 7)) -> MeshData:
+    """잎자루 끝(attach)에 소엽 3장. 가운데 소엽은 heading, 양쪽은 ±35~55° 벌어짐.
+    res = 소엽 격자 (길이 방향, 폭 방향). 해상도를 바꿔도 난수 사용 순서는 같아 모양은 유지된다."""
     parts = []
     spread = np.deg2rad(rng.uniform(35, 55))
     h = np.asarray(heading, float)
@@ -199,7 +207,7 @@ def trifoliate_leaf(rng: np.random.Generator, attach, heading, pitch: float, siz
         # 양쪽 소엽은 바깥쪽으로 약간 기울어짐
         roll = 0.0 if k == 0 else np.sign(yaw) * rng.uniform(0.1, 0.35)
         R = frame_from_heading(hk, pitch + rng.uniform(-0.12, 0.12), roll)
-        lf = leaflet_mesh(rng, size * scale * rng.uniform(0.92, 1.08), rng.uniform(0.58, 0.72), color=color)
+        lf = leaflet_mesh(rng, size * scale * rng.uniform(0.92, 1.08), rng.uniform(0.58, 0.72), n_u=res[0], n_v=res[1], color=color)
         parts.append(transform_mesh(lf, R, attach))
     return merge_meshes(parts)
 

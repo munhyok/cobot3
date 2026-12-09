@@ -121,7 +121,7 @@
 (미리보기는 matplotlib 으로 그린 것이라 앞뒤 가림이 부정확함. 실제 형상은 Isaac Sim 렌더에서 확인)
 
 ```
-                 잎 (잎자루 + 3출엽, 137.5° 간격으로 돌아가며 나옴)
+                 잎 (잎자루 + 3출엽, 144° 간격으로 돌아가며 나옴)
                     \ | /
    ────────────── 크라운 ──────────────  ← 거터 윗면(배지), 높이 1.0 m
    │   거터 0.3 m   ╲___   화방 줄기: 위로 솟았다가 가장자리를 넘어감
@@ -133,18 +133,37 @@
 
 | 부위 | 생성 방법 (`plant_mesh.py`, `plant_model.py`) | 랜덤 요소 |
 |---|---|---|
-| 크라운 | 짧은 원뿔대 | 위치 ±3 cm (X), ±2 cm (Y) |
+| 크라운 | 짧은 원뿔대. 베드마다 2줄(베드 중심 ±8 cm), 주간 20 cm, 두 줄은 반 칸 엇갈림 | 위치 ±2 cm (X), ±1 cm (Y) |
 | 잎자루 | 3차 베지어 곡선을 따라 원을 쓸어 만든 관 (꼬임 없는 parallel transport 프레임). 방향 = 출현 순번 × 144° (2/5 엽서) | 길이 10~22 cm, 잎 나이(phyllochron 130 °C·일 단위)에 따라 펼쳐지는 중 → 성엽(72~85°) → 오래된 잎(눕고 처짐), 밑동 붉은 기 |
 | 잎몸 | 소엽 3장. 타원 외곽 × 톱니 10~14개, 주맥 따라 V자 접힘, 끝 처짐, 비틀림. 주맥은 밝게, 가장자리는 어둡게 정점 색 | 가운데 소엽 6~9 cm, 양쪽 소엽 ±35~55°, 새 잎은 작고 연두색 |
-| 화방 줄기 | 크라운 → 위로 → 가장자리 위 → 바깥 아래로 내려가는 베지어. **거터 윗면을 뚫으면 들어 올려 다시 계산**. 첫 봉오리 후 경과 GDD 로 신장 → 어린 화방은 잎 사이, 자라면 가장자리 밖 | 좌/우 선택, 방향 ±25°, 가장자리 밖 최대 약 6 cm, 늘어짐 4~14 cm |
+| 화방 줄기 | 크라운 → 위로 → 가장자리 위 → 바깥 아래로 내려가는 베지어. 90 %는 자기 줄 쪽(통로 쪽)으로 나옴 (정식 때 화방 방향을 통로 쪽으로 맞추는 관행). **거터 윗면을 뚫으면 들어 올려 다시 계산**. 첫 봉오리 후 경과 GDD 로 신장 → 어린 화방은 잎 사이, 자라면 가장자리 밖 | 방향 ±25°, 가장자리 밖 최대 약 6 cm, 늘어짐 4~14 cm |
 | 분기·과경 | closed thyrse: 끝 마디에 1차 꽃, 분지 2개 끝에 2차 꽃, 그 분지에서 3차 꽃 (적화로 화방당 6/3/3개). 과경 끝은 과실이 클수록 수직 | 과경 3~8 cm, 퍼짐 ±50° |
 | 꽃·봉오리 | 봉오리 = 녹색 타원(개화 직전 끝이 하얌), 꽃 = 흰 꽃잎 5장 + 노란 꽃턱 + 꽃받침 | 차수 순서로 개화 (1차 → 2차 → 3차) |
 | 과실 | `strawberry_mesh.py` (위 1번 방법). 과경 끝 접선 방향으로 매달림. 수확된 자리는 절단된 과경만 남음 | 크기 = 최종 무게(0.05 × 수과 수 × 수정률 + 2 g) × S자 비대, 색 = 개화 후 진행도, 수정률 87 % 미만이면 기형 경향 |
 
-- **mesh 합치기**: 포기마다 `Foliage`(잎 전부) 1개, `Stems`(줄기 전부) 1개만 만든다. 48포기 기준 prim 96개, 정점 약 48만 개 (USD 17 MB).
+- **mesh 합치기**: 포기마다 `Foliage`(잎 전부), `Stems`(줄기 전부), `Flowers`(꽃·봉오리) 1개씩만 만든다. 하우스 전체는 `--detail low`(기본)로 잎·과실 해상도를 낮추고, 근접 촬영 구간만 `--detail high` 로 만든다.
 - **배지에 얹힘**: 처진 잎이 배지 아래로 파고들면 그 정점을 배지 표면에 얹는다 (실제 배지 위에 누운 잎 모양).
-- **재현성**: 포기 키 `[seed, row, plant]` 에 부위 번호(잎 index, 화방 index, 꽃 경로)를 붙인 하위 난수열을 쓴다. 같은 seed 는 항상 같은 농장이고, `--day` 만 바꾸면 같은 포기가 자라는 모습(타임랩스)이 된다.
+- **재현성**: 포기 키 `[seed, row, line, i]` 에 부위 번호(잎 index, 화방 index, 꽃 경로)를 붙인 하위 난수열을 쓴다. 같은 seed 는 항상 같은 농장이고, `--day` 만 바꾸면 같은 포기가 자라는 모습(타임랩스)이 된다.
 - **밀도 조절**: 잎 수는 `GrowthConfig.max_leaves`·`phyllochron`, 크기는 `FarmConfig.leaflet_len`·`petiole_len`. 수확 대상 비율은 `--day`(기본 75일)와 `--tmax/--tmin` 으로 조절한다.
+
+### 3-2. 하우스 규격 (한국 일반 딸기 고설재배 단동 하우스)
+
+| 항목 | 값 | 근거 |
+|---|---|---|
+| 하우스 폭 | 7.6 m (베드 6줄형) | 농촌진흥청 딸기 고설재배용 단동 비닐하우스 모델 (7.6 m / 8.9 m 두 종) |
+| 측고 / 동고 | 1.7 m / 3.7 m | 같은 모델. 측고 1.7 m = 벤치 높이 1 m + 초장 40~50 cm + 작업 여유 |
+| 이랑 폭 | 1.3 m = 베드 30 cm + 통로 100 cm | 같은 모델 (통로 최소 80 cm, 작업 편의로 100 cm) |
+| 베드 높이 | 1.0 m | 농진청 고설 벤치 표준 |
+| 하우스 길이 | 70 m (베드 65 m + 출입구 쪽 3 m + 안쪽 2 m) | [가정] 3연동 500평 농가의 베드 길이 65 m 사례에 맞춤 |
+| 정식 | 베드당 2줄, 주간 20 cm, 반 칸 엇갈림 | [가정] 베드 폭 30 cm 는 2줄 재배 기준. 결과 밀도 약 7,300포기/10a (고설 약 8,000포기/10a 와 비슷) |
+| 1동 면적 | 7.6 × 70 = 532 m² (약 160평) | 딸기 농가 평균 재배면적 약 0.48 ha(2020) → 이런 하우스 약 9동 |
+
+![하우스 단면](docs_img/house_cross_section.png)
+![통로 시점](docs_img/house_aisle_view.png)
+
+- 측벽 쪽 바깥 통로는 40 cm 뿐이라 로봇이 못 들어간다 (`aisles[*].robot_ok = False`). 가장자리 베드 바깥면 딸기는 수확 대상에서 빼거나 사람이 딴다고 본다.
+- 하우스 1동 생성 결과 (seed 0, 정식 75일째, `--detail low`): 포기 3,900 / 잎 약 4.9만 장 / 과실 15,291 (수확 대상 3,772, 물리 적용 5,784) / 수확된 자리 6,668 / 자리 없어 생략 1,695 (약 10 %).
+  usd-core 기준 2분 30초, 메모리 0.84 GB, 베드 파일 6개 합계 608 MB (베드당 약 100 MB), GT json 23 MB.
 
 ---
 
@@ -185,10 +204,15 @@ Berries/Berry_xxxx
 ```bash
 cd ws/src/djshs2017/strawberry_sim
 # usd-core 만으로도 됨:  pip install usd-core numpy
-~/isaacsim/python.sh build_scene.py --out out/strawberry_farm.usd --seed 0 --rows 2 --length 6 --physics ripe
+# 하우스 1동 전체 (농진청 6벤치형: 7.6 m × 70 m, 베드 6줄 × 65 m, 약 3,900포기)
+~/isaacsim/python.sh build_scene.py --out out/strawberry_house.usd --seed 0 --day 75
+# 개발용: 구조는 전체, 포기는 0~5 m 구간만, 근접용 고해상도
+~/isaacsim/python.sh build_scene.py --out out/house_dev.usd --x-range 0 5 --detail high
 ```
+- 베드마다 `out/strawberry_house_beds/bed_XX.usd` 로 나뉘어 하우스 씬에 **payload** 로 붙는다. Isaac Sim Stage 창에서 베드 단위로 Unload/Load 해서 필요한 베드만 올릴 수 있다.
+- 딸기 수거 구역(상자 교환대)·카트는 이번 단계에서 뺐다. 출입구 쪽 3 m(`front_margin`)를 그 자리로 비워 둔다.
 - `--physics ripe`(기본): 성숙도 0.6 이상만 물리 적용, 나머지는 정적 → GPU 부담 감소. `all` / `none` 선택 가능.
-- `out/strawberry_farm_gt.json`: 딸기별 `cut_point`, `fruit_center`, `approach_dir`, `color_ratio`, `stage`, `harvestable`, prim 경로, 통로 웨이포인트, 상자 슬롯.
+- `out/strawberry_house_gt.json`: 하우스 치수, 딸기별 `cut_point`, `fruit_center`, `approach_dir`, `color_ratio`, `stage`, `harvestable`, 생육 정보, prim 경로, 통로 웨이포인트(폭, 로봇 주행 가능 여부).
 - seed 를 바꾸면 매번 다른 농장. 같은 seed 는 항상 같은 결과(재현성).
 
 ### 5-2. 로봇 없이 수확 흐름 검증 (1주차 마일스톤)
@@ -270,14 +294,14 @@ rep.orchestrator.run()
 | `plant_mesh.py` | 관(줄기)·톱니 소엽·3출엽·크라운 mesh, mesh 합치기 | ✅ 아래 포기 테스트에 포함 |
 | `growth_model.py` | 적산온도 생육 모델: 잎 출현, 화방·꽃 개화, 과실 진행도·무게, 수확 | ✅ 문헌 관계식, 단계 역행 없음, 차수 순 개화, 타임랩스 일관성 |
 | `plant_model.py` | 생육 상태 → 형상: 잎 배치, 화방 신장, thyrse 분기, 꽃·봉오리, 과경, 절단점 | ✅ 줄기·잎이 거터 관통 없음(seed 0~4), 절단점이 과경 위, 과실은 아래로 매달림 |
-| `farm_layout.py` | 거터 줄·포기 간격 설정(`FarmConfig`), 통로 웨이포인트 | ✅ 과실 간·거터와 겹침 없음, seed 재현성 |
-| `build_scene.py` | USD 씬 생성 (포기 mesh·과실 물리·절단 관절·상자 교환대·카트) + GT json | ✅ usd-core 로 생성, 관절 타깃·절단점 일치 확인 |
+| `farm_layout.py` | 하우스·베드·정식 규격(`FarmConfig`, 농진청 단동 6벤치형), 2줄 재식, 통로 웨이포인트 | ✅ 하우스 폭 7.6 m·통로 1 m·재식 밀도, 과실 간·거터와 겹침 없음, 부분 생성 일관성 |
+| `build_scene.py` | USD 씬 생성 (하우스 골조·베드별 payload·포기 mesh·과실 물리·절단 관절) + GT json | ✅ usd-core 로 생성, 관절 타깃·절단점 일치, payload 로드/언로드 확인 |
 | `harvest_utils.py` | 성숙도 판정, 수확 경로, 상자 슬롯, 손상 판정 | ✅ 단위 테스트 |
-| `isaac_harvest_demo.py` | Isaac Sim 가상 그리퍼 수확 데모 | ⚠️ 문법 검사만 함. **Isaac Sim 안에서는 아직 실행해 보지 않음** |
-| `test_strawberry_sim.py` | 위 검증 모음 (`python test_strawberry_sim.py`) | 9/9 통과 |
+| `isaac_harvest_demo.py` | Isaac Sim 가상 그리퍼 수확 데모 | ⚠️ 이전 씬(상자 교환대·카트) 기준이라 **지금 씬과 맞지 않음**. 수거 구역을 다시 넣을 때 함께 고쳐야 함 |
+| `test_strawberry_sim.py` | 위 검증 모음 (`python test_strawberry_sim.py`) | 12/12 통과 |
 
 Isaac Sim 에서 처음 실행할 때 확인할 것:
 - 런타임에 `physics:kinematicEnabled` / `physics:jointEnabled` 를 바꿨을 때 PhysX 에 바로 반영되는지
 - 몇 g 짜리 과실이 world 고정 관절에서 떨지 않는지 (떨면 `physxRigidBody:solverPositionIterationCount` 증가, `physics_dt` 1/240)
 - 정점 색(`primvars:displayColor` → UsdPreviewSurface)이 RTX 렌더러에서 과실·잎·줄기 모두 제대로 보이는지
-- 정점 48만 개 씬의 로딩·프레임 속도 (느리면 `--length` 를 줄이거나 `--rows 1`)
+- 하우스 전체 씬의 로딩·프레임 속도 (느리면 필요한 베드만 payload Load, 또는 `--x-range` 로 구간 생성)
