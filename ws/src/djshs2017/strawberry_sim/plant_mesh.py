@@ -209,3 +209,67 @@ def crown_mesh(center, radius: float = 0.016, height: float = 0.02) -> MeshData:
     c = np.asarray(center, float)
     pts = np.array([c, c + UP * height])
     return tube_mesh(pts, radius, radius * 0.6, n_side=8, color0=CROWN_BROWN, color1=STEM_GREEN * 0.8)
+
+
+# ---------------------------------------------------------------------------
+# 꽃 / 봉오리
+# ---------------------------------------------------------------------------
+PETAL_WHITE = np.array([0.96, 0.96, 0.92])
+RECEPTACLE_YELLOW = np.array([0.95, 0.78, 0.18])
+SEPAL_GREEN = np.array([0.20, 0.42, 0.13])
+
+
+def frame_from_axis(axis) -> np.ndarray:
+    """로컬 +Z 를 axis 로 보내는 회전행렬."""
+    z = np.asarray(axis, float)
+    z = z / np.linalg.norm(z)
+    ref = UP if abs(z @ UP) < 0.95 else np.array([1.0, 0.0, 0.0])
+    x = np.cross(ref, z)
+    x /= np.linalg.norm(x)
+    y = np.cross(z, x)
+    return np.stack([x, y, z], axis=1)
+
+
+def _disc(radius: float, n: int, z: float, color, center=(0.0, 0.0), sx: float = 1.0, cup: float = 0.0) -> MeshData:
+    """로컬 XY 평면의 (타)원판 팬. cup>0 이면 가장자리가 +Z 로 들림."""
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    ring = np.stack([center[0] + radius * sx * np.cos(a), center[1] + radius * np.sin(a), np.full(n, z) + cup * radius], axis=1)
+    pts = np.vstack([[center[0], center[1], z], ring])
+    tri = np.array([[0, 1 + i, 1 + (i + 1) % n] for i in range(n)], np.int32)
+    cols = np.tile(np.asarray(color, float), (len(pts), 1))
+    m = MeshData(pts.astype(np.float32), np.full(n, 3, np.int32), tri.ravel(), None, cols.astype(np.float32))
+    m.normals = vertex_normals(m.points, m.face_vertex_counts, m.face_vertex_indices)
+    return m
+
+
+def flower_mesh(rng: np.random.Generator, center, axis, size: float = 1.0) -> MeshData:
+    """핀 꽃: 흰 꽃잎 5장 + 노란 꽃턱(암술·수술 자리) + 뒤쪽 꽃받침. 지름 약 2.5 cm × size."""
+    parts = []
+    phase = rng.uniform(0, 2 * np.pi)
+    for k in range(5):
+        a = phase + 2 * np.pi * k / 5
+        c = (0.0065 * size * np.cos(a), 0.0065 * size * np.sin(a))
+        petal = _disc(0.0055 * size, 10, 0.0, PETAL_WHITE * rng.uniform(0.97, 1.0), center=c, cup=0.25)
+        parts.append(petal)
+    parts.append(_disc(0.0035 * size, 10, 0.0012, RECEPTACLE_YELLOW, cup=0.5))
+    for k in range(5):  # 꽃받침: 꽃잎 사이로 살짝 보임
+        a = phase + 2 * np.pi * (k + 0.5) / 5
+        c = (0.006 * size * np.cos(a), 0.006 * size * np.sin(a))
+        parts.append(_disc(0.0035 * size, 6, -0.0008, SEPAL_GREEN, center=c, sx=0.6))
+    return transform_mesh(merge_meshes(parts), frame_from_axis(axis), center)
+
+
+def bud_mesh(center, axis, frac: float) -> MeshData:
+    """꽃봉오리: 꽃받침에 싸인 작은 타원체. frac(0~1)에 따라 커지고 끝에 흰 꽃잎이 비친다."""
+    r = 0.0018 + 0.0027 * np.clip(frac, 0, 1)
+    n_u, n_v = 8, 10
+    u = np.linspace(0, np.pi, n_u)
+    v = np.linspace(0, 2 * np.pi, n_v, endpoint=False)
+    U, V = np.meshgrid(u, v, indexing="ij")
+    pts = np.stack([r * np.sin(U) * np.cos(V), r * np.sin(U) * np.sin(V), 1.3 * r * (1 - np.cos(U))], axis=-1).reshape(-1, 3)
+    quads = [[i * n_v + j, i * n_v + (j + 1) % n_v, (i + 1) * n_v + (j + 1) % n_v, (i + 1) * n_v + j] for i in range(n_u - 1) for j in range(n_v)]
+    tip = (U.ravel() / np.pi) ** 4 * np.clip(frac * 1.5 - 0.5, 0, 1)  # 개화 직전 끝이 하얗게
+    cols = SEPAL_GREEN[None, :] * (1 - tip[:, None]) + PETAL_WHITE[None, :] * tip[:, None]
+    m = MeshData(pts.astype(np.float32), np.full(len(quads), 4, np.int32), np.array(quads, np.int32).ravel(), None, cols.astype(np.float32))
+    m.normals = vertex_normals(m.points, m.face_vertex_counts, m.face_vertex_indices)
+    return transform_mesh(m, frame_from_axis(axis), center)

@@ -63,7 +63,7 @@ def test_plants_respect_gutter_and_cut_points_on_pedicel():
 
     cfg = FarmConfig(seed=5)
     plants = generate_farm(cfg)
-    assert all(cfg.leaves_per_plant[0] <= p.n_leaves <= cfg.leaves_per_plant[1] for p in plants)
+    assert all(p.n_leaves <= cfg.growth.max_leaves[1] for p in plants)  # 적엽 후 상한
     for p in plants:
         y0 = row_center_y(cfg, p.row)
         for part, mesh in (("줄기", p.stems), ("잎", p.foliage)):
@@ -75,8 +75,51 @@ def test_plants_respect_gutter_and_cut_points_on_pedicel():
             # 절단점 ~ 꽃받침 직선거리 ≤ 과경을 따라 잰 cut_offset
             d = np.linalg.norm(np.subtract(b.calyx_point, b.cut_point))
             assert 0.5 * cfg.cut_offset < d <= cfg.cut_offset + 1e-6
-            # 과실은 거터 윗면보다 아래, 매달린 방향은 아래쪽
-            assert b.fruit_center[2] < cfg.gutter_height and b.direction[2] < -0.7
+            # 과실은 거터 윗면보다 아래. 어린 과실은 가벼워 비스듬히, 익을수록 무게로 수직에 가깝게 매달림
+            assert b.fruit_center[2] < cfg.gutter_height and b.direction[2] < -0.5
+            if b.progress > 0.9:
+                assert b.direction[2] < -0.8
+
+
+def test_growth_literature_relations():
+    """문헌 관계식이 코드에 그대로 들어갔는지."""
+    from growth_model import GrowthConfig, fruit_weight_g, ripeness_from_progress, thyrse_paths, volume_fraction
+
+    g = GrowthConfig()
+    assert g.gdd_per_day(3.0) == (24 + 8) / 2 - 3  # GDD = (Tmax+Tmin)/2 - Tbase
+    w1, w2, w3 = (fruit_weight_g(o, 1.0) for o in (1, 2, 3))
+    assert abs(w1 - (0.05 * 350 + 2)) < 1e-9 and w1 > w2 > w3  # Y = 0.05X + 2, 1차 > 2차 > 3차
+    assert 0.7 < w2 / w1 < 0.85  # 2차 과실 ≈ 1차의 80 %
+    assert [len(p) + 1 for p in thyrse_paths(3)] == [1, 2, 2, 3, 3, 3, 3]  # 1 + 2 + 4
+    assert ripeness_from_progress(1.0) == 0.90 and ripeness_from_progress(0.5) < 0.25
+    vs = [volume_fraction(p) for p in np.linspace(0, 1, 11)]
+    assert all(b >= a for a, b in zip(vs, vs[1:])) and abs(vs[-1] - 1) < 1e-9
+
+
+def test_growth_timeline_and_consistency():
+    from growth_model import GrowthConfig, simulate_plant
+
+    g = GrowthConfig(plant_offset_sd=0.0, vigor_sd=0.0)
+    rank = {"bud": 0, "flower": 1, "fruit": 2, "harvested": 3}
+    prev = {}
+    for day in range(30, 130, 5):
+        st = simulate_plant(np.random.default_rng([7, 1]), g, day)
+        now = {(t.index, f.path): f for t in st.trusses for f in t.flowers}
+        for k, f in now.items():
+            if k in prev:  # 같은 꽃은 단계가 거꾸로 가지 않고, 난수 값(수정률)도 그대로
+                assert rank[f.stage] >= rank[prev[k].stage] and f.fert == prev[k].fert
+        for t in st.trusses:  # 같은 화방 안에서는 1차 → 2차 → 3차 순서로 핀다
+            a = {}
+            for f in t.flowers:
+                a.setdefault(f.order, []).append(f.anthesis_gdd)
+            means = [np.mean(a[o]) for o in sorted(a)]
+            assert all(x < y for x, y in zip(means, means[1:]))
+        prev.update(now)
+    # 개화 → 적숙: 284 GDD / 13 GDD·일 ≈ 22 일
+    st = simulate_plant(np.random.default_rng([7, 1]), g, 70)
+    f = next(f for t in st.trusses for f in t.flowers if f.stage == "fruit")
+    days_total = f.gdd_since_anthesis / g.gdd_per_day(3.0) + f.days_to_ripe
+    assert 15 < days_total < 30
 
 
 def test_tool_orientation_is_rotation_and_waypoints_order():

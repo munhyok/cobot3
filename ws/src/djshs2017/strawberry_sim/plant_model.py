@@ -1,23 +1,26 @@
-"""딸기 포기 1개를 '키운다': 크라운 → 잎(잎자루 + 3출엽) → 화방(거터 가장자리를 넘어 늘어짐 → 분기 → 과경 → 과실).
+"""딸기 포기 1개의 형상을 만든다: growth_model 이 계산한 '정식 후 N일째 상태'를 3D 로 옮긴다.
 
 고설 재배 구조 (구성도 기준)
-                잎 (위로 퍼짐, 바깥 잎은 거터 밖으로 처짐)
+                잎 (위로 퍼짐, 오래된 잎은 거터 밖으로 처짐)
                   \\ | /
    ───────────── 크라운 ─────────────   ← 거터 윗면(배지)
-   │   거터        ╲___  화방 줄기가 가장자리를 넘어감
+   │   거터        ╲___  화방대: 자라면서 길어져 가장자리를 넘어감
    │               │    ╲
-   └───────────────┘     ● 분기점 ── 과경 ── 꽃받침 ── 딸기 (아래로 매달림)
+   └───────────────┘     ● 1차 꽃/과실 (분기점)
+                        ╱ ╲
+                 2차 분지   2차 분지 → 각 끝에 2차 꽃 + 3차 분지 …   (thyrse, growth_model [E])
 
-규칙
-    - 잎: 개수 10~16, 잎자루 10~22 cm, 가운데 소엽 6~9 cm, 개도(開度) 137.5°(황금각)로 돌아가며 나옴.
-          안쪽(새) 잎일수록 곧추서고 작고 연두색, 바깥(오래된) 잎일수록 눕고 처짐.
-          거터 밖으로 나간 잎은 가장자리 밖 거리만큼 아래로 처진다.
-    - 화방: 포기당 1~3개, 좌/우(±Y) 가장자리 중 하나로 넘어감, ±25° 방향 지터.
-          줄기는 거터 윗면을 뚫지 않도록 검사·보정(들어 올림)한다.
-    - 분기: 끝 마디에서 1번과 과경 + 2차 분지 최대 2개 → 각 분지 끝에서 나머지 과경.
-          1번과가 가장 크고 가장 많이 익음 (실제 딸기 화방의 개화 순서).
-    - 과경 끝은 과실 무게로 거의 수직으로 늘어진다. 절단점 = 꽃받침에서 과경을 따라 cut_offset 위.
-    - 과실끼리, 과실-거터가 겹치면 과경을 다시 뽑는다(최대 8회) → 실패 시 그 과실은 생략.
+생육 → 형상 대응
+    잎      : 출현 순번 × 144°(2/5 엽서) 방향.  나이(phyllochron 단위)에 따라
+              펼쳐지는 중(작고 곧추섬, 연두) → 성엽 → 오래된 잎(눕고 처짐, 진녹색)
+    화방대  : 첫 봉오리 후 경과 GDD 에 따라 길이·늘어짐이 커짐(신장). 어린 화방은 잎 사이에 있음
+    꽃      : 봉오리(커지며 끝이 하얘짐) → 핀 꽃(흰 꽃잎 5장) → 과실
+    과실    : 크기 = 최종 무게(수과 수 × 수정률, [A]) × S자 비대 곡선,  색 = 진행도 p
+    수확됨  : 과실 없이 절단된 과경만 남음.  다 딴 화방은 제거
+    겹침    : 과실끼리, 과실-거터가 겹치면 과경 방향·길이를 다시 뽑음(최대 8회) → 실패 시 낙과로 처리
+
+난수 흐름: 포기 키 [seed,row,plant] 에 부위별 번호를 붙여 독립 난수열을 만든다
+           → 날짜(--day)를 바꿔도 같은 잎·같은 화방·같은 꽃은 같은 모양으로 자란다(타임랩스 가능).
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
+from growth_model import FlowerState, GrowthConfig, PlantState, TrussState, simulate_plant
 from plant_mesh import (
     LEAF_DARK,
     LEAF_YOUNG,
@@ -33,7 +37,9 @@ from plant_mesh import (
     STEM_RED,
     UP,
     bezier,
+    bud_mesh,
     crown_mesh,
+    flower_mesh,
     merge_meshes,
     polyline_length,
     trifoliate_leaf,
@@ -42,7 +48,6 @@ from plant_mesh import (
 )
 from strawberry_mesh import FruitShape, MeshData, random_shape
 
-GOLDEN = np.deg2rad(137.5)
 DOWN = -UP
 
 
@@ -52,15 +57,22 @@ class BerrySpec:
     row: int
     plant: int
     side: int  # +1: 거터 +Y 쪽으로 늘어짐, -1: -Y 쪽
-    truss: int
-    order: int  # 화방 내 순서 (0 = 1번과)
+    truss: int  # 농장 전체에서 유일한 화방 번호
+    order: int  # 꽃 차수: 1 = 1차(가장 먼저 피고 가장 큼), 2 = 2차, 3 = 3차
     cut_point: list  # 절단점 (world) = Fruit 강체 원점
     calyx_point: list  # 꽃받침 위치 (world)
     direction: list  # 과실 축 단위벡터 (절단점 → 과실 끝, 대략 -Z)
     stem_len: float  # 과경 길이 (분기점 → 꽃받침)
     cut_offset: float
-    ripeness: float
+    ripeness: float  # 색 척도
     shape: FruitShape = field(repr=False)
+    # --- 생육 정보 (growth_model) ---
+    truss_index: int = 0  # 포기 안 화방 번호 (0 = 1화방)
+    progress: float = 0.0  # 개화 후 진행도 (1 = 적숙)
+    gdd_since_anthesis: float = 0.0
+    days_to_ripe: float = 0.0
+    final_mass_g: float = 0.0
+    fert: float = 0.9
 
     @property
     def fruit_center(self) -> np.ndarray:
@@ -82,11 +94,19 @@ class Plant:
     id: int
     row: int
     crown: np.ndarray
-    foliage: MeshData  # 잎 + 잎자루 (합친 mesh 1개)
-    stems: MeshData  # 크라운 + 화방 줄기 + 과경(절단점 위까지)
+    foliage: MeshData  # 잎 + 잎자루
+    stems: MeshData  # 크라운 + 화방대 + 분지 + 과경(절단점 위까지)
+    flowers: MeshData | None  # 봉오리 + 핀 꽃
     berries: list = field(default_factory=list)
+    state: PlantState | None = None
     n_leaves: int = 0
     n_trusses: int = 0
+    counts: dict = field(default_factory=dict)  # 단계별 개수 (bud/flower/fruit/harvested/aborted)
+
+
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
 
 
 def _rot_z(v, ang):
@@ -94,9 +114,12 @@ def _rot_z(v, ang):
     return np.array([v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]])
 
 
-def _unit(v):
-    v = np.asarray(v, float)
-    return v / np.linalg.norm(v)
+def _sub_rng(key, *parts):
+    return np.random.default_rng(list(key) + [int(p) for p in parts])
+
+
+def _path_code(path: tuple) -> int:
+    return sum((s + 1) * 3**i for i, s in enumerate(path))
 
 
 class _Occupancy:
@@ -119,42 +142,6 @@ class _Occupancy:
         self.spheres.append((np.asarray(c, float), r))
 
 
-# ---------------------------------------------------------------------------
-# 잎
-# ---------------------------------------------------------------------------
-def _grow_leaves(rng, cfg, crown, y_row, n_leaf) -> list[MeshData]:
-    parts = []
-    az0 = rng.uniform(0, 2 * np.pi)
-    half_w = cfg.gutter_width / 2
-    for k in range(n_leaf):
-        age = 1.0 - k / max(n_leaf - 1, 1)  # 1 = 가장 오래된(바깥) 잎, 0 = 새 잎
-        az = az0 + k * GOLDEN + rng.normal(0, 0.15)
-        h = np.array([np.cos(az), np.sin(az), 0.0])
-        L = rng.uniform(*cfg.petiole_len) * (0.65 + 0.35 * age)
-        elev = np.deg2rad(rng.uniform(55, 80) - 45 * age)  # 오래된 잎일수록 눕는다 (10~35°)
-        base = crown + UP * 0.02
-        end = base + h * L * np.cos(elev) + UP * L * np.sin(elev)
-        out = abs(end[1] - y_row) - half_w  # 거터 밖으로 나간 거리
-        if out > 0:
-            end[2] -= out * rng.uniform(0.6, 1.3)  # 가장자리 밖은 처짐
-        end[2] = max(end[2], cfg.gutter_height + 0.02) if out <= 0 else end[2]
-        p1 = base + UP * L * 0.45 + h * L * 0.05
-        p2 = base + h * L * np.cos(elev) * 0.65 + UP * (end[2] - base[2] + L * 0.12)
-        curve = bezier(base, p1, p2, end, 12)
-        tint = rng.uniform(0.0, 0.4)  # 잎자루 밑동의 붉은 기
-        stem_col = STEM_GREEN * (1 - tint) + STEM_RED * tint
-        parts.append(tube_mesh(curve, 0.0016, 0.0012, n_side=5, color0=np.clip(stem_col, 0, 1), color1=STEM_GREEN))
-
-        tangent = _unit(curve[-1] - curve[-3])
-        pitch = np.arcsin(np.clip(tangent[2], -1, 1)) * 0.4 + rng.uniform(-0.25, 0.1) - 0.25 * age
-        size = rng.uniform(*cfg.leaflet_len) * (0.7 + 0.3 * age)
-        color = LEAF_YOUNG * (1 - age) + LEAF_DARK * age
-        parts.append(trifoliate_leaf(rng, curve[-1], h, pitch, size, color))
-    for m in parts:
-        _rest_on_substrate(m, y_row, half_w, cfg.gutter_height)
-    return parts
-
-
 def _rest_on_substrate(m: MeshData, y_row: float, half_w: float, gutter_top: float, gap: float = 0.004):
     """거터 위에서 배지 아래로 파고든 정점은 배지 표면에 얹힌다 (처진 잎이 배지에 닿아 눕는 모습)."""
     P = m.points
@@ -164,23 +151,67 @@ def _rest_on_substrate(m: MeshData, y_row: float, half_w: float, gutter_top: flo
 
 
 # ---------------------------------------------------------------------------
-# 화방
+# 잎 [C][D]
 # ---------------------------------------------------------------------------
-def _truss_main_curve(rng, cfg, crown, y_row, side, heading):
-    """크라운 → 거터 가장자리 위 → 바깥으로 늘어짐. 거터 윗면을 뚫으면 들어 올려 다시 계산."""
+def _grow_leaves(key, cfg, g: GrowthConfig, crown, y_row, state: PlantState) -> list[MeshData]:
+    parts = []
+    az0 = _sub_rng(key, 1).uniform(0, 2 * np.pi)
+    div = np.deg2rad(g.divergence_deg)
+    half_w = cfg.gutter_width / 2
+    for leaf in state.leaves:
+        rng = _sub_rng(key, 2, leaf.index)
+        unfold = float(np.clip(leaf.age / 2.0, 0.25, 1.0))  # 출현 후 약 2 엽간격 동안 펼쳐짐
+        old = float(np.clip((leaf.age - 2.0) / 10.0, 0.0, 1.0))  # 0 = 성엽 직후, 1 = 오래된 잎
+        az = az0 + leaf.index * div + rng.normal(0, 0.1)
+        h = np.array([np.cos(az), np.sin(az), 0.0])
+        L = rng.uniform(*cfg.petiole_len) * (0.45 + 0.55 * unfold)
+        elev = np.deg2rad(rng.uniform(72, 85) - 55 * old)  # 새 잎은 곧추, 오래된 잎은 눕는다
+        base = crown + UP * 0.02
+        end = base + h * L * np.cos(elev) + UP * L * np.sin(elev)
+        out = abs(end[1] - y_row) - half_w
+        if out > 0:
+            end[2] -= out * rng.uniform(0.6, 1.3) * (0.4 + 0.6 * old)  # 가장자리 밖은 처짐
+        else:
+            end[2] = max(end[2], cfg.gutter_height + 0.02)
+        p1 = base + UP * L * 0.45 + h * L * 0.05
+        p2 = base + h * L * np.cos(elev) * 0.65 + UP * (end[2] - base[2] + L * 0.12)
+        curve = bezier(base, p1, p2, end, 12)
+        tint = rng.uniform(0.0, 0.4)  # 잎자루 밑동의 붉은 기
+        parts.append(tube_mesh(curve, 0.0016, 0.0012, n_side=5,
+                               color0=np.clip(STEM_GREEN * (1 - tint) + STEM_RED * tint, 0, 1), color1=STEM_GREEN))
+
+        tangent = _unit(curve[-1] - curve[-3])
+        pitch = np.arcsin(np.clip(tangent[2], -1, 1)) * 0.4 + rng.uniform(-0.25, 0.1) - 0.3 * old + 0.5 * (1 - unfold)
+        size = rng.uniform(*cfg.leaflet_len) * (0.35 + 0.65 * unfold)
+        young = 1.0 - unfold
+        color = LEAF_YOUNG * max(young, 0.25 * (1 - old)) + LEAF_DARK * (1 - max(young, 0.25 * (1 - old)))
+        parts.append(trifoliate_leaf(rng, curve[-1], h, pitch, size, color))
+    for m in parts:
+        _rest_on_substrate(m, y_row, half_w, cfg.gutter_height)
+    return parts
+
+
+# ---------------------------------------------------------------------------
+# 화방 [A][E]
+# ---------------------------------------------------------------------------
+def _truss_main_curve(rng, cfg, crown, y_row, side, heading, elong: float):
+    """크라운 → 가장자리 위 → 바깥 아래. elong(0~1) 이 작으면 짧고 잎 사이에 머문다."""
     half_w = cfg.gutter_width / 2
     dy = max(1e-3, abs(heading[1]))
-    edge_dist = (half_w - side * (crown[1] - y_row)) / dy  # 가장자리까지 수평거리
-    over = rng.uniform(0.02, 0.06)
-    drop = rng.uniform(*cfg.truss_drop)
+    edge_dist = (half_w - side * (crown[1] - y_row)) / dy
+    # 어린 화방(elong 작음)은 가장자리 안쪽에서 잎 사이에 서 있고, 자라면서 가장자리를 넘어 늘어진다
+    over = (-0.04 + 0.10 * elong) * rng.uniform(0.8, 1.2)  # 가장자리 밖 거리 (음수 = 아직 안쪽)
+    drop = rng.uniform(*cfg.truss_drop) * elong
+    reach = edge_dist + over
     p0 = crown + UP * 0.015
     lift = rng.uniform(0.05, 0.09)
+    z_end = cfg.gutter_height + 0.03 + 0.04 * (1 - elong) if over < 0.005 else cfg.gutter_height - drop
     for _ in range(6):
-        p1 = p0 + heading * edge_dist * 0.35 + UP * lift
-        p2 = p0 + heading * (edge_dist + over * 0.5)
+        p1 = p0 + heading * reach * 0.35 + UP * lift
+        p2 = p0 + heading * (reach - max(over, 0.0) * 0.5 - 0.01)
         p2[2] = cfg.gutter_height + 0.02 + lift * 0.3
-        p3 = p0 + heading * (edge_dist + over)
-        p3[2] = cfg.gutter_height - drop
+        p3 = p0 + heading * reach
+        p3[2] = z_end
         pts = bezier(p0, p1, p2, p3, 20)
         inside = np.abs(pts[:, 1] - y_row) < half_w + 0.004
         if np.all(pts[inside, 2] >= cfg.gutter_height + 0.006):
@@ -189,85 +220,141 @@ def _truss_main_curve(rng, cfg, crown, y_row, side, heading):
     return pts
 
 
-def _pedicel(rng, start, out_dir, length, cut_offset):
-    """분기점 → 꽃받침. 처음엔 바깥/아래로 뻗다가 끝은 과실 무게로 거의 수직."""
+def _pedicel(rng, start, out_dir, length, cut_offset, hang: float):
+    """분기점 → 꽃받침. hang(0~1): 끝이 얼마나 수직으로 늘어지는지 (과실이 무거울수록 1)."""
     oh = out_dir - UP * (out_dir @ UP)
     oh = oh / (np.linalg.norm(oh) + 1e-9)
     tilt = rng.normal(0, 0.18, 2)
-    end_dir = _unit(DOWN + np.array([tilt[0], tilt[1], 0.0]) + oh * 0.12)
-    end = start + oh * length * rng.uniform(0.3, 0.55) + DOWN * length * rng.uniform(0.7, 0.9)
+    end_dir = _unit(DOWN * hang + oh * (1.1 - hang) + np.array([tilt[0], tilt[1], 0.0]))
+    end = start + oh * length * rng.uniform(0.3, 0.55) + _unit(DOWN * hang + oh * (1 - hang) * 0.6) * length * rng.uniform(0.7, 0.9)
     c1 = start + _unit(out_dir) * length * 0.4
     c2 = end - end_dir * length * 0.35
     curve = bezier(start, c1, c2, end, 12)
     upper, cut = truncate_from_end(curve, cut_offset)
-    return curve, upper, cut, _unit(end - cut)
+    return curve, upper, cut, end_dir
 
 
-def _grow_truss(rng, cfg, crown, y_row, side, truss_id, plant_id, row, occ, next_id, stem_parts):
+def _fruit_shape(rng, fl: FlowerState, g: GrowthConfig) -> FruitShape:
+    """모양은 random_shape, 크기는 생육 모델: 최종 무게 [A] × S자 비대(size_frac)."""
+    shape = random_shape(rng)
+    aspect = shape.length / (2 * shape.radius)
+    m = fl.final_mass_g / 1000.0
+    r_final = (m / (4.0 / 3.0 * np.pi * aspect * 0.8 * 950.0)) ** (1 / 3)  # fruit_mass() 의 역함수
+    shape.radius = float(r_final * max(fl.size_frac, 0.12))
+    shape.length = float(2 * shape.radius * aspect)
+    if fl.fert < g.normal_fert:  # 수정 부족 → 기형 경향 [A]
+        k = (g.normal_fert - fl.fert) / g.normal_fert
+        shape.lobe_amp += 1.5 * k
+        shape.noise = [(a + 0.6 * k, kk, ph, c) for a, kk, ph, c in shape.noise]
+    return shape
+
+
+def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plant_id, row, occ,
+                next_id, stem_parts, flower_parts, counts):
+    rng = _sub_rng(key, 3, truss.index)
+    side = truss.side
     ang = rng.uniform(-0.45, 0.45)
     heading = np.array([np.sin(ang), side * np.cos(ang), 0.0])
-    main = _truss_main_curve(rng, cfg, crown, y_row, side, heading)
+    elong = float(np.clip(truss.age_gdd / (g.bud_gdd + g.open_gdd + 150.0), 0.15, 1.0))
+    main = _truss_main_curve(rng, cfg, crown, y_row, side, heading, elong)
     tint = rng.uniform(0.0, 0.6)
-    col0 = np.clip(STEM_GREEN * (1 - tint) + STEM_RED * tint, 0, 1)
-    stem_parts.append(tube_mesh(main, 0.0024, 0.0019, n_side=6, color0=col0, color1=STEM_GREEN))
+    stem_parts.append(tube_mesh(main, 0.0024, 0.0019, n_side=6,
+                                color0=np.clip(STEM_GREEN * (1 - tint) + STEM_RED * tint, 0, 1), color1=STEM_GREEN))
+    along = np.array([heading[1], -heading[0], 0.0]) * side  # 거터 길이 방향 (X 축 근처)
 
-    node = main[-1]
-    node_dir = _unit(main[-1] - main[-3])
-    along = np.array([heading[1], -heading[0], 0.0]) * side  # 거터 길이 방향(X 축 근처)
-    n_fruit = int(rng.integers(cfg.fruits_per_truss[0], cfg.fruits_per_truss[1] + 1))
-    primary = float(rng.beta(*cfg.ripeness_beta))
-
-    # 분기점 목록: [(시작점, 바깥 방향)] — 0번 = 끝 마디(1번과), 1~2번 = 2차 분지 끝
-    branch_nodes = [(node, node_dir)]
-    for b in range(min(2, n_fruit - 1)):
-        sgn = 1 if b == 0 else -1
-        bdir = _unit(along * sgn * rng.uniform(0.6, 1.0) + heading * 0.4 + DOWN * rng.uniform(0.2, 0.6))
-        blen = rng.uniform(0.03, 0.06)
-        bend = node + bdir * blen + DOWN * blen * 0.3
-        bc = bezier(node, node + bdir * blen * 0.5, bend - DOWN * blen * 0.1, bend, 8)
-        stem_parts.append(tube_mesh(bc, 0.0018, 0.0016, n_side=5, color0=STEM_GREEN))
-        branch_nodes.append((bend, _unit(bend - node)))
+    # --- thyrse 분기점 위치: path → (위치, 바깥 방향) ---
+    visible = {f.path for f in truss.flowers}
+    needed = {p[:k] for p in visible for k in range(len(p) + 1)}
+    nodes = {(): (main[-1], _unit(main[-1] - main[-3]))}
+    for path in sorted(needed, key=len):
+        if path == ():
+            continue
+        parent_pos, _ = nodes[path[:-1]]
+        brng = _sub_rng(key, 4, truss.index, _path_code(path))
+        sgn = 1 if path[-1] == 0 else -1
+        bdir = _unit(along * sgn * brng.uniform(0.6, 1.0) + heading * 0.4 + DOWN * brng.uniform(0.2, 0.6))
+        blen = brng.uniform(0.03, 0.055) * 0.7 ** (len(path) - 1) * (0.4 + 0.6 * elong)
+        bend = parent_pos + bdir * blen + DOWN * blen * 0.3
+        bc = bezier(parent_pos, parent_pos + bdir * blen * 0.5, bend - DOWN * blen * 0.1, bend, 8)
+        stem_parts.append(tube_mesh(bc, 0.0018 * 0.9 ** len(path), 0.0016 * 0.9 ** len(path), n_side=5, color0=STEM_GREEN))
+        nodes[path] = (bend, _unit(bend - parent_pos))
 
     berries = []
-    for k in range(n_fruit):
-        start, bdir = branch_nodes[0] if k == 0 else branch_nodes[1 + (k - 1) % (len(branch_nodes) - 1)]
-        ripeness = float(np.clip(primary - k * rng.uniform(0.06, 0.18), 0.0, 1.0))
-        shape = random_shape(rng, size_scale=1.0 - 0.06 * min(k, 5))
+    for fl in sorted(truss.flowers, key=lambda f: (f.order, f.path)):
+        frng = _sub_rng(key, 5, truss.index, _path_code(fl.path))
+        start, bdir = nodes[fl.path]
+        base_len = frng.uniform(*cfg.pedicel_len) * (1.0 if fl.order == 1 else frng.uniform(0.7, 1.0))
+        if fl.stage in ("bud", "flower"):
+            grow = 0.35 + 0.4 * fl.bud_frac if fl.stage == "bud" else 0.8
+            spread = _rot_z(bdir, frng.uniform(-0.9, 0.9))
+            full, _, _, fdir = _pedicel(frng, start, spread, base_len * grow, cfg.cut_offset, hang=0.35)
+            stem_parts.append(tube_mesh(full, 0.0012, 0.0011, n_side=5, color0=STEM_GREEN))
+            if fl.stage == "bud":
+                flower_parts.append(bud_mesh(full[-1], fdir, fl.bud_frac))
+            else:
+                flower_parts.append(flower_mesh(frng, full[-1], fdir, size=1.0 if fl.order == 1 else 0.9))
+            counts[fl.stage] += 1
+            continue
+
+        hang = 0.5 + 0.45 * fl.size_frac  # 과실이 클수록 과경 끝이 수직
+        if fl.stage == "harvested":
+            spread = _rot_z(bdir, frng.uniform(-0.9, 0.9))
+            full, upper, _, _ = _pedicel(frng, start, spread, base_len, cfg.cut_offset, hang)
+            stem_parts.append(tube_mesh(upper, 0.0013, 0.0012, n_side=5, color0=STEM_GREEN * 0.85))  # 딴 자리
+            counts["harvested"] += 1
+            continue
+
+        shape = _fruit_shape(frng, fl, g)
         r = max(shape.radius, 0.5 * shape.length) * 1.1
+        placed = False
         for _try in range(8):
-            spread = _rot_z(bdir, rng.uniform(-0.9, 0.9))
-            length = rng.uniform(*cfg.pedicel_len) * (1.0 if k == 0 else rng.uniform(0.7, 1.1))
-            full, upper, cut, fdir = _pedicel(rng, start, spread, length, cfg.cut_offset)
+            spread = _rot_z(bdir, frng.uniform(-0.9, 0.9))
+            length = base_len * frng.uniform(0.9, 1.1)
+            full, upper, cut, fdir = _pedicel(frng, start, spread, length, cfg.cut_offset, hang)
             calyx = full[-1]
+            fdir = _unit(calyx - cut)
             center = calyx + fdir * 0.45 * shape.length
             if occ.free(center, r):
                 occ.add(center, r)
                 stem_parts.append(tube_mesh(upper, 0.0014, 0.0013, n_side=5, color0=STEM_GREEN))
-                berries.append(
-                    BerrySpec(
-                        id=next_id + len(berries), row=row, plant=plant_id, side=side, truss=truss_id, order=k,
-                        cut_point=cut.tolist(), calyx_point=calyx.tolist(), direction=fdir.tolist(),
-                        stem_len=polyline_length(full), cut_offset=cfg.cut_offset, ripeness=ripeness, shape=shape,
-                    )
-                )
+                berries.append(BerrySpec(
+                    id=next_id + len(berries), row=row, plant=plant_id, side=side,
+                    truss=plant_id * 10 + truss.index, order=fl.order,
+                    cut_point=cut.tolist(), calyx_point=calyx.tolist(), direction=fdir.tolist(),
+                    stem_len=polyline_length(full), cut_offset=cfg.cut_offset, ripeness=fl.ripeness, shape=shape,
+                    truss_index=truss.index, progress=fl.progress, gdd_since_anthesis=fl.gdd_since_anthesis,
+                    days_to_ripe=fl.days_to_ripe, final_mass_g=fl.final_mass_g, fert=fl.fert,
+                ))
+                counts["fruit"] += 1
+                placed = True
                 break
+        if not placed:
+            counts["aborted"] += 1  # 자리가 없어 생략 (낙과로 간주)
     return berries
 
 
-def grow_plant(rng, cfg, plant_id: int, row: int, crown, y_row: float, occ: _Occupancy, next_berry_id: int, next_truss_id: int) -> Plant:
-    crown = np.asarray(crown, float)
-    n_leaf = int(rng.integers(cfg.leaves_per_plant[0], cfg.leaves_per_plant[1] + 1))
-    leaf_parts = _grow_leaves(rng, cfg, crown, y_row, n_leaf)
+def grow_plant(key, cfg, plant_id: int, row: int, y_row: float, occ: _Occupancy, next_berry_id: int) -> Plant:
+    """key = [seed, row, plant]. cfg = FarmConfig (cfg.growth, cfg.day 사용)."""
+    g: GrowthConfig = cfg.growth
+    crng = _sub_rng(key, 0)
+    crown = np.array([
+        (key[2] + 0.5) * cfg.plant_spacing + crng.uniform(-0.03, 0.03),
+        y_row + crng.uniform(-0.02, 0.02),
+        cfg.gutter_height + 0.008,
+    ])
+    state = simulate_plant(_sub_rng(key, 9), g, cfg.day)
+    leaf_parts = _grow_leaves(key, cfg, g, crown, y_row, state)
 
-    stem_parts = [crown_mesh(crown)]
-    berries = []
-    n_truss = int(rng.integers(cfg.trusses_per_plant[0], cfg.trusses_per_plant[1] + 1))
-    for t in range(n_truss):
-        side = int(rng.choice([-1, 1]))
-        berries += _grow_truss(rng, cfg, crown, y_row, side, next_truss_id + t, plant_id, row, occ,
-                               next_berry_id + len(berries), stem_parts)
+    stem_parts, flower_parts, berries = [crown_mesh(crown)], [], []
+    counts = {"bud": 0, "flower": 0, "fruit": 0, "harvested": 0, "aborted": 0}
+    for truss in state.trusses:
+        berries += _grow_truss(key, cfg, g, crown, y_row, truss, plant_id, row, occ,
+                               next_berry_id + len(berries), stem_parts, flower_parts, counts)
+    for m in stem_parts[1:] + flower_parts:  # 어린 화방의 꽃대·봉오리가 배지에 닿으면 배지 위에 얹힘
+        _rest_on_substrate(m, y_row, cfg.gutter_width / 2, cfg.gutter_height)
     return Plant(
         id=plant_id, row=row, crown=crown,
         foliage=merge_meshes(leaf_parts), stems=merge_meshes(stem_parts),
-        berries=berries, n_leaves=n_leaf, n_trusses=n_truss,
+        flowers=merge_meshes(flower_parts) if flower_parts else None,
+        berries=berries, state=state, n_leaves=len(state.leaves), n_trusses=len(state.trusses), counts=counts,
     )

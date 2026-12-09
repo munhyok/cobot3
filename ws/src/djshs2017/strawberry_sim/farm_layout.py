@@ -2,19 +2,21 @@
 
     거터(재배 베드)  : 기둥 위 높이 gutter_height, X축 방향으로 n_rows 줄
     포기(plant)     : 거터 중심선을 따라 plant_spacing 간격 (+지터)
-    포기 하나       : plant_model.grow_plant 가 잎·화방·과실을 키운다
+    포기 하나       : growth_model 이 '정식 후 day 일째' 생육 상태를 계산하고
+                      plant_model 이 그 상태대로 잎·화방·꽃·과실 형상을 만든다
 
-재현성: 포기마다 독립 난수열 default_rng([seed, row, plant]) 을 쓴다.
+재현성: 포기마다 독립 난수열 키 [seed, row, plant] 를 쓴다.
          → 같은 seed 는 항상 같은 농장 (과실 겹침 검사는 앞 포기 결과에 영향을 받음).
+         → day 만 바꾸면 같은 농장이 자라는 모습(타임랩스)이 된다.
 pxr 없이 동작하며, 결과(Plant 리스트)를 build_scene.py 가 USD 로 만든다.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-import numpy as np
 
+from growth_model import GrowthConfig
 from plant_model import BerrySpec, Plant, _Occupancy, grow_plant  # noqa: F401  (BerrySpec 재노출)
 
 
@@ -29,17 +31,16 @@ class FarmConfig:
     gutter_depth: float = 0.20
     post_spacing: float = 1.5
     plant_spacing: float = 0.25
-    # --- 잎 ---
-    leaves_per_plant: tuple = (10, 16)
+    # --- 생육 (growth_model) ---
+    day: float = 75.0  # 정식 후 일수: 1화방 수확기 + 2화방 개화기
+    growth: GrowthConfig = field(default_factory=GrowthConfig)  # 기온, 적산온도, 화방·꽃 규칙
+    # --- 잎 형상 (잎 수·나이는 growth 가 정함) ---
     petiole_len: tuple = (0.10, 0.22)  # 잎자루 [m]
     leaflet_len: tuple = (0.060, 0.090)  # 가운데 소엽 길이 [m]
-    # --- 화방 / 과실 ---
-    trusses_per_plant: tuple = (1, 3)
-    fruits_per_truss: tuple = (2, 6)
+    # --- 화방 / 과실 형상 (개수·성숙도는 growth 가 정함) ---
     truss_drop: tuple = (0.04, 0.14)  # 가장자리를 넘은 뒤 늘어지는 깊이 [m]
     pedicel_len: tuple = (0.03, 0.08)  # 분기점 → 꽃받침 [m]
     cut_offset: float = 0.015  # 꽃받침 위 절단 위치 [m]
-    ripeness_beta: tuple = (2.5, 1.0)  # 1번과 성숙도 Beta 분포 (익은 쪽으로 치우침)
     seed: int = 0
 
 
@@ -74,20 +75,13 @@ def generate_farm(cfg: FarmConfig) -> list[Plant]:
     gutters = [(row_center_y(cfg, r), cfg.gutter_width / 2, cfg.gutter_height, cfg.gutter_depth) for r in range(cfg.n_rows)]
     occ = _Occupancy(gutters)
     plants: list[Plant] = []
-    n_berry = n_truss = 0
+    n_berry = 0
     n_plants = int(cfg.row_length / cfg.plant_spacing)
     for row in range(cfg.n_rows):
         y0 = row_center_y(cfg, row)
         for p in range(n_plants):
-            rng = np.random.default_rng([cfg.seed, row, p])
-            crown = [
-                (p + 0.5) * cfg.plant_spacing + rng.uniform(-0.03, 0.03),
-                y0 + rng.uniform(-0.02, 0.02),
-                cfg.gutter_height + 0.008,
-            ]
-            plant = grow_plant(rng, cfg, len(plants), row, crown, y0, occ, n_berry, n_truss)
+            plant = grow_plant([cfg.seed, row, p], cfg, len(plants), row, y0, occ, n_berry)
             n_berry += len(plant.berries)
-            n_truss += plant.n_trusses
             plants.append(plant)
     return plants
 

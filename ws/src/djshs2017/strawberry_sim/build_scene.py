@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import asdict
 import os
 import sys
 
@@ -180,13 +181,17 @@ def build_environment(stage, cfg: FarmConfig, mats):
 
 
 def build_plant(stage, plant: Plant, mats) -> str:
-    """포기 1개 = Foliage mesh + Stems mesh (둘 다 world 좌표로 구워져 있음, 충돌체 없음)."""
+    """포기 1개 = Foliage + Stems (+ Flowers) mesh (world 좌표로 구워져 있음, 충돌체 없음)."""
     root = f"/World/Farm/Row_{plant.row:02d}/Plants/Plant_{plant.id:04d}"
     prim = _xform(stage, root).GetPrim()
     prim.CreateAttribute("strawberry:plantId", Sdf.ValueTypeNames.Int, custom=True).Set(plant.id)
-    leaves = _mesh(stage, f"{root}/Foliage", plant.foliage, mats["plant"], double_sided=True)
-    stems = _mesh(stage, f"{root}/Stems", plant.stems, mats["plant"])
-    for p, part in ((leaves, "leaf"), (stems, "stem")):
+    if plant.state is not None:
+        prim.CreateAttribute("strawberry:gdd", Sdf.ValueTypeNames.Float, custom=True).Set(plant.state.gdd_fruit)
+    parts = [(_mesh(stage, f"{root}/Foliage", plant.foliage, mats["plant"], double_sided=True), "leaf"),
+             (_mesh(stage, f"{root}/Stems", plant.stems, mats["plant"]), "stem")]
+    if plant.flowers is not None:
+        parts.append((_mesh(stage, f"{root}/Flowers", plant.flowers, mats["plant"], double_sided=True), "flower"))
+    for p, part in parts:
         p.GetPrim().CreateAttribute("strawberry:part", Sdf.ValueTypeNames.String, custom=True).Set(part)
     return root
 
@@ -323,7 +328,8 @@ def build(cfg: FarmConfig, out_path: str, physics_mode: str = "ripe") -> dict:
         path = build_plant(stage, plant, mats)
         plants_gt.append({"id": plant.id, "row": plant.row, "crown": plant.crown.tolist(), "prim": path,
                           "n_leaves": plant.n_leaves, "n_trusses": plant.n_trusses,
-                          "berry_ids": [b.id for b in plant.berries]})
+                          "gdd": plant.state.gdd_fruit if plant.state else None,
+                          "counts": plant.counts, "berry_ids": [b.id for b in plant.berries]})
         for spec in plant.berries:
             # physics_mode: all = 전부 물리, ripe = 수확 대상만 물리(나머지 정적, 가벼움), none = 전부 정적
             if physics_mode == "all":
@@ -343,7 +349,7 @@ def build(cfg: FarmConfig, out_path: str, physics_mode: str = "ripe") -> dict:
     stage.GetRootLayer().Save()
     gt = {
         "usd": os.path.abspath(out_path),
-        "config": {k: (list(v) if isinstance(v, tuple) else v) for k, v in vars(cfg).items()},
+        "config": asdict(cfg),
         "physics_mode": physics_mode,
         "aisles": aisles,
         "station": station,
@@ -360,10 +366,17 @@ def main(argv=None):
     ap.add_argument("--rows", type=int, default=2)
     ap.add_argument("--length", type=float, default=6.0)
     ap.add_argument("--physics", choices=["ripe", "all", "none"], default="ripe")
+    ap.add_argument("--day", type=float, default=75.0, help="정식 후 일수 (생육 단계)")
+    ap.add_argument("--tmax", type=float, default=None, help="온실 일 최고기온 [°C]")
+    ap.add_argument("--tmin", type=float, default=None, help="온실 일 최저기온 [°C]")
     args = ap.parse_args(argv)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    cfg = FarmConfig(n_rows=args.rows, row_length=args.length, seed=args.seed)
+    cfg = FarmConfig(n_rows=args.rows, row_length=args.length, seed=args.seed, day=args.day)
+    if args.tmax is not None:
+        cfg.growth.tmax = args.tmax
+    if args.tmin is not None:
+        cfg.growth.tmin = args.tmin
     gt = build(cfg, args.out, args.physics)
     gt_path = os.path.splitext(args.out)[0] + "_gt.json"
     with open(gt_path, "w", encoding="utf-8") as f:
@@ -374,7 +387,10 @@ def main(argv=None):
     n_p = sum(b["physics"] for b in gt["berries"])
     n_pl = len(gt["plants"])
     n_lf = sum(p["n_leaves"] for p in gt["plants"])
-    print(f"[build_scene] {args.out}: 포기 {n_pl}개 (잎 {n_lf}장), 딸기 {n}개 (수확 대상 {n_h}, 물리 적용 {n_p}) → GT {gt_path}")
+    tot = {k: sum(p["counts"].get(k, 0) for p in gt["plants"]) for k in ("bud", "flower", "harvested", "aborted")}
+    print(f"[build_scene] {args.out}: 정식 {args.day:g}일째, 포기 {n_pl}개 (잎 {n_lf}장)")
+    print(f"              봉오리 {tot['bud']} / 꽃 {tot['flower']} / 과실 {n} (수확 대상 {n_h}, 물리 적용 {n_p})"
+          f" / 수확된 자리 {tot['harvested']} / 자리 없어 생략 {tot['aborted']} → GT {gt_path}")
 
 
 if __name__ == "__main__":
