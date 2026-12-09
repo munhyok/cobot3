@@ -4,6 +4,7 @@
 """
 
 import json
+import math
 import os
 import sys
 import tempfile
@@ -128,6 +129,55 @@ def test_occupancy_grid_matches_bruteforce():
         if brute:
             occ.add(c, r)
             S.append((c, r))
+
+
+def test_aisle_route_following():
+    """통로 경로를 단순 차동구동 모델로 따라가면 통로 중심에서 크게 벗어나지 않고 끝까지 간다."""
+    from farm_layout import aisle_waypoints
+    from nav_utils import RouteFollower, aisle_route
+
+    cfg = FarmConfig(row_length=8.0)
+    A = aisle_waypoints(cfg)
+    one = aisle_route(A, aisle=3)
+    assert [w.in_aisle for w in one] == [False, True, True, False] and all(abs(w.y) < 1e-9 for w in one)
+    serp = aisle_route(A, aisle=1, serpentine=True)
+    assert {round(w.y, 3) for w in serp if w.in_aisle} == {-2.6, -1.3, 0.0, 1.3, 2.6}  # 로봇 통로 5개 전부
+    try:
+        aisle_route([a for a in A if not a["robot_ok"]])
+        raise AssertionError("로봇이 못 들어가는 통로만 있으면 오류여야 함")
+    except ValueError:
+        pass
+    for route in (one, serp):
+        f = RouteFollower(route)
+        x, y, yaw, dt = route[0].x, route[0].y + 0.05, 0.15, 1 / 60
+        for _ in range(int(600 / dt)):
+            v, w = f.step(x, y, yaw)
+            x, y, yaw = x + v * math.cos(yaw) * dt, y + v * math.sin(yaw) * dt, yaw + w * dt
+            if f.done:
+                break
+        assert f.done and f.max_lateral_err < 0.05  # 베드까지 여유 약 25 cm
+
+
+def test_robot_scene_composition_loads_only_selected_beds():
+    """nova_carter_drive.py 와 같은 방식: 하우스를 sublayer 로 겹치고 필요한 베드 payload 만 불러옴."""
+    try:
+        from pxr import Sdf, Usd
+    except ImportError:
+        print("  (pxr 없음 → 건너뜀)")
+        return
+    from build_scene import main
+
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "house.usd")
+        main(["--out", out, "--rows", "3", "--length", "1"])
+        st = Usd.Stage.CreateInMemory()
+        st.SetLoadRules(Usd.StageLoadRules.LoadNone())
+        st.GetRootLayer().subLayerPaths.append(out)
+        st.Load(Sdf.Path("/World/Farm/Row_01"))
+        assert st.GetPrimAtPath("/World/physicsScene").IsValid() and st.GetPrimAtPath("/World/House/Floor").IsValid()
+        assert st.GetPrimAtPath("/World/Farm/Row_01/Gutter").IsValid()
+        assert not st.GetPrimAtPath("/World/Farm/Row_00/Gutter").IsValid()
+        assert not st.GetPrimAtPath("/World/Farm/Row_02/Gutter").IsValid()
 
 
 def test_growth_literature_relations():

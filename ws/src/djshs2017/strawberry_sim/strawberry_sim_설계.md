@@ -215,6 +215,18 @@ cd ws/src/djshs2017/strawberry_sim
 - `out/strawberry_house_gt.json`: 하우스 치수, 딸기별 `cut_point`, `fruit_center`, `approach_dir`, `color_ratio`, `stage`, `harvestable`, 생육 정보, prim 경로, 통로 웨이포인트(폭, 로봇 주행 가능 여부).
 - seed 를 바꾸면 매번 다른 농장. 같은 seed 는 항상 같은 결과(재현성).
 
+### 5-1-1. Nova Carter 통로 주행
+```bash
+~/isaacsim/python.sh build_scene.py --out out/house_dev.usd --x-range 0 10        # 개발용 하우스
+~/isaacsim/python.sh nova_carter_drive.py --house out/house_dev.usd                # 첫 로봇 통로 끝까지
+~/isaacsim/python.sh nova_carter_drive.py --house out/house_dev.usd --serpentine --save out/sim_scene.usd
+```
+- 하우스 파일은 건드리지 않는다: 새 stage 에 하우스를 **sublayer** 로 겹치고 `/World/NovaCarter` 를 reference 로 넣는다. `--save` 로 저장한 씬도 하우스를 참조만 하므로 하우스를 다시 생성해도 로봇 설정이 남는다.
+- 베드 payload 는 주행할 통로 양옆 베드만 불러온다 (`--beds auto`, `all`, `0,1`).
+- 바퀴 관절 이름·반지름·간격은 에셋에서 자동으로 찾는다. 못 찾으면 `--wheel-joints`, `--wheel-radius`, `--wheel-base`. 에셋 경로는 버전마다 달라 4곳을 차례로 찾고, 없으면 `--asset`.
+- 경로·추종 로직은 `nav_utils.py` (Isaac 없이 테스트): 출입구 쪽 대기점(x = -1.5) → 통로 중심선 유지 직진 → 안쪽 끝 공간에서 옆 통로로 이동(지그재그). 단순 차동구동 모델에서 중심선 이탈 약 1 cm.
+- ⚠️ Isaac Sim 에서는 아직 실행해 보지 않음. 처음 실행할 때 확인: 에셋 경로, 앞 방향(+X 가 아니면 경고와 함께 `--yaw-offset` 안내), 실제 중심선 이탈(베드까지 여유 약 25 cm).
+
 ### 5-2. 로봇 없이 수확 흐름 검증 (1주차 마일스톤)
 ```bash
 ~/isaacsim/python.sh isaac_harvest_demo.py --usd out/strawberry_farm.usd --max 10
@@ -298,7 +310,9 @@ rep.orchestrator.run()
 | `build_scene.py` | USD 씬 생성 (하우스 골조·베드별 payload·포기 mesh·과실 물리·절단 관절) + GT json | ✅ usd-core 로 생성, 관절 타깃·절단점 일치, payload 로드/언로드 확인 |
 | `harvest_utils.py` | 성숙도 판정, 수확 경로, 상자 슬롯, 손상 판정 | ✅ 단위 테스트 |
 | `isaac_harvest_demo.py` | Isaac Sim 가상 그리퍼 수확 데모 | ⚠️ 이전 씬(상자 교환대·카트) 기준이라 **지금 씬과 맞지 않음**. 수거 구역을 다시 넣을 때 함께 고쳐야 함 |
-| `test_strawberry_sim.py` | 위 검증 모음 (`python test_strawberry_sim.py`) | 12/12 통과 |
+| `nav_utils.py` | 통로 주행 경로(한 통로 / 지그재그), 차동구동 웨이포인트 추종 | ✅ 단순 운동학 모델로 5개 통로 완주, 중심선 이탈 < 5 cm |
+| `nova_carter_drive.py` | Isaac Sim: 하우스 sublayer + Nova Carter + 필요한 베드만 로드 + 통로 주행 | ⚠️ 문법 검사·stage 구성 방식만 확인. **Isaac Sim 안에서는 아직 실행해 보지 않음** |
+| `test_strawberry_sim.py` | 위 검증 모음 (`python test_strawberry_sim.py`) | 14/14 통과 |
 
 Isaac Sim 에서 처음 실행할 때 확인할 것:
 - 런타임에 `physics:kinematicEnabled` / `physics:jointEnabled` 를 바꿨을 때 PhysX 에 바로 반영되는지
