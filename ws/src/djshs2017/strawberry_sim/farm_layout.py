@@ -30,7 +30,7 @@ class FarmConfig:
     # --- 하우스 (농촌진흥청 고설재배용 단동 비닐하우스) ---
     n_rows: int = 6  # 고설 베드(벤치) 줄 수
     row_pitch: float = 1.3  # 이랑 폭 = 베드 폭 + 통로 폭 [m]
-    row_length: float = 65.0  # 베드 길이 [m]
+    row_length: float = 30.0  # 베드 길이 [m]
     front_margin: float = 3.0  # 출입구 쪽 베드 앞 작업 공간 [m] (수거 구역 자리, 아직 비워 둠)
     back_margin: float = 2.0  # 안쪽 끝 공간 [m]
     side_margin: float = 0.4  # 가장자리 베드 바깥면 ~ 측벽 [m]
