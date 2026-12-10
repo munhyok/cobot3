@@ -29,7 +29,7 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
-from growth_model import FlowerState, GrowthConfig, PlantState, TrussState, simulate_plant
+from growth_model import FlowerState, GrowthConfig, PlantState, TrussState, progress_from_ripeness, simulate_plant
 from plant_mesh import (
     LEAF_DARK,
     LEAF_YOUNG,
@@ -326,9 +326,11 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
         shape = _fruit_shape(frng, fl, g)
         r = max(shape.radius, 0.5 * shape.length) * 1.1
         placed = False
-        for _try in range(8):
-            spread = _rot_z(bdir, frng.uniform(-0.9, 0.9))
-            length = base_len * frng.uniform(0.9, 1.1)
+        for _try in range(16 if fl.size_frac > 0.8 else 8):  # 다 큰 과실은 자리를 더 찾아봄
+            # 실패할수록 과경을 조금씩 길게·넓게 → 한 화방 과실들이 높이를 달리해 층층이 매달림
+            grow = 1.0 + 0.05 * _try
+            spread = _rot_z(bdir, frng.uniform(-0.9, 0.9) * min(grow, 1.5))
+            length = base_len * frng.uniform(0.9, 1.1) * grow
             full, upper, cut, fdir = _pedicel(frng, start, spread, length, cfg.cut_offset, hang)
             calyx = full[-1]
             fdir = _unit(calyx - cut)
@@ -354,6 +356,39 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
     return berries
 
 
+def _mature_state(key, cfg, g: GrowthConfig, state: PlantState) -> PlantState:
+    """fruit_mode='mature': 열매가 맺힌 화방만 남기고 그 화방의 꽃 자리를 전부 다 자란 과실로 바꾼다.
+
+    - 열매(과실·수확된 자리)가 하나도 없는 화방(봉오리·꽃뿐)은 뺀다 → 빈 꽃대가 남지 않음
+    - 과실마다 독립 난수열 (key, 6, 화방, 꽃 경로) 로 '다 익음' / '살짝 덜 자람' 을 정한다
+      → 날짜·구간을 바꿔도 같은 과실은 같은 상태
+    - 화방대는 다 자란 길이로 (과실 무게로 가장자리 밖에 늘어진 모습)
+    """
+    full_age = g.bud_gdd + g.open_gdd + 150.0
+    rate = g.gdd_per_day(g.tbase_fruit)
+    kept = []
+    for t in state.trusses:
+        if not any(f.stage in ("fruit", "harvested") for f in t.flowers):
+            continue
+        t.age_gdd = max(t.age_gdd, full_age)
+        for f in t.flowers:
+            r = _sub_rng(key, 6, t.index, _path_code(f.path))
+            unripe = r.random() < cfg.unripe_fraction
+            if unripe:
+                f.ripeness = float(r.uniform(*cfg.unripe_ripeness))
+                f.size_frac = float(r.uniform(*cfg.unripe_size))
+            else:
+                f.ripeness = float(r.uniform(*cfg.ripe_ripeness))
+                f.size_frac = 1.0
+            f.stage = "fruit"
+            f.progress = progress_from_ripeness(f.ripeness)
+            f.gdd_since_anthesis = f.progress * g.ripen_gdd
+            f.days_to_ripe = max(0.0, (1.0 - f.progress) * g.ripen_gdd / max(rate, 1e-9))
+        kept.append(t)
+    state.trusses = kept
+    return state
+
+
 def grow_plant(key, cfg, plant_id: int, row: int, line: int, crown_xy, y_row: float, occ: _Occupancy,
                next_berry_id: int) -> Plant:
     """key = [seed, row, line, i]. crown_xy = 정식 위치(지터 전). cfg = FarmConfig (cfg.growth, cfg.day 사용).
@@ -368,6 +403,8 @@ def grow_plant(key, cfg, plant_id: int, row: int, line: int, crown_xy, y_row: fl
         cfg.gutter_height + 0.008,
     ])
     state = simulate_plant(_sub_rng(key, 9), g, cfg.day, orientation=line)
+    if getattr(cfg, "fruit_mode", "growth") == "mature":
+        state = _mature_state(key, cfg, g, state)
     leaf_parts = _grow_leaves(key, cfg, g, crown, y_row, state)
 
     stem_parts, flower_parts, berries = [crown_mesh(crown)], [], []
