@@ -50,7 +50,8 @@
 | OliRobot Dual Tote Conveyor | MiR Go 등록 제품. MiR100/250 호환, **폭은 용도에 맞게 선택** | MiR Go 제품 페이지 |
 | 컨베이어 모듈 치수·높이·속도 | **공개 자료 없음** → 견적 필요. 우리는 단일 레인(폭 440 mm) 구성을 문의 | — |
 | Nova Carter | 725 × 500 × 556 mm, 가반하중 50 kg | NVIDIA Isaac 문서 |
-| Isaac Sim MiR250 에셋 | **공식 에셋 없음** → 직접 모델링 | Isaac Sim 에셋 목록 |
+| Isaac Sim MiR250 에셋 | **공식 에셋 없음** → DFKI `mir_robot` 의 MiR250 URDF(BSD-3)를 USD 로 변환 (`mir250_asset.py`) | Isaac Sim 에셋 목록, [DFKI-NI/mir_robot](https://github.com/DFKI-NI/mir_robot) |
+| MiR250 URDF 치수 | 구동 바퀴 반지름 0.100 m, 간격 0.403 m, 차체 97 kg, 메시 800 × 580 mm·윗면 0.300 m | `third_party/mir_description` (`noetic` 브랜치에만 있음) |
 
 → 시뮬레이션에서는 모듈 높이 200 mm, 레인 폭 440 mm, 상자 400 × 260 × 100 mm(가로), 벨트 0.25 m/s 를 **개념값**으로 두었습니다. 견적을 받으면 `RobotAConfig` 만 바꾸면 됩니다.
 
@@ -137,11 +138,29 @@ python3 robot_a_conveyor.py --out out/robot_a_station.usd   # usd-core 또는 Is
 - 로봇 A 가 가득 찬 상자를 싣고 스테이션에 도킹한 상태
 - 통로 대형: 로봇 B(채우는 중) + 수확 로봇 자리표시. A 는 교환하러 나간 상태
 
+**MiR 모드** (`build_robot_a(..., mir_usd=경로)`, `python3 robot_a_conveyor.py --mir`): 상자 차체 대신 MiR250 articulation 을 씁니다.
+```
+/World/RobotA
+  MiR       MiR250 articulation reference (base_link + 구동 바퀴 2 + 캐스터 4, 자기 충돌 끔)
+  Chassis   동적 강체(모듈 20 kg): 모듈 프레임 + 가이드 + 스토퍼 + Dock 기준점   ← MiR 상자는 없음
+  Mount     FixedJoint MiR/base_link ↔ Chassis (excludeFromArticulation)
+  Lane      키네마틱 강체: 매 스텝 IsaacConveyorRuntime.sync_lane() 으로 Chassis 자세를 따라감
+  Crate, Lock  상자 차체 모드와 같음 (Lock 도 excludeFromArticulation: 런타임에 끄고 켜기 때문)
+```
+- 모듈·레인은 MiR 와 충돌 필터(FilteredPairs)로 묶었습니다. 레이저 덮개 메시가 차체 윗면보다 7 mm 높기 때문입니다.
+- 레인을 키네마틱으로 둔 이유: 표면 속도(`set_belt`)가 동적 강체에서 되는지 확인되지 않았습니다. 주행 중에는 상자가 Lock 으로 고정되어 레인이 한 스텝(약 7 mm) 늦게 따라가도 상관없고, 이송은 도킹해 멈춘 상태에서 합니다.
+
 ### 5-2. 주행: 2단계로
 | 단계 | 방법 | 장점 / 단점 |
 |---|---|---|
 | **Phase 1 (권장 시작)** | 차체·레인을 키네마틱으로 두고 경로를 따라 매 스텝 자세 지정 (`move_robot_a`) | 항상 안정적, 대형·도킹 자세를 정확히 재현 / 바퀴 물리 없음 |
-| Phase 2 | 바퀴 2개 + 캐스터로 차동구동 articulation → Isaac Differential Controller, ROS2 `cmd_vel`/Nav2 | 실제와 같은 주행 / 상단 모듈·상자 하중 튜닝 필요 |
+| Phase 2 (**구현: `formation_drive.py`**) | MiR250 URDF articulation(바퀴 2개 + 캐스터 4개) → Isaac Differential Controller. 나중에 ROS2 `cmd_vel`/Nav2 | 실제와 같은 주행 / 상단 모듈·상자 하중 튜닝 필요 |
+
+**대형 주행 (`nav_utils.FormationCoordinator`)**: 세 로봇이 같은 경로를 **진행 거리 오프셋**으로 나눠 달립니다.
+- 리더(H)는 경로를 따라가다가 앞 로봇(A)과 너무 가깝거나 뒤 로봇(B)이 처지면 감속합니다. A·B 는 각자 경로를 따라가되 속도만 목표 진행 거리(`s_H ± offset`)에 맞춥니다(최고 속도 = 리더 × 1.5).
+- 통로 안 간격은 10 cm, **회전 구간(작업 공간)에서는 0.5 m 더** 벌립니다. 90° 모서리를 앞뒤로 돌 때 차체가 겹치지 않으려면 두 로봇 진행 거리 차이가 약 1.30 m 보다 커야 하기 때문입니다(간격을 그대로 두면 겹치는 것을 `test_turn_gap_is_needed` 가 확인).
+- 단순 차동구동 모델 검증(`test_mir250.py`): 통로 1개·지그재그 5개 모두 **충돌 0, 통로 안 간격 오차 최대 1.1 cm**(완료 기준 ±2 cm).
+- 출발은 가장 뒤 로봇(B)이 출입구 쪽 대기점에, 끝은 가장 앞 로봇(A)이 경로 끝에 섭니다.
 
 - **대형 유지:** A 와 B 는 항상 진행 방향을 보고 섭니다. 위치는 `Formation.robot_center_x(role)` = 수확 로봇 중심 ± (0.3625 + 간격 + 0.40) m 입니다.
 - **도킹:** 스테이션에는 정면(`Dock_Front`)으로 댑니다. B 는 통로에서 후진해 나온 뒤 돌아서 도킹합니다. **VL 마커 사양만큼 랜덤 오차**(`docking_error_samples`)를 주면 시뮬레이션 안에서 이송 실패율을 측정할 수 있습니다.
@@ -208,6 +227,9 @@ for step in plan_exchange(CrateState.FULL):
 | 도달 거리(앞뒤 대칭, 세로 적재 불가), 통로·높이, 도킹 오차, 교환 순서, 상태 전이, 채울 상자 선택, 교환 시간·대기 | ✅ `test_robot_a_conveyor.py` 9/9 통과 |
 | USD 생성 (도킹점 일치, 레인=벨트 높이, 상자 가로·수확 로봇 쪽, 대형 간격, 표면 속도 속성, 잠금 관절, 중첩 강체 없음) | ✅ usd-core 로 확인 |
 | 높이맵 적재·가득 참 판정 | ✅ `test_crate_fill_monitor.py` 6/6 통과 |
+| MiR250 URDF → USD (바퀴 치수, 관절 프레임, 드라이브는 구동 바퀴만, 중첩 강체 없음), MiR 모드 씬 (모듈 위치, Mount/Lock 관절) | ✅ `test_mir250.py` 10/10 통과 (usd-core, URDF 재생성 비교 포함) |
+| 대형 주행 제어 (간격, 충돌, 지그재그) | ✅ 단순 차동구동 모델로 확인. `formation_drive.py` 는 가짜 Isaac 모듈로 흐름만 확인 |
+| `formation_drive.py` 실제 물리 (바퀴 미끄럼, 캐스터, 모듈·상자 하중, `Mount` 관절 안정성) | ⚠️ **Isaac Sim 안에서 미실행** |
 | `IsaacConveyorRuntime` (주행, 이송, 잠금) | ⚠️ **Isaac Sim 안에서 미실행.** 처음 돌릴 때 표면 속도 속성 이름(`physxSurfaceVelocity:*`)과 런타임 `jointEnabled`/`kinematicEnabled` 변경 반영 여부를 먼저 확인 |
 | 컨베이어 모듈 실제 치수 | ❓ OliRobot 견적 필요 (현재 개념값) |
 | 베드 길이 30 m | ❓ 가정값. 팀 `FarmConfig` 값으로 바꿔 다시 계산 |

@@ -53,30 +53,19 @@ from isaacsim import SimulationApp  # noqa: E402
 app = SimulationApp({"headless": args.headless})
 
 import numpy as np  # noqa: E402
-import omni.client  # noqa: E402
 import omni.usd  # noqa: E402
 from isaacsim.core.api import World  # noqa: E402
 from isaacsim.core.utils.stage import add_reference_to_stage  # noqa: E402
 from isaacsim.robot.wheeled_robots.controllers.differential_controller import DifferentialController  # noqa: E402
 from isaacsim.robot.wheeled_robots.robots import WheeledRobot  # noqa: E402
-from pxr import Sdf, Usd, UsdGeom, UsdPhysics  # noqa: E402
-
-try:
-    from isaacsim.storage.native import get_assets_root_path
-except ImportError:  # 4.x
-    from omni.isaac.nucleus import get_assets_root_path
+from pxr import Sdf, Usd, UsdGeom  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nav_utils import FollowerConfig, RouteFollower, aisle_route, yaw_from_quat_wxyz  # noqa: E402
+from robot_usd_utils import NOVA_CARTER_CANDIDATES, find_articulation_root, find_isaac_asset, find_wheels  # noqa: E402
 
 ROBOT_PATH = "/World/NovaCarter"
-# Isaac Sim 버전마다 에셋 위치가 달라서 차례로 찾아본다
-ASSET_CANDIDATES = [
-    "/Isaac/Robots/NVIDIA/NovaCarter/nova_carter.usd",
-    "/Isaac/Robots/Carter/nova_carter.usd",
-    "/Isaac/Robots/NVIDIA/Carter/nova_carter/nova_carter.usd",
-    "/Isaac/Robots/Carter/nova_carter_sensors.usd",
-]
+ASSET_CANDIDATES = NOVA_CARTER_CANDIDATES
 
 
 def log(msg):
@@ -84,67 +73,7 @@ def log(msg):
 
 
 def find_asset() -> str:
-    if args.asset:
-        return args.asset
-    root = get_assets_root_path()
-    if root is None:
-        raise RuntimeError("Isaac 에셋 경로를 찾지 못함. --asset 으로 nova_carter.usd 경로를 직접 지정하세요.")
-    for rel in ASSET_CANDIDATES:
-        url = root + rel
-        result, _ = omni.client.stat(url)
-        if result == omni.client.Result.OK:
-            return url
-    raise RuntimeError(f"Nova Carter 에셋을 찾지 못함 (찾아본 곳: {ASSET_CANDIDATES}). --asset 으로 지정하세요.")
-
-
-def find_articulation_root(stage, base: str) -> str:
-    for prim in Usd.PrimRange(stage.GetPrimAtPath(base)):
-        if prim.HasAPI(UsdPhysics.ArticulationRootAPI):
-            return str(prim.GetPath())
-    return base
-
-
-def find_wheels(stage, base: str):
-    """(left_joint_name, right_joint_name, wheel_radius, wheel_base). 못 찾은 값은 None."""
-    joints = []
-    for prim in Usd.PrimRange(stage.GetPrimAtPath(base)):
-        name = prim.GetName().lower()
-        if prim.IsA(UsdPhysics.RevoluteJoint) and "wheel" in name and "caster" not in name:
-            joints.append(prim)
-    left = next((j for j in joints if "left" in j.GetName().lower()), None)
-    right = next((j for j in joints if "right" in j.GetName().lower()), None)
-    if left is None or right is None:
-        return None, None, None, None
-
-    # 바퀴 링크의 bounding box 는 시각 메시 때문에 실제 바퀴보다 크게 잡힌다 (Nova Carter: 0.19 m / 0.65 m 로 계산됨).
-    # 그래서 간격은 두 바퀴 관절(링크 원점) 사이 거리, 반지름은 바퀴 충돌 원통 중 가장 큰 반지름으로 구한다.
-    xf = UsdGeom.XformCache()
-
-    def wheel_link(joint):
-        targets = UsdPhysics.Joint(joint).GetBody1Rel().GetTargets()
-        return stage.GetPrimAtPath(targets[0]) if targets else None
-
-    def link_origin(link):
-        return np.array(xf.GetLocalToWorldTransform(link).ExtractTranslation())
-
-    def collider_radius(link):
-        radii = [UsdGeom.Cylinder(p).GetRadiusAttr().Get()
-                 for p in Usd.PrimRange(link, Usd.TraverseInstanceProxies())
-                 if p.IsA(UsdGeom.Cylinder) and p.HasAPI(UsdPhysics.CollisionAPI)]
-        return max(radii) if radii else None
-
-    ll, lr = wheel_link(left), wheel_link(right)
-    radius = base_w = None
-    if ll and lr and ll.IsValid() and lr.IsValid():
-        ol, orr = link_origin(ll), link_origin(lr)
-        base_w = float(np.linalg.norm(ol - orr))
-        rl, rr = collider_radius(ll), collider_radius(lr)
-        if rl and rr:
-            radius = 0.5 * (rl + rr)
-        else:  # 충돌 원통이 없으면 바퀴 축 높이 (로봇 원점이 바닥이라고 가정)
-            root_z = xf.GetLocalToWorldTransform(stage.GetPrimAtPath(base)).ExtractTranslation()[2]
-            radius = float(0.5 * (ol[2] + orr[2]) - root_z)
-    return left.GetName(), right.GetName(), radius, base_w
+    return find_isaac_asset(ASSET_CANDIDATES, args.asset)
 
 
 def beds_to_load(gt, route_aisles: list[int]) -> list[int]:
