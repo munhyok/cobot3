@@ -16,8 +16,8 @@
 
 로봇 정보 자동 확인
     바퀴 관절    : 이름에 'wheel' 이 있고 'caster' 가 없는 RevoluteJoint 중 left/right
-    바퀴 반지름  : 바퀴 링크 bounding box 높이 / 2
-    바퀴 간격    : 두 바퀴 링크 중심 사이 거리
+    바퀴 반지름  : 바퀴 링크의 충돌 원통 중 가장 큰 반지름 (없으면 바퀴 축 높이)
+    바퀴 간격    : 두 바퀴 링크 원점(관절 위치) 사이 거리
     못 찾으면 --wheel-radius / --wheel-base / --wheel-joints 로 지정
 """
 
@@ -41,7 +41,8 @@ ap.add_argument("--wheel-joints", nargs=2, default=None, metavar=("LEFT", "RIGHT
 ap.add_argument("--wheel-radius", type=float, default=None)
 ap.add_argument("--wheel-base", type=float, default=None)
 ap.add_argument("--yaw-offset", type=float, default=0.0, help="에셋의 앞 방향이 +X 가 아닐 때 보정 [deg]")
-ap.add_argument("--physics-dt", type=float, default=1.0 / 120.0)
+ap.add_argument("--physics-dt", type=float, default=1.0 / 60.0,
+                help="물리 스텝 [s]. Nova Carter 에셋은 60 Hz 기준이라 1/120 이하로 줄이면 바퀴 속도 제어가 진동해 차체가 떨림")
 ap.add_argument("--max-seconds", type=float, default=1800.0, help="시뮬레이션 시간 상한")
 ap.add_argument("--save", default=None, help="로봇을 넣은 씬(루트 레이어)을 이 경로로 저장")
 ap.add_argument("--headless", action="store_true")
@@ -52,30 +53,19 @@ from isaacsim import SimulationApp  # noqa: E402
 app = SimulationApp({"headless": args.headless})
 
 import numpy as np  # noqa: E402
-import omni.client  # noqa: E402
 import omni.usd  # noqa: E402
 from isaacsim.core.api import World  # noqa: E402
 from isaacsim.core.utils.stage import add_reference_to_stage  # noqa: E402
 from isaacsim.robot.wheeled_robots.controllers.differential_controller import DifferentialController  # noqa: E402
 from isaacsim.robot.wheeled_robots.robots import WheeledRobot  # noqa: E402
-from pxr import Sdf, Usd, UsdGeom, UsdPhysics  # noqa: E402
-
-try:
-    from isaacsim.storage.native import get_assets_root_path
-except ImportError:  # 4.x
-    from omni.isaac.nucleus import get_assets_root_path
+from pxr import Sdf, Usd, UsdGeom  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nav_utils import FollowerConfig, RouteFollower, aisle_route, yaw_from_quat_wxyz  # noqa: E402
+from robot_usd_utils import NOVA_CARTER_CANDIDATES, find_articulation_root, find_isaac_asset, find_wheels  # noqa: E402
 
 ROBOT_PATH = "/World/NovaCarter"
-# Isaac Sim 버전마다 에셋 위치가 달라서 차례로 찾아본다
-ASSET_CANDIDATES = [
-    "/Isaac/Robots/NVIDIA/NovaCarter/nova_carter.usd",
-    "/Isaac/Robots/Carter/nova_carter.usd",
-    "/Isaac/Robots/NVIDIA/Carter/nova_carter/nova_carter.usd",
-    "/Isaac/Robots/Carter/nova_carter_sensors.usd",
-]
+ASSET_CANDIDATES = NOVA_CARTER_CANDIDATES
 
 
 def log(msg):
@@ -83,54 +73,7 @@ def log(msg):
 
 
 def find_asset() -> str:
-    if args.asset:
-        return args.asset
-    root = get_assets_root_path()
-    if root is None:
-        raise RuntimeError("Isaac 에셋 경로를 찾지 못함. --asset 으로 nova_carter.usd 경로를 직접 지정하세요.")
-    for rel in ASSET_CANDIDATES:
-        url = root + rel
-        result, _ = omni.client.stat(url)
-        if result == omni.client.Result.OK:
-            return url
-    raise RuntimeError(f"Nova Carter 에셋을 찾지 못함 (찾아본 곳: {ASSET_CANDIDATES}). --asset 으로 지정하세요.")
-
-
-def find_articulation_root(stage, base: str) -> str:
-    for prim in Usd.PrimRange(stage.GetPrimAtPath(base)):
-        if prim.HasAPI(UsdPhysics.ArticulationRootAPI):
-            return str(prim.GetPath())
-    return base
-
-
-def find_wheels(stage, base: str):
-    """(left_joint_name, right_joint_name, wheel_radius, wheel_base). 못 찾은 값은 None."""
-    joints = []
-    for prim in Usd.PrimRange(stage.GetPrimAtPath(base)):
-        name = prim.GetName().lower()
-        if prim.IsA(UsdPhysics.RevoluteJoint) and "wheel" in name and "caster" not in name:
-            joints.append(prim)
-    left = next((j for j in joints if "left" in j.GetName().lower()), None)
-    right = next((j for j in joints if "right" in j.GetName().lower()), None)
-    if left is None or right is None:
-        return None, None, None, None
-
-    cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.render,
-                                                       UsdGeom.Tokens.proxy, UsdGeom.Tokens.guide])
-
-    def link_box(joint):
-        targets = UsdPhysics.Joint(joint).GetBody1Rel().GetTargets()
-        if not targets:
-            return None
-        r = cache.ComputeWorldBound(stage.GetPrimAtPath(targets[0])).ComputeAlignedRange()
-        return None if r.IsEmpty() else r
-
-    bl, br = link_box(left), link_box(right)
-    radius = base_w = None
-    if bl is not None and br is not None:
-        radius = 0.25 * ((bl.GetMax()[2] - bl.GetMin()[2]) + (br.GetMax()[2] - br.GetMin()[2]))
-        base_w = float(np.linalg.norm(np.array(bl.GetMidpoint()) - np.array(br.GetMidpoint())))
-    return left.GetName(), right.GetName(), radius, base_w
+    return find_isaac_asset(ASSET_CANDIDATES, args.asset)
 
 
 def beds_to_load(gt, route_aisles: list[int]) -> list[int]:
@@ -177,6 +120,8 @@ def main():
     asset = find_asset()
     log(f"에셋: {asset}")
     add_reference_to_stage(usd_path=asset, prim_path=ROBOT_PATH)
+    # stage 가 LoadNone 이라 에셋 안의 payload(/nova_carter 전체)도 unload 상태 → 로봇은 하위 payload 까지 전부 로드
+    stage.Load(Sdf.Path(ROBOT_PATH))
     art_path = find_articulation_root(stage, ROBOT_PATH)
     lj, rj, radius, base_w = find_wheels(stage, ROBOT_PATH)
     if args.wheel_joints:
@@ -196,7 +141,8 @@ def main():
         stage.GetRootLayer().Export(os.path.abspath(args.save))
         log(f"로봇 씬 저장: {args.save} (하우스는 sublayer 로 참조)")
 
-    world = World(stage_units_in_meters=1.0, physics_dt=args.physics_dt, rendering_dt=1.0 / 60.0)
+    # rendering_dt = physics_dt: GUI 에서도 world.step() 1번 = 물리 1스텝 → 바퀴 명령이 매 스텝 갱신되고 t 가 실제 시간과 맞음
+    world = World(stage_units_in_meters=1.0, physics_dt=args.physics_dt, rendering_dt=args.physics_dt)
     robot = world.scene.add(WheeledRobot(prim_path=art_path, name="nova_carter", wheel_dof_names=[lj, rj],
                                          create_robot=False, position=np.array([start.x, start.y, 0.02]),
                                          orientation=quat))
@@ -209,12 +155,29 @@ def main():
     p_check, t, checked = None, 0.0, False
     yaw_off = math.radians(args.yaw_offset)
     last_log = -10.0
+    pos = np.array([start.x, start.y, 0.0])
+    reset_needed = False
     while app.is_running() and not follower.done and t < args.max_seconds:
+        world.step(render=not args.headless)
+        # GUI 의 Stop 은 물리와 articulation 을 해제한다 → 그 상태에서 로봇에 접근하면 예외가 나서 프로그램이 꺼짐.
+        # 재생 중일 때만 로봇을 다루고, Stop 뒤 다시 Play 하면 출발 위치에서 경로를 처음부터 다시 시작한다.
+        if world.is_stopped():
+            reset_needed = True
+            continue
+        if not world.is_playing():  # Pause: 그대로 멈춰 있다가 Play 하면 이어서 주행
+            continue
+        if reset_needed:
+            reset_needed = False
+            world.reset()
+            follower = RouteFollower(route, FollowerConfig(v_max=args.speed))
+            p_check, t, checked, last_log = None, 0.0, False, -10.0
+            log("Stop 후 다시 Play → 출발 위치에서 경로를 처음부터 다시 시작")
+            continue
+
         pos, q = robot.get_world_pose()
         yaw = yaw_from_quat_wxyz(q) + yaw_off
         v, w = follower.step(float(pos[0]), float(pos[1]), yaw)
         robot.apply_wheel_actions(ctrl.forward(command=[v, w]))
-        world.step(render=not args.headless)
         t += args.physics_dt
 
         if not checked:
@@ -232,8 +195,9 @@ def main():
             log(f"t={t:6.1f}s  pos=({pos[0]:6.2f}, {pos[1]:5.2f})  웨이포인트 {follower.i}/{len(route)}"
                 f"  통로 중심 최대 이탈 {follower.max_lateral_err * 100:.1f} cm")
 
-    robot.apply_wheel_actions(ctrl.forward(command=[0.0, 0.0]))  # 정지 (속도 목표가 남아 있으면 계속 굴러감)
-    pos, _ = robot.get_world_pose()
+    if world.is_playing():  # Stop 상태(물리 해제)에서는 로봇에 명령을 보낼 수 없다
+        robot.apply_wheel_actions(ctrl.forward(command=[0.0, 0.0]))  # 정지 (속도 목표가 남아 있으면 계속 굴러감)
+        pos, _ = robot.get_world_pose()
     half_gap = (h["aisle_width"] - 0.5) / 2  # Nova Carter 폭 약 0.5 m
     log(f"{'완료' if follower.done else '중단'}: t={t:.1f}s, 마지막 위치 ({pos[0]:.2f}, {pos[1]:.2f}), "
         f"통로 중심 최대 이탈 {follower.max_lateral_err * 100:.1f} cm (베드까지 여유 약 {half_gap * 100:.0f} cm)")
