@@ -1,4 +1,5 @@
 <?xml version="1.0"?>
+<!-- 메쉬 경로는 robot/ 폴더(m0609_rg2.urdf가 있는 곳) 기준 상대 경로입니다. m0609_rg2.urdf.xacro로 합쳐서 사용하세요. -->
 
 <robot name="m0609" xmlns:xacro="http://www.ros.org/wiki/xacro">
 		<link name="base_link">
@@ -12,13 +13,13 @@
 			<collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_0_0.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_0_0.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_0_0.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_0_0.dae" />
 				</geometry>
 			</visual>
 		</link>
@@ -48,13 +49,13 @@
             <collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_1_0.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_1_0.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_1_0.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_1_0.dae" />
 				</geometry>
 			</visual>
 		</link>
@@ -78,37 +79,37 @@
             <collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_2_0.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_2_0.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_2_0.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_2_0.dae" />
 				</geometry>
 			</visual>
 			<collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_2_1.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_2_1.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_2_1.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_2_1.dae" />
 				</geometry>
 			</visual>
 			<collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_2_2.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_2_2.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_2_2.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_2_2.dae" />
 				</geometry>
 			</visual>
 		</link>
@@ -132,13 +133,13 @@
 			<collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_3_0.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_3_0.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_3_0.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_3_0.dae" />
 				</geometry>
 			</visual>
 		</link>
@@ -162,25 +163,25 @@
             <collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_4_0.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_4_0.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_4_0.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_4_0.dae" />
 				</geometry>
 			</visual>
 			<collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_4_1.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_4_1.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_4_1.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_4_1.dae" />
 				</geometry>
 			</visual>
 		</link>
@@ -204,13 +205,13 @@
             <collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_5_0.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_5_0.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_5_0.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_5_0.dae" />
 				</geometry>
 			</visual>
 		</link>
@@ -234,13 +235,13 @@
 			<collision>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_collision/MF0609_6_0.dae" />
+					<mesh filename="m0609/meshes/m0609_collision/MF0609_6_0.dae" />
 				</geometry>
 			</collision>
 			<visual>
 				<origin rpy="0 0 0" xyz="0 0 0" />
 				<geometry>
-					<mesh filename="/home/rokey/cobot3_ws/isaacpjt/M0609/robot/m0609/meshes/m0609_white/MF0609_6_0.dae" />
+					<mesh filename="m0609/meshes/m0609_white/MF0609_6_0.dae" />
 				</geometry>
 			</visual>
 		</link>
