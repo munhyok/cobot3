@@ -19,6 +19,11 @@
   3) Isaac Sim 런타임 헬퍼: 레인 구동(표면 속도), 상자 잠금, 스크립트 이송
      ※ 3)은 Isaac Sim 이 없는 환경에서 작성했다. Isaac 안에서 아직 실행해 보지 않았다.
 
+차체는 두 가지 (build_robot_a 의 mir_usd 인자)
+  - mir_usd=None : 키네마틱 상자 차체 (Phase 1, move_robot_a 로 매 스텝 자세 지정)
+  - mir_usd=경로 : MiR250 articulation (DFKI URDF → mir250_asset.py 로 만든 USD). 바퀴로 주행 (Phase 2,
+                   formation_drive.py). 상단 모듈은 FixedJoint(Mount)로 MiR base_link 에 붙는다.
+
 좌표계 (적재 로봇 로컬): +X = 진행 방향(로봇은 항상 진행 방향을 보고 선다), +Y = 왼쪽, +Z = 위,
 원점 = 바닥 위 차체 중심. 대형 계산 좌표계: 원점 = 수확 로봇 중심, +X = 진행 방향.
 
@@ -64,6 +69,7 @@ class RobotAConfig:
     crate_end_margin: float = 0.01  # 상자 ~ 수확 로봇 쪽 차체 끝 (스토퍼 두께)
     belt_speed: float = 0.25  # [m/s]
     guide_chamfer: float = 0.015  # 스테이션 입구 가이드 깔때기 폭 (한쪽)
+    module_mass: float = 20.0  # [kg] 상단 컨베이어 모듈 (개념값, MiR 모드에서만 씀)
 
     @property
     def lane_z(self) -> float:
@@ -348,25 +354,89 @@ def build_crate(stage, path, pos, cfg: RobotAConfig, yaw_deg=0.0, color=(0.15, 0
     return x
 
 
-def build_robot_a(stage, root: str, pos, yaw_deg: float, cfg: RobotAConfig, role: Role, crate: CrateState) -> dict:
-    """적재 로봇 1대 (A 또는 B). yaw_deg = 진행 방향.
+def _find_base_link(stage, mir_root: str) -> str:
+    """MiR USD 안의 차체 강체. 이름이 base_link 인 강체, 없으면 첫 강체."""
+    from pxr import Usd, UsdPhysics
+
+    bodies = [p for p in Usd.PrimRange(stage.GetPrimAtPath(mir_root)) if p.HasAPI(UsdPhysics.RigidBodyAPI)]
+    if not bodies:
+        raise RuntimeError(f"{mir_root} 안에 강체가 없음 (MiR USD 경로를 확인)")
+    return str(next((p for p in bodies if p.GetName() == "base_link"), bodies[0]).GetPath())
+
+
+def _filter_pairs(prim, targets):
+    """prim 과 targets(강체·articulation) 사이 충돌을 끈다."""
+    from pxr import Sdf, UsdPhysics
+
+    rel = UsdPhysics.FilteredPairsAPI.Apply(prim).CreateFilteredPairsRel()
+    for t in targets:
+        rel.AddTarget(Sdf.Path(str(t)))
+
+
+def _add_mir(stage, root: str, pos, yaw_deg: float, mir_usd: str, body_center_x: float) -> dict:
+    """MiR250 USD 를 root/MiR 로 reference. pos = 차체 중심(바닥). base_link 원점은 구동 바퀴 축이라 그만큼 옮긴다."""
+    from pxr import Gf, UsdGeom
+
+    R = _rot(yaw_deg)
+    base_pos = np.asarray(pos, float) - R @ np.array([body_center_x, 0.0, 0.0])
+    mir = UsdGeom.Xform.Define(stage, f"{root}/MiR")
+    mir.GetPrim().GetReferences().AddReference(str(mir_usd))
+    mir.ClearXformOpOrder()  # 에셋 루트에 자세가 있어도 여기서 덮어씀
+    mir.AddTranslateOp().Set(Gf.Vec3d(*map(float, base_pos)))
+    mir.AddRotateZOp().Set(float(yaw_deg))
+    stage.Load(mir.GetPath())  # stage 가 LoadNone 이어도 로봇은 전부 로드
+    return {"mir": f"{root}/MiR", "base_link": _find_base_link(stage, f"{root}/MiR")}
+
+
+def build_robot_a(
+    stage,
+    root: str,
+    pos,
+    yaw_deg: float,
+    cfg: RobotAConfig,
+    role: Role,
+    crate: CrateState,
+    mir_usd: str | None = None,
+    mir_body_center_x: float = -0.004485,
+) -> dict:
+    """적재 로봇 1대 (A 또는 B). pos = 차체 중심(바닥 높이), yaw_deg = 진행 방향.
 
     구조 (중첩 강체를 피하려고 모두 형제 prim):
-      root/Chassis  키네마틱 강체: MiR250 차체 + 모듈 프레임 + 레인 가이드 2장 + 스토퍼 + Dock 기준점들
-      root/Lane     키네마틱 강체 + 표면 속도 (단일 레인 롤러면, 로컬 X 방향)
+      root/Chassis  상자 차체 모드: 키네마틱 강체 = MiR250 상자 + 모듈 프레임 + 레인 가이드 2장 + 스토퍼 + Dock 기준점들
+                    MiR 모드     : 동적 강체 = 모듈 프레임 + 가이드 + 스토퍼 + Dock 기준점 (MiR 차체는 root/MiR)
+      root/MiR      (MiR 모드) MiR250 articulation reference. 구동 바퀴 left/right_wheel_joint
+      root/Mount    (MiR 모드) FixedJoint MiR base_link ↔ Chassis. articulation 밖 관절(excludeFromArticulation)
+      root/Lane     키네마틱 강체 + 표면 속도 (단일 레인 롤러면, 로컬 X 방향). MiR 모드에서는 매 스텝
+                    IsaacConveyorRuntime.sync_lane() 으로 Chassis 자세를 따라간다
       root/Crate    동적 강체 상자, 가로 (crate 가 NONE 이 아니면 생성), 수확 로봇 쪽 끝에 대기
       root/Lock     FixedJoint Chassis↔Crate : 주행 중 고정, 이송 직전에 해제
     Dock_Front / Dock_Rear: 차체 앞끝·뒤끝 중심. 스테이션에는 나간 쪽 끝이 아니라 정면(Dock_Front)으로 댄다.
+    mir_body_center_x: MiR base_link 원점 → 차체 메시 중심 X (mir250_asset.MIR250.body_center_x)
     """
     Gf, _, UsdGeom, UsdPhysics = _usd()
     role = Role(role)
     UsdGeom.Xform.Define(stage, root)
     R = _rot(yaw_deg)
     pos = np.asarray(pos, float)
+    info = {"root": root, "role": role.value, "chassis": f"{root}/Chassis", "lane": f"{root}/Lane",
+            "crate_state": CrateState(crate).value, "base": "box" if mir_usd is None else "mir250"}
 
     chassis = _kinematic_body(stage, f"{root}/Chassis", pos, yaw_deg)
     body_color = (0.22, 0.24, 0.27) if role is Role.FRONT else (0.27, 0.22, 0.24)
-    _box(stage, f"{root}/Chassis/MiR250", (0, 0, cfg.base_h / 2), (cfg.base_len, cfg.base_wid, cfg.base_h), body_color)
+    if mir_usd is None:
+        _box(stage, f"{root}/Chassis/MiR250", (0, 0, cfg.base_h / 2), (cfg.base_len, cfg.base_wid, cfg.base_h), body_color)
+    else:
+        # 모듈은 MiR 에 관절로 붙어 같이 움직이는 동적 강체 (키네마틱이면 바퀴 주행을 따라가지 못함)
+        chassis.GetPrim().GetAttribute("physics:kinematicEnabled").Set(False)
+        UsdPhysics.MassAPI.Apply(chassis.GetPrim()).CreateMassAttr(cfg.module_mass)
+        info.update(_add_mir(stage, root, pos, yaw_deg, mir_usd, mir_body_center_x))
+        mount = UsdPhysics.FixedJoint.Define(stage, f"{root}/Mount")
+        mount.CreateBody0Rel().SetTargets([info["base_link"]])
+        mount.CreateBody1Rel().SetTargets([chassis.GetPath()])
+        mount.CreateLocalPos0Attr(Gf.Vec3f(float(mir_body_center_x), 0, 0))
+        mount.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
+        mount.CreateExcludeFromArticulationAttr(True)
+        info["mount"] = f"{root}/Mount"
     _box(stage, f"{root}/Chassis/ModuleFrame", (0, 0, cfg.base_h + (cfg.module_h - 0.03) / 2), (cfg.base_len, cfg.module_wid, cfg.module_h - 0.03), (0.45, 0.47, 0.50))
     guide_h = 0.04
     for i, gy in enumerate([cfg.lane_width / 2 + 0.004, -cfg.lane_width / 2 - 0.004]):
@@ -378,8 +448,11 @@ def build_robot_a(stage, root: str, pos, yaw_deg: float, cfg: RobotAConfig, role
         UsdGeom.Xform.Define(stage, f"{root}/Chassis/{name}")
         UsdGeom.Xformable(stage.GetPrimAtPath(f"{root}/Chassis/{name}")).AddTranslateOp().Set(Gf.Vec3d(dx, 0, 0))
 
-    _belt(stage, f"{root}/Lane", pos, yaw_deg, cfg.base_len, cfg.lane_width - 0.004, cfg.lane_z)
-    info = {"root": root, "role": role.value, "chassis": f"{root}/Chassis", "lane": f"{root}/Lane", "crate_state": CrateState(crate).value}
+    lane = _belt(stage, f"{root}/Lane", pos, yaw_deg, cfg.base_len, cfg.lane_width - 0.004, cfg.lane_z)
+    if mir_usd is not None:
+        # 레인 윗면 바로 아래가 모듈 프레임, MiR 레이저 덮개가 차체 윗면보다 7 mm 높다 → 붙어 있는 부품끼리 충돌 끔
+        _filter_pairs(chassis.GetPrim(), [info["mir"]])
+        _filter_pairs(lane.GetPrim(), [info["mir"], chassis.GetPath()])
     if CrateState(crate) != CrateState.NONE:
         rest = np.array([cfg.crate_rest_x(role), 0.0, cfg.lane_z])
         build_crate(stage, f"{root}/Crate", pos + R @ rest, cfg, yaw_deg)
@@ -389,6 +462,7 @@ def build_robot_a(stage, root: str, pos, yaw_deg: float, cfg: RobotAConfig, role
         lock.CreateLocalPos0Attr(Gf.Vec3f(*map(float, rest)))
         lock.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
         lock.CreateJointEnabledAttr(True)
+        lock.CreateExcludeFromArticulationAttr(True)  # 런타임에 끄고 켜므로 articulation 에 들어가면 안 됨
         info.update(crate=f"{root}/Crate", lock=f"{root}/Lock")
     return info
 
@@ -430,12 +504,15 @@ def build_station(stage, root: str, dock_pos, dock_yaw_deg: float, cfg: RobotACo
     return info
 
 
-def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None, f: Formation | None = None) -> dict:
-    """데모 씬 두 가지를 한 스테이지에.
+def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None, f: Formation | None = None,
+                     mir_usd: str | None = None) -> dict:
+    """데모 씬 두 가지를 한 스테이지에. mir_usd 를 주면 적재 로봇 차체가 MiR250 articulation.
 
     /World/Station + /World/RobotA : 로봇 A 가 가득 찬 상자로 스테이션에 도킹한 상태 (12단계 교환 확인용)
     /World/Formation : 통로 안 대형 [RobotB(채우는 중)] — [Harvester 자리표시] — (A 는 교환하러 나감)
     """
+    import os
+
     from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
     cfg = cfg or RobotAConfig()
@@ -453,14 +530,18 @@ def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None, f: Formatio
 
     station = build_station(stage, "/World/Station", (1.5, 0.0, 0.0), 0.0, cfg)
     # 로봇 A: 앞끝(Dock_Front)이 스테이션 도킹점에 오도록 → 차체 중심 = dock - base_len/2
-    robot_a = build_robot_a(stage, "/World/RobotA", (1.5 - cfg.base_len / 2, 0.0, 0.0), 0.0, cfg, Role.FRONT, CrateState.FULL)
+    if mir_usd is not None:  # reference 는 씬 파일 기준 상대 경로로 (폴더째 옮겨도 열리게)
+        mir_usd = os.path.relpath(os.path.abspath(mir_usd), os.path.dirname(os.path.abspath(out_path)))
+    robot_a = build_robot_a(stage, "/World/RobotA", (1.5 - cfg.base_len / 2, 0.0, 0.0), 0.0, cfg, Role.FRONT, CrateState.FULL,
+                            mir_usd=mir_usd)
 
     # 대형: 수확 로봇 중심 (-2, -2), 진행 방향 +X
     hx, hy = -2.0, -2.0
     UsdGeom.Xform.Define(stage, "/World/Formation")
     _box(stage, "/World/Formation/Harvester", (hx, hy, 0.556 / 2), (f.harvester_len, 0.50, 0.556), (0.3, 0.5, 0.3))
     _box(stage, "/World/Formation/ArmBase", (hx + f.arm_x, hy, f.arm_base_z + 0.05), (0.12, 0.12, 0.10), (0.9, 0.9, 0.9), collider=False)
-    robot_b = build_robot_a(stage, "/World/Formation/RobotB", (hx + f.robot_center_x(Role.REAR, cfg), hy, 0.0), 0.0, cfg, Role.REAR, CrateState.FILLING)
+    robot_b = build_robot_a(stage, "/World/Formation/RobotB", (hx + f.robot_center_x(Role.REAR, cfg), hy, 0.0), 0.0, cfg,
+                            Role.REAR, CrateState.FILLING, mir_usd=mir_usd)
     stage.GetRootLayer().Save()
     return {"robot_a": robot_a, "robot_b": robot_b, "station": station, "harvester_xy": [hx, hy]}
 
@@ -494,7 +575,9 @@ class IsaacConveyorRuntime:
         self.stage.GetPrimAtPath(lock_path).GetAttribute("physics:jointEnabled").Set(enabled)
 
     def move_robot_a(self, info: dict, pos, yaw_deg: float):
-        """Phase 1 주행: 차체와 레인 키네마틱 강체를 같은 자세로 옮긴다 (로봇 A·B 공통)."""
+        """Phase 1 주행: 차체와 레인 키네마틱 강체를 같은 자세로 옮긴다 (로봇 A·B 공통). 상자 차체 모드 전용."""
+        if info.get("base") == "mir250":
+            raise ValueError("MiR 모드는 바퀴로 주행한다 (formation_drive.py). 레인은 sync_lane() 으로 따라가게 할 것")
         try:
             from isaacsim.core.prims import SingleRigidPrim
         except ImportError:
@@ -503,6 +586,19 @@ class IsaacConveyorRuntime:
         q = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
         SingleRigidPrim(info["chassis"]).set_world_pose(position=np.asarray(pos), orientation=q)
         SingleRigidPrim(info["lane"]).set_world_pose(position=np.asarray(pos), orientation=q)
+
+    def sync_lane(self, info: dict):
+        """MiR 모드: 키네마틱 레인을 Chassis(MiR 에 붙은 모듈) 자세로 옮긴다. world.step() 마다 한 번."""
+        try:
+            from isaacsim.core.prims import SingleRigidPrim
+        except ImportError:
+            from omni.isaac.core.prims import RigidPrim as SingleRigidPrim
+        cache = self.__dict__.setdefault("_prims", {})
+        for key in ("chassis", "lane"):
+            if info[key] not in cache:
+                cache[info[key]] = SingleRigidPrim(info[key])
+        p, q = cache[info["chassis"]].get_world_pose()
+        cache[info["lane"]].set_world_pose(position=p, orientation=q)
 
     def scripted_transfer(self, crate_path: str, start_xyz, end_xyz, settle_s: float = 0.5):
         """상자를 start → end 로 벨트 속도에 맞춰 이동 후 물리로 되돌린다 (옆 밀기·공급에도 같이 쓴다)."""
@@ -532,9 +628,16 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser(description="적재 로봇 A·B + 수거 스테이션 테스트 씬 생성")
     ap.add_argument("--out", default="out/robot_a_station.usd")
+    ap.add_argument("--mir", action="store_true", help="차체를 MiR250 articulation 으로 (out/mir250.usd 가 없으면 생성)")
+    ap.add_argument("--mir-usd", default=None, help="MiR250 USD 경로 (기본: mir250_asset.DEFAULT_USD)")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    info = build_demo_stage(a.out)
+    mir = None
+    if a.mir or a.mir_usd:
+        from mir250_asset import DEFAULT_USD, ensure_usd
+
+        mir = a.mir_usd or str(ensure_usd(DEFAULT_USD))
+    info = build_demo_stage(a.out, mir_usd=mir)
     with open(os.path.splitext(a.out)[0] + "_info.json", "w", encoding="utf-8") as fp:
         json.dump(info, fp, ensure_ascii=False, indent=1)
     print(f"[robot_a_conveyor] {a.out} 생성")
