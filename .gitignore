@@ -1,2 +1,11 @@
 # Claude Code 작업용 임시 폴더 (커밋 금지)
 **/.claude/worktrees/
+
+# colcon 빌드 결과물 (PC마다 경로가 달라서 커밋 금지, 각자 colcon build)
+**/build/
+**/install/
+**/log/
+
+# Python 캐시
+__pycache__/
+*.pyc
