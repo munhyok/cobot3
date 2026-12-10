@@ -21,10 +21,10 @@ from robot_a_conveyor import (  # noqa: E402
     transfer_alignment,
 )
 
-# 앞서 만든 농장 기본값: 거터 피치 1.5 m, 거터 폭 0.3 m, 기둥 지름 0.05 m(거터 중심선 아래),
-# 가장 낮은 딸기 끝 ≈ 1.0 - 0.20(과경) - 0.045(과실) ≈ 0.75 m
-AISLE_LOW = 1.5 - 0.05  # 상자 높이(거터 아래)에서는 기둥 사이가 실제 폭
-LOWEST_FRUIT = 0.75
+# 팀 하우스 기본값 (djshs2017_strawberry-sim 브랜치 FarmConfig): 이랑 폭 1.3 m, 베드 폭 0.3 m(통로 1.0 m),
+# 기둥 지름 0.05 m(베드 중심선 아래), 가장 낮은 딸기 끝 ≈ 1.0 - 0.14(화방 처짐) - 0.08(소화경) - 0.045(과실) ≈ 0.735 m
+AISLE_LOW = 1.3 - 0.05  # 상자 높이(베드 아래)에서는 기둥 사이가 실제 폭
+LOWEST_FRUIT = 0.735
 
 
 def test_both_lanes_reachable_ur5e_and_m0609():
