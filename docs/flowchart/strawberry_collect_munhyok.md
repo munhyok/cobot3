@@ -1,5 +1,7 @@
 # 딸기 수확 로봇 시스템 아키텍처 및 ROS 2 인터페이스 명세서
 
+> 최신 기준 문서는 [strawberry_robot_flowchart_main_1.md](strawberry_robot_flowchart_main_1.md)입니다. 이 문서는 통합 전 원문으로 보존합니다.
+
 본 문서는 비전(Intel RealSense RGB-D) 기반 딸기 줄기 탐지부터 좌표 변환(TF2), 경로 생성(MoveIt 2), 근접 파지·절단 및 적재함 이송까지의 전체 파이프라인과 ROS 2 인터페이스 규격을 정의합니다.
 
 ---

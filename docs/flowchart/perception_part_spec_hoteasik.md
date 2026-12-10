@@ -1,5 +1,7 @@
 # 객체 탐지 · 위치정보 전송 파트 기술 명세
 
+> 최신 기준 문서는 [strawberry_robot_flowchart_main_1.md](strawberry_robot_flowchart_main_1.md)입니다. 이 문서는 통합 전 원문으로 보존합니다.
+
 - 담당: 객체 탐지 + 위치정보(절단 목표) 전송
 - 상위 문서: `docs/flowchart/strawberry_robot_flowchart.md` (전체 v2). 노드 ID(C3, D2, P8 등)는 전체 문서와 같다.
 - 참고: `docs/code/interface.md`
