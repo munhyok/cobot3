@@ -41,7 +41,8 @@ ap.add_argument("--wheel-joints", nargs=2, default=None, metavar=("LEFT", "RIGHT
 ap.add_argument("--wheel-radius", type=float, default=None)
 ap.add_argument("--wheel-base", type=float, default=None)
 ap.add_argument("--yaw-offset", type=float, default=0.0, help="에셋의 앞 방향이 +X 가 아닐 때 보정 [deg]")
-ap.add_argument("--physics-dt", type=float, default=1.0 / 120.0)
+ap.add_argument("--physics-dt", type=float, default=1.0 / 60.0,
+                help="물리 스텝 [s]. Nova Carter 에셋은 60 Hz 기준이라 1/120 이하로 줄이면 바퀴 속도 제어가 진동해 차체가 떨림")
 ap.add_argument("--max-seconds", type=float, default=1800.0, help="시뮬레이션 시간 상한")
 ap.add_argument("--save", default=None, help="로봇을 넣은 씬(루트 레이어)을 이 경로로 저장")
 ap.add_argument("--headless", action="store_true")
@@ -211,7 +212,8 @@ def main():
         stage.GetRootLayer().Export(os.path.abspath(args.save))
         log(f"로봇 씬 저장: {args.save} (하우스는 sublayer 로 참조)")
 
-    world = World(stage_units_in_meters=1.0, physics_dt=args.physics_dt, rendering_dt=1.0 / 60.0)
+    # rendering_dt = physics_dt: GUI 에서도 world.step() 1번 = 물리 1스텝 → 바퀴 명령이 매 스텝 갱신되고 t 가 실제 시간과 맞음
+    world = World(stage_units_in_meters=1.0, physics_dt=args.physics_dt, rendering_dt=args.physics_dt)
     robot = world.scene.add(WheeledRobot(prim_path=art_path, name="nova_carter", wheel_dof_names=[lj, rj],
                                          create_robot=False, position=np.array([start.x, start.y, 0.02]),
                                          orientation=quat))
@@ -224,12 +226,29 @@ def main():
     p_check, t, checked = None, 0.0, False
     yaw_off = math.radians(args.yaw_offset)
     last_log = -10.0
+    pos = np.array([start.x, start.y, 0.0])
+    reset_needed = False
     while app.is_running() and not follower.done and t < args.max_seconds:
+        world.step(render=not args.headless)
+        # GUI 의 Stop 은 물리와 articulation 을 해제한다 → 그 상태에서 로봇에 접근하면 예외가 나서 프로그램이 꺼짐.
+        # 재생 중일 때만 로봇을 다루고, Stop 뒤 다시 Play 하면 출발 위치에서 경로를 처음부터 다시 시작한다.
+        if world.is_stopped():
+            reset_needed = True
+            continue
+        if not world.is_playing():  # Pause: 그대로 멈춰 있다가 Play 하면 이어서 주행
+            continue
+        if reset_needed:
+            reset_needed = False
+            world.reset()
+            follower = RouteFollower(route, FollowerConfig(v_max=args.speed))
+            p_check, t, checked, last_log = None, 0.0, False, -10.0
+            log("Stop 후 다시 Play → 출발 위치에서 경로를 처음부터 다시 시작")
+            continue
+
         pos, q = robot.get_world_pose()
         yaw = yaw_from_quat_wxyz(q) + yaw_off
         v, w = follower.step(float(pos[0]), float(pos[1]), yaw)
         robot.apply_wheel_actions(ctrl.forward(command=[v, w]))
-        world.step(render=not args.headless)
         t += args.physics_dt
 
         if not checked:
@@ -247,8 +266,9 @@ def main():
             log(f"t={t:6.1f}s  pos=({pos[0]:6.2f}, {pos[1]:5.2f})  웨이포인트 {follower.i}/{len(route)}"
                 f"  통로 중심 최대 이탈 {follower.max_lateral_err * 100:.1f} cm")
 
-    robot.apply_wheel_actions(ctrl.forward(command=[0.0, 0.0]))  # 정지 (속도 목표가 남아 있으면 계속 굴러감)
-    pos, _ = robot.get_world_pose()
+    if world.is_playing():  # Stop 상태(물리 해제)에서는 로봇에 명령을 보낼 수 없다
+        robot.apply_wheel_actions(ctrl.forward(command=[0.0, 0.0]))  # 정지 (속도 목표가 남아 있으면 계속 굴러감)
+        pos, _ = robot.get_world_pose()
     half_gap = (h["aisle_width"] - 0.5) / 2  # Nova Carter 폭 약 0.5 m
     log(f"{'완료' if follower.done else '중단'}: t={t:.1f}s, 마지막 위치 ({pos[0]:.2f}, {pos[1]:.2f}), "
         f"통로 중심 최대 이탈 {follower.max_lateral_err * 100:.1f} cm (베드까지 여유 약 {half_gap * 100:.0f} cm)")
