@@ -1,22 +1,32 @@
-"""로봇 A (MiR250 + 듀얼 토트 컨베이어 상단 모듈) 와 수거 스테이션 — 플로우 11·12단계.
+"""적재 로봇 A(전방)·B(후방) (MiR250 + 단일 레인 컨베이어, 상자 가로 1개) 와 수거 스테이션 — 플로우 11·12단계.
+
+설계 이미지 기준 대형 (통로 양 끝이 모두 출구):
+
+    진행 방향 →
+    [로봇 B: 후방 적재] — gap — [수확 로봇 H: Nova Carter + 암] — gap — [로봇 A: 전방 적재]
+         ← B 는 뒤쪽 끝으로 나감                                       A 는 앞쪽 끝으로 나감 →
+
+  - 암은 Nova Carter 가운데에 있다. 앞뒤 로봇 위 상자 중 한 개를 '채우는 상자(active)'로 정해 채우고,
+    가득 차면 그 로봇만 교환하러 나간다. 그동안 암은 다른 로봇의 상자를 채운다 → 수확 로봇 대기 없음.
+  - 상자는 로봇마다 1개, **가로**(긴 변 400 mm 가 로봇 좌우 방향)로 싣고, 수확 로봇 쪽 끝에 둔다.
+    듀얼 레인(상자 400 mm 가 진행 방향)이면 먼 슬롯까지 0.82~0.90 m 로 M0609(0.90 m) 한계라서 바꿨다.
+  - 전방/후방은 고정된 ±X 가 아니라 **진행 방향 기준**이다. 지그재그로 다음 통로에 들어가도 앞서 가던
+    로봇이 계속 앞(A)이고, 바뀌는 건 월드 방향뿐이다.
 
 이 파일은 세 부분으로 나뉜다.
-  1) 순수 계산 (numpy, pxr 불필요): 치수·도달 거리·도킹 오차 허용·교환 순서 결정
-  2) USD 빌더 (pxr): 로봇 A, 수거 스테이션, 상자를 씬에 만든다 (usd-core 로도 동작)
+  1) 순수 계산 (numpy, pxr 불필요): 치수·도달 거리·도킹 오차·교환 순서·채울 상자 선택·교환 경로/시간
+  2) USD 빌더 (pxr): 적재 로봇, 수거 스테이션, 상자, 대형 데모 씬 (usd-core 로도 동작)
   3) Isaac Sim 런타임 헬퍼: 레인 구동(표면 속도), 상자 잠금, 스크립트 이송
      ※ 3)은 Isaac Sim 이 없는 환경에서 작성했다. Isaac 안에서 아직 실행해 보지 않았다.
 
-좌표계 (로봇 A 로컬): +X = 로봇 앞(수확 로봇 쪽), +Y = 왼쪽, +Z = 위, 원점 = 바닥 위 차체 중심.
+좌표계 (적재 로봇 로컬): +X = 진행 방향(로봇은 항상 진행 방향을 보고 선다), +Y = 왼쪽, +Z = 위,
+원점 = 바닥 위 차체 중심. 대형 계산 좌표계: 원점 = 수확 로봇 중심, +X = 진행 방향.
 
 치수 근거
-  - MiR250 차체 800 × 580 × 300 mm, 가반하중 250 kg (MiR 공식 사양서)
-  - VL 마커 도킹 정밀도 ±3 mm (X, Y), ±0.5° (MiR 공식 사양서)
-  - OliRobot Dual Tote Conveyor 는 실제 MiR Go 제품이지만 치수가 공개되어 있지 않다.
-    아래 모듈 높이·레인 폭·상자 크기는 개념값이며, 견적을 받으면 RobotAConfig 만 바꾸면 된다.
-
-레인 배치: "종방향 레인 2줄을 좌우로" (LANE_LAYOUT = "longitudinal")
-  두 레인의 앞쪽 끝이 수확 암에서 같은 거리에 놓여, 어느 레인의 상자든 암이 채울 수 있다.
-  상자는 로봇 앞/뒤 끝으로 배출되므로 MiR 의 정면 도킹과도 맞는다.
+  - MiR250 차체 800 × 580 × 300 mm, 가반하중 250 kg, VL 마커 도킹 ±3 mm, ±0.5° (MiR 공식 사양서)
+  - Nova Carter 725 × 500 × 556 mm (NVIDIA Isaac 문서)
+  - OliRobot 컨베이어 모듈은 실제 MiR Go 제품이지만 치수가 공개되어 있지 않다. 모듈 높이·레인 폭은
+    개념값이며, 견적을 받으면 RobotAConfig 만 바꾸면 된다.
 """
 
 from __future__ import annotations
@@ -30,25 +40,30 @@ import numpy as np
 # ===========================================================================
 # 1) 순수 계산
 # ===========================================================================
+class Role(str, enum.Enum):
+    FRONT = "A"  # 전방 적재 로봇 A: 수확 로봇 앞, 진행 방향 끝으로 나감
+    REAR = "B"  # 후방 적재 로봇 B: 수확 로봇 뒤, 진행 반대 방향 끝으로 나감
+
+    @property
+    def sign(self) -> int:
+        """대형 좌표계(+X = 진행 방향)에서 로봇이 놓이는 쪽."""
+        return +1 if self is Role.FRONT else -1
+
+
 @dataclass
 class RobotAConfig:
+    """적재 로봇 1대 (A·B 공통). 이름은 기존 코드 호환을 위해 RobotAConfig 그대로 둔다."""
+
     base_len: float = 0.80  # MiR250 차체
     base_wid: float = 0.58
     base_h: float = 0.30
     module_h: float = 0.20  # 상단 컨베이어 모듈 높이 (개념값)
-    module_wid: float = 0.62  # 상단 모듈 전체 폭. 580 보다 넓으면 MiR 와 협의가 필요한 크기
-    crate: tuple = (0.40, 0.26, 0.10)  # 상자 (길이 X, 폭 Y, 높이). 영상 가정값은 400×280
-    crate_rest_x: float = 0.20  # 레인 위 상자 대기 위치 (+X 끝 = 수확 암 쪽)
+    module_wid: float = 0.58  # 상단 모듈 폭 = MiR 폭 (밖으로 튀어나오지 않음)
+    lane_width: float = 0.44  # 단일 레인 가이드 사이 폭 (상자 400 + 양쪽 20 mm)
+    crate: tuple = (0.26, 0.40, 0.10)  # 상자 (로봇 X 방향, 로봇 Y 방향, 높이) → 가로 적재
+    crate_end_margin: float = 0.01  # 상자 ~ 수확 로봇 쪽 차체 끝 (스토퍼 두께)
     belt_speed: float = 0.25  # [m/s]
     guide_chamfer: float = 0.015  # 스테이션 입구 가이드 깔때기 폭 (한쪽)
-
-    @property
-    def lane_width(self) -> float:
-        return self.module_wid / 2
-
-    @property
-    def lane_y(self) -> dict:
-        return {"A": +self.lane_width / 2, "B": -self.lane_width / 2}
 
     @property
     def lane_z(self) -> float:
@@ -60,37 +75,54 @@ class RobotAConfig:
         """상자와 레인 가이드 사이 여유 (한쪽)."""
         return (self.lane_width - self.crate[1]) / 2
 
+    def crate_rest_x(self, role: Role) -> float:
+        """레인 위 상자 대기 위치 (로봇 로컬 X). 수확 로봇 쪽 끝: A 는 뒤끝(-X), B 는 앞끝(+X)."""
+        return -role.sign * (self.base_len / 2 - self.crate[0] / 2 - self.crate_end_margin)
+
 
 @dataclass
 class Formation:
-    """통로 안 일렬(tandem) 대형: [수확 로봇] → 간격 → [로봇 A]. 통로 폭 때문에 나란히는 불가."""
+    """통로 안 일렬 대형 [B] — gap — [H] — gap — [A]. 통로 폭 때문에 나란히는 불가."""
 
-    harvester_rear_to_arm: float = 0.15  # 수확 로봇 뒤끝 ~ 암 베이스 중심 (수평)
-    gap: float = 0.10  # 두 로봇 사이 간격
-    arm_base_z: float = 0.75  # 암 베이스 높이 (리프트로 조정)
+    harvester_len: float = 0.725  # Nova Carter 길이
+    arm_x: float = 0.0  # 수확 로봇 중심 ~ 암 베이스 (진행 방향 +). 설계 이미지: 가운데
+    gap: float = 0.10  # 로봇 사이 간격
+    arm_base_z: float = 0.56  # 암 베이스 높이 (Nova Carter 윗면 0.556 m 에 직접 장착)
     tool_len: float = 0.18  # 플랜지 ~ TCP (아래를 볼 때 플랜지가 TCP 위로 이만큼)
     fruit_hang: float = 0.06  # TCP(과경) ~ 과실 끝
     place_height: float = 0.03
+    max_support_z: float = 0.032  # 2층째 딸기를 놓을 때 받침면 높이 (crate_fill_monitor h_max - 지름)
+
+    def robot_center_x(self, role: Role, cfg: RobotAConfig) -> float:
+        """대형 좌표계에서 적재 로봇 차체 중심 X."""
+        return role.sign * (self.harvester_len / 2 + self.gap + cfg.base_len / 2)
 
 
-def reach_check(cfg: RobotAConfig, f: Formation, arm_reach: float, slots_local=None) -> dict:
-    """레인별로 상자 슬롯을 놓을 때 필요한 플랜지 도달 거리 (최대값)와 여유.
+def crate_center(cfg: RobotAConfig, f: Formation, role: Role) -> np.ndarray:
+    """대형 좌표계에서 상자 바닥 중심."""
+    return np.array([f.robot_center_x(role, cfg) + cfg.crate_rest_x(role), 0.0, cfg.lane_z])
 
-    slots_local: 상자 바닥 중심 기준 슬롯 좌표 (N,3). None 이면 상자 네 모서리 근처 + 중심.
+
+def reach_check(cfg: RobotAConfig, f: Formation, arm_reach: float, points_local=None) -> dict:
+    """로봇 A·B 상자 안에 놓을 때 필요한 플랜지 도달 거리 (최대값)와 여유.
+
+    points_local: 상자 바닥 중심 기준 놓을 점 (N,3), 로봇 축 방향. None 이면 놓을 수 있는 영역
+    (벽에서 딸기 반지름 16 mm + 간격 10 mm + 벽 두께 10 mm) 의 네 모서리·중심 × 1층/2층 받침 높이.
+    판정: 최대 거리 < 0.9 × 도달 거리 (자세 여유).
     """
-    if slots_local is None:
-        lx, ly = cfg.crate[0] / 2 - 0.03, cfg.crate[1] / 2 - 0.03
-        slots_local = np.array([[0, 0, 0], [lx, ly, 0], [lx, -ly, 0], [-lx, ly, 0], [-lx, -ly, 0]])
-    slots_local = np.asarray(slots_local, float)
-    # 로봇 A 원점에서 본 암 베이스 위치
-    arm = np.array([cfg.base_len / 2 + f.gap + f.harvester_rear_to_arm, 0.0, f.arm_base_z])
+    if points_local is None:
+        m = 0.036
+        lx, ly = cfg.crate[0] / 2 - m, cfg.crate[1] / 2 - m
+        xy = [[0, 0], [lx, ly], [lx, -ly], [-lx, ly], [-lx, -ly]]
+        points_local = np.array([[x, y, z] for x, y in xy for z in (0.0, f.max_support_z)])
+    pts = np.asarray(points_local, float)
+    arm = np.array([f.arm_x, 0.0, f.arm_base_z])
     out = {}
-    for lane, y in cfg.lane_y.items():
-        floor = np.array([cfg.crate_rest_x, y, cfg.lane_z])
-        tcp = floor + slots_local + np.array([0, 0, f.fruit_hang + f.place_height])
+    for role in Role:
+        tcp = crate_center(cfg, f, role) + pts + np.array([0, 0, f.fruit_hang + f.place_height])
         flange = tcp + np.array([0, 0, f.tool_len])
         d = np.linalg.norm(flange - arm, axis=1)
-        out[lane] = {"max_dist": float(d.max()), "margin": float(arm_reach - d.max()), "ok": bool(d.max() < 0.9 * arm_reach)}
+        out[role.value] = {"max_dist": float(d.max()), "margin": float(arm_reach - d.max()), "ok": bool(d.max() < 0.9 * arm_reach)}
     return out
 
 
@@ -101,21 +133,23 @@ def aisle_check(cfg: RobotAConfig, aisle_clear_low: float, lowest_fruit_z: float
     lowest_fruit_z : 가장 낮게 매달린 딸기 끝 높이
     """
     top = cfg.lane_z + cfg.crate[2]
-    width = max(cfg.base_wid, cfg.module_wid)
+    width = max(cfg.base_wid, cfg.module_wid, cfg.crate[1])
     return {
         "robot_top_z": top,
         "height_ok": bool(top + margin < lowest_fruit_z),
         "side_margin": (aisle_clear_low - width) / 2,
         "width_ok": bool((aisle_clear_low - width) / 2 > margin),
         "can_spin_in_place": bool(np.hypot(cfg.base_len, width) + 2 * 0.05 < aisle_clear_low),
+        "lane_fits_module": bool(cfg.lane_width + 2 * 0.01 <= cfg.module_wid),
     }
 
 
-def transfer_alignment(cfg: RobotAConfig, dx: float, dy: float, dyaw_deg: float, transfer_len: float = 0.9) -> dict:
+def transfer_alignment(cfg: RobotAConfig, dx: float, dy: float, dyaw_deg: float, transfer_len: float = 1.2) -> dict:
     """도킹 오차가 있을 때 상자가 스테이션 가이드에 걸리지 않고 넘어가는지.
 
     상자는 로봇 레인 가이드를 따라 움직이므로, 스테이션 입구에서의 횡방향 어긋남은
     dy + (상자가 진행한 거리) × tan(yaw). 입구 깔때기(chamfer)가 받아줄 수 있는 범위 안이면 OK.
+    transfer_len 기본 1.2 m = 상자가 레인 반대쪽 끝에서 출발하는 경우(차체 0.8 + 스테이션 진입 0.4).
     dx(진행 방향 오차)는 레인 사이 틈으로 나타난다 → 롤러 지름의 절반보다 작아야 걸리지 않는다.
     """
     lateral = abs(dy) + transfer_len * np.tan(np.deg2rad(abs(dyaw_deg)))
@@ -131,21 +165,24 @@ def docking_error_samples(rng: np.random.Generator, n: int, xy_mm: float = 3.0, 
     )
 
 
-# --- 상자 교환 순서 -------------------------------------------------------
-class LaneState(str, enum.Enum):
-    NONE = "none"  # 상자 없음
+# --- 상자 상태 / 로봇 상태 ------------------------------------------------
+class CrateState(str, enum.Enum):
+    NONE = "none"  # 상자 없음 (교환하러 나감)
     EMPTY = "empty"  # 빈 상자 (채울 준비)
     FILLING = "filling"
     FULL = "full"
 
 
+LaneState = CrateState  # 이전 이름 호환
+
+
 class RobotAState(str, enum.Enum):
-    FOLLOW = "follow"  # 수확 로봇 뒤를 따라다님 (11단계 적재 대상)
-    GO_STATION = "go_station"
+    FOLLOW = "follow"  # 대형 유지 (A: 수확 로봇 앞, B: 뒤). 11단계 적재 대상
+    GO_STATION = "go_station"  # 자기 쪽 통로 끝으로 나가 스테이션으로
     DOCK = "dock"
     TRANSFER = "transfer"  # 12단계: 가득 찬 상자 배출 + 빈 상자 수령
     UNDOCK = "undock"
-    RETURN = "return"
+    RETURN = "return"  # 자기 쪽 통로 끝으로 다시 들어와 대형 위치로
 
 
 TRANSITIONS = {
@@ -165,26 +202,73 @@ def next_state(state: RobotAState, event: str) -> RobotAState:
         raise ValueError(f"{state.value} 상태에서 '{event}' 이벤트는 허용되지 않음") from None
 
 
-def plan_exchange(lanes: dict) -> list[dict]:
-    """도킹 후 레인/스테이션 벨트 명령 순서.
+def choose_active(crates: dict, current: Role | None = None) -> Role | None:
+    """암이 채울 상자(로봇) 선택. crates: {Role: CrateState} — 대형에 있는 로봇만 넣는다.
 
-    영상과 같은 1:1 교환 (방향만 반대):
-      가득 찬 상자 레인 → 스테이션 쪽으로 배출 (로봇 레인 "out", 마주 보는 스테이션 벨트 "in")
-      비어 있는 레인    ← 스테이션이 빈 상자 공급 (스테이션 벨트 "out", 로봇 레인 "in")
-    두 레인은 독립 구동이라 동시에 해도 되지만, 첫 구현은 영상처럼 순서대로 (디버깅 쉬움).
-    다음 사이클에는 빈 상자를 받은 레인이 채움 레인이 된다 (두 레인 모두 암이 닿으므로 문제없음).
+    ① 지금 채우던 상자가 아직 FILLING/EMPTY 면 그대로 ② 아니면 FILLING 인 다른 상자
+    ③ 없으면 EMPTY 인 상자 (A 우선: B 쪽은 이미 수확한 구간이라 B 가 늦게 나가도 되므로
+       A 를 먼저 채워 교환 순서를 번갈아 가게 한다) ④ 없으면 None → 수확 로봇 대기.
     """
-    full = [k for k, v in lanes.items() if v == LaneState.FULL]
-    vacant = [k for k, v in lanes.items() if v == LaneState.NONE]
-    if not full:
+    usable = (CrateState.FILLING, CrateState.EMPTY)
+    if current is not None and crates.get(current) in usable:
+        return current
+    for want in (CrateState.FILLING, CrateState.EMPTY):
+        for role in (Role.FRONT, Role.REAR):
+            if crates.get(role) == want:
+                return role
+    return None
+
+
+def plan_exchange(crate: CrateState) -> list[dict]:
+    """도킹 후 단일 레인 교환 순서 (스테이션 도킹점 1곳, 양방향 벨트 + 옆 밀기 장치).
+
+      1. 로봇 레인 out + 스테이션 벨트 in  → 가득 찬 상자가 스테이션 벨트로
+      2. 옆 밀기(collect)                  → 가득 찬 상자를 수거 컨베이어로 밀어냄, 벨트 비움
+      3. 옆 공급(supply)                   → 빈 상자 재고에서 1개를 벨트로
+      4. 스테이션 벨트 out + 로봇 레인 in  → 빈 상자가 로봇으로
+    2·3 은 스테이션 내부 동작이라 로봇은 도킹한 채 기다린다. 대안(도킹점 2곳: 내려놓는 곳 / 받는 곳)은
+    재도킹 20~30 s 가 더 들지만 벨트가 단방향이어도 된다.
+    """
+    if CrateState(crate) != CrateState.FULL:
         raise ValueError("배출할 가득 찬 상자가 없음")
-    steps = [
-        {"lane": lane, "robot_belt": "out", "station_belt": "in", "expect": "crate_left_robot"} for lane in full
+    return [
+        {"robot_belt": "out", "station_belt": "in", "side": None, "expect": "crate_on_station"},
+        {"robot_belt": "stop", "station_belt": "stop", "side": "collect", "expect": "station_belt_clear"},
+        {"robot_belt": "stop", "station_belt": "stop", "side": "supply", "expect": "empty_on_station"},
+        {"robot_belt": "in", "station_belt": "out", "side": None, "expect": "crate_on_robot"},
     ]
-    # 1:1 교환: 빈 상자는 하나만 받는다. 원래 비어 있던 레인이 있으면 그쪽, 없으면 방금 비운 레인으로
-    receive = vacant[0] if vacant else full[0]
-    steps.append({"lane": receive, "robot_belt": "in", "station_belt": "out", "expect": "crate_on_robot"})
-    return steps
+
+
+# --- 교환 경로 / 시간 -------------------------------------------------------
+def exit_distance(role: Role, progress: float, aisle_len: float) -> float:
+    """대형 위치(통로 시작에서 진행한 거리)에서 그 로봇이 나가는 통로 끝까지의 거리."""
+    return aisle_len - progress if role is Role.FRONT else progress
+
+
+def exchange_trip(
+    role: Role,
+    progress: float,
+    aisle_len: float,
+    station_at_exit: bool,
+    speed: float = 0.5,
+    approach: float = 3.0,
+    aisle_pitch: float = 1.3,
+    dock_s: float = 25.0,
+    transfer_s: float = 20.0,
+) -> dict:
+    """한 번 교환하러 갔다 오는 거리·시간.
+
+    station_at_exit=True : 나간 쪽 끝에 스테이션이 있음 → 나가서 도킹하고 같은 길로 돌아옴
+    station_at_exit=False: 반대쪽 끝에만 스테이션 → 옆 빈 통로로 통로 길이만큼 돌아서 갔다가 같은 길로
+                           되돌아와 원래 끝으로 다시 들어옴 (자기 쪽 끝으로 들어와야 대형 순서가 유지됨)
+    transfer_s: 단일 레인 교환 4단계 (out 1.2 m + 옆 밀기 + 공급 + in 1.2 m @0.25 m/s)
+    """
+    d_exit = exit_distance(role, progress, aisle_len)
+    one_way = d_exit + approach
+    if not station_at_exit:
+        one_way += 2 * aisle_pitch + aisle_len  # 옆 통로로 넘어가 반대쪽 끝까지
+    dist = 2 * one_way
+    return {"distance_m": dist, "time_s": dist / speed + dock_s + transfer_s, "detour": not station_at_exit}
 
 
 # ===========================================================================
@@ -201,6 +285,11 @@ def _usd():
     from pxr import Gf, Sdf, UsdGeom, UsdPhysics
 
     return Gf, Sdf, UsdGeom, UsdPhysics
+
+
+def _rot(yaw_deg):
+    yaw = np.deg2rad(yaw_deg)
+    return np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
 
 
 def _box(stage, path, center, size, color, collider=True):
@@ -240,7 +329,7 @@ def _belt(stage, path, pos, yaw_deg, length, width, z_top, color=(0.85, 0.85, 0.
 
 
 def build_crate(stage, path, pos, cfg: RobotAConfig, yaw_deg=0.0, color=(0.15, 0.45, 0.30), mass=0.6):
-    """동적 강체 상자 (위가 열린 5면). pos = 바닥 아랫면 중심."""
+    """동적 강체 상자 (위가 열린 5면). pos = 바닥 아랫면 중심. 크기 = cfg.crate (로컬 X, Y, Z)."""
     _, _, UsdGeom, UsdPhysics = _usd()
     from pxr import Gf
 
@@ -259,90 +348,98 @@ def build_crate(stage, path, pos, cfg: RobotAConfig, yaw_deg=0.0, color=(0.15, 0
     return x
 
 
-def build_robot_a(stage, root: str, pos, yaw_deg: float, cfg: RobotAConfig, lanes: dict) -> dict:
-    """로봇 A.
+def build_robot_a(stage, root: str, pos, yaw_deg: float, cfg: RobotAConfig, role: Role, crate: CrateState) -> dict:
+    """적재 로봇 1대 (A 또는 B). yaw_deg = 진행 방향.
 
     구조 (중첩 강체를 피하려고 모두 형제 prim):
-      root/Chassis   키네마틱 강체: MiR250 차체 + 모듈 프레임 + 레인 가이드
-      root/Lane_A    키네마틱 강체 + 표면 속도 (A 레인 롤러면)
-      root/Lane_B    〃
-      root/Crate_A   동적 강체 상자 (lanes 에 따라 생성)
-      root/Lock_A    FixedJoint Chassis↔Crate_A : 주행 중 고정(스토퍼 역할), 이송 직전에 해제
-    Phase 1 에서는 Chassis/Lane_* 를 매 스텝 같은 자세로 옮겨 주행을 흉내낸다 (move_robot_a).
+      root/Chassis  키네마틱 강체: MiR250 차체 + 모듈 프레임 + 레인 가이드 2장 + 스토퍼 + Dock 기준점들
+      root/Lane     키네마틱 강체 + 표면 속도 (단일 레인 롤러면, 로컬 X 방향)
+      root/Crate    동적 강체 상자, 가로 (crate 가 NONE 이 아니면 생성), 수확 로봇 쪽 끝에 대기
+      root/Lock     FixedJoint Chassis↔Crate : 주행 중 고정, 이송 직전에 해제
+    Dock_Front / Dock_Rear: 차체 앞끝·뒤끝 중심. 스테이션에는 나간 쪽 끝이 아니라 정면(Dock_Front)으로 댄다.
     """
     Gf, _, UsdGeom, UsdPhysics = _usd()
+    role = Role(role)
     UsdGeom.Xform.Define(stage, root)
-    yaw = np.deg2rad(yaw_deg)
-    R = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
+    R = _rot(yaw_deg)
     pos = np.asarray(pos, float)
 
     chassis = _kinematic_body(stage, f"{root}/Chassis", pos, yaw_deg)
-    _box(stage, f"{root}/Chassis/MiR250", (0, 0, cfg.base_h / 2), (cfg.base_len, cfg.base_wid, cfg.base_h), (0.22, 0.24, 0.27))
+    body_color = (0.22, 0.24, 0.27) if role is Role.FRONT else (0.27, 0.22, 0.24)
+    _box(stage, f"{root}/Chassis/MiR250", (0, 0, cfg.base_h / 2), (cfg.base_len, cfg.base_wid, cfg.base_h), body_color)
     _box(stage, f"{root}/Chassis/ModuleFrame", (0, 0, cfg.base_h + (cfg.module_h - 0.03) / 2), (cfg.base_len, cfg.module_wid, cfg.module_h - 0.03), (0.45, 0.47, 0.50))
     guide_h = 0.04
-    for i, gy in enumerate([cfg.module_wid / 2, 0.0, -cfg.module_wid / 2]):
+    for i, gy in enumerate([cfg.lane_width / 2 + 0.004, -cfg.lane_width / 2 - 0.004]):
         _box(stage, f"{root}/Chassis/Guide_{i}", (0, gy, cfg.lane_z + guide_h / 2), (cfg.base_len, 0.008, guide_h), (0.9, 0.5, 0.1))
-    UsdGeom.Xform.Define(stage, f"{root}/Chassis/Dock")  # 도킹 기준점 (로봇 앞끝 중심)
-    UsdGeom.Xformable(stage.GetPrimAtPath(f"{root}/Chassis/Dock")).AddTranslateOp().Set(Gf.Vec3d(cfg.base_len / 2, 0, 0))
+    # 스토퍼: 수확 로봇 쪽 끝 (상자가 그쪽 끝에 기대어 대기)
+    sx = -role.sign * (cfg.base_len / 2 - cfg.crate_end_margin / 2)
+    _box(stage, f"{root}/Chassis/Stopper", (sx, 0, cfg.lane_z + 0.015), (cfg.crate_end_margin, cfg.lane_width, 0.03), (0.8, 0.1, 0.1))
+    for name, dx in (("Dock_Front", +cfg.base_len / 2), ("Dock_Rear", -cfg.base_len / 2)):
+        UsdGeom.Xform.Define(stage, f"{root}/Chassis/{name}")
+        UsdGeom.Xformable(stage.GetPrimAtPath(f"{root}/Chassis/{name}")).AddTranslateOp().Set(Gf.Vec3d(dx, 0, 0))
 
-    info = {"root": root, "chassis": f"{root}/Chassis", "lanes": {}}
-    for lane, y in cfg.lane_y.items():
-        lane_pos = pos + R @ np.array([0, y, 0])
-        _belt(stage, f"{root}/Lane_{lane}", lane_pos, yaw_deg, cfg.base_len, cfg.lane_width - 0.012, cfg.lane_z)
-        entry = {"belt": f"{root}/Lane_{lane}", "state": LaneState(lanes.get(lane, LaneState.NONE)).value}
-        if LaneState(lanes.get(lane, LaneState.NONE)) != LaneState.NONE:
-            cpos = pos + R @ np.array([cfg.crate_rest_x, y, cfg.lane_z])
-            build_crate(stage, f"{root}/Crate_{lane}", cpos, cfg, yaw_deg)
-            lock = UsdPhysics.FixedJoint.Define(stage, f"{root}/Lock_{lane}")
-            lock.CreateBody0Rel().SetTargets([chassis.GetPath()])
-            lock.CreateBody1Rel().SetTargets([f"{root}/Crate_{lane}"])
-            lock.CreateLocalPos0Attr(Gf.Vec3f(cfg.crate_rest_x, y, cfg.lane_z))
-            lock.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
-            lock.CreateJointEnabledAttr(True)
-            entry.update(crate=f"{root}/Crate_{lane}", lock=f"{root}/Lock_{lane}")
-        info["lanes"][lane] = entry
+    _belt(stage, f"{root}/Lane", pos, yaw_deg, cfg.base_len, cfg.lane_width - 0.004, cfg.lane_z)
+    info = {"root": root, "role": role.value, "chassis": f"{root}/Chassis", "lane": f"{root}/Lane", "crate_state": CrateState(crate).value}
+    if CrateState(crate) != CrateState.NONE:
+        rest = np.array([cfg.crate_rest_x(role), 0.0, cfg.lane_z])
+        build_crate(stage, f"{root}/Crate", pos + R @ rest, cfg, yaw_deg)
+        lock = UsdPhysics.FixedJoint.Define(stage, f"{root}/Lock")
+        lock.CreateBody0Rel().SetTargets([chassis.GetPath()])
+        lock.CreateBody1Rel().SetTargets([f"{root}/Crate"])
+        lock.CreateLocalPos0Attr(Gf.Vec3f(*map(float, rest)))
+        lock.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
+        lock.CreateJointEnabledAttr(True)
+        info.update(crate=f"{root}/Crate", lock=f"{root}/Lock")
     return info
 
 
 def build_station(stage, root: str, dock_pos, dock_yaw_deg: float, cfg: RobotAConfig, n_empty: int = 3) -> dict:
-    """수거 스테이션: 로봇 A 레인과 같은 높이·같은 간격의 벨트 2줄 + 입구 깔때기 가이드 + 빈 상자 재고.
+    """수거 스테이션: 로봇 레인과 같은 높이의 양방향 벨트 1줄 + 입구 깔때기 + 옆 밀기 장치 + 수거·공급 영역.
 
-    dock_pos/dock_yaw: 로봇 A 가 도킹했을 때 로봇 앞끝 중심(Dock) 의 목표 자세.
+    dock_pos/dock_yaw: 적재 로봇이 도킹했을 때 로봇 앞끝 중심(Dock_Front) 의 목표 자세.
     벨트 로컬 +X = 로봇에서 멀어지는 방향 (in = +X 로 당김, out = -X 로 밀어줌).
+    벨트 안쪽 끝(교환 위치) 옆으로 +Y 쪽 = 수거(Collect), -Y 쪽 = 빈 상자 공급(Supply).
     """
     _, _, UsdGeom, _ = _usd()
     UsdGeom.Xform.Define(stage, root)
-    yaw = np.deg2rad(dock_yaw_deg)
-    R = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
+    R = _rot(dock_yaw_deg)
     dock = np.asarray(dock_pos, float)
-    belt_len = 1.6
+    belt_len = 0.9
     gap = 0.01  # 로봇 레인 끝과 스테이션 벨트 사이 틈
-    info = {"root": root, "dock_pos": dock.tolist(), "dock_yaw_deg": dock_yaw_deg, "belts": {}, "empties": []}
-    _box(stage, f"{root}/Frame", dock + R @ np.array([gap + belt_len / 2, 0, (cfg.lane_z - 0.03) / 2]), (belt_len, cfg.module_wid, cfg.lane_z - 0.03), (0.6, 0.62, 0.65))
-    # 깔때기 가이드: 입구에서 chamfer 만큼 벌어진 판 (단순화: 바깥으로 밀린 짧은 가이드 + 안쪽 긴 가이드)
-    for i, gy in enumerate([cfg.module_wid / 2, 0.0, -cfg.module_wid / 2]):
-        _box(stage, f"{root}/Guide_{i}", dock + R @ np.array([gap + 0.1 + belt_len / 2, gy, cfg.lane_z + 0.02]), (belt_len - 0.2, 0.008, 0.04), (0.9, 0.5, 0.1))
-    _box(stage, f"{root}/EndStop", dock + R @ np.array([gap + belt_len + 0.01, 0, cfg.lane_z + 0.03]), (0.02, cfg.module_wid, 0.06), (0.8, 0.1, 0.1))
-    for lane, y in cfg.lane_y.items():
-        bpos = dock + R @ np.array([gap + belt_len / 2, y, 0])
-        _belt(stage, f"{root}/Belt_{lane}", bpos, dock_yaw_deg, belt_len, cfg.lane_width - 0.012, cfg.lane_z)
-        info["belts"][lane] = f"{root}/Belt_{lane}"
-    # 빈 상자 재고: B 벨트 끝 쪽에 일렬 (스테이션이 B 쪽에서 공급한다고 가정. 양방향이면 A 쪽에도)
+    swap_x = gap + belt_len - 0.03 - cfg.crate[0] / 2  # 교환 위치 (상자 중심)
+    side_y = cfg.crate[1] + 0.10  # 교환 위치 ~ 수거/공급 영역 중심 (옆으로)
+    info = {"root": root, "dock_pos": dock.tolist(), "dock_yaw_deg": dock_yaw_deg, "belt": f"{root}/Belt", "empties": []}
+    info["swap_pos"] = (dock + R @ np.array([swap_x, 0, cfg.lane_z])).tolist()
+    info["collect_pos"] = (dock + R @ np.array([swap_x, side_y, cfg.lane_z])).tolist()
+    info["supply_pos"] = (dock + R @ np.array([swap_x, -side_y, cfg.lane_z])).tolist()
+
+    frame_w = cfg.lane_width + 2 * side_y
+    _box(stage, f"{root}/Frame", dock + R @ np.array([gap + belt_len / 2, 0, (cfg.lane_z - 0.03) / 2]), (belt_len, frame_w, cfg.lane_z - 0.03), (0.6, 0.62, 0.65))
+    # 입구 가이드 (교환 위치 앞까지만. 교환 위치 옆은 밀기 장치가 지나가야 하므로 비움)
+    glen = swap_x - cfg.crate[0] / 2 - gap - 0.02
+    for i, gy in enumerate([cfg.lane_width / 2 + 0.004, -cfg.lane_width / 2 - 0.004]):
+        _box(stage, f"{root}/Guide_{i}", dock + R @ np.array([gap + 0.02 + glen / 2, gy, cfg.lane_z + 0.02]), (glen, 0.008, 0.04), (0.9, 0.5, 0.1))
+    _box(stage, f"{root}/EndStop", dock + R @ np.array([gap + belt_len + 0.01, 0, cfg.lane_z + 0.03]), (0.02, frame_w, 0.06), (0.8, 0.1, 0.1))
+    _box(stage, f"{root}/Pusher", dock + R @ np.array([swap_x, -cfg.lane_width / 2 - 0.03, cfg.lane_z + 0.04]), (cfg.crate[0], 0.02, 0.06), (0.2, 0.4, 0.8), collider=False)
+    _belt(stage, f"{root}/Belt", dock + R @ np.array([gap + belt_len / 2, 0, 0]), dock_yaw_deg, belt_len, cfg.lane_width - 0.004, cfg.lane_z)
+    # 빈 상자 재고: 공급 영역에 쌓음 (스택 높이 = 상자 높이 + 1 cm 씩)
     for k in range(n_empty):
-        x = gap + belt_len - 0.05 - cfg.crate[0] / 2 - k * (cfg.crate[0] + 0.02)
-        if x - cfg.crate[0] / 2 < gap + 0.05:
-            break
         p = f"{root}/EmptyCrate_{k}"
-        build_crate(stage, p, dock + R @ np.array([x, cfg.lane_y["B"], cfg.lane_z]), cfg, dock_yaw_deg, color=(0.55, 0.55, 0.55))
+        build_crate(stage, p, np.array(info["supply_pos"]) + np.array([0, 0, k * (cfg.crate[2] + 0.01)]), cfg, dock_yaw_deg, color=(0.55, 0.55, 0.55))
         info["empties"].append(p)
     return info
 
 
-def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None) -> dict:
-    """스테이션 앞에 도킹 직전인 로봇 A (A 레인 = 가득 찬 상자, B 레인 = 비어 있음)."""
+def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None, f: Formation | None = None) -> dict:
+    """데모 씬 두 가지를 한 스테이지에.
+
+    /World/Station + /World/RobotA : 로봇 A 가 가득 찬 상자로 스테이션에 도킹한 상태 (12단계 교환 확인용)
+    /World/Formation : 통로 안 대형 [RobotB(채우는 중)] — [Harvester 자리표시] — (A 는 교환하러 나감)
+    """
     from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
     cfg = cfg or RobotAConfig()
+    f = f or Formation()
     stage = Usd.Stage.CreateNew(out_path)
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
@@ -352,13 +449,20 @@ def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None) -> dict:
     scene = UsdPhysics.Scene.Define(stage, "/World/physicsScene")
     scene.CreateGravityDirectionAttr(Gf.Vec3f(0, 0, -1))
     scene.CreateGravityMagnitudeAttr(9.81)
-    _box(stage, "/World/Ground", (0, 0, -0.01), (8, 6, 0.02), (0.7, 0.7, 0.68))
+    _box(stage, "/World/Ground", (0, 0, -0.01), (10, 8, 0.02), (0.7, 0.7, 0.68))
 
-    station = build_station(stage, "/World/Station", (1.0, 0.0, 0.0), 0.0, cfg)
-    # 로봇 A: 앞끝(Dock)이 스테이션 도킹점에 오도록 → 차체 중심 = dock - base_len/2
-    robot = build_robot_a(stage, "/World/RobotA", (1.0 - cfg.base_len / 2, 0.0, 0.0), 0.0, cfg, {"A": LaneState.FULL, "B": LaneState.NONE})
+    station = build_station(stage, "/World/Station", (1.5, 0.0, 0.0), 0.0, cfg)
+    # 로봇 A: 앞끝(Dock_Front)이 스테이션 도킹점에 오도록 → 차체 중심 = dock - base_len/2
+    robot_a = build_robot_a(stage, "/World/RobotA", (1.5 - cfg.base_len / 2, 0.0, 0.0), 0.0, cfg, Role.FRONT, CrateState.FULL)
+
+    # 대형: 수확 로봇 중심 (-2, -2), 진행 방향 +X
+    hx, hy = -2.0, -2.0
+    UsdGeom.Xform.Define(stage, "/World/Formation")
+    _box(stage, "/World/Formation/Harvester", (hx, hy, 0.556 / 2), (f.harvester_len, 0.50, 0.556), (0.3, 0.5, 0.3))
+    _box(stage, "/World/Formation/ArmBase", (hx + f.arm_x, hy, f.arm_base_z + 0.05), (0.12, 0.12, 0.10), (0.9, 0.9, 0.9), collider=False)
+    robot_b = build_robot_a(stage, "/World/Formation/RobotB", (hx + f.robot_center_x(Role.REAR, cfg), hy, 0.0), 0.0, cfg, Role.REAR, CrateState.FILLING)
     stage.GetRootLayer().Save()
-    return {"robot": robot, "station": station}
+    return {"robot_a": robot_a, "robot_b": robot_b, "station": station, "harvester_xy": [hx, hy]}
 
 
 # ===========================================================================
@@ -390,20 +494,18 @@ class IsaacConveyorRuntime:
         self.stage.GetPrimAtPath(lock_path).GetAttribute("physics:jointEnabled").Set(enabled)
 
     def move_robot_a(self, info: dict, pos, yaw_deg: float):
-        """Phase 1 주행: 차체와 레인 키네마틱 강체를 같은 자세로 옮긴다."""
+        """Phase 1 주행: 차체와 레인 키네마틱 강체를 같은 자세로 옮긴다 (로봇 A·B 공통)."""
         try:
             from isaacsim.core.prims import SingleRigidPrim
         except ImportError:
             from omni.isaac.core.prims import RigidPrim as SingleRigidPrim
         yaw = np.deg2rad(yaw_deg)
         q = np.array([np.cos(yaw / 2), 0, 0, np.sin(yaw / 2)])
-        R = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
         SingleRigidPrim(info["chassis"]).set_world_pose(position=np.asarray(pos), orientation=q)
-        for lane, y in self.cfg.lane_y.items():
-            SingleRigidPrim(info["lanes"][lane]["belt"]).set_world_pose(position=np.asarray(pos) + R @ [0, y, 0], orientation=q)
+        SingleRigidPrim(info["lane"]).set_world_pose(position=np.asarray(pos), orientation=q)
 
     def scripted_transfer(self, crate_path: str, start_xyz, end_xyz, settle_s: float = 0.5):
-        """상자를 start → end 로 벨트 속도에 맞춰 이동 후 물리로 되돌린다."""
+        """상자를 start → end 로 벨트 속도에 맞춰 이동 후 물리로 되돌린다 (옆 밀기·공급에도 같이 쓴다)."""
         try:
             from isaacsim.core.prims import SingleRigidPrim
         except ImportError:
@@ -428,11 +530,11 @@ if __name__ == "__main__":
     import json
     import os
 
-    ap = argparse.ArgumentParser(description="로봇 A + 수거 스테이션 테스트 씬 생성")
+    ap = argparse.ArgumentParser(description="적재 로봇 A·B + 수거 스테이션 테스트 씬 생성")
     ap.add_argument("--out", default="out/robot_a_station.usd")
     a = ap.parse_args()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     info = build_demo_stage(a.out)
-    with open(os.path.splitext(a.out)[0] + "_info.json", "w", encoding="utf-8") as f:
-        json.dump(info, f, ensure_ascii=False, indent=1)
+    with open(os.path.splitext(a.out)[0] + "_info.json", "w", encoding="utf-8") as fp:
+        json.dump(info, fp, ensure_ascii=False, indent=1)
     print(f"[robot_a_conveyor] {a.out} 생성")
