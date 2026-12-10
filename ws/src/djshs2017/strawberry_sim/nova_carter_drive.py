@@ -16,8 +16,8 @@
 
 로봇 정보 자동 확인
     바퀴 관절    : 이름에 'wheel' 이 있고 'caster' 가 없는 RevoluteJoint 중 left/right
-    바퀴 반지름  : 바퀴 링크 bounding box 높이 / 2
-    바퀴 간격    : 두 바퀴 링크 중심 사이 거리
+    바퀴 반지름  : 바퀴 링크의 충돌 원통 중 가장 큰 반지름 (없으면 바퀴 축 높이)
+    바퀴 간격    : 두 바퀴 링크 원점(관절 위치) 사이 거리
     못 찾으면 --wheel-radius / --wheel-base / --wheel-joints 로 지정
 """
 
@@ -115,21 +115,34 @@ def find_wheels(stage, base: str):
     if left is None or right is None:
         return None, None, None, None
 
-    cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.render,
-                                                       UsdGeom.Tokens.proxy, UsdGeom.Tokens.guide])
+    # 바퀴 링크의 bounding box 는 시각 메시 때문에 실제 바퀴보다 크게 잡힌다 (Nova Carter: 0.19 m / 0.65 m 로 계산됨).
+    # 그래서 간격은 두 바퀴 관절(링크 원점) 사이 거리, 반지름은 바퀴 충돌 원통 중 가장 큰 반지름으로 구한다.
+    xf = UsdGeom.XformCache()
 
-    def link_box(joint):
+    def wheel_link(joint):
         targets = UsdPhysics.Joint(joint).GetBody1Rel().GetTargets()
-        if not targets:
-            return None
-        r = cache.ComputeWorldBound(stage.GetPrimAtPath(targets[0])).ComputeAlignedRange()
-        return None if r.IsEmpty() else r
+        return stage.GetPrimAtPath(targets[0]) if targets else None
 
-    bl, br = link_box(left), link_box(right)
+    def link_origin(link):
+        return np.array(xf.GetLocalToWorldTransform(link).ExtractTranslation())
+
+    def collider_radius(link):
+        radii = [UsdGeom.Cylinder(p).GetRadiusAttr().Get()
+                 for p in Usd.PrimRange(link, Usd.TraverseInstanceProxies())
+                 if p.IsA(UsdGeom.Cylinder) and p.HasAPI(UsdPhysics.CollisionAPI)]
+        return max(radii) if radii else None
+
+    ll, lr = wheel_link(left), wheel_link(right)
     radius = base_w = None
-    if bl is not None and br is not None:
-        radius = 0.25 * ((bl.GetMax()[2] - bl.GetMin()[2]) + (br.GetMax()[2] - br.GetMin()[2]))
-        base_w = float(np.linalg.norm(np.array(bl.GetMidpoint()) - np.array(br.GetMidpoint())))
+    if ll and lr and ll.IsValid() and lr.IsValid():
+        ol, orr = link_origin(ll), link_origin(lr)
+        base_w = float(np.linalg.norm(ol - orr))
+        rl, rr = collider_radius(ll), collider_radius(lr)
+        if rl and rr:
+            radius = 0.5 * (rl + rr)
+        else:  # 충돌 원통이 없으면 바퀴 축 높이 (로봇 원점이 바닥이라고 가정)
+            root_z = xf.GetLocalToWorldTransform(stage.GetPrimAtPath(base)).ExtractTranslation()[2]
+            radius = float(0.5 * (ol[2] + orr[2]) - root_z)
     return left.GetName(), right.GetName(), radius, base_w
 
 
@@ -177,6 +190,8 @@ def main():
     asset = find_asset()
     log(f"에셋: {asset}")
     add_reference_to_stage(usd_path=asset, prim_path=ROBOT_PATH)
+    # stage 가 LoadNone 이라 에셋 안의 payload(/nova_carter 전체)도 unload 상태 → 로봇은 하위 payload 까지 전부 로드
+    stage.Load(Sdf.Path(ROBOT_PATH))
     art_path = find_articulation_root(stage, ROBOT_PATH)
     lj, rj, radius, base_w = find_wheels(stage, ROBOT_PATH)
     if args.wheel_joints:
