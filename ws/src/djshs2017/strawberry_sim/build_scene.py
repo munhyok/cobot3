@@ -407,23 +407,18 @@ def main(argv=None):
     ap.add_argument("--detail", choices=["low", "high"], default="low", help="잎·과실 mesh 해상도")
     ap.add_argument("--cover", action="store_true", help="비닐 피복 mesh 추가 (반투명)")
     ap.add_argument("--physics", choices=["ripe", "all", "none"], default="ripe")
-    ap.add_argument("--fruit-mode", choices=["mature", "growth"], default="mature",
-                    help="mature: 다 자란 과실 + 비교용 살짝 덜 자란 과실 (기본) / growth: 생육 모델 그대로 (봉오리·꽃·녹색과)")
-    ap.add_argument("--unripe-fraction", type=float, default=None, help="mature 모드에서 살짝 덜 자란 과실 비율 (기본 0.3)")
     ap.add_argument("--day", type=float, default=75.0, help="정식 후 일수 (생육 단계)")
     ap.add_argument("--tmax", type=float, default=None, help="온실 일 최고기온 [°C]")
     ap.add_argument("--tmin", type=float, default=None, help="온실 일 최저기온 [°C]")
     args = ap.parse_args(argv)
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    cfg = FarmConfig(seed=args.seed, day=args.day, detail=args.detail, cover=args.cover, fruit_mode=args.fruit_mode,
+    cfg = FarmConfig(seed=args.seed, day=args.day, detail=args.detail, cover=args.cover,
                      populate_x=tuple(args.x_range) if args.x_range else None)
     if args.rows is not None:
         cfg.n_rows = args.rows
     if args.length is not None:
         cfg.row_length = args.length
-    if args.unripe_fraction is not None:
-        cfg.unripe_fraction = args.unripe_fraction
     if args.tmax is not None:
         cfg.growth.tmax = args.tmax
     if args.tmin is not None:
