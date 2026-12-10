@@ -64,19 +64,6 @@ Isaac Sim에 들어 있는 Python으로 실행합니다. `~/isaacsim`은 각자 
 `File > Import` → `robot/m0609_rg2.urdf` 선택.
 메쉬 경로가 `robot/` 폴더 기준 상대 경로(`m0609/meshes/...`, `rg2/meshes/...`)라서 자동으로 찾습니다.
 
-### xacro란?
-URDF를 만들어 주는 매크로 언어입니다. URDF에는 변수·파일 합치기 기능이 없어서, xacro로 짧게 쓰고 완성된 URDF를 만들어 씁니다.
-
-```
-m0609_rg2.urdf.xacro                     ← 조립 설명서
- ├─ m0609/urdf/m0609.urdf                ← M0609 팔
- └─ rg2/urdf/onrobot_rg2ft_macro.xacro   ← RG2 그리퍼 (link_6에 붙임)
-        ↓ xacro 명령
-m0609_rg2.urdf                           ← 완성본
-```
-
-- 그리퍼 끝에서 `tcp_offset_z`(기본 0.185 m) 떨어진 곳에 `gripper_center` 링크를 만듭니다.
-
 ### 로봇 구조를 바꿨을 때 (xacro 수정 후)
 `.xacro`만 고치고, URDF는 명령으로 다시 만듭니다. **꼭 `robot/` 폴더 안에서** 실행하세요.
 
