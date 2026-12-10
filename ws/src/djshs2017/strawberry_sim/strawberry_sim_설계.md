@@ -146,22 +146,6 @@
 - **재현성**: 포기 키 `[seed, row, line, i]` 에 부위 번호(잎 index, 화방 index, 꽃 경로)를 붙인 하위 난수열을 쓴다. 같은 seed 는 항상 같은 농장이고, `--day` 만 바꾸면 같은 포기가 자라는 모습(타임랩스)이 된다.
 - **밀도 조절**: 잎 수는 `GrowthConfig.max_leaves`·`phyllochron`, 크기는 `FarmConfig.leaflet_len`·`petiole_len`. 수확 대상 비율은 `--day`(기본 75일)와 `--tmax/--tmin` 으로 조절한다.
 
-### 3-1-1. 과실 상태: 다 자란 과실로 통일 (기본 `--fruit-mode mature`)
-
-하우스 안 포기들은 대부분 비슷한 생육 단계에 있으므로, 기본값은 **다 자란 과실 위주**로 만든다.
-
-| | mature (기본) | growth |
-|---|---|---|
-| 화방 | 열매가 맺힌 화방만 (봉오리·꽃뿐인 화방은 뺌) | 생육 모델 그대로 |
-| 꽃 자리 | 전부 과실 (화방당 1화방 6개, 이후 3개) | 봉오리 / 꽃 / 녹색과 / 수확된 자리 |
-| 과실 | 약 70 % 다 자란 과실 (크기 100 %, 착색 거의 100 %)<br>약 30 % 살짝 덜 자란 과실 (크기 85~95 %, 착색 시작~약 75 %) | 진행도에 따라 녹색과~과숙 |
-| 조절 | `--unripe-fraction`, `FarmConfig.ripe_ripeness / unripe_ripeness / unripe_size` | `--day`, `--tmax/--tmin` |
-
-![mature vs growth](docs_img/fruit_mode_mature_vs_growth.png)
-
-- 과실마다 독립 난수열로 상태를 정하므로 `--x-range` 로 일부만 만들어도 같은 과실은 같은 상태다.
-- 과실이 촘촘한 화방에서는 겹치면 과경을 조금씩 길고 넓게 다시 뽑아(최대 16회) 높이를 달리해 매단다. 그래도 자리가 없는 과실(약 5~8 %)은 뺀다.
-
 ### 3-2. 하우스 규격 (한국 일반 딸기 고설재배 단동 하우스)
 
 | 항목 | 값 | 근거 |
@@ -328,7 +312,7 @@ rep.orchestrator.run()
 | `isaac_harvest_demo.py` | Isaac Sim 가상 그리퍼 수확 데모 | ⚠️ 이전 씬(상자 교환대·카트) 기준이라 **지금 씬과 맞지 않음**. 수거 구역을 다시 넣을 때 함께 고쳐야 함 |
 | `nav_utils.py` | 통로 주행 경로(한 통로 / 지그재그), 차동구동 웨이포인트 추종 | ✅ 단순 운동학 모델로 5개 통로 완주, 중심선 이탈 < 5 cm |
 | `nova_carter_drive.py` | Isaac Sim: 하우스 sublayer + Nova Carter + 필요한 베드만 로드 + 통로 주행 | ⚠️ 문법 검사·stage 구성 방식만 확인. **Isaac Sim 안에서는 아직 실행해 보지 않음** |
-| `test_strawberry_sim.py` | 위 검증 모음 (`python test_strawberry_sim.py`) | 15/15 통과 |
+| `test_strawberry_sim.py` | 위 검증 모음 (`python test_strawberry_sim.py`) | 14/14 통과 |
 
 Isaac Sim 에서 처음 실행할 때 확인할 것:
 - 런타임에 `physics:kinematicEnabled` / `physics:jointEnabled` 를 바꿨을 때 PhysX 에 바로 반영되는지
