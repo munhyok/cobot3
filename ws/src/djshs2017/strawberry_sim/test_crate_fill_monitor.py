@@ -19,7 +19,8 @@ from crate_fill_monitor import (  # noqa: E402
 )
 
 CFG = FillConfig()
-ARM_XY = np.array([0.45, 0.0])  # 상자 좌표계에서 본 암 베이스 (상자 +X 쪽)
+ARM_XY = np.array([0.0, 0.60])  # 상자 좌표계에서 본 암 베이스. 가로 적재 → 암은 상자 짧은 변(Y) 쪽
+# (로봇 B 기준 +Y = 진행 방향 = 수확 로봇 쪽. 로봇 A 는 -Y 쪽이며 대칭)
 
 
 def _surface_points(hm, cfg, rng, noise=0.002, per_cell=4):
@@ -55,7 +56,7 @@ def test_empty_crate_first_place_is_floor_far_from_arm():
     hm = np.zeros(CFG.shape)
     c = choose_place(hm, CFG, ARM_XY)
     assert c["support_z"] == 0.0 and c["layer"] == 1
-    assert c["place_point"][0] < 0, "암에서 먼 쪽(-X)부터 채워야 함"
+    assert c["place_point"][1] < 0, "암에서 먼 쪽(-Y)부터 채워야 함"
     assert not fill_status(hm, CFG)["full"]
 
 
