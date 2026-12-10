@@ -33,10 +33,12 @@ python3 test_strawberry_sim.py
 |---|---|---|
 | `--out` | `out/strawberry_house.usd` | 출력 USD. 베드별 파일은 `<이름>_beds/bed_XX.usd` 로 payload 연결 |
 | `--seed` | `0` | 농장 난수 시드 |
+| `--fruit-mode` | `mature` | `mature`: 다 자란 과실 + 비교용 살짝 덜 자란 과실 (봉오리·꽃 없음) / `growth`: 생육 모델 그대로 |
+| `--unripe-fraction` | `0.3` | `mature` 모드에서 살짝 덜 자란 과실 비율 |
 | `--day` | `75` | 정식 후 일수 (생육 단계) |
 | `--tmax` / `--tmin` | 설정값 | 온실 일 최고/최저 기온 [°C] |
 | `--x-range X0 X1` | 전체 | 포기를 이 구간만 생성 (구조물은 전체) |
-| `--rows` / `--length` | `6` / `65` | 베드 줄 수 / 베드 길이 [m] |
+| `--rows` / `--length` | `6` / `30` | 베드 줄 수 / 베드 길이 [m] |
 | `--detail` | `low` | 잎·과실 mesh 해상도 (`low` / `high`) |
 | `--physics` | `ripe` | 물리 적용 대상 (`ripe`: 성숙도 0.6 이상, `all`, `none`) |
 | `--cover` | 꺼짐 | 반투명 비닐 피복 mesh 추가 |

@@ -51,6 +51,15 @@ class FarmConfig:
     detail: str = "low"  # 잎 mesh 해상도: low (하우스 전체용) / high (근접 촬영용)
     # --- 생육 (growth_model) ---
     day: float = 75.0  # 정식 후 일수: 1화방 수확기 + 2화방 개화기
+    # 과실 상태
+    #   mature : 다 자란 과실로 통일 (기본). 열매가 맺힌 화방만 남기고, 그 화방의 꽃 자리는 전부 과실.
+    #            대부분은 다 익은 과실, unripe_fraction 만큼은 비교용으로 살짝 덜 자란(작고 덜 착색된) 과실
+    #   growth : 생육 모델 그대로 (봉오리·꽃·녹색과·수확된 자리가 섞임)
+    fruit_mode: str = "mature"
+    unripe_fraction: float = 0.3  # 살짝 덜 자란 과실 비율
+    ripe_ripeness: tuple = (0.88, 0.94)  # 다 자란 과실: 착색 거의 100 % (0.95 넘으면 과숙)
+    unripe_ripeness: tuple = (0.45, 0.78)  # 덜 자란 과실: 착색 시작 ~ 약 75 %
+    unripe_size: tuple = (0.85, 0.95)  # 덜 자란 과실의 크기 (다 자란 과실 대비 선형 크기)
     growth: GrowthConfig = field(default_factory=GrowthConfig)  # 기온, 적산온도, 화방·꽃 규칙
     # --- 잎 형상 (잎 수·나이는 growth 가 정함) ---
     petiole_len: tuple = (0.10, 0.22)  # 잎자루 [m]
