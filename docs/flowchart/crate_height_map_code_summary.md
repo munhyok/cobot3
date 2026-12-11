@@ -291,7 +291,73 @@ strawberry_crate_msgs/         CrateHeightMap, CrateStatus, ResourceGrant, Measu
 | `ros_smoke_zone_manager.py` | 11/11 | RESERVE → 놓기 → POST_PLACE → COMMIT → 다른 구역, MiR 이동 → STALE → T1 → 성공 |
 | `ros_smoke_crate_launch.py` | 10/10 | 실제 `ros2 launch`: 노드 8개, A·B 측정, `sim:=false` 구성, Ctrl+C 종료 |
 
-## 8. 남은 것
+## 8. 트러블슈팅
+
+구현과 시험 중에 실제로 겪고 고친 문제다. ①·②는 오류 메시지가 같은데 원인이 전혀 달랐던 통신·동시성 문제이고, ③·④는 알고리즘 설계 문제다.
+
+### 8.1 launch로 띄우면 카메라 영상이 전혀 오지 않음 (Fast DDS 공유 메모리)
+
+| 항목 | 내용 |
+|---|---|
+| 증상 | 노드를 한 프로세스에 띄운 ROS 시험은 모두 통과했다. 그런데 `ros2 launch`로 노드를 각각 띄우면 측정이 `CAMERA_INVALID 최신 프레임 0장 < 3`으로 실패했다 |
+| 확인 | `ros2 topic hz`로 보니 `camera_info`는 15 Hz, 컬러·깊이 영상은 0 Hz. 작은 메시지만 오고 큰 메시지는 오지 않았다 |
+| 원인 | Fast DDS 기본 공유 메모리 구획은 512 KB인데, 848×480 영상 한 장(컬러 1.2 MB, 깊이 0.8 MB)이 들어가지 않는다 |
+| 해결 | 구획을 16 MB로 늘린 프로필 `config/fastdds_large_images.xml`로 두 영상 모두 15 Hz를 회복. launch가 `FASTRTPS_DEFAULT_PROFILES_FILE`이 비어 있으면 자동으로 지정한다. 시험 `ros_smoke_crate_launch.py`는 이 환경 변수를 지우고 실행해, launch의 자동 지정까지 확인한다 |
+| 교훈 | 한 프로세스 안에서 하는 시험은 통신 계층 문제를 가린다. 실제 배치(프로세스 분리) 형태로 한 번은 시험해야 한다 |
+| 남은 확인 ⚠ | Isaac Sim(발행 쪽)도 같은 환경 변수로 띄워야 한다 — Isaac PC에서 확인 필요 |
+
+### 8.2 측정 노드 교착 — executor 스레드 고갈
+
+| 항목 | 내용 |
+|---|---|
+| 증상 | 8.1과 같은 `CAMERA_INVALID 최신 프레임 0장`. 이번에는 한 프로세스 시험(`ros_smoke_crate_height_mapper.py`) 안에서 발생 |
+| 잘못 짚은 가설 | 처음에는 DDS 설정(`ROS_LOCALHOST_ONLY`)을 의심했으나 원인이 아니었다 |
+| 원인 | 측정 서비스가 측정 잠금을 잡고 새 프레임을 기다리는 동안, `camera_info` 콜백들도 같은 잠금을 기다리며 MultiThreadedExecutor 스레드를 모두 차지했다. 영상 콜백이 돌 스레드가 남지 않아 프레임이 들어오지 않았다 |
+| 해결 | 세션 생성용 잠금(`_session_lock`)을 따로 두고, 이미 세션이 있으면 잠그지 않는다. **영상 콜백은 측정 잠금을 절대 잡지 않는다**는 규칙을 세웠다. 콜백 그룹도 영상용(Reentrant)과 서비스·이벤트용(MutuallyExclusive)으로 나눴다 |
+| 교훈 | 기다리는 콜백과 그 데이터를 공급하는 콜백이 같은 잠금을 공유하면 스레드 수와 상관없이 막힐 수 있다 |
+
+### 8.3 T0 빈 상자 점검이 정상 상자를 불합격 처리 (벽 오인식)
+
+| 항목 | 내용 |
+|---|---|
+| 증상 | 정상으로 놓인 빈 상자인데 벽 점검에서 +Y 벽 위치가 어긋났다고 나와 `READY`가 되지 않았다 |
+| 원인 | 카메라가 상자 바깥 위(테두리 밖 2.5 cm)에 있어서, 가까운 벽은 안쪽 면이 아니라 **바깥 면**이 보인다. 이 점들을 안쪽 벽으로 읽었다 |
+| 해결 | `check_walls`에 카메라 위치(`camera_position`)를 넘겨, 안쪽 면이 카메라를 향하지 않는 벽은 점검하지 않는다 (`sign·camera[axis] ≥ 반폭`이면 건너뜀) |
+| 교훈 | 점군으로 하는 점검은 센서 시점에 따른 가림까지 함께 모델링해야 한다 |
+
+### 8.4 쌓인 딸기를 `UNCERTAIN`·`QUARANTINED`로 잘못 판정
+
+| 항목 | 내용 |
+|---|---|
+| 증상 | 이미 딸기가 있는 구역 위에 놓으면 깊이 신호는 목표 구역인데, 인스턴스 신호는 "새 픽셀 없음"이라 두 신호가 어긋났다 → `UNCERTAIN` → 재측정 후 `QUARANTINED` |
+| 원인 | 위에서 보면 얹힌 딸기가 기존 딸기 마스크와 거의 겹쳐서 새 픽셀이 생기지 않는다 |
+| 해결 | 예외 규칙 추가: 깊이 신호 = 목표이고, 새 픽셀이 150 px 미만이며, T1에 이미 목표 구역 높이 ≥ 11 mm이면 `OCCUPIED` + `stacked` (`VerifierParams.allow_stacked`) |
+| 교훈 | 두 신호를 교차 확인할 때는, 한쪽 신호가 구조적으로 사라지는 경우를 따로 다뤄야 한다 |
+
+### 8.5 작은 사례
+
+| 사례 | 원인 | 해결 |
+|---|---|---|
+| 마스크를 적용하면 팔 감지가 안 됨 | 마스크 밖 높이를 0으로 만들면 팔 점도 지워짐 | 마스크 적용 **전** 높이로 팔 감지 (`height_map` ②) |
+| 딸기 더미 뒤쪽 구역 높이가 낮게 나옴 | 카메라 그림자로 빈 칸이 생겨 최댓값이 빠짐 | 카메라 쪽 60 mm 안 측정 칸의 최댓값으로 채움 → 실제보다 낮게 나오지 않음 |
+| 빨간 딸기 일부가 HSV에서 빠짐 | 빨강 색상값이 0°/360° 경계를 넘음 | `H < 10° 또는 H > 340°` |
+| `project()`가 점 하나일 때 오류 | 0차원 배열에 `round()` | `np.where(...)[()]`로 스칼라 반환 |
+| launch 종료 때 KeyboardInterrupt 오류가 쏟아짐 | 시험이 Ctrl+C를 프로세스 그룹 전체에 보내 노드가 두 번 받음 | launch 프로세스에만 SIGINT (launch가 노드에 전달) |
+| ROS 시험이 첫 메시지 전에 통과함 | 상태 초기값 `""`가 "정상"과 같았음 | 초기값 `None` = 아직 받지 않음 |
+| rclpy "Logger severity cannot be changed between calls" | 한 로그 호출 위치에서 info와 warn을 번갈아 씀 | 호출을 둘로 분리 |
+| 측정 안정화 시험 기대값이 틀림 | 움직임이 섞인 5프레임 묶음의 중앙값은 정지 상태가 된다 | 시험 기대값을 묶음 단위로 수정 |
+
+### 8.6 Isaac PC에서 예상되는 문제 (미확인)
+
+| 지점 | 확인할 것 |
+|---|---|
+| Fast DDS | Isaac 쪽도 `fastdds_large_images.xml`을 쓰는지. 안 되면 영상 0 Hz (8.1) |
+| 시계 | 모든 노드 `use_sim_time:=true`. 어긋나면 프레임 나이·정답 위치 나이 검사가 모두 실패 |
+| 의미 분할 | 딸기 클래스 id(`berry_semantic_ids`)가 Isaac `idToLabels`와 맞는지 |
+| QoS | Isaac 발행 QoS(Reliable/Best Effort)와 구독 쪽 호환 |
+| 깊이 형식 | Isaac 32FC1(m), `distance_to_image_plane`(Z 깊이)인지 |
+
+## 9. 남은 것
 
 | 구분 | 항목 |
 |---|---|
