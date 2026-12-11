@@ -1,0 +1,23 @@
+# 공통 학습·증강 설정 (계획 5.2, 5.3). E0·E1·E2 모두 같은 값으로 돌린다.
+# 단계별(S1/S2) epochs·lr0는 train.py의 STAGES에 있다.
+imgsz: 640
+batch: 16          # OOM이면 8 (5.4)
+patience: 10       # val fitness가 10 epoch 동안 안 오르면 멈춤. train.py --balance(S2)는 balance.yaml의 50을 씀
+optimizer: SGD     # lr0를 그대로 쓰기 위해 고정 (auto면 lr0를 무시하고 자동으로 고름)
+deterministic: true
+# 증강 (5.3)
+hsv_h: 0.005       # 색이 곧 숙도 → 아주 작게
+hsv_s: 0.3         # 크게 올리면 반숙이 "빨갛게" 보여 오수확률 증가
+hsv_v: 0.4
+degrees: 10.0      # 손목 카메라 롤
+translate: 0.1
+scale: 0.6         # 4.4: S2 박스 중앙값 81px ≫ 실제 30~40px. 0.5→0.6에서 25~45px 비율 14→16%, 0.7↑은 극단 크기만 늘어 0.6 (2026-12-11)
+shear: 0.0
+perspective: 0.0
+fliplr: 0.5
+flipud: 0.0        # 딸기는 매달린 방향이 있음
+mosaic: 1.0
+close_mosaic: 10   # 마지막 10 epoch mosaic 끔
+mixup: 0.0         # 색이 섞이면 숙도 경계가 흐려짐 (4.5)
+copy_paste: 0.0
+# blur·노이즈: albumentations가 설치되어 있으면 Ultralytics 기본값(각 p=0.01)이 자동 적용됨

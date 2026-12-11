@@ -1,0 +1,13 @@
+# 파지점 요청 (흐름도 5장 ①, D5·D13). 서버: Hoteasik perception, 클라이언트: ros_main_node.py
+# Request
+bool scan_trigger                          # true면 촬영·탐지 파이프라인 시작
+float32 min_ripeness                       # 최소 숙도 기준 (예: 0.8)
+---
+# Response
+bool success                               # 탐지 성공 여부
+string message                             # "OK" | "NO_TARGET" | "CAPTURE_FAILED" | 상세 사유
+geometry_msgs/PointStamped[] grasp_points  # m0609_base 기준 파지점 (x, y, z, m), confidence 내림차순
+float32[] ripeness_scores                  # 각 개체의 숙도 점수
+string[] berry_ids                         # 각 개체의 berry_id
+float32[] confidences                      # 탐지 × 깊이 × 융합 신뢰도 0~1
+float32[] sigma_mm                         # 프레임 간 좌표 표준편차 (mm, 기록·진단용)

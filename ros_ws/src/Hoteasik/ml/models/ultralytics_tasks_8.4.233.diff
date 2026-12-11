@@ -1,0 +1,29 @@
+--- a/ultralytics/nn/tasks.py
++++ b/ultralytics/nn/tasks.py
+@@ -118,6 +118,9 @@
+     time_sync,
+ )
+ 
++# [strawberry_ml] LSNet·HWD 커스텀 모듈 (~/strawberry_ml/models/strawberry_modules.py, ultralytics==8.4.233 고정)
++from strawberry_modules import HWD, LSNetBackbone  # noqa: E402
++
+ 
+ class BaseModel(torch.nn.Module):
+     """Base class for all YOLO models in the Ultralytics family.
+@@ -2126,6 +2129,7 @@
+             SCDown,
+             C2fCIB,
+             A2C2f,
++            HWD,  # [strawberry_ml] args: [c2] → HWD(c1, c2)
+         }
+     )
+     repeat_modules = frozenset(  # modules with 'repeat' arguments
+@@ -2240,7 +2244,7 @@
+             args = [c1, c2, *args[1:]]
+         elif m is CBFuse:
+             c2 = ch[f[-1]]
+-        elif m in frozenset({TorchVision, Index}):
++        elif m in frozenset({TorchVision, Index, LSNetBackbone}):  # [strawberry_ml] LSNetBackbone 추가
+             c2 = args[0]
+             c1 = ch[f]
+             args = [*args[1:]]
