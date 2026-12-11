@@ -30,9 +30,10 @@ DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
 DEFAULT_ZONE_SPEED_MPS = 0.25  # m/s
 DEFAULT_STOP_VEL_MPS = 0.005  # m/s
 DEFAULT_GOAL_X_M = 1.0  # m (1m 테스트 구역 종점)
-DEFAULT_IMAGE_WIDTH_PX = 640.0  # px
+DEFAULT_IMAGE_WIDTH_PX = 1280.0  # px (Isaac Sim D455 해상도)
 DEFAULT_BBOX_X_TOL_PX = 40.0  # px
 DEFAULT_ALIGN_SPEED_MPS = 0.05  # m/s
+DEFAULT_MAX_ALIGN_SEC = 2.0  # s (정렬 무한 진동 방지)
 DEFAULT_SENSOR_TIMEOUT_SEC = 0.200  # s (200ms)
 
 WORLD_POSE_QOS = QoSProfile(
@@ -56,9 +57,10 @@ class Nav2PatrolNode(Node):
         self.declare_parameter('normal_speed_mps', DEFAULT_NORMAL_SPEED_MPS)
         self.declare_parameter('zone_speed_mps', DEFAULT_ZONE_SPEED_MPS)
         self.declare_parameter('stop_vel_threshold_mps', DEFAULT_STOP_VEL_MPS)
-        self.declare_parameter('align_enabled', True)
+        self.declare_parameter('align_enabled', False)
         self.declare_parameter('image_width_px', DEFAULT_IMAGE_WIDTH_PX)
         self.declare_parameter('bbox_x_tol_px', DEFAULT_BBOX_X_TOL_PX)
+        self.declare_parameter('max_align_sec', DEFAULT_MAX_ALIGN_SEC)
         self.declare_parameter('sensor_timeout_sec', DEFAULT_SENSOR_TIMEOUT_SEC)
         self.declare_parameter('auto_recover_sensor_timeout', True)
 
@@ -81,6 +83,9 @@ class Nav2PatrolNode(Node):
         self._bbox_x_tol_px = (
             self.get_parameter('bbox_x_tol_px').get_parameter_value().double_value
         )
+        self._max_align_sec = (
+            self.get_parameter('max_align_sec').get_parameter_value().double_value
+        )
         sensor_timeout_sec = (
             self.get_parameter('sensor_timeout_sec').get_parameter_value().double_value
         )
@@ -93,6 +98,7 @@ class Nav2PatrolNode(Node):
         self._speed_limit_mps = self._normal_speed_mps
         self._latest_odom: Optional[Odometry] = None
         self._latest_bbox_x_px: Optional[float] = None
+        self._stopping_start_sec: Optional[float] = None
         self._world_pose_sent = False
         self._last_err_log_sec = 0.0
         self._exception_handler = NavExceptionHandler(sensor_timeout_sec=sensor_timeout_sec)
@@ -148,6 +154,7 @@ class Nav2PatrolNode(Node):
         """완숙 딸기 확정 시 감속 정지 상태로 전환한다."""
         if msg.data and self._state == STATE_MOVING:
             self._state = STATE_STOPPING
+            self._stopping_start_sec = self._now_sec()
             self._world_pose_sent = False
             self.get_logger().info('완숙 딸기 확정 수신 -> 정지 시퀀스 진입')
 
@@ -221,7 +228,16 @@ class Nav2PatrolNode(Node):
             cmd.linear.x = float(target_speed)
             self._cmd_vel_pub.publish(cmd)
         elif self._state == STATE_STOPPING:
-            if self._align_enabled and self._latest_bbox_x_px is not None:
+            align_elapsed = (
+                (now_sec - self._stopping_start_sec)
+                if self._stopping_start_sec is not None
+                else 0.0
+            )
+            if (
+                self._align_enabled
+                and self._latest_bbox_x_px is not None
+                and align_elapsed < self._max_align_sec
+            ):
                 err_px = self._latest_bbox_x_px - (self._image_width_px * 0.5)
                 if abs(err_px) > self._bbox_x_tol_px:
                     cmd = Twist()
