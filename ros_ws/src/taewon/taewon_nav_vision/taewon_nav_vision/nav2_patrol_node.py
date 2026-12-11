@@ -33,6 +33,7 @@ DEFAULT_GOAL_X_M = 1.0  # m (1m 테스트 구역 종점)
 DEFAULT_IMAGE_WIDTH_PX = 640.0  # px
 DEFAULT_BBOX_X_TOL_PX = 40.0  # px
 DEFAULT_ALIGN_SPEED_MPS = 0.05  # m/s
+DEFAULT_SENSOR_TIMEOUT_SEC = 0.200  # s (200ms)
 
 WORLD_POSE_QOS = QoSProfile(
     reliability=ReliabilityPolicy.RELIABLE,
@@ -58,6 +59,8 @@ class Nav2PatrolNode(Node):
         self.declare_parameter('align_enabled', True)
         self.declare_parameter('image_width_px', DEFAULT_IMAGE_WIDTH_PX)
         self.declare_parameter('bbox_x_tol_px', DEFAULT_BBOX_X_TOL_PX)
+        self.declare_parameter('sensor_timeout_sec', DEFAULT_SENSOR_TIMEOUT_SEC)
+        self.declare_parameter('auto_recover_sensor_timeout', True)
 
         self._goal_x_m = self.get_parameter('goal_x_m').get_parameter_value().double_value
         self._normal_speed_mps = (
@@ -78,6 +81,12 @@ class Nav2PatrolNode(Node):
         self._bbox_x_tol_px = (
             self.get_parameter('bbox_x_tol_px').get_parameter_value().double_value
         )
+        sensor_timeout_sec = (
+            self.get_parameter('sensor_timeout_sec').get_parameter_value().double_value
+        )
+        self._auto_recover = (
+            self.get_parameter('auto_recover_sensor_timeout').get_parameter_value().bool_value
+        )
 
         self._state = STATE_MOVING
         self._zone_active = False
@@ -85,7 +94,8 @@ class Nav2PatrolNode(Node):
         self._latest_odom: Optional[Odometry] = None
         self._latest_bbox_x_px: Optional[float] = None
         self._world_pose_sent = False
-        self._exception_handler = NavExceptionHandler()
+        self._last_err_log_sec = 0.0
+        self._exception_handler = NavExceptionHandler(sensor_timeout_sec=sensor_timeout_sec)
 
         self._cmd_vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self._world_pose_pub = self.create_publisher(
@@ -145,7 +155,7 @@ class Nav2PatrolNode(Node):
         self, _request: Trigger.Request, response: Trigger.Response
     ) -> Trigger.Response:
         """6~12단계 수확/적재 완료 후 주행 재개 요청을 처리한다."""
-        if self._state in (STATE_STOPPED_BY_TARGET, STATE_STOPPING):
+        if self._state in (STATE_STOPPED_BY_TARGET, STATE_STOPPING, STATE_ERROR_STOP):
             self._state = STATE_MOVING
             self._world_pose_sent = False
             response.success = True
@@ -175,12 +185,19 @@ class Nav2PatrolNode(Node):
 
     def _on_control_loop(self) -> None:
         """주기적으로 예외 감시, 속도 제어, 정지 안정화 및 world_pose 인계를 수행한다."""
-        health = self._exception_handler.check_health(self._now_sec())
+        now_sec = self._now_sec()
+        health = self._exception_handler.check_health(now_sec)
         if health.error_code != ERR_NONE and health.should_stop:
             self._state = STATE_ERROR_STOP
             self._publish_zero_vel()
-            self.get_logger().error(f'[{health.error_code}] {health.detail} -> 안전 정지')
+            if (now_sec - self._last_err_log_sec) >= 2.0:
+                self._last_err_log_sec = now_sec
+                self.get_logger().error(f'[{health.error_code}] {health.detail} -> 안전 정지')
             return
+
+        if self._state == STATE_ERROR_STOP and self._auto_recover:
+            self._state = STATE_MOVING
+            self.get_logger().info('센서(/odom) 수신 재개 -> 주행 상태 복귀')
 
         if self._latest_odom is None:
             return
