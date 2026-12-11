@@ -18,6 +18,7 @@ from taewon_nav_vision.workspace_filter import (
     DetectionCandidate,
     WorkspaceFilter,
 )
+from tf2_ros import Buffer, TransformException, TransformListener
 from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
 
 # ============================================================
@@ -29,6 +30,7 @@ DEFAULT_MIN_RED_PIXELS = 120
 DEFAULT_BASE_OFFSET_X_M = 0.0  # m (m0609_base 기준 카메라 X 오프셋)
 DEFAULT_BASE_OFFSET_Y_M = 0.10  # m
 DEFAULT_BASE_OFFSET_Z_M = 0.35  # m
+DEFAULT_CAMERA_FRAME = 'camera_color_optical_frame'
 SENSOR_QOS = QoSProfile(
     reliability=ReliabilityPolicy.BEST_EFFORT,
     history=HistoryPolicy.KEEP_LAST,
@@ -49,6 +51,7 @@ class StrawberryDetectorNode(Node):
         self.declare_parameter('fx', DEFAULT_FX)
         self.declare_parameter('fy', DEFAULT_FY)
         self.declare_parameter('min_red_pixels', DEFAULT_MIN_RED_PIXELS)
+        self.declare_parameter('camera_frame', DEFAULT_CAMERA_FRAME)
 
         ws_path = Path(self.get_parameter('workspace_yaml').get_parameter_value().string_value)
         self._fx = self.get_parameter('fx').get_parameter_value().double_value
@@ -56,8 +59,13 @@ class StrawberryDetectorNode(Node):
         self._min_red_pixels = (
             self.get_parameter('min_red_pixels').get_parameter_value().integer_value
         )
+        self._camera_frame = (
+            self.get_parameter('camera_frame').get_parameter_value().string_value
+        )
 
         self._filter = WorkspaceFilter(ws_path)
+        self._tf_buffer = Buffer()
+        self._tf_listener = TransformListener(self._tf_buffer, self)
         self._zone_active = False
         self._latest_depth: Optional[np.ndarray] = None
 
@@ -91,10 +99,40 @@ class StrawberryDetectorNode(Node):
             arr = np.frombuffer(msg.data, dtype=np.uint16).reshape(msg.height, msg.width)
             self._latest_depth = arr.astype(np.float32) * 0.001
 
+    def _camera_point_to_base(
+        self, x_cam: float, y_cam: float, z_cam: float, frame_id: str
+    ) -> Tuple[float, float, float]:
+        """TF2로 카메라 광학 좌표를 m0609_base로 변환하고, 미수신 시 근사 오프셋으로 폴백한다."""
+        src_frame = frame_id if frame_id else self._camera_frame
+        try:
+            tf_msg = self._tf_buffer.lookup_transform(
+                self._filter.base_frame, src_frame, rclpy.time.Time()
+            )
+            q = tf_msg.transform.rotation
+            t = tf_msg.transform.translation
+            qx, qy, qz, qw = float(q.x), float(q.y), float(q.z), float(q.w)
+            # 쿼터니언 회전: p' = p + 2 * q_vec x (q_vec x p + qw * p)
+            uv_x = qy * z_cam - qz * y_cam
+            uv_y = qz * x_cam - qx * z_cam
+            uv_z = qx * y_cam - qy * x_cam
+            uuv_x = qy * uv_z - qz * uv_y
+            uuv_y = qz * uv_x - qx * uv_z
+            uuv_z = qx * uv_y - qy * uv_x
+            rx = x_cam + 2.0 * (qw * uv_x + uuv_x) + float(t.x)
+            ry = y_cam + 2.0 * (qw * uv_y + uuv_y) + float(t.y)
+            rz = z_cam + 2.0 * (qw * uv_z + uuv_z) + float(t.z)
+            return rx, ry, rz
+        except TransformException:
+            x_base = DEFAULT_BASE_OFFSET_X_M + x_cam
+            y_base = DEFAULT_BASE_OFFSET_Y_M + z_cam
+            z_base = DEFAULT_BASE_OFFSET_Z_M - y_cam
+            return x_base, y_base, z_base
+
     def _detect_ripe_candidates(
         self,
         rgb: np.ndarray,
         depth_m: Optional[np.ndarray],
+        frame_id: str = '',
     ) -> Tuple[List[DetectionCandidate], List[Tuple[int, int, int, int, float]]]:
         """색상 기반 1차 완숙 딸기 후보(m0609_base 기준 좌표 포함)를 추출한다."""
         r = rgb[:, :, 0].astype(np.int16)
@@ -122,10 +160,9 @@ class StrawberryDetectorNode(Node):
         else:
             d_m = 0.55
 
-        # 카메라 광학축 -> m0609_base 근사 좌표 (왼쪽 베드 방향 +y)
-        x_base = DEFAULT_BASE_OFFSET_X_M + ((cx_px - w * 0.5) / self._fx) * d_m
-        y_base = DEFAULT_BASE_OFFSET_Y_M + d_m
-        z_base = DEFAULT_BASE_OFFSET_Z_M - ((cy_px - h * 0.5) / self._fy) * d_m
+        x_cam = ((cx_px - w * 0.5) / self._fx) * d_m
+        y_cam = ((cy_px - h * 0.5) / self._fy) * d_m
+        x_base, y_base, z_base = self._camera_point_to_base(x_cam, y_cam, d_m, frame_id)
 
         conf = min(0.99, 0.75 + (pixel_count / max(1, h * w)) * 5.0)
         cand = DetectionCandidate(
@@ -145,7 +182,9 @@ class StrawberryDetectorNode(Node):
         arr = np.frombuffer(msg.data, dtype=np.uint8).reshape(msg.height, msg.width, 3)
         rgb = arr[:, :, ::-1] if msg.encoding == 'bgr8' else arr
 
-        candidates, bboxes = self._detect_ripe_candidates(rgb, self._latest_depth)
+        candidates, bboxes = self._detect_ripe_candidates(
+            rgb, self._latest_depth, msg.header.frame_id
+        )
         result = self._filter.evaluate_frame(candidates)
 
         det_msg = Detection2DArray()
