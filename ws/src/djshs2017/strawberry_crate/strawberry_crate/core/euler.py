@@ -1,18 +1,15 @@
-"""회전 표현 변환: 회전 행렬 ↔ 오일러 각 ↔ 쿼터니언 (numpy만).
+"""회전 표현 변환: 회전 행렬 ↔ 오일러 각(RPY) ↔ 쿼터니언 (numpy만).
 
-    내부 계산은 4×4 행렬로 하고, 사람이 읽는 값·팔 명령은 오일러 각으로, ROS/Isaac 경계에서만 쿼터니언을 쓴다.
+    내부 계산은 4×4 행렬로 하고, 설정 파일·사람이 읽는 값은 RPY로, ROS/Isaac 경계에서는 쿼터니언을 쓴다.
 
-    RPY (ROS 규칙)      : (roll, pitch, yaw) rad,  R = Rz(yaw)·Ry(pitch)·Rx(roll)
-                          pitch ∈ [−90°, 90°]. pitch = ±90°(짐벌락)에서는 roll = 0으로 두고 yaw에 몰아 준다.
-    ZYZ (두산 posx 규칙): (A, B, C) deg,           R = Rz(A)·Ry(B)·Rz(C)
-                          B ∈ [0°, 180°]. B = 0° 또는 180°(특이점)에서는 C = 0으로 두고 A에 몰아 준다.
-    posx                : [x, y, z (mm), A, B, C (deg)] — 두산 movel에 그대로 넣는 값
-    쿼터니언            : (x, y, z, w) (ROS 메시지 순서), w ≥ 0
-    경계 함수           : ROS Pose 메시지·Isaac 자세 ↔ 4×4. 쿼터니언을 요구하는 API는 이 함수로만 드나든다
-                          (pose_msg_to_matrix, fill_pose_msg, isaac_pose_to_matrix, matrix_to_isaac_orientation …)
+    RPY (ROS 규칙) : (roll, pitch, yaw) rad,  R = Rz(yaw)·Ry(pitch)·Rx(roll)
+                     pitch ∈ [−90°, 90°]. pitch = ±90°(짐벌락)에서는 roll = 0으로 두고 yaw에 몰아 준다.
+    쿼터니언       : (x, y, z, w) (ROS 메시지 순서), w ≥ 0
+    경계 함수      : ROS Pose 메시지·Isaac 자세 ↔ 4×4. 쿼터니언 계산은 이 파일에만 둔다
+                     (pose_msg_to_matrix, fill_pose_msg, isaac_pose_to_matrix, matrix_to_isaac_orientation …)
 
-    특이점에서는 각 두 개가 한 축을 돌리므로 (오일러 → 행렬 → 오일러)가 같은 숫자로 돌아오지 않을 수 있다.
-    (행렬 → 오일러 → 행렬)은 항상 같은 행렬로 돌아온다.
+    짐벌락에서는 roll과 yaw가 한 축을 돌리므로 (RPY → 행렬 → RPY)가 같은 숫자로 돌아오지 않을 수 있다.
+    (행렬 → RPY → 행렬)은 항상 같은 행렬로 돌아온다.
 """
 
 from __future__ import annotations
@@ -21,7 +18,7 @@ from typing import Sequence
 
 import numpy as np
 
-_SINGULAR = 1e-9  # 특이점 판정: cos(pitch) 또는 sin(B)가 이보다 작으면
+_SINGULAR = 1e-9  # 짐벌락 판정: cos(pitch)가 이보다 작으면
 
 
 # ---------------------------------------------------------------------------
@@ -70,26 +67,6 @@ def matrix_to_rpy(r: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# ZYZ (두산 규칙, deg)
-# ---------------------------------------------------------------------------
-def zyz_to_matrix(abc_deg: Sequence[float]) -> np.ndarray:
-    a, b, c = (float(np.radians(v)) for v in abc_deg)
-    return rot_z(a) @ rot_y(b) @ rot_z(c)
-
-
-def matrix_to_zyz(r: np.ndarray) -> np.ndarray:
-    """회전 행렬(3×3 또는 4×4) → (A, B, C) deg, B ∈ [0, 180]."""
-    m = _rotation(r)
-    sb = float(np.hypot(m[0, 2], m[1, 2]))  # sin(B) ≥ 0
-    b = float(np.arctan2(sb, m[2, 2]))
-    if sb < _SINGULAR:  # 툴 축이 베이스 Z와 나란함: C = 0으로 고정
-        a, c = float(np.arctan2(-m[0, 1], m[1, 1])), 0.0
-    else:
-        a, c = float(np.arctan2(m[1, 2], m[0, 2])), float(np.arctan2(m[2, 1], -m[2, 0]))
-    return np.degrees([a, b, c])
-
-
-# ---------------------------------------------------------------------------
 # 쿼터니언 (x, y, z, w) — ROS 메시지·Isaac 경계용
 # ---------------------------------------------------------------------------
 def quat_to_matrix(q_xyzw: Sequence[float]) -> np.ndarray:
@@ -133,14 +110,6 @@ def rpy_to_quat(rpy: Sequence[float]) -> np.ndarray:
     return matrix_to_quat(rpy_to_matrix(rpy))
 
 
-def quat_to_zyz(q_xyzw: Sequence[float]) -> np.ndarray:
-    return matrix_to_zyz(quat_to_matrix(q_xyzw))
-
-
-def zyz_to_quat(abc_deg: Sequence[float]) -> np.ndarray:
-    return matrix_to_quat(zyz_to_matrix(abc_deg))
-
-
 # ---------------------------------------------------------------------------
 # 4×4 변환 ↔ 위치 + 오일러
 # ---------------------------------------------------------------------------
@@ -167,19 +136,6 @@ def matrix_to_xyz_rpy(t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     m = _pose(t)
     return m[:3, 3].copy(), matrix_to_rpy(m)
 
-
-def matrix_to_posx(t: np.ndarray) -> np.ndarray:
-    """4×4 (m) → 두산 posx [x, y, z (mm), A, B, C (deg)]."""
-    m = _pose(t)
-    return np.concatenate([m[:3, 3] * 1000.0, matrix_to_zyz(m)])
-
-
-def posx_to_matrix(posx: Sequence[float]) -> np.ndarray:
-    """두산 posx [x, y, z (mm), A, B, C (deg)] → 4×4 (m)."""
-    p = np.asarray(posx, dtype=float)
-    if p.shape != (6,):
-        raise ValueError(f"posx는 값 6개: {p.shape}")
-    return _transform(zyz_to_matrix(p[3:]), p[:3] / 1000.0)
 
 
 # ---------------------------------------------------------------------------

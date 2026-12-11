@@ -104,10 +104,7 @@ class CratePoseProvider(Node):
             self.pub_status[r].publish(String(data=status))
             if self._last_reason.get(r) != status:
                 if res.ok:
-                    x, y, z, a, b, c = res.posx
-                    self.get_logger().info(
-                        f"{r}: 상자 위치 유효 — posx [{x:.1f}, {y:.1f}, {z:.1f}] mm, "
-                        f"ZYZ [{a:.2f}, {b:.2f}, {c:.2f}]° (offset {res.offset})")
+                    self.get_logger().info(f"{r}: 상자 위치 유효 (offset {res.offset})")
                 else:
                     self.get_logger().warn(f"{r}: {status}")
                 self._last_reason[r] = status

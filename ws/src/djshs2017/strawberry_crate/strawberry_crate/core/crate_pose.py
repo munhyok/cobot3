@@ -22,7 +22,7 @@ import numpy as np
 
 from .camera_model import pose_from_xyz_rpy
 from .error_codes import TF_INVALID
-from .euler import matrix_to_posx, matrix_to_rpy
+from .euler import matrix_to_rpy
 
 SOURCES = ("ground_truth", "ground_truth_noisy", "tag_corrected")
 
@@ -128,11 +128,6 @@ class CratePose:
     def rpy(self) -> np.ndarray | None:
         """팔 기준 상자 자세 (roll, pitch, yaw) rad, R = Rz·Ry·Rx. ok가 아니면 None."""
         return None if self.t_arm_seat is None else matrix_to_rpy(self.t_arm_seat)
-
-    @property
-    def posx(self) -> np.ndarray | None:
-        """팔 기준 상자 위치 — 두산 posx [x, y, z (mm), A, B, C (deg, ZYZ)]. ok가 아니면 None."""
-        return None if self.t_arm_seat is None else matrix_to_posx(self.t_arm_seat)
 
 
 class CratePoseEstimator:
