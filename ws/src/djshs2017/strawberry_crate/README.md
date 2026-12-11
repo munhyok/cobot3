@@ -22,7 +22,7 @@
 | 높이맵 (설계 8.4 e~k, b_z) | `core/height_map.py` | `python3 test/test_height_map.py` | 합성 장면에 딸기 타원체·라벨 | 완료 |
 | 딸기 마스크 (설계 8.5 ②) | `core/crate_segmenter.py` | `python3 test/test_crate_segmenter.py` | 설정 `config/crate_segmenter.yaml`, 합성 장면 컬러 렌더링 `render_rgb` | 완료 |
 | 구역 선택 (설계 9.4) | `core/zone_selector.py` | `python3 test/test_zone_selector.py` | | 완료 |
-| 적재 이중 확인 (설계 8.5 ③) | `core/placement_verifier.py` | `python3 test/test_placement_verifier.py` | T1·T2 합성 장면, 쌓임 예외 포함 | 완료 |
+| 적재 이중 확인 (설계 8.5 ③) | `core/placement_verifier.py` | `python3 test/test_placement_verifier.py` | T1·T2 합성 장면, 쌓임·옆자리(I3) 예외 포함 | 완료 |
 | D435 노이즈 모델 (설계 8.6) | `core/noise_model.py` | `python3 test/test_noise_model.py` | 높이맵 통합 확인 포함 (k = 3, ±5 mm) | 완료 |
 | 측정 흐름 (설계 5.1, 5.2, 5.4, 6.1) | `core/crate_measurement.py` | `python3 test/test_crate_measurement.py` (약 30 s) | 설정 `config/crate_measurement.yaml`, 가짜 시계·합성 프레임 공급기 `World` | 완료 |
 | 설정 읽기 | `crate_setup.py` | `python3 test/test_crate_setup.py` | `config/` 전체 → 카메라·격자·분할기·측정 파라미터 | 완료 |
@@ -30,6 +30,9 @@
 | 팔 기준 상자 위치 (설계 4.4) | `core/crate_pose.py` | `python3 test/test_crate_pose.py` | 설정 `config/crate_pose.yaml` (고정 변환은 예시값 ⚠) | 완료 |
 | 구역 예약 장부 (v3 slot_manager 대신, 설계 9.4) | `core/zone_book.py` | `python3 test/test_zone_book.py` | 설정 `config/zone_manager.yaml` | 완료 |
 | launch 인자별 띄울 것 | `launch/crate_robot.launch.py` | `python3 test/test_launch_plan.py` | ROS launch 패키지 필요 | 완료 |
+| Isaac 장면 치수·자세 (설계 7.3) | `isaac/crate_scene_layout.py` | `python3 test/test_isaac_scene_layout.py` | Isaac 장면 `isaac/crate_scene.py` (아래) | 완료 |
+| Isaac ROS 발행 순수 함수 (설계 4.3, I2) | `isaac/crate_ros_bridge.py` | `python3 test/test_isaac_ros_logic.py` | `python3 test/ros_smoke_isaac_topics.py` (Isaac 필요) | 완료 |
+| Isaac 실행 중 딸기 놓기 제어 (I3) | `isaac/crate_test_control.py` | `python3 test/test_isaac_test_control.py` | `python3 test/ros_smoke_isaac_place.py`, `ros_smoke_isaac_measure.py` (Isaac 필요) | 완료 |
 
 전체 실행: `python3 -m pytest test -q`
 
@@ -120,6 +123,66 @@ python3 test/ros_smoke_crate_launch.py                                    # laun
 ```bash
 export FASTRTPS_DEFAULT_PROFILES_FILE=$(ros2 pkg prefix strawberry_crate)/share/strawberry_crate/config/fastdds_large_images.xml
 ```
+
+## Isaac 장면 (`isaac/crate_scene.py`, Isaac PC)
+
+MiR250 A·B + 상판 + 상자(600 × 400, 파랑) + 마스트 + 상자 카메라(848 × 480, 수평 69.4°) + 딸기. 카메라 장착은 `config/crate_cam.yaml` 그대로 쓴다. `--ros`면 ROS 2로 발행한다 (아래).
+
+```bash
+cd ~/cobot3/ws/src/djshs2017/strawberry_crate
+~/isaacsim/python.sh isaac/crate_scene.py                                         # GUI
+~/isaacsim/python.sh isaac/crate_scene.py --check --headless                      # 완료 기준 확인 → 마지막 줄 n/m 통과
+~/isaacsim/python.sh isaac/crate_scene.py --check --headless --robots robot_a --berries 2,12,7,7   # 딸기 (같은 번호 = 쌓기)
+~/isaacsim/python.sh isaac/crate_scene.py --check --headless --cam-yaml /tmp/cam_0p7.yaml          # 다른 마스트 높이
+```
+
+- 결과: `isaac/out/check/` (컬러·깊이·semantic PNG, 모서리 겹친 그림, `check_summary.json`, 딸기 정답 `<r>_berries_gt.json`). `isaac/out/`은 git에서 제외.
+- `--mast-height`·`--mast-side`가 YAML과 다르면 장면을 만들지 않는다 (측정 노드가 YAML 장착값으로 역투영하므로). 충돌만 볼 때는 `--allow-yaml-mismatch`.
+- 그 밖의 인자: `--mir urdf|box`, `--module-h 0.20`, `--crate-offset-x`, `--robot-a-pose x,y,yaw`, `--seed` (`--help`).
+- ⚠ 종료 코드는 FAIL이 있어도 0이다 (`SimulationApp.close()`). 마지막 `n/m 통과` 줄로 판정한다.
+
+### ROS 2 발행 (`--ros`, I2)
+
+```bash
+# 터미널 1: Isaac (래퍼가 ROS_DISTRO·내장 Jazzy 라이브러리·Fast DDS 프로필을 맞추고, /opt/ros 경로는 뺀다)
+isaac/run_crate_scene.sh --ros --berries 2,12,7            # GUI, --headless 가능, --duration 60 (시뮬레이션 s)
+# 터미널 2: 노드 — Isaac과 같은 Fast DDS 프로필 (.bashrc가 다른 프로필을 지정해 두었으면 auto로는 안 바뀜)
+ros2 launch strawberry_crate crate_system.launch.py \
+  fastdds_profile:=$(ros2 pkg prefix strawberry_crate)/share/strawberry_crate/config/fastdds_large_images.xml
+# 시험: Isaac을 하위 프로세스로 띄워 토픽 확인 (n/m 통과)
+python3 test/ros_smoke_isaac_topics.py                      # --profile bashrc 로 .bashrc 프로필 비교
+```
+
+| 토픽 (r = robot_a, robot_b) | 형식 | 발행 |
+|---|---|---|
+| `/<r>/crate_cam/color/image_raw` | Image rgb8 | OmniGraph `ROS2CameraHelper` |
+| `/<r>/crate_cam/aligned_depth_to_color/image_raw_clean` | Image 32FC1 (m) | 〃 (노이즈 주입 노드가 `image_raw`로) |
+| `/<r>/crate_cam/semantic_segmentation`, `…/semantic_labels` | Image 32SC1, String(JSON) | 〃 |
+| `/<r>/crate_cam/color/camera_info` | CameraInfo, K = 612.33 / 423.5 / 239.5 | rclpy (Isaac helper의 주점 W/2·H/2를 피함) |
+| `/sim/ground_truth/{robot_a,robot_b,harvest}/pose` | PoseStamped, `map` | rclpy. harvest는 `--harvest-pose` 자리 임시 ⚠ |
+| `/<r>/mir_stopped`, `crate_locked`, `motion_locked` / `mir_moved` | Bool / Empty | rclpy, ⚠ 임시 토픽 |
+| `/clock` | Clock | OmniGraph |
+
+- 15 Hz (렌더 1/15 s, 물리 1/60 s), 벽시계에 맞춰 돈다 (`--no-realtime`이면 최대 속도).
+- semantic 클래스 id는 실행마다 바뀔 수 있다 (대부분 calyx 2, strawberry 3이었으나 I3 재실행에서 strawberry 2, calyx 3). 장면을 바꾸면 `semantic_labels`로 확인해 `berry_semantic_ids`에 넣는다.
+- ⚠ 이 PC `.bashrc`의 UDP 프로필로 띄우면 영상이 11~22%만 온다. Isaac·노드 모두 `fastdds_large_images.xml`을 쓴다 (래퍼 기본값, 노드는 위처럼 직접 지정).
+- 시험 결과: `ros_smoke_isaac_topics.py` 14/14 (A안), 9/14 (`--profile bashrc`).
+
+### 단독 시험 (I3: 노드를 Isaac 영상에 붙이기)
+
+```bash
+# 놓기 제어만 (Isaac만 띄움): 놓기·쌓기·치우기·조회, n/m 통과
+python3 test/ros_smoke_isaac_place.py
+# 노드까지: Isaac(--berry-pool 40) + crate_system.launch.py, 결과 JSON은 isaac/out/i3/
+python3 test/ros_smoke_isaac_measure.py                               # 전부 (채우기가 길어져 8분보다 더 걸림)
+python3 test/ros_smoke_isaac_measure.py --phase pose,t0 --masks gt_semantic --ks 3
+```
+
+- 단계: `pose`(팔 기준 상자 위치 = Isaac 정답), `t0`(빈 상자, k = 0·3·5, 노이즈 주입 확인), `t1`(배치 4가지 × 3번, 명확 구역 ±5 mm), `hsv`(HSV IoU 보고), `t2`(놓기 → POST_PLACE 판정), `fill`(RESERVE → 놓기 → COMMIT을 `CRATE_FULL`까지).
+- 실행 중 딸기 제어는 `/sim/crate_test/cmd`에 JSON: `{"seq":1,"op":"place","robot":"robot_a","zone":7}`, `"on_top":true`(쌓기), `"offset":[dx,dy]`, `{"op":"clear"}`, `{"op":"query","robot":"robot_a"}`. 딸기가 멈추면 `/sim/crate_test/result`에 정답(구역별 높이·딸기 위치)이 온다. Isaac을 `--ros --berry-pool N`으로 띄워야 한다.
+- 결과 (2026-12-11): `ros_smoke_isaac_place.py` 12/12, `ros_smoke_isaac_measure.py` 33/33. `gt_semantic` 노이즈 k ≤ 5에서 명확 딸기 구역 최대 오차 4.17 mm.
+- 같은 구역 둘째 딸기는 옆자리 예외로 `OCCUPIED` (새 딸기 자리 높이 증가로 확인, 이전에는 `QUARANTINED`). 가득 참은 높이 34 mm 기준에 더해 **구역당 개수 상한** (`config/zone_manager.yaml`의 `max_berries_per_zone: 2`, 15구역 × 2 = 약 30개)으로 판단 — Isaac 채우기 32개에서 `CRATE_FULL`, 틀린 판정 0. COMMIT할 때 `ROLLED`면 `requested_slot_index`에 실제 구역(`detected_zone_index`)을 넣는다 (−1 = 예약 구역). HSV는 Isaac 실행마다 딸기 색이 달라 결과가 바뀜 — 코드 요약 8.7 ⑰·⑱. semantic 딸기 id는 Isaac 실행마다 바뀔 수 있음(3 또는 2) — 노드를 손으로 띄울 때는 `semantic_labels`로 확인 (8.7 ⑮).
+- `crate_pose.yaml`의 `base_to_crate_seat`는 Isaac 장면 값 (−0.004485, 0, 0.51) m (이전 예시값 0.55, 2026-12-11 변경). 상판 높이는 미정이라 실기에서 다시 잰다.
 
 ## 구역 격자 만들기
 

@@ -29,6 +29,7 @@ from strawberry_crate.core.zone_selector import (  # noqa: E402
     SELECTED,
     UNCERTAIN,
     UNKNOWN,
+    ZONE_COUNT_FULL,
     SelectorParams,
     ZoneSelector,
     params_from_config,
@@ -137,6 +138,29 @@ def test_full_vs_uncertain():
     h3[9] = NAN
     assert _robot_a().select(h3, _flat(0.050)).status == UNCERTAIN
     assert _robot_a().select(h, h, reserved=[9]).status == UNCERTAIN
+
+
+def test_capped_zones_are_excluded():
+    """구역당 딸기 개수 상한 (I3): 장부가 넘긴 구역은 높이와 관계없이 제외, 전부 상한이면 FULL."""
+    sel = _robot_a()
+    h = _flat(0.025)  # 누운 딸기 한 층: 높이 기준 34 mm 미만이라 높이로는 가득 차지 않음
+    first = sel.order[0]
+    r = sel.select(h, h, capped=[first])
+    assert r.status == SELECTED and r.zone_id == sel.order[1] and r.reasons[first] == ZONE_COUNT_FULL
+    assert first not in r.candidates and len(r.candidates) == N - 1
+    assert sel.select(h, h, capped=range(N)).status == FULL
+    # 상한 구역은 기다려도 풀리지 않음: 예약 중이어도 FULL, 나머지가 UNKNOWN이면 UNCERTAIN
+    assert sel.select(h, h, capped=range(N), reserved=[3]).status == FULL
+    h2 = _flat(0.025)
+    h2[4] = NAN
+    assert sel.select(h2, h2, capped=[z for z in range(N) if z != 4]).status == UNCERTAIN
+    # 격리가 먼저
+    assert sel.select(h, h, capped=[2], quarantined=[2]).reasons[2] == QUARANTINED
+    try:
+        sel.select(h, h, capped=[N])
+    except ValueError:
+        return
+    raise AssertionError("없는 구역 id를 받아들임")
 
 
 def test_negative_height_clamped_in_place_point():

@@ -29,6 +29,7 @@ UNCERTAIN = "UNCERTAIN"
 
 # 제외 이유 (한 구역에 하나, 위에서부터 먼저 걸리는 것)
 QUARANTINED = "QUARANTINED"
+ZONE_COUNT_FULL = "ZONE_COUNT_FULL"  # 구역당 딸기 개수 상한 (장부가 센 값, I3)
 RESERVED = "RESERVED"
 UNKNOWN = "UNKNOWN"
 FULL_HEIGHT = "FULL_HEIGHT"
@@ -151,13 +152,19 @@ class ZoneSelector:
         return out
 
     def select(self, zone_heights: Sequence[float], collision_heights: Sequence[float],
-               reserved: Iterable[int] = (), quarantined: Iterable[int] = ()) -> SelectionResult:
-        """zone_heights[i], collision_heights[i]: 구역 id i의 높이·충돌 창 최댓값 (m, 모르면 NaN)."""
+               reserved: Iterable[int] = (), quarantined: Iterable[int] = (),
+               capped: Iterable[int] = ()) -> SelectionResult:
+        """zone_heights[i], collision_heights[i]: 구역 id i의 높이·충돌 창 최댓값 (m, 모르면 NaN).
+
+        capped: 딸기 개수 상한에 닿은 구역 (장부가 넘김). 높이와 관계없이 제외하고, 다시 재도 풀리지 않으므로
+        UNKNOWN·예약 중과 달리 "기다리면 생길 후보"로 보지 않는다.
+        """
         n = len(self.grid.zones)
         if len(zone_heights) != n or len(collision_heights) != n:
             raise ValueError(f"높이 배열 길이는 구역 수 {n}과 같아야 함: {len(zone_heights)}, {len(collision_heights)}")
         reserved = self._check_ids("reserved", reserved)
         quarantined = self._check_ids("quarantined", quarantined)
+        capped = self._check_ids("capped", capped)
         p = self.params
 
         reasons: dict[int, str] = {}
@@ -167,6 +174,8 @@ class ZoneSelector:
             c = float(collision_heights[zid])
             if zid in quarantined:
                 reasons[zid] = QUARANTINED
+            elif zid in capped:
+                reasons[zid] = ZONE_COUNT_FULL
             elif zid in reserved:
                 reasons[zid] = RESERVED
             elif math.isnan(h) or math.isnan(c):

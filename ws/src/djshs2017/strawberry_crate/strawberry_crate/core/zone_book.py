@@ -9,8 +9,10 @@ ZoneBook (상자 하나)
     mark_stale   : MiR 이동·외부 적재 → 그 시각 이전 높이맵으로는 예약하지 않는다
     reserve      : 신선한 높이맵 + ZoneSelector → 구역 하나 예약 (토큰, 기간)
     renew        : 기간 연장 (만료됐으면 RESERVATION_EXPIRED)
-    commit       : OCCUPIED → loaded_count + 1 (구역은 표시하지 않음, 다음 높이맵이 반영),
-                   QUARANTINED → 그 구역 격리. 같은 토큰 반복은 수량을 다시 늘리지 않는다
+    commit       : OCCUPIED → loaded_count + 1, 실제 들어간 구역의 zone_counts + 1 (actual_zone, −1이면 예약 구역),
+                   QUARANTINED → 그 구역 격리 (개수는 세지 않음). 같은 토큰 반복은 수량을 다시 늘리지 않는다
+    구역 개수 상한: max_per_zone > 0이면 zone_counts ≥ 상한인 구역은 예약 후보에서 뺀다 (I3: 누운 딸기 한 층은
+                   높이 기준 34 mm를 거의 넘지 않아 높이만으로는 CRATE_FULL이 나오지 않음). 0 = 상한 없음
     release      : 예약 삭제 (미사용 확인은 호출 쪽 책임, v3 규칙)
     기간 만료    : 자동으로 풀지 않는다. 계속 제외하고 COMMIT·RELEASE는 받는다 (v3: 만료 = 새 진입 차단)
 
@@ -58,8 +60,11 @@ class BookParams:
     default_lease: float = 30.0
     max_lease: float = 120.0
     map_max_age: float = 30.0  # crate_measurement.yaml max_age와 같은 값
+    max_per_zone: int = 0  # 구역당 COMMIT OCCUPIED 딸기 상한. 0 = 상한 없음 (높이 기준만)
 
     def __post_init__(self) -> None:
+        if self.max_per_zone < 0:
+            raise ValueError(f"max_per_zone은 0 이상: {self.max_per_zone}")
         if not 0 < self.default_lease <= self.max_lease:
             raise ValueError(f"0 < default_lease ≤ max_lease 이어야 함: {self.default_lease}, {self.max_lease}")
         if not self.map_max_age > 0:
@@ -136,6 +141,7 @@ class ZoneBook:
         self.reservations: dict[str, Reservation] = {}
         self.committed: dict[str, tuple[str, int]] = {}  # token → (final_state, zone_id)
         self.quarantined: set[int] = set()
+        self.zone_counts: list[int] = [0] * len(self.grid.zones)  # 구역별 COMMIT OCCUPIED 딸기 수
         self.loaded = 0
         self.damaged = 0
         self.version = 0
@@ -156,6 +162,7 @@ class ZoneBook:
         self.stale_before = -math.inf
         self.committed.clear()
         self.quarantined.clear()
+        self.zone_counts = [0] * len(self.grid.zones)
         self.loaded = self.damaged = 0
         self._bump()
         return True
@@ -203,7 +210,12 @@ class ZoneBook:
     def _select(self, m: MapView):
         h, c = self._heights(m)
         reserved = {r.zone_id for r in self.reservations.values()}
-        return self.selector.select(h, c, reserved=reserved, quarantined=self.quarantined), h
+        return self.selector.select(h, c, reserved=reserved, quarantined=self.quarantined, capped=self.capped()), h
+
+    def capped(self) -> set[int]:
+        """딸기 개수 상한에 닿은 구역."""
+        m = self.p.max_per_zone
+        return {i for i, k in enumerate(self.zone_counts) if k >= m} if m > 0 else set()
 
     def status(self) -> BookStatus:
         eligible, full = 0, False
@@ -217,7 +229,8 @@ class ZoneBook:
         else:
             state = ACTIVE
         n = len(self.grid.zones)
-        return BookStatus(self.crate_id, state, n, self.loaded, self.damaged, len(self.reservations),
+        cap = n * self.p.max_per_zone if self.p.max_per_zone > 0 else n  # 상한이 있으면 딸기 개수 상한
+        return BookStatus(self.crate_id, state, cap, self.loaded, self.damaged, len(self.reservations),
                           len(self.quarantined), eligible, n, self.version)
 
     def _reply(self, ok: bool, code: str = "", message: str = "", **kw: Any) -> BookReply:
@@ -279,7 +292,10 @@ class ZoneBook:
         self._bump()
         return self._granted(r)
 
-    def commit(self, token: str, final_state: str, quality: str = "") -> BookReply:
+    def commit(self, token: str, final_state: str, quality: str = "", actual_zone: int = -1) -> BookReply:
+        """actual_zone: 딸기가 실제 들어간 구역 (ROLLED면 POST_PLACE detected_zone_index). −1 = 예약 구역."""
+        if actual_zone >= len(self.grid.zones) or actual_zone < -1:
+            return self._reply(False, ZONE_NOT_ELIGIBLE, f"없는 구역: {actual_zone}")
         if final_state not in FINAL_STATES:
             return self._reply(False, TOKEN_INVALID, f"final_slot_state는 {FINAL_STATES} 중 하나: {final_state!r}")
         if quality not in QUALITIES:
@@ -295,6 +311,7 @@ class ZoneBook:
             return self._reply(False, TOKEN_INVALID, "예약 없음")
         if final_state == OCCUPIED:
             self.loaded += 1
+            self.zone_counts[r.zone_id if actual_zone < 0 else actual_zone] += 1
             self.damaged += quality == "DAMAGED"
         else:
             self.quarantined.add(r.zone_id)
@@ -345,10 +362,12 @@ class RequestCache:
 def book_params_from_config(cfg: dict[str, Any] | None) -> BookParams:
     cfg = cfg or {}
     keys = {"default_lease": "default_lease_sec", "max_lease": "max_lease_sec", "map_max_age": "map_max_age_sec"}
-    unknown = set(cfg) - set(keys.values()) - {"request_cache_size", "status_rate_hz", "service_name", "robots"}
+    unknown = set(cfg) - set(keys.values()) - {"request_cache_size", "status_rate_hz", "service_name", "robots",
+                                                "max_berries_per_zone"}
     if unknown:
         raise ValueError(f"zone_manager 설정에 모르는 키: {sorted(unknown)}")
-    return BookParams(**{a: float(cfg[k]) for a, k in keys.items() if k in cfg})
+    return BookParams(max_per_zone=int(cfg.get("max_berries_per_zone", 0)),
+                      **{a: float(cfg[k]) for a, k in keys.items() if k in cfg})
 
 
 def map_view(stamp: float, crate_id: str, reason: str, valid: bool, uncertain: bool,

@@ -146,7 +146,8 @@ class ZoneManager(Node):
         elif op == "RENEW":
             reply = book.renew(req.reservation_token, float(req.requested_lease_sec))
         elif op == "COMMIT":
-            reply = book.commit(req.reservation_token, req.final_slot_state, req.quality_status)
+            reply = book.commit(req.reservation_token, req.final_slot_state, req.quality_status,
+                                int(req.requested_slot_index))  # COMMIT에서는 실제 들어간 구역 (−1 = 예약 구역)
         else:
             reply = book.release(req.reservation_token)
         self._fill(res, req, book, reply)

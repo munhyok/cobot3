@@ -98,9 +98,10 @@ def main() -> int:
         r = client.measure(M.BASELINE, "t0")
         time.sleep(0.3)
         st = client.status[-1] if client.status else None
-        check("BASELINE → crate_status EMPTY, 고를 구역 15", r.success and st is not None and st.crate_id == CRATE
-              and st.status == "EMPTY" and st.eligible_zones == 15 and st.capacity == 15,
-              "" if st is None else f"{st.status} {st.eligible_zones}")
+        check("BASELINE → crate_status EMPTY, 고를 구역 15, capacity 30 (구역당 2개)",
+              r.success and st is not None and st.crate_id == CRATE
+              and st.status == "EMPTY" and st.eligible_zones == 15 and st.capacity == 30,
+              "" if st is None else f"{st.status} {st.eligible_zones} capacity {st.capacity}")
 
         a = client.zone(Z.RESERVE, "z1")
         first = zm.books["robot_a"].selector.order[0]

@@ -113,6 +113,82 @@ def test_fill_crate_until_full():
     assert st.reserved_count == 0
 
 
+def _place(book, clock, h, rise=0.0, actual=-1, state=OCCUPIED):
+    """예약 → 높이맵 → COMMIT 한 번. 예약 실패면 (reply, None)."""
+    _tick(clock)
+    r = book.reserve(CRATE, "t")
+    if not r.success:
+        return r, None
+    h[r.zone_id if actual < 0 else actual] += rise
+    _tick(clock)
+    book.update_map(_map(clock, h, reason="POST_PLACE"))
+    return r, book.commit(r.token, state, "OK", actual)
+
+
+def test_zone_count_cap_fills_to_two_per_zone():
+    """구역당 2개 상한 (I3): 누운 딸기 한 층은 높이가 34 mm를 안 넘어도 구역마다 2개면 CRATE_FULL."""
+    book, clock = _book(max_per_zone=2)
+    assert book.status().capacity == 2 * N
+    h = [0.0] * N
+    zones = []
+    while True:
+        r, c = _place(book, clock, h)
+        if c is None:
+            break
+        assert c.success, c
+        h[r.zone_id] = 0.025  # 첫째는 +25 mm, 둘째는 옆자리라 구역 최고 높이가 그대로 (Isaac 채우기에서 본 상황)
+        zones.append(r.zone_id)
+        assert len(zones) < 100
+    assert r.error_code == CRATE_FULL and book.status().status == FULL
+    assert len(zones) == 2 * N and book.zone_counts == [2] * N and book.status().loaded_count == 2 * N
+    assert max(h) < 0.034  # 높이 기준으로는 가득 차지 않은 상태
+    assert book.status().eligible_zones == 0
+    # 상한에 닿은 구역은 지정 예약도 안 됨
+    _tick(clock)
+    book.update_map(_map(clock, h))
+    assert book.reserve(CRATE, "x", requested_zone=3).error_code == ZONE_NOT_ELIGIBLE
+    # 상한 0 = 높이 기준만: 같은 높이맵에서 계속 예약됨
+    free, clock2 = _book()
+    assert free.status().capacity == N
+    for _ in range(3 * N):
+        r, c = _place(free, clock2, [0.025] * N)
+        assert c is not None and c.success
+    assert free.status().status != FULL
+
+
+def test_zone_count_uses_actual_zone():
+    """ROLLED: COMMIT의 actual_zone(실제 들어간 구역)으로 센다. −1이면 예약 구역. 격리·해제는 세지 않는다."""
+    book, clock = _book(max_per_zone=2)
+    h = [0.0] * N
+    r, c = _place(book, clock, h, 0.025, actual=7)  # 예약 구역에서 구역 7로 굴러감
+    target = r.zone_id
+    assert c.success and target != 7 and book.zone_counts[7] == 1 and book.zone_counts[target] == 0
+    assert c.zone_id == target  # 응답의 구역은 예약 구역 그대로
+    again = book.commit(r.token, OCCUPIED, "OK", 7)  # 같은 토큰 반복: 다시 세지 않음
+    assert again.success and book.zone_counts[7] == 1 and book.status().loaded_count == 1
+    r, c = _place(book, clock, h, 0.0, actual=7)
+    r, c = _place(book, clock, h, 0.0, actual=7)  # 이미 2개인 구역으로 또 굴러감 → 3개 (막지 않고 셈만)
+    assert book.zone_counts[7] == 3 and 7 in book.capped()
+    r, c = _place(book, clock, h, 0.025)  # −1 → 예약 구역
+    assert book.zone_counts[r.zone_id] == 1
+    r, c = _place(book, clock, h, 0.025, state=QUARANTINED)
+    assert c.success and book.zone_counts[r.zone_id] == 0 and r.zone_id in book.quarantined
+    _tick(clock)
+    r = book.reserve(CRATE, "rel")
+    before = list(book.zone_counts)
+    assert book.release(r.token).success and book.zone_counts == before
+    # 없는 구역은 거부하고 예약은 그대로 남는다
+    _tick(clock)
+    r = book.reserve(CRATE, "bad")
+    for bad in (N, -2):
+        assert book.commit(r.token, OCCUPIED, "OK", bad).error_code == ZONE_NOT_ELIGIBLE
+    assert r.token in book.reservations and book.commit(r.token, OCCUPIED, "OK").success
+    # 새 상자 → 개수 초기화
+    _tick(clock)
+    book.update_map(_map(clock, [0.0] * N, reason="BASELINE", crate="crate-002"))
+    assert book.crate_id == "crate-002" and book.zone_counts == [0] * N and not book.capped()
+
+
 def test_stale_map_rules():
     book, clock = _book()
     _tick(clock)
@@ -245,8 +321,9 @@ def test_map_shape_checks_and_request_cache():
 
 def test_config():
     cfg = yaml.safe_load((PKG_ROOT / "config" / "zone_manager.yaml").read_text(encoding="utf-8"))
-    assert book_params_from_config(cfg) == BookParams()
-    for bad in ({"default_lease_sec": 200.0}, {"lease": 1.0}, {"map_max_age_sec": 0}):
+    assert book_params_from_config(cfg) == BookParams(max_per_zone=2)  # 구역당 2개 (사용자 결정 2026-12-11)
+    assert book_params_from_config({}) == BookParams() and BookParams().max_per_zone == 0
+    for bad in ({"default_lease_sec": 200.0}, {"lease": 1.0}, {"map_max_age_sec": 0}, {"max_berries_per_zone": -1}):
         try:
             book_params_from_config(bad)
         except ValueError:

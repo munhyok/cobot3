@@ -15,6 +15,11 @@
     두 신호가 다름               UNCERTAIN → T1 재측정 1회 (resolve), 그래도 UNCERTAIN이면 QUARANTINED
     예외(쌓임): 깊이 = 목표, 새 픽셀 없음, T1에서 목표 구역에 이미 딸기(≥ rise_threshold)
                 → OCCUPIED + stacked (딸기 위에 얹히면 위에서 새 픽셀이 거의 안 생김)
+    예외(옆자리, I3 추가): 깊이 신호 없음, 인스턴스 = 구역 Z,
+                새 픽셀 덩어리 자리의 픽셀별 높이 증가(T2 점 z − T1 점 z) 중앙값 ≥ rise_threshold
+                → Z가 목표면 OCCUPIED + side, 아니면 ROLLED (Z)
+                (이미 딸기가 있는 구역의 옆 바닥에 놓이면 구역 최고 높이가 안 바뀜. 카메라가 상자에 고정되어
+                 T1·T2의 같은 픽셀이 같은 자리를 보므로 픽셀끼리 비교한다. 색만 바뀌고 높이가 그대로면 UNCERTAIN)
 """
 
 from __future__ import annotations
@@ -42,10 +47,13 @@ class VerifierParams:
     mask_dilate_px: int = 2  # T1 마스크를 넓혀 경계 흔들림을 새 픽셀로 보지 않음
     min_new_pixels: int = 150  # 이보다 작은 새 픽셀 덩어리는 무시 (22 mm 딸기 ≈ 450 px @ 0.55 m)
     allow_stacked: bool = True  # 쌓임 예외 사용
+    allow_side: bool = True  # 옆자리 예외 사용 (False면 I3 이전과 같음)
+    side_min_valid_px: int = 50  # 옆자리 예외: T1·T2 모두 유효한 새 픽셀이 이보다 적으면 판단하지 않음
 
     def __post_init__(self) -> None:
-        if not self.rise_threshold > 0 or self.mask_dilate_px < 0 or self.min_new_pixels < 1:
-            raise ValueError("rise_threshold는 양수, mask_dilate_px는 0 이상, min_new_pixels는 1 이상")
+        if (not self.rise_threshold > 0 or self.mask_dilate_px < 0 or self.min_new_pixels < 1
+                or self.side_min_valid_px < 1):
+            raise ValueError("rise_threshold는 양수, mask_dilate_px는 0 이상, min_new_pixels·side_min_valid_px는 1 이상")
 
 
 @dataclass(frozen=True)
@@ -67,6 +75,8 @@ class VerifyResult:
     rise: np.ndarray  # 구역별 Δ (m), UNKNOWN 구역 NaN
     new_pixels: int  # 고른 새 픽셀 덩어리 크기
     stacked: bool = False
+    side: bool = False  # 옆자리 예외로 확정
+    local_rise: float | None = None  # 새 픽셀 자리 높이 증가 중앙값 (m), 계산 안 했으면 None
     error_code: str = ""
     reason: str = ""
     retried: bool = field(default=False)
@@ -99,6 +109,12 @@ class PlacementVerifier:
 
     def instance_signal(self, before_mask: np.ndarray, after_mask: np.ndarray,
                         after_points: np.ndarray) -> tuple[int | None, int]:
+        zone, npx, _ = self._new_blob(before_mask, after_mask, after_points)
+        return zone, npx
+
+    def _new_blob(self, before_mask: np.ndarray, after_mask: np.ndarray,
+                  after_points: np.ndarray) -> tuple[int | None, int, np.ndarray | None]:
+        """인스턴스 신호 + 고른 새 픽셀 덩어리 마스크 (없으면 None)."""
         bm, am = np.asarray(before_mask, dtype=bool), np.asarray(after_mask, dtype=bool)
         pts = np.asarray(after_points, dtype=np.float64)
         if bm.shape != am.shape or pts.shape[:2] != am.shape:
@@ -106,7 +122,7 @@ class PlacementVerifier:
         new = am & ~dilate_mask(bm, self.params.mask_dilate_px)
         labels, n = connected_components(new)
         if n == 0:
-            return None, 0
+            return None, 0, None
         counts = np.bincount(labels.ravel(), minlength=n + 1)
         counts[0] = 0
         for k in np.argsort(counts)[::-1]:  # 큰 덩어리부터, 3D 점이 있는 것
@@ -116,14 +132,25 @@ class PlacementVerifier:
             p = p[np.all(np.isfinite(p), axis=1)]
             if len(p):
                 x, y = np.median(p[:, 0]), np.median(p[:, 1])
-                return self.zone_of_xy(float(x), float(y)), int(counts[k])
-        return None, int(counts.max())
+                return self.zone_of_xy(float(x), float(y)), int(counts[k]), labels == k
+        return None, int(counts.max()), None
+
+    def local_rise(self, blob: np.ndarray, before_points: np.ndarray, after_points: np.ndarray) -> float | None:
+        """새 픽셀 덩어리 자리의 픽셀별 높이 증가(T2 z − T1 z) 중앙값 (m). 유효 픽셀이 부족하면 None."""
+        b, a = np.asarray(before_points, dtype=np.float64), np.asarray(after_points, dtype=np.float64)
+        if b.shape != a.shape or b.shape[:2] != blob.shape:
+            raise ValueError(f"T1·T2 점 크기가 다름: {b.shape}, {a.shape}, 마스크 {blob.shape}")
+        d = a[..., 2][blob] - b[..., 2][blob]
+        d = d[np.isfinite(d)]
+        if len(d) < self.params.side_min_valid_px:
+            return None
+        return float(np.median(d))
 
     def verify(self, before: Observation, after: Observation, target_zone: int) -> VerifyResult:
         if not 0 <= target_zone < len(self.grid.zones):
             raise ValueError(f"목표 구역 id 범위 밖: {target_zone}")
         dz, rise = self.depth_signal(before.zone_height, after.zone_height)
-        iz, npx = self.instance_signal(before.mask, after.mask, after.points)
+        iz, npx, blob = self._new_blob(before.mask, after.mask, after.points)
         common = dict(target_zone=target_zone, depth_zone=dz, instance_zone=iz, rise=rise, new_pixels=npx)
         if dz is not None and dz == iz:
             if dz == target_zone:
@@ -137,7 +164,20 @@ class PlacementVerifier:
             return VerifyResult(OCCUPIED, dz, stacked=True,
                                 reason=f"쌓임: 목표 구역 +{rise[dz] * 1000:.1f} mm, 새 픽셀 없음, T1에 딸기 있음",
                                 **common)
-        return VerifyResult(UNCERTAIN, None, reason=f"두 신호가 다름: 깊이 {dz}, 인스턴스 {iz}", **common)
+        lr = None
+        if self.params.allow_side and dz is None and iz is not None and blob is not None:
+            lr = self.local_rise(blob, before.points, after.points)
+            if lr is not None and lr >= self.params.rise_threshold:
+                if iz == target_zone:
+                    return VerifyResult(OCCUPIED, iz, side=True, local_rise=lr,
+                                        reason=f"옆자리: 구역 최고 높이는 그대로, 새 딸기 자리 +{lr * 1000:.1f} mm",
+                                        **common)
+                return VerifyResult(ROLLED, iz, side=True, local_rise=lr,
+                                    reason=f"옆자리: 구역 {iz}의 기존 딸기 옆, 새 딸기 자리 +{lr * 1000:.1f} mm",
+                                    **common)
+        extra = "" if lr is None else f", 새 딸기 자리 +{lr * 1000:.1f} mm"
+        return VerifyResult(UNCERTAIN, None, local_rise=lr,
+                            reason=f"두 신호가 다름: 깊이 {dz}, 인스턴스 {iz}{extra}", **common)
 
 
 def resolve(first: VerifyResult, second: VerifyResult | None = None) -> VerifyResult:

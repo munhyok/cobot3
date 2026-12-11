@@ -103,11 +103,13 @@ v3 4.4절의 슬롯 모델(`FREE → RESERVED → OCCUPIED`, 슬롯당 딸기 1�
 
 | 카메라 높이 | 바닥 네 모서리 | 테두리(깊이 0.1 m) 네 모서리 |
 |---|---|---|
-| 0.5 m | 화면 안 | **가까운 쪽 모서리가 화면 밖** (T0 테두리 점검 일부 불가) |
+| 0.5 m | 화면 안 | **네 모서리 모두 화면 밖** — 가까운 쪽(카메라 쪽)은 좌우로, 먼 쪽도 위로 1~14 px 밖 (Isaac 확인, 아래) |
 | 0.6 m | 화면 안 | 화면 안 |
 | 0.7 m | 화면 안 | 화면 안 |
 
 0.5 m로 정해지면 테두리 점검을 보이는 테두리 변만으로 하거나, 컬러를 깊이에 정렬하는 방향으로 바꾼다 ⚠ (`test_camera_model.py`의 `test_design_*`).
+
+**Isaac 확인 (2026-12-11, `isaac/crate_scene.py --check`):** 렌더 영상 기준 테두리 윗면 모서리 8점(안쪽 4 + 바깥 4)이 화면 안에 드는 수는 0.5 m **0/8**, 0.6 m 8/8(최소 여유 19.4 px), 0.7 m 8/8(47.0 px). 0.5 m에서 바닥 네 모서리는 화면 안이고 T0 바닥·벽 점검(`check_empty_crate`)은 세 높이 모두 통과했다. Isaac RTX는 정사각 픽셀이라 수평 69.4°에 맞추면 세로 화각은 42.8°가 된다 (fx = fy = 612.3 px).
 
 ### 3.3 팔 ↔ MiR 위치 오차와 구역 수
 
@@ -222,6 +224,22 @@ bool valid
 bool uncertain               # 안정화 시간 초과 등
 string error_code
 ```
+
+**Isaac 쪽 발행 (I2 구현, Isaac PC 2026-12-11):** `strawberry_crate/isaac/crate_ros_bridge.py`, `crate_scene.py --ros`. 로봇 r = robot_a, robot_b.
+
+| 토픽 | 형식 | 발행 방법 |
+|---|---|---|
+| `/<r>/crate_cam/color/image_raw` | Image rgb8, 848 × 480 | OmniGraph `ROS2CameraHelper` (rgb) |
+| `/<r>/crate_cam/aligned_depth_to_color/image_raw_clean` | Image 32FC1 m (Z 깊이) | 〃 (depth). `depth_noise_injector`가 `…/image_raw`로 |
+| `/<r>/crate_cam/semantic_segmentation`, `…/semantic_labels` | Image 32SC1, String(JSON id → class) | 〃 (semantic_segmentation) |
+| `/<r>/crate_cam/color/camera_info` | CameraInfo, fx = fy 612.334, cx 423.5, cy 239.5 | Isaac 안 rclpy (helper의 주점 424·240을 쓰지 않음) |
+| `/sim/ground_truth/{robot_a, robot_b, harvest}/pose` | PoseStamped, `map` | rclpy. MiR `base_link` 물리 자세. 수확 로봇은 I4 전까지 `--harvest-pose` 자리 임시 ⚠ |
+| `/<r>/mir_stopped`, `crate_locked`, `motion_locked` | Bool | rclpy ⚠ 임시. 정지 = 0.5 s 동안 5 mm·0.3° 미만 (`crate_pose.yaml`과 같은 기준) |
+| `/<r>/mir_moved` | Empty | rclpy ⚠ 임시. 정지 → 움직임 순간 |
+| `/clock` | Clock | OmniGraph `ROS2PublishClock` |
+
+- 컬러·깊이·semantic은 로봇별 render product 하나에서 나와 같은 stamp. 모든 stamp는 Isaac 시뮬레이션 시각. 렌더 15 Hz(물리 60 Hz), 벽시계에 맞춰 RTF 1.0.
+- Fast DDS는 Isaac·노드 모두 `config/fastdds_large_images.xml` (UDP만 쓰는 프로필이면 영상 11~22%만 도착). 시험 결과는 코드 요약 7장.
 
 ### 4.4 `crate_pose_provider.py`의 `source` 모드
 
@@ -527,9 +545,9 @@ flowchart TD
 | 항목 | 현재 값 | 정하는 방법 |
 |---|---|---|
 | 상자 모델·안쪽 치수(바닥·위쪽)·깊이 | 600 × 400 예시 | 팀 결정 + 실측 → `zone_grid.py` 재실행 |
-| 컨베이어 상판 모듈 높이 | 미정 | 모듈 선정 → 마스트 전체 높이 |
+| 컨베이어 상판 모듈 높이 | 미정 (Isaac 장면은 팀 `RobotAConfig.module_h` 0.20 m, `--module-h`로 변경) | 모듈 선정 → 마스트 전체 높이 |
 | 마스트 높이 | 0.5~0.7 m (`config/crate_cam.yaml` 예시 0.6 m) | Isaac 충돌 검사 (DV6). 0.5 m는 컬러 정렬 시 테두리 모서리가 화면 밖 (3.2) |
-| 마스트 측면 (+Y / −Y) | 수확 베드 반대편 권장 | 통로·베드 배치 확인 |
+| 마스트 측면 (+Y / −Y) | 수확 베드 반대편 권장 (Isaac 장면·`crate_cam.yaml`은 +Y 가정, `--mast-side`) | 통로·베드 배치 확인 |
 | 허용 층수 `h_full` | **70 mm (2층, 확정)** | 눌림 손상은 Isaac `DamageMonitor`·실기에서 확인 |
 | `positioning_error_m` | 0.005 m | 강건성 시험 (DV10) |
 | `max_age`, 안정화 3 mm / 1 s, 테두리 5 mm / 1°, `timeout_sec` 3 s | 제안값 | Isaac 시험 후 조정 |
@@ -540,11 +558,36 @@ flowchart TD
 - MiR250 모델: 공식 에셋이 없으면 800 × 580 × 300 mm 상자 형태로 대체해도 측정 시험에는 충분하다.
 - 상자 collider: 벽 두께와 안쪽 바닥 높이를 `crate_seat` 원점(안쪽 바닥면 중심)과 정확히 맞춘다.
 - 딸기 강체: `ws/src/djshs2017/strawberry_sim/strawberry_mesh.py` 메쉬에 convex 분해 collider를 붙여야 쌓이고 굴러가는 모습이 재현된다.
-- D435 Camera prim: 깊이 해상도 848 × 480, 화각 87° × 58°에 맞춘 intrinsics. 렌더 주기가 측정 대기 시간(1 s 안정화)과 맞는지 확인.
+- D435 Camera prim: 깊이 해상도 848 × 480, 화각 87° × 58°에 맞춘 intrinsics. 렌더 주기가 측정 대기 시간(1 s 안정화)과 맞는지 확인 (I2: 15 Hz).
 - Isaac 깊이 영상은 노이즈가 없으므로, `depth_noise_injector.py`를 거치지 않으면 8장 처리가 검증되지 않는다.
 - 깊이는 컬러 기준으로 정렬해 발행하고(RGB 마스크와 픽셀 대응), 딸기 prim에 semantic 라벨을 붙여 `gt_semantic` 마스크와 Replicator 학습 데이터에 쓴다.
 - 정답 pose 발행: OmniGraph로 수확 로봇·MiR prim의 world pose를 `/sim/ground_truth/<robot>/pose`로 발행. Nav2가 쓰는 `/tf`와 섞이지 않게 한다.
 - 손목 D455와 상자 D435의 IR 프로젝터 간섭은 시뮬레이션에서는 재현되지 않는다.
+- D435 화각 87° × 58°는 깊이 센서 원래 값이다. 깊이를 컬러에 정렬해 쓰므로 Isaac 카메라는 **컬러 화각 69.4°(수평)**로 만든다 (3.2).
+
+**구현 (I1, Isaac PC 2026-12-11):** `ws/src/djshs2017/strawberry_crate/isaac/crate_scene.py`(장면), `isaac/crate_scene_layout.py`(치수·자세 계산, 단독 시험 `test/test_isaac_scene_layout.py` 9/9). Isaac Sim 5.1.0, 팀 MiR250 URDF USD.
+
+- prim 경로: `/World/<r>/MiR250/base_link/{crate_module, crate_seat/{crate, mast, crate_cam}}`, 딸기 `/World/berries/berry_<n>/{body, calyx, collision}`. 상자·마스트·카메라는 MiR `base_link` 강체의 자식이라 MiR와 함께 움직인다 (상자 잠금 상태, 교환은 아직 없음).
+- MiR 윗면은 팀 값 0.300 m를 쓴다 (사용자 결정). 팀 URDF로 만든 USD 메시의 경계상자는 차체 0.303 m, 레이저 덮개 0.3071 m, URDF `surface` 관절은 0.352 m로 자료마다 다르다 ⚠. 이 값으로 `base_link → crate_seat` = (−0.004485, 0, 0.51) m — `config/crate_pose.yaml`도 I3 뒤 이 값으로 바꿨다 (이전 예시값 0.55, 사용자 결정 2026-12-11).
+- 카메라 prim은 `crate_seat`의 자식이고 장착값은 `crate_cam.yaml`에서 읽는다. `--mast-height`·`--mast-side`가 YAML과 다르면 장면을 만들지 않는다 (측정 노드가 YAML로 역투영하므로).
+- 확인 결과 (`--check`, 노이즈 없는 렌더): 안쪽 바닥 윗면 = `crate_seat` z 0 (오차 0.000 mm), 카메라 장착 = YAML (0.000 mm, 0.0000°), 깊이 `distance_to_image_plane` float32 m, 패키지 `camera_model`로 역투영한 바닥 z RMS 0.000 mm, T0 `check_empty_crate` 통과, 정답 딸기 중심 투영이 semantic 딸기 픽셀과 6/6 일치, semantic 라벨 `strawberry`·`calyx` 분리 (주석기 id 3, 2). 상세는 코드 요약 7장, 문제는 8.7.
+
+**구현 (I2, Isaac PC 2026-12-11):** `isaac/crate_ros_bridge.py`(발행, 순수 함수 단독 시험 `test/test_isaac_ros_logic.py` 6/6), `isaac/run_crate_scene.sh`(Isaac 실행 환경), `crate_scene.py --ros`. 토픽은 4.3 끝의 표.
+
+- 렌더 주기 15 Hz (rendering_dt 1/15 s, 물리 1/60 s). 측정 안정화 1 s 동안 15프레임.
+- `test/ros_smoke_isaac_topics.py`(Isaac을 하위 프로세스로 띄워 20 s 수신): 양쪽 `fastdds_large_images.xml`이면 **14/14** — 영상 6개 15.00 Hz·수신 100%·RTF 1.000, encoding rgb8/32FC1/32SC1, K 일치, 세 영상 같은 stamp 300/300, 정답 pose 오차 0.18 mm 이하, 상태 토픽 true, DDS를 거친 깊이로 T0 통과(바닥 z RMS 0.000 mm), semantic strawberry id 3. `.bashrc` UDP 프로필이면 9/14 (영상 수신 11~22%).
+- I3에서 확인 (아래 I3 블록).
+
+**구현 (I3, Isaac PC 2026-12-11):** `isaac/crate_test_control.py`(실행 중 딸기 놓기·치우기·조회, `/sim/crate_test/cmd`·`result` String JSON, 단독 시험 `test/test_isaac_test_control.py` 8/8), `crate_scene.py --berry-pool N`, 시험 `test/ros_smoke_isaac_place.py` 12/12, `test/ros_smoke_isaac_measure.py` 33/33.
+
+- 노드를 Isaac 영상에 그대로 붙임: `crate_system.launch.py sim:=true` (노이즈 주입 → 측정 A·B → `zone_manager`). 딸기 클래스 id는 `semantic_labels`에서 읽어 설정 `berry_semantic_ids`에 넣는다 (노드 자동 읽기는 미구현).
+- 정확도 (DV5): `gt_semantic`, 노이즈 k = 0·3·5 모두 명확 딸기 구역 최대 오차 0.95 / 1.04 / 4.17 mm (±5 mm 안), 빈 구역 0.00 mm, UNKNOWN 0. 노이즈 주입은 |차이| 중앙값 0 / 3.1 / 5.2 mm로 들어감. T0 빈 상자 A·B 통과.
+- T2: 목표 구역 `OCCUPIED`, 굴러간 딸기 `ROLLED`(정답 구역), 안 놓음 `NOT_FOUND`. 쌓으려던 딸기는 굴러 내려감 (물리).
+- 채우기: `CRATE_FULL`까지 틀린 판정 0. 다만 같은 구역 둘째 딸기는 최고 높이가 안 바뀌어 깊이·인스턴스 신호가 갈리고 모두 `QUARANTINED` (확정 15 + 격리 14로 가득 참). → 옆자리 예외(8.5 ③)를 넣은 뒤: 격리 0, 처음 35번 놓기 틀린 판정 0이지만, 누운 딸기 한 층이 구역 높이 34 mm(가득 참 기준)를 거의 넘지 않아 80개를 놓아도 `CRATE_FULL`이 안 나오고 빽빽해진 뒤(36번째부터) 틀린 판정 7 → **구역당 개수 상한 2 (9.4)** 를 넣은 뒤: 32번 놓고 `CRATE_FULL`, 틀린 판정 0, 격리 0, 장부 loaded 32 = 실제 32 (코드 요약 8.7 ⑳·㉑).
+- 팔 기준 상자 위치: 장면 값 (−0.004485, 0, 0.51)이면 정답과 0.00 mm (예시값 0.55는 40 mm 어긋나서 `crate_pose.yaml`을 장면 값으로 변경, 상판 높이는 실기에서 다시).
+- 멈춤 판정은 Isaac `RigidPrim` 속도가 멈춘 딸기에서도 0이 아니어서 자세 기준(0.5 s 동안 1 mm)으로 바꿈.
+- HSV: 실행마다 딸기 색이 달라(분홍빛 채도 0.40 / 빨강 0.60) IoU 0.00~0.07 또는 0.53~0.72 ⚠ 문턱값·재질 정리 필요. 상세는 코드 요약 7장, 8.7 ⑭~⑲.
+- 남은 것: 팔 충돌·마스트 높이 (I4, DV6~DV8), 강건성 (I5, DV10).
 
 ### 7.4 실기로 옮길 때 다시 볼 것
 
@@ -680,6 +723,7 @@ flowchart TD
 | 둘 다 같은 다른 구역 | `ROLLED` (그 구역 기록) |
 | 둘 다 변화 없음 | `NOT_FOUND` → v3 `BERRY_DROPPED` 절차 |
 | 두 신호가 다름 | `UNCERTAIN` → T1 재측정 1회, 그래도 다르면 해당 구역 `QUARANTINED` (v3 `PLACEMENT_UNCERTAIN`) |
+| 깊이 신호 없음 + 인스턴스 = 구역 Z, 새 딸기 자리 높이 증가 ≥ 11 mm (옆자리, I3 추가) | Z = 목표면 `OCCUPIED` + side, 아니면 `ROLLED` (Z) |
 
 딸기가 다른 딸기 위에 겹쳐 놓이면 마스크로는 구분이 어렵지만 깊이 변화로 잡히고, 깊이가 애매하면 새 인스턴스로 확인된다.
 
@@ -687,6 +731,7 @@ flowchart TD
 - **인스턴스 신호는 번호 대신 새 픽셀로 본다:** T2 마스크 − (T1 마스크를 2 px 넓힌 것) → 150 px 이상인 가장 큰 덩어리의 3D 중앙값 XY가 든 구역. hsv에서 기존 딸기에 붙어 한 덩어리가 되어도 잡힌다.
 - 깊이 신호는 Δ ≥ 11 mm 구역 중 최대. T1·T2 어느 쪽이든 UNKNOWN인 구역은 제외.
 - **쌓임 예외 (추가):** 깊이 = 목표 구역, 새 픽셀 없음, T1에서 목표 구역에 이미 딸기(≥ 11 mm) → `OCCUPIED` + stacked. 위에 얹힌 딸기는 새 픽셀이 거의 생기지 않기 때문 (합성 장면 56 px). `allow_stacked: false`로 끄면 `UNCERTAIN`.
+- **옆자리 예외 (I3 추가, 사용자 승인 2026-12-11):** 이미 딸기가 있는 구역의 옆 바닥에 놓이면 구역 최고 높이가 안 바뀌어 깊이 신호가 없다. 이때 인스턴스 신호를 만든 새 픽셀 덩어리 자리에서 픽셀별 높이 증가(T2 점 z − T1 점 z, 카메라가 상자에 고정이라 같은 픽셀 = 같은 자리)의 중앙값이 11 mm 이상이면 깊이로도 확인된 것으로 본다 → 목표 구역이면 `OCCUPIED` + side, 다른 구역이면 `ROLLED`. 색만 바뀌고 높이가 그대로면 `UNCERTAIN`. 유효 픽셀 50개 미만이면 판단하지 않음. `allow_side: false`면 이전과 같음. Isaac 채우기: 둘째 딸기 격리 14개 → 0개 (코드 요약 8.7 ⑰).
 - 재측정 후에도 `UNCERTAIN`이면 `QUARANTINED` (`PLACEMENT_UNCERTAIN`), `NOT_FOUND`는 `BERRY_DROPPED`.
 - 합성 장면 (D435 노이즈 k = 3 + hsv 마스크, 시드 10개): 목표 놓기 / 이웃 구역으로 굴러감 / 변화 없음 / 기존 딸기에 붙여 놓기 / 딸기 위에 쌓기 모두 10/10 정답. 가장 작은 22 mm 딸기도 새 픽셀 약 370 px.
 
@@ -815,6 +860,7 @@ k를 키워 가며 판정이 처음 틀리는 지점을 찾는다. Isaac 없이�
    - 최대 개방 손가락 끝은 TCP보다 11.5 mm 아래 (URDF 계산) → 구역 높이보다 78.5 mm 위
    - 안전 여유 10 mm를 빼고, **충돌 창 최댓값 − 구역 높이 ≤ 68.5 mm**인 구역만 고른다.
    - 최저 높이 구역부터 채우므로 정상이면 이웃과의 차이는 약 35~40 mm 이하다. 이 조건은 굴러간 딸기·격리 구역 옆처럼 높이 차가 비정상으로 커졌을 때만 걸린다.
+   - **구역당 개수 상한 (I3, 사용자 결정 2026-12-11):** 장부가 구역별 `COMMIT OCCUPIED` 수를 세고, `max_berries_per_zone`(기본 2)에 닿은 구역을 후보에서 뺀다 (`ZONE_COUNT_FULL`). 15구역 × 2 = 상자당 약 30개에서 `FULL`. 누운 딸기 한 층은 높이 34 mm를 거의 넘지 않아 높이 기준만으로는 가득 참이 나오지 않기 때문 (코드 요약 8.7 ⑳). Isaac 채우기: 32개에서 `CRATE_FULL`, 틀린 판정 0.
 3. **남은 구역 중 최저 높이.** 5 mm 안 동률이면 `order_key` 순서
 4. **결과:** `ReserveSlot.slot_index` = 구역 번호, `slot_pose` = (구역 중심 x, y, 구역 높이), 방향 = `gripper_yaw`, 프레임 `crate_seat`. 팔 쪽이 TCP 높이(+ 90 mm)를 더한다.
 5. **고를 구역이 없을 때**
@@ -827,9 +873,9 @@ k를 키워 가며 판정이 처음 틀리는 지점을 찾는다. Isaac 없이�
 - 서비스 `/farm/reserve_slot` (`ReserveSlot.srv`, v3 형식 그대로), 상태 `/<r>/crate_status` (`CrateStatus.msg`). 임시 메시지는 `strawberry_crate_msgs`에 v3 정의대로 두되 `EventMeta`(미정의)는 뺐고 `CrateStatus`에 `zone_count`·`eligible_zones`를 더했다 ⚠ 7.1 #1·#2
 - `RESERVE`: 높이맵이 신선할 때만(유효·불확실 아님·30 s 이내·마지막 `COMMIT`된 예약 시각과 MiR 이동·외부 적재 알림 이후) 위 9.4 규칙으로 고른다. 예약 중·격리 구역은 제외. 아니면 `HEIGHTMAP_STALE`(→ T1 후 재시도), `HEIGHTMAP_UNCERTAIN`, `CRATE_FULL`(→ `LP25`).
 - `slot_pose` = (구역 중심 x, y, 구역 높이), frame `<r>/crate_seat`, yaw = 그리퍼 개방 방향(`open_axis` x → 0, y → 90°).
-- `COMMIT OCCUPIED`: `loaded_count + 1`, 구역은 표시하지 않는다(다음 높이맵이 반영). `COMMIT QUARANTINED`: 그 구역 격리. 같은 토큰 반복 확정은 수량을 다시 늘리지 않는다. 예약 기간이 끝나도 자동으로 풀지 않는다(v3: 만료 = 새 진입 차단).
+- `COMMIT OCCUPIED`: `loaded_count + 1`, 실제 들어간 구역의 개수 + 1 (COMMIT의 `requested_slot_index` = 실제 구역, `ROLLED`면 `detected_zone_index`, −1 = 예약 구역 ⚠ 필드 의미 확장, 민관 합의 필요). `COMMIT QUARANTINED`: 그 구역 격리. 같은 토큰 반복 확정은 수량을 다시 늘리지 않는다. 예약 기간이 끝나도 자동으로 풀지 않는다(v3: 만료 = 새 진입 차단).
 - `request_id` 멱등 처리(같은 id·같은 내용 → 같은 응답, 다른 내용 → `REQUEST_ID_CONFLICT`). 상자 교환은 BASELINE의 새 `crate_id`로 초기화(예약이 남아 있으면 하지 않음).
-- `CrateStatus`: `capacity` = 구역 수, `remaining_slots` = `eligible_zones`(지금 고를 수 있는 구역 수). v3 관계식은 쓰지 않는다 ⚠ 민관 합의.
+- `CrateStatus`: `capacity` = 구역 수 × 구역당 상한(30, 상한 0이면 구역 수; 굴러간 딸기로 `loaded_count`가 조금 넘을 수 있음), `remaining_slots` = `eligible_zones`(지금 고를 수 있는 구역 수). v3 관계식은 쓰지 않는다 ⚠ 민관 합의.
 - ⚠ `motion_lock_token`은 `SetMotionLock` 정의 전이라 확인하지 않는다. `is_locked`는 항상 false. DB 기록 없음.
 - 신규 오류 코드 제안 ⚠: `CRATE_MISMATCH`, `HEIGHTMAP_STALE`, `CRATE_FULL`, `ZONE_NOT_ELIGIBLE`, `TOKEN_INVALID`, `RESERVATION_EXPIRED`, `REQUEST_ID_CONFLICT`.
 - 시험: `test/test_zone_book.py` 10/10 (빈 상자부터 2층으로 채워 `CRATE_FULL`까지 30개, 신선도 규칙, 기간·갱신·해제, 반복 확정·격리, 상자 교환), `test/ros_smoke_zone_manager.py` 11/11 (가짜 카메라 + 측정 노드 + 이 노드: BASELINE → RESERVE → 놓기·POST_PLACE → COMMIT → 다른 구역 RESERVE → MiR 이동 뒤 `HEIGHTMAP_STALE` → PRE_SELECT 뒤 성공).
