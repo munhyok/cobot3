@@ -16,12 +16,13 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
 from .camera_model import pose_from_xyz_rpy
 from .error_codes import TF_INVALID
+from .euler import matrix_to_posx, matrix_to_rpy
 
 SOURCES = ("ground_truth", "ground_truth_noisy", "tag_corrected")
 
@@ -29,45 +30,6 @@ SOURCES = ("ground_truth", "ground_truth_noisy", "tag_corrected")
 # ---------------------------------------------------------------------------
 # 변환 도구
 # ---------------------------------------------------------------------------
-def quat_to_matrix(q_xyzw: Sequence[float]) -> np.ndarray:
-    x, y, z, w = (float(v) for v in q_xyzw)
-    n = np.sqrt(x * x + y * y + z * z + w * w)
-    if n < 1e-12:
-        raise ValueError("크기 0인 쿼터니언")
-    x, y, z, w = x / n, y / n, z / n, w / n
-    return np.array([
-        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
-    ])
-
-
-def matrix_to_quat(r: np.ndarray) -> np.ndarray:
-    """회전 행렬 → (x, y, z, w), w ≥ 0."""
-    m = np.asarray(r, dtype=float)
-    tr = np.trace(m)
-    if tr > 0:
-        s = 2.0 * np.sqrt(tr + 1.0)
-        q = [(m[2, 1] - m[1, 2]) / s, (m[0, 2] - m[2, 0]) / s, (m[1, 0] - m[0, 1]) / s, 0.25 * s]
-    else:
-        i = int(np.argmax(np.diag(m)))
-        j, k = (i + 1) % 3, (i + 2) % 3
-        s = 2.0 * np.sqrt(1.0 + m[i, i] - m[j, j] - m[k, k])
-        q = [0.0, 0.0, 0.0, (m[k, j] - m[j, k]) / s]
-        q[i] = 0.25 * s
-        q[j] = (m[j, i] + m[i, j]) / s
-        q[k] = (m[k, i] + m[i, k]) / s
-    q = np.asarray(q)
-    return q if q[3] >= 0 else -q
-
-
-def pose_to_matrix(xyz: Sequence[float], q_xyzw: Sequence[float]) -> np.ndarray:
-    t = np.eye(4)
-    t[:3, :3] = quat_to_matrix(q_xyzw)
-    t[:3, 3] = np.asarray(xyz, dtype=float)
-    return t
-
-
 def invert(t: np.ndarray) -> np.ndarray:
     out = np.eye(4)
     r = t[:3, :3]
@@ -161,6 +123,16 @@ class CratePose:
     reason: str = ""
     t_arm_seat: np.ndarray | None = None
     offset: tuple[float, float, float] = (0.0, 0.0, 0.0)
+
+    @property
+    def rpy(self) -> np.ndarray | None:
+        """팔 기준 상자 자세 (roll, pitch, yaw) rad, R = Rz·Ry·Rx. ok가 아니면 None."""
+        return None if self.t_arm_seat is None else matrix_to_rpy(self.t_arm_seat)
+
+    @property
+    def posx(self) -> np.ndarray | None:
+        """팔 기준 상자 위치 — 두산 posx [x, y, z (mm), A, B, C (deg, ZYZ)]. ok가 아니면 None."""
+        return None if self.t_arm_seat is None else matrix_to_posx(self.t_arm_seat)
 
 
 class CratePoseEstimator:

@@ -20,11 +20,19 @@ test/test_isaac_ros_logic.py로 시험한다.
 from __future__ import annotations
 
 import math
+import sys
 from collections import deque
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+_PKG_DIR = Path(__file__).resolve().parents[1]  # strawberry_crate 패키지 폴더
+if str(_PKG_DIR) not in sys.path:
+    sys.path.insert(0, str(_PKG_DIR))
+
+from strawberry_crate.core.euler import fill_pose_msg, matrix_to_xyz_rpy  # noqa: E402
 
 CAMERA_TOPICS = {
     "rgb": "crate_cam/color/image_raw",
@@ -56,33 +64,10 @@ def camera_info_fields(intr) -> dict[str, Any]:
     }
 
 
-def matrix_to_quat_xyzw(r: np.ndarray) -> tuple[float, float, float, float]:
-    """회전행렬 → quaternion (x, y, z, w), w ≥ 0."""
-    r = np.asarray(r, dtype=float)
-    tr = np.trace(r)
-    if tr > 0:
-        s = math.sqrt(tr + 1.0) * 2
-        w, x, y, z = 0.25 * s, (r[2, 1] - r[1, 2]) / s, (r[0, 2] - r[2, 0]) / s, (r[1, 0] - r[0, 1]) / s
-    elif r[0, 0] > r[1, 1] and r[0, 0] > r[2, 2]:
-        s = math.sqrt(1.0 + r[0, 0] - r[1, 1] - r[2, 2]) * 2
-        w, x, y, z = (r[2, 1] - r[1, 2]) / s, 0.25 * s, (r[0, 1] + r[1, 0]) / s, (r[0, 2] + r[2, 0]) / s
-    elif r[1, 1] > r[2, 2]:
-        s = math.sqrt(1.0 + r[1, 1] - r[0, 0] - r[2, 2]) * 2
-        w, x, y, z = (r[0, 2] - r[2, 0]) / s, (r[0, 1] + r[1, 0]) / s, 0.25 * s, (r[1, 2] + r[2, 1]) / s
-    else:
-        s = math.sqrt(1.0 + r[2, 2] - r[0, 0] - r[1, 1]) * 2
-        w, x, y, z = (r[1, 0] - r[0, 1]) / s, (r[0, 2] + r[2, 0]) / s, (r[1, 2] + r[2, 1]) / s, 0.25 * s
-    q = np.array([x, y, z, w])
-    q /= np.linalg.norm(q)
-    if q[3] < 0:
-        q = -q
-    return tuple(float(v) for v in q)
-
-
-def pose_fields(t: np.ndarray) -> tuple[tuple[float, float, float], tuple[float, float, float, float]]:
-    """4×4 → (위치 xyz, quaternion xyzw)."""
-    t = np.asarray(t, dtype=float)
-    return tuple(float(v) for v in t[:3, 3]), matrix_to_quat_xyzw(t[:3, :3])
+def pose_fields(t: np.ndarray) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """4×4 → (위치 xyz m, 자세 (roll, pitch, yaw) rad). 메시지에 쓸 때는 euler.fill_pose_msg를 쓴다."""
+    xyz, rpy = matrix_to_xyz_rpy(t)
+    return tuple(float(v) for v in xyz), tuple(float(v) for v in rpy)
 
 
 def stamp_fields(sim_time: float) -> tuple[int, int]:
@@ -223,12 +208,10 @@ class CrateRosPublisher:
         for name, pub in self._pub_gt.items():
             if name not in poses:
                 continue
-            (x, y, z), (qx, qy, qz, qw) = pose_fields(poses[name])
             m = self._msgs["PoseStamped"]()
             m.header.stamp.sec, m.header.stamp.nanosec = sec, nsec
             m.header.frame_id = "map"
-            m.pose.position.x, m.pose.position.y, m.pose.position.z = x, y, z
-            m.pose.orientation.x, m.pose.orientation.y, m.pose.orientation.z, m.pose.orientation.w = qx, qy, qz, qw
+            fill_pose_msg(m.pose, poses[name])
             pub.publish(m)
         for r in self.robots:
             if r in poses:

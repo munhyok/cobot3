@@ -22,13 +22,11 @@ from strawberry_crate.core.crate_pose import (  # noqa: E402
     PoseProviderParams,
     arm_to_crate,
     invert,
-    matrix_to_quat,
     pose_config,
-    pose_to_matrix,
-    quat_to_matrix,
     yaw_deg,
 )
 from strawberry_crate.core.error_codes import TF_INVALID  # noqa: E402
+from strawberry_crate.core.euler import matrix_to_rpy  # noqa: E402
 
 T_ARM = pose_from_xyz_rpy((0.10, 0.0, 0.40), (0, 0, 0))  # 수확 로봇 → 팔
 T_SEAT = pose_from_xyz_rpy((0.0, 0.0, 0.55), (0, 0, 0))  # MiR → 상자
@@ -38,17 +36,15 @@ def _planar(x, y, yaw_deg_):
     return pose_from_xyz_rpy((x, y, 0.0), (0, 0, np.radians(yaw_deg_)))
 
 
-def test_quaternion_round_trip():
+def test_transform_tools():
     rng = np.random.default_rng(0)
     for _ in range(50):
-        q = rng.normal(size=4)
-        q /= np.linalg.norm(q)
-        q = q if q[3] >= 0 else -q
-        assert np.allclose(matrix_to_quat(quat_to_matrix(q)), q, atol=1e-9)
-    assert np.allclose(quat_to_matrix([0, 0, np.sin(np.pi / 4), np.cos(np.pi / 4)]),
-                       [[0, -1, 0], [1, 0, 0], [0, 0, 1]], atol=1e-12)
-    t = pose_to_matrix((1, 2, 3), (0, 0, 0, 1))
-    assert np.allclose(invert(t) @ t, np.eye(4))
+        xyz = rng.uniform(-2, 2, 3)
+        rpy = rng.uniform((-np.pi, -1.5, -np.pi), (np.pi, 1.5, np.pi))
+        t = pose_from_xyz_rpy(xyz, rpy)
+        assert np.allclose(invert(t) @ t, np.eye(4), atol=1e-12)
+        assert np.allclose(matrix_to_rpy(t), rpy, atol=1e-9)
+    assert abs(yaw_deg(_planar(1, 2, 37.0)) - 37.0) < 1e-9
 
 
 def test_arm_to_crate_hand_computed():
@@ -152,8 +148,7 @@ def test_config_and_bad_inputs():
     bad = [lambda: pose_config(cfg, "robot_c"),
            lambda: CratePoseEstimator(T_ARM, T_SEAT, "tag_corrected"),
            lambda: CratePoseEstimator(T_ARM, T_SEAT, "gps"),
-           lambda: PoseProviderParams(max_age=0),
-           lambda: quat_to_matrix([0, 0, 0, 0])]
+           lambda: PoseProviderParams(max_age=0)]
     for call in bad:
         try:
             call()

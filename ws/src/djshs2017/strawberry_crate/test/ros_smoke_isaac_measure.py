@@ -54,6 +54,7 @@ from sensor_msgs.msg import Image  # noqa: E402
 from std_msgs.msg import Empty, String  # noqa: E402
 
 from strawberry_crate.core.camera_model import Intrinsics  # noqa: E402
+from strawberry_crate.core.euler import pose_msg_to_matrix, xyz_rpy_to_matrix  # noqa: E402
 from strawberry_crate.crate_setup import load_crate_setup  # noqa: E402
 from strawberry_crate.frame_io import image_to_array  # noqa: E402
 from strawberry_crate_msgs.srv import MeasureCrate, ReserveSlot  # noqa: E402
@@ -88,29 +89,8 @@ def parse_args():
 # ---------------------------------------------------------------------------
 # 도우미
 # ---------------------------------------------------------------------------
-def rpy_matrix(rpy) -> np.ndarray:
-    r, p, y = (float(v) for v in rpy)
-    rx = np.array([[1, 0, 0], [0, math.cos(r), -math.sin(r)], [0, math.sin(r), math.cos(r)]])
-    ry = np.array([[math.cos(p), 0, math.sin(p)], [0, 1, 0], [-math.sin(p), 0, math.cos(p)]])
-    rz = np.array([[math.cos(y), -math.sin(y), 0], [math.sin(y), math.cos(y), 0], [0, 0, 1]])
-    return rz @ ry @ rx
-
-
 def xyz_rpy(cfg) -> np.ndarray:
-    t = np.eye(4)
-    t[:3, :3] = rpy_matrix(cfg.get("rpy_rad", [0, 0, 0]))
-    t[:3, 3] = cfg["xyz_m"]
-    return t
-
-
-def pose_to_matrix(p) -> np.ndarray:
-    x, y, z, w = p.orientation.x, p.orientation.y, p.orientation.z, p.orientation.w
-    t = np.eye(4)
-    t[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-                 [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-                 [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
-    t[:3, 3] = [p.position.x, p.position.y, p.position.z]
-    return t
+    return xyz_rpy_to_matrix(cfg["xyz_m"], cfg.get("rpy_rad", [0, 0, 0]))
 
 
 MIN_FRACTION = 0.2  # 딸기 꼭짓점의 이 비율 이상이 든 구역은 "그 구역에 있음"으로 인정 (경계에 걸친 딸기)
@@ -403,9 +383,9 @@ def main() -> int:  # noqa: C901 — 단계를 한 곳에서 차례로
                     if r not in probe.poses or "harvest" not in probe.poses:
                         errs[r] = None
                         continue
-                    t_arm = pose_to_matrix(probe.poses["harvest"].pose) @ xyz_rpy(cfg["harvest_base_to_arm"])
+                    t_arm = pose_msg_to_matrix(probe.poses["harvest"].pose) @ xyz_rpy(cfg["harvest_base_to_arm"])
                     expect = np.linalg.inv(t_arm) @ seat_world[r]
-                    got = pose_to_matrix(probe.poses[r].pose)
+                    got = pose_msg_to_matrix(probe.poses[r].pose)
                     d = np.linalg.inv(expect) @ got
                     errs[r] = (float(np.linalg.norm(got[:3, 3] - expect[:3, 3])) * 1000,
                                math.degrees(math.acos(float(np.clip((np.trace(d[:3, :3]) - 1) / 2, -1, 1)))),

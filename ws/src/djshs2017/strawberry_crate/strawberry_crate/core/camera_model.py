@@ -21,6 +21,8 @@ from typing import Any, Sequence
 
 import numpy as np
 
+from .euler import rpy_to_matrix
+
 _ROT_TOL = 1e-6
 
 
@@ -98,12 +100,7 @@ def pose_from_xyz_rpy(xyz: Sequence[float], rpy: Sequence[float]) -> np.ndarray:
 
     광학 프레임 자체의 자세를 넣는다 (crate_cam_link가 아니라 그 광학 프레임).
     """
-    r, p, y = (float(v) for v in rpy)
-    cr, sr, cp, sp, cy, sy = np.cos(r), np.sin(r), np.cos(p), np.sin(p), np.cos(y), np.sin(y)
-    rx = np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]])
-    ry = np.array([[cp, 0, sp], [0, 1, 0], [-sp, 0, cp]])
-    rz = np.array([[cy, -sy, 0], [sy, cy, 0], [0, 0, 1]])
-    return _transform(rz @ ry @ rx, xyz)
+    return _transform(rpy_to_matrix(rpy), xyz)
 
 
 def depth_to_meters(depth: np.ndarray, depth_scale: float = 0.001) -> np.ndarray:

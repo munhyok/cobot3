@@ -32,11 +32,10 @@ from strawberry_crate.core.camera_model import pose_from_xyz_rpy  # noqa: E402
 from strawberry_crate.core.crate_pose import (  # noqa: E402
     arm_to_crate,
     invert,
-    matrix_to_quat,
     pose_config,
-    pose_to_matrix,
     yaw_deg,
 )
+from strawberry_crate.core.euler import fill_pose_msg, pose_msg_to_matrix  # noqa: E402
 from strawberry_crate.nodes.crate_pose_provider import CratePoseProvider  # noqa: E402
 
 CFG = yaml.safe_load((PKG_ROOT / "config" / "crate_pose.yaml").read_text(encoding="utf-8"))
@@ -70,10 +69,7 @@ class FakeTruth(Node):
             m = f(t)
             msg = PoseStamped()
             msg.header.stamp, msg.header.frame_id = stamp, "map"
-            msg.pose.position.x, msg.pose.position.y, msg.pose.position.z = (float(v) for v in m[:3, 3])
-            q = matrix_to_quat(m[:3, :3])
-            msg.pose.orientation.x, msg.pose.orientation.y, msg.pose.orientation.z, msg.pose.orientation.w = \
-                (float(v) for v in q)
+            fill_pose_msg(msg.pose, m)
             self.pubs[k].publish(msg)
         for r, p in self.lock_pubs.items():
             p.publish(Bool(data=self.locked[r]))
@@ -90,9 +86,8 @@ class Probe(Node):
             self.create_subscription(String, f"/{r}/crate_pose_status", lambda m, k=r: self._status(k, m), 10)
 
     def _pose(self, r, m):
-        p, q = m.pose.position, m.pose.orientation
         with self.lock:
-            self.pose[r].append((m.header.frame_id, pose_to_matrix((p.x, p.y, p.z), (q.x, q.y, q.z, q.w))))
+            self.pose[r].append((m.header.frame_id, pose_msg_to_matrix(m.pose)))
 
     def _status(self, r, m):
         with self.lock:
@@ -185,8 +180,7 @@ def main() -> int:
                            truth.poses["robot_a"](0), pose_config(CFG, "robot_a")[3])
         offs = []
         for m in noisy_poses:
-            p, q = m.pose.position, m.pose.orientation
-            d = invert(exp) @ pose_to_matrix((p.x, p.y, p.z), (q.x, q.y, q.z, q.w))
+            d = invert(exp) @ pose_msg_to_matrix(m.pose)
             offs.append((d[0, 3], d[1, 3], yaw_deg(d)))
         offs = np.round(np.array(offs), 9)
         ok = len(offs) >= 3 and len({tuple(o) for o in offs}) == 1 and np.all(np.abs(offs[:, :2]) <= 0.02) \

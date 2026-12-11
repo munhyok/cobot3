@@ -133,17 +133,6 @@ def rot_z(deg: float) -> np.ndarray:
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
 
 
-def quat_wxyz_to_matrix(q) -> np.ndarray:
-    w, x, y, z = (float(v) for v in q)
-    n = math.sqrt(w * w + x * x + y * y + z * z)
-    w, x, y, z = w / n, x / n, y / n, z / n
-    return np.array([
-        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
-    ])
-
-
 def pose_matrix(r: np.ndarray, t) -> np.ndarray:
     m = np.eye(4)
     m[:3, :3] = r
@@ -200,6 +189,7 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
     from pxr import Gf, Sdf, UsdGeom, UsdLux, UsdPhysics, UsdShade, Vt
 
     from strawberry_crate.core.camera_model import CameraModel
+    from strawberry_crate.core.euler import isaac_pose_to_matrix, matrix_to_isaac_orientation
     from strawberry_crate.core.floor_plane import check_empty_crate
     from strawberry_crate.core.types import CrateGeometry
     from strawberry_crate.core.zone_grid import load_zone_grid
@@ -493,8 +483,8 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
             publisher.publish(SimulationManager.get_simulation_time(), poses)
 
     def base_world(r: str) -> np.ndarray:
-        pos, quat = xf_view[r].get_world_poses(usd=False)
-        return pose_matrix(quat_wxyz_to_matrix(np.asarray(quat)[0]), np.asarray(pos)[0])
+        pos, ori = xf_view[r].get_world_poses(usd=False)
+        return isaac_pose_to_matrix(np.asarray(pos)[0], np.asarray(ori)[0])
 
     def seat_world(r: str) -> np.ndarray:
         return base_world(r) @ L.seat_in_base(robots[r]["params"])
@@ -512,10 +502,10 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
     if berries_gt:
         t_ws = seat_world(args.berry_robot)
         view = XFormPrim([b["path"] for b in berries_gt])
-        pos, quat = view.get_world_poses(usd=False)
+        pos, ori = view.get_world_poses(usd=False)
         cells = {z.id: z.cell.as_list() for z in grid.zones}
-        for b, pp, qq in zip(berries_gt, np.asarray(pos), np.asarray(quat)):
-            t_wb = pose_matrix(quat_wxyz_to_matrix(qq), pp)
+        for b, pp, oo in zip(berries_gt, np.asarray(pos), np.asarray(ori)):
+            t_wb = isaac_pose_to_matrix(pp, oo)
             pts_seat = (np.linalg.inv(t_ws) @ t_wb @ np.c_[b["points"], np.ones(len(b["points"]))].T).T[:, :3]
             top = pts_seat[np.argmax(pts_seat[:, 2])]
             centroid = pts_seat.mean(axis=0)
@@ -564,11 +554,11 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
             idx = [i for i, b in enumerate(pool) if b["loc"] == r]
             if not idx:
                 return [], []
-            pos, quat = berry_view.get_world_poses(indices=np.array(idx))
+            pos, ori = berry_view.get_world_poses(indices=np.array(idx))
             t_sw = np.linalg.inv(seat_world_fabric(r))
             out = []
-            for i, pp, qq in zip(idx, np.asarray(pos), np.asarray(quat)):
-                t = t_sw @ pose_matrix(quat_wxyz_to_matrix(qq), pp)
+            for i, pp, oo in zip(idx, np.asarray(pos), np.asarray(ori)):
+                t = t_sw @ isaac_pose_to_matrix(pp, oo)
                 pts = pool[i]["points"]
                 out.append((t[:3, :3] @ pts.T).T + t[:3, 3])
             return idx, out
@@ -577,8 +567,8 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
             return base_world(r) @ seat_local[r]
 
         def teleport(i: int, t_world: np.ndarray) -> None:
-            qx, qy, qz, qw = RB.matrix_to_quat_xyzw(t_world[:3, :3])
-            berry_view.set_world_poses(positions=np.array([t_world[:3, 3]]), orientations=np.array([[qw, qx, qy, qz]]),
+            berry_view.set_world_poses(positions=np.array([t_world[:3, 3]]),
+                                       orientations=np.array([matrix_to_isaac_orientation(t_world)]),
                                        indices=np.array([i]))
             berry_view.set_velocities(np.zeros((1, 6)), indices=np.array([i]))
 
@@ -649,9 +639,9 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
             if c["hold_until"] is None:
                 watch = [i for i, b in enumerate(pool) if b["loc"] is not None]
                 if watch:
-                    pos, quat = berry_view.get_world_poses(indices=np.array(watch))
-                    ref = np.stack([(quat_wxyz_to_matrix(qq) @ pool[i]["ref"].T).T + pp
-                                    for i, pp, qq in zip(watch, np.asarray(pos), np.asarray(quat))])
+                    pos, ori = berry_view.get_world_poses(indices=np.array(watch))
+                    ref = np.stack([(isaac_pose_to_matrix(pp, oo)[:3, :3] @ pool[i]["ref"].T).T + pp
+                                    for i, pp, oo in zip(watch, np.asarray(pos), np.asarray(ori))])
                 else:
                     ref = np.zeros((0, 3, 3))
                 st = "settled" if c["op"] == "query" or c["error"] else c["tracker"].update(now, ref)

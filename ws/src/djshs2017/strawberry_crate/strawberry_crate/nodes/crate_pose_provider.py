@@ -28,7 +28,8 @@ from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import Bool, String
 
-from ..core.crate_pose import CratePoseEstimator, matrix_to_quat, pose_config, pose_to_matrix
+from ..core.crate_pose import CratePoseEstimator, pose_config
+from ..core.euler import fill_pose_msg, pose_msg_to_matrix
 
 
 def _default_config() -> str:
@@ -44,8 +45,7 @@ def _stamp(s) -> float:
 
 
 def _matrix(msg: PoseStamped) -> np.ndarray:
-    p, q = msg.pose.position, msg.pose.orientation
-    return pose_to_matrix((p.x, p.y, p.z), (q.x, q.y, q.z, q.w))
+    return pose_msg_to_matrix(msg.pose)
 
 
 class CratePoseProvider(Node):
@@ -104,19 +104,18 @@ class CratePoseProvider(Node):
             self.pub_status[r].publish(String(data=status))
             if self._last_reason.get(r) != status:
                 if res.ok:
-                    self.get_logger().info(f"{r}: 상자 위치 유효 (offset {res.offset})")
+                    x, y, z, a, b, c = res.posx
+                    self.get_logger().info(
+                        f"{r}: 상자 위치 유효 — posx [{x:.1f}, {y:.1f}, {z:.1f}] mm, "
+                        f"ZYZ [{a:.2f}, {b:.2f}, {c:.2f}]° (offset {res.offset})")
                 else:
                     self.get_logger().warn(f"{r}: {status}")
                 self._last_reason[r] = status
             if not res.ok:
                 continue
-            t = res.t_arm_seat
-            q = matrix_to_quat(t[:3, :3])
             out = PoseStamped()
             out.header.stamp, out.header.frame_id = now_msg, self.arm_frame
-            out.pose.position.x, out.pose.position.y, out.pose.position.z = (float(v) for v in t[:3, 3])
-            out.pose.orientation.x, out.pose.orientation.y, out.pose.orientation.z, out.pose.orientation.w = \
-                (float(v) for v in q)
+            fill_pose_msg(out.pose, res.t_arm_seat)
             self.pub_pose[r].publish(out)
 
 

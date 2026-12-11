@@ -40,26 +40,27 @@ def test_camera_info_matches_lens():
     assert f["p"][3] == 0.0 and f["d"] == [0.0] * 5 and f["distortion_model"] == "plumb_bob"
 
 
-def test_quaternion_xyzw():
+def test_pose_fields_euler():
     for yaw in (0.0, 30.0, 90.0, 179.0, -120.0):
-        (x, y, z), q = B.pose_fields(_pose(1.0, -2.0, yaw))
-        assert (x, y, z) == (1.0, -2.0, 0.0)
-        assert np.allclose(q, [0.0, 0.0, math.sin(math.radians(yaw) / 2) * np.sign(math.cos(math.radians(yaw) / 2)),
-                               abs(math.cos(math.radians(yaw) / 2))], atol=1e-9)
-        assert q[3] >= 0
-    # 임의 회전: 쿼터니언 → 행렬 왕복
+        xyz, rpy = B.pose_fields(_pose(1.0, -2.0, yaw))
+        assert xyz == (1.0, -2.0, 0.0)
+        assert np.allclose(rpy, (0.0, 0.0, math.radians(yaw)), atol=1e-9)
+    # 임의 회전: 메시지에 써 넣고 다시 읽으면 같은 변환 (발행 쪽 fill_pose_msg ↔ 수신 쪽 pose_msg_to_matrix)
+    from types import SimpleNamespace
+
+    from strawberry_crate.core.euler import fill_pose_msg, pose_msg_to_matrix, rpy_to_matrix
+
     rng = np.random.default_rng(0)
     for _ in range(20):
-        a = rng.normal(size=3)
-        a /= np.linalg.norm(a)
-        th = rng.uniform(-math.pi, math.pi)
-        k = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
-        r = np.eye(3) + math.sin(th) * k + (1 - math.cos(th)) * k @ k
-        x, y, z, w = B.matrix_to_quat_xyzw(r)
-        r2 = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-                       [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-                       [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
-        assert np.allclose(r, r2, atol=1e-9)
+        t = np.eye(4)
+        t[:3, :3] = rpy_to_matrix(rng.uniform((-math.pi, -1.5, -math.pi), (math.pi, 1.5, math.pi)))
+        t[:3, 3] = rng.uniform(-3, 3, 3)
+        msg = SimpleNamespace(position=SimpleNamespace(), orientation=SimpleNamespace())
+        fill_pose_msg(msg, t)
+        assert msg.orientation.w >= 0
+        assert np.allclose(pose_msg_to_matrix(msg), t, atol=1e-9)
+        xyz, rpy = B.pose_fields(t)
+        assert np.allclose(xyz, t[:3, 3]) and np.allclose(rpy_to_matrix(rpy), t[:3, :3], atol=1e-9)
 
 
 def test_stamp_fields():
