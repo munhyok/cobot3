@@ -27,6 +27,7 @@ setup(
             'zone_camera_bridge = taewon_nav_vision.zone_camera_bridge_node:main',
             'strawberry_detector_node = taewon_nav_vision.strawberry_detector_node:main',
             'nav2_patrol_node = taewon_nav_vision.nav2_patrol_node:main',
+            'tf_broadcaster = taewon_nav_vision.tf_broadcaster_node:main',
         ],
     },
 )

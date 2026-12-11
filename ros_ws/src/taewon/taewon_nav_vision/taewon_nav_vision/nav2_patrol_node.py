@@ -14,6 +14,7 @@ from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPo
 from std_msgs.msg import Bool, Float32
 from std_srvs.srv import Trigger
 from taewon_nav_vision.nav_exception_handler import ERR_NONE, NavExceptionHandler
+from tf2_ros import Buffer, TransformException, TransformListener
 from vision_msgs.msg import Detection2DArray
 
 # ============================================================
@@ -29,7 +30,7 @@ DEFAULT_CONTROL_HZ = 20.0  # Hz
 DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
 DEFAULT_ZONE_SPEED_MPS = 0.25  # m/s
 DEFAULT_STOP_VEL_MPS = 0.005  # m/s
-DEFAULT_GOAL_X_M = 1.0  # m (1m 테스트 구역 종점)
+DEFAULT_GOAL_X_M = 2.0  # m (1m 접근 + 1m 구역 종점)
 DEFAULT_IMAGE_WIDTH_PX = 1280.0  # px (Isaac Sim D455 해상도)
 DEFAULT_BBOX_X_TOL_PX = 40.0  # px
 DEFAULT_ALIGN_SPEED_MPS = 0.05  # m/s
@@ -102,6 +103,8 @@ class Nav2PatrolNode(Node):
         self._world_pose_sent = False
         self._last_err_log_sec = 0.0
         self._exception_handler = NavExceptionHandler(sensor_timeout_sec=sensor_timeout_sec)
+        self._tf_buffer = Buffer()
+        self._tf_listener = TransformListener(self._tf_buffer, self)
 
         self._cmd_vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self._world_pose_pub = self.create_publisher(
@@ -182,7 +185,14 @@ class Nav2PatrolNode(Node):
         pose_msg = PoseStamped()
         pose_msg.header.stamp = self.get_clock().now().to_msg()
         pose_msg.header.frame_id = 'map'
-        pose_msg.pose = odom.pose.pose
+        try:
+            tf_msg = self._tf_buffer.lookup_transform('map', 'base_link', rclpy.time.Time())
+            pose_msg.pose.position.x = float(tf_msg.transform.translation.x)
+            pose_msg.pose.position.y = float(tf_msg.transform.translation.y)
+            pose_msg.pose.position.z = float(tf_msg.transform.translation.z)
+            pose_msg.pose.orientation = tf_msg.transform.rotation
+        except TransformException:
+            pose_msg.pose = odom.pose.pose
         self._world_pose_pub.publish(pose_msg)
         self._world_pose_sent = True
         self.get_logger().info(
@@ -195,11 +205,10 @@ class Nav2PatrolNode(Node):
         now_sec = self._now_sec()
         health = self._exception_handler.check_health(now_sec)
         if health.error_code != ERR_NONE and health.should_stop:
-            self._state = STATE_ERROR_STOP
-            self._publish_zero_vel()
-            if (now_sec - self._last_err_log_sec) >= 2.0:
-                self._last_err_log_sec = now_sec
+            if self._state != STATE_ERROR_STOP:
+                self._state = STATE_ERROR_STOP
                 self.get_logger().error(f'[{health.error_code}] {health.detail} -> 안전 정지')
+            self._publish_zero_vel()
             return
 
         if self._state == STATE_ERROR_STOP and self._auto_recover:

@@ -17,13 +17,13 @@ zones:
     row: 1
     side: 'left_pass'
     center_pose:
-      x: 0.50
+      x: 1.50
       y: 0.0
       yaw_deg: 0.0
     robot_bounds:
-      x1: 0.0
+      x1: 1.0
       y1: -0.45
-      x2: 1.0
+      x2: 2.0
       y2: 0.45
     target_yaw_deg: 0.0
     max_speed_mps: 0.25         # 구역 진입 시 저속 주행 속도 (m/s)

@@ -25,6 +25,7 @@ from taewon_nav_vision.nav_exception_handler import (
     NavExceptionHandler,
 )
 from taewon_nav_vision.zone_manager import DEFAULT_ZONES_YAML, ZoneManager
+from tf2_ros import Buffer, TransformException, TransformListener
 
 # ============================================================
 # 1. 상수
@@ -32,7 +33,7 @@ from taewon_nav_vision.zone_manager import DEFAULT_ZONES_YAML, ZoneManager
 DEFAULT_CHECK_RATE_HZ = 15.0  # Hz
 DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
 M0609_JOINT_NAMES = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']
-DEFAULT_SCAN_POSE_DEG = [90.0, -25.0, 95.0, 0.0, 20.0, 90.0]  # deg (좌측 베드 방향 수평 Scan Pose)
+DEFAULT_SCAN_POSE_DEG = [90.0, -5.0, 100.0, 0.0, -5.0, 90.0]  # deg (고설베드 하단 딸기 높이 맞춤)
 DEFAULT_HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg
 SENSOR_QOS = QoSProfile(
     reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -95,6 +96,8 @@ class ZoneCameraBridgeNode(Node):
 
         self._zone_manager = ZoneManager(zones_path)
         self._exception_handler = NavExceptionHandler()
+        self._tf_buffer = Buffer()
+        self._tf_listener = TransformListener(self._tf_buffer, self)
 
         self._latest_pose: Optional[tuple] = None
         self._last_active_state: Optional[bool] = None
@@ -153,12 +156,27 @@ class ZoneCameraBridgeNode(Node):
         req.sync_type = 0
         self._move_joint_client.call_async(req)
 
+    def _get_robot_pose_2d(self) -> Optional[tuple]:
+        """TF2(map -> base_link)를 우선 조회하고, 미수신 시 /odom 좌표로 폴백한다."""
+        try:
+            tf_msg = self._tf_buffer.lookup_transform(
+                self._zone_manager.frame_id, 'base_link', rclpy.time.Time()
+            )
+            tr = tf_msg.transform.translation
+            rot = tf_msg.transform.rotation
+            yaw = _yaw_from_quaternion(rot.x, rot.y, rot.z, rot.w)
+            self._exception_handler.mark_received('tf', self._now_sec())
+            return (float(tr.x), float(tr.y), yaw)
+        except TransformException:
+            return self._latest_pose
+
     def _on_timer(self) -> None:
         """주기적으로 구역 진입 여부를 판정하고 저속 전환 및 E3 드롭을 확인한다."""
-        if self._latest_pose is None:
+        pose_2d = self._get_robot_pose_2d()
+        if pose_2d is None:
             return
 
-        x_m, y_m, yaw_rad = self._latest_pose
+        x_m, y_m, yaw_rad = pose_2d
         active_zone = self._zone_manager.update(x_m, y_m, yaw_rad)
         is_active = active_zone is not None
         speed_limit = active_zone.max_speed_mps if is_active else self._normal_speed_mps
