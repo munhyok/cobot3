@@ -28,16 +28,24 @@ def generate_launch_description() -> LaunchDescription:
     depth_topic_arg = DeclareLaunchArgument(
         'depth_topic', default_value='camera/depth/image_raw'
     )
+    use_arm_arg = DeclareLaunchArgument('use_arm_scan_pose', default_value='false')
+    arm_mode_arg = DeclareLaunchArgument('arm_control_mode', default_value='joint_state')
+    joint_cmd_arg = DeclareLaunchArgument('joint_command_topic', default_value='joint_command')
 
     zone_bridge_node = Node(
         package='taewon_nav_vision',
         executable='zone_camera_bridge',
         name='zone_camera_bridge',
         output='screen',
-        parameters=[{'zones_yaml': LaunchConfiguration('zones_yaml')}],
+        parameters=[{
+            'zones_yaml': LaunchConfiguration('zones_yaml'),
+            'use_arm_scan_pose': LaunchConfiguration('use_arm_scan_pose'),
+            'arm_control_mode': LaunchConfiguration('arm_control_mode'),
+        }],
         remappings=[
             ('camera/color/image_raw', LaunchConfiguration('color_topic')),
             ('camera/depth/image_raw', LaunchConfiguration('depth_topic')),
+            ('joint_command', LaunchConfiguration('joint_command_topic')),
         ],
     )
 
@@ -67,6 +75,9 @@ def generate_launch_description() -> LaunchDescription:
         goal_x_arg,
         color_topic_arg,
         depth_topic_arg,
+        use_arm_arg,
+        arm_mode_arg,
+        joint_cmd_arg,
         zone_bridge_node,
         detector_node,
         patrol_node,

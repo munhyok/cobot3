@@ -12,7 +12,7 @@ from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
-from sensor_msgs.msg import Image
+from sensor_msgs.msg import Image, JointState
 from std_msgs.msg import Bool, Float32, String
 
 try:
@@ -31,7 +31,8 @@ from taewon_nav_vision.zone_manager import DEFAULT_ZONES_YAML, ZoneManager
 # ============================================================
 DEFAULT_CHECK_RATE_HZ = 15.0  # Hz
 DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
-DEFAULT_SCAN_POSE_DEG = [0.0, 15.0, 90.0, 0.0, 75.0, 0.0]  # deg (M0609 Scan Pose 예시)
+M0609_JOINT_NAMES = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']
+DEFAULT_SCAN_POSE_DEG = [90.0, 15.0, 90.0, 0.0, 75.0, 0.0]  # deg (좌측 베드 방향 Scan Pose)
 DEFAULT_HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg
 SENSOR_QOS = QoSProfile(
     reliability=ReliabilityPolicy.BEST_EFFORT,
@@ -60,6 +61,9 @@ class ZoneCameraBridgeNode(Node):
         self.declare_parameter('normal_speed_mps', DEFAULT_NORMAL_SPEED_MPS)
         self.declare_parameter('check_rate_hz', DEFAULT_CHECK_RATE_HZ)
         self.declare_parameter('use_arm_scan_pose', False)
+        self.declare_parameter('arm_control_mode', 'joint_state')
+        self.declare_parameter('scan_pose_deg', DEFAULT_SCAN_POSE_DEG)
+        self.declare_parameter('home_pose_deg', DEFAULT_HOME_POSE_DEG)
 
         zones_path = Path(self.get_parameter('zones_yaml').get_parameter_value().string_value)
         self._normal_speed_mps = (
@@ -69,9 +73,23 @@ class ZoneCameraBridgeNode(Node):
         self._use_arm_scan_pose = (
             self.get_parameter('use_arm_scan_pose').get_parameter_value().bool_value
         )
+        self._arm_control_mode = (
+            self.get_parameter('arm_control_mode').get_parameter_value().string_value
+        )
+        self._scan_pose_deg = list(
+            self.get_parameter('scan_pose_deg').get_parameter_value().double_array_value
+        )
+        self._home_pose_deg = list(
+            self.get_parameter('home_pose_deg').get_parameter_value().double_array_value
+        )
+        self._joint_cmd_pub = self.create_publisher(JointState, 'joint_command', 10)
         self._move_joint_client = (
             self.create_client(MoveJoint, 'dsr01/motion/move_joint')
-            if (self._use_arm_scan_pose and MoveJoint is not None)
+            if (
+                self._use_arm_scan_pose
+                and self._arm_control_mode == 'move_joint'
+                and MoveJoint is not None
+            )
             else None
         )
 
@@ -113,7 +131,18 @@ class ZoneCameraBridgeNode(Node):
         self._exception_handler.mark_received('camera', self._now_sec())
 
     def _send_arm_pose(self, target_deg: list) -> None:
-        """Scan Pose / Home Pose 전환을 비동기로 요청한다."""
+        """Scan Pose / Home Pose 전환을 설정된 제어 모드(joint_state / move_joint)로 요청한다."""
+        if not self._use_arm_scan_pose:
+            return
+
+        if self._arm_control_mode == 'joint_state':
+            js = JointState()
+            js.header.stamp = self.get_clock().now().to_msg()
+            js.name = list(M0609_JOINT_NAMES)
+            js.position = [math.radians(float(v)) for v in target_deg]
+            self._joint_cmd_pub.publish(js)
+            return
+
         if self._move_joint_client is None or not self._move_joint_client.service_is_ready():
             return
         req = MoveJoint.Request()
@@ -143,12 +172,12 @@ class ZoneCameraBridgeNode(Node):
                 self.get_logger().info(
                     f'구역 진입({active_zone.zone_id}): 저속 전환 {speed_limit:.2f} m/s'
                 )
-                self._send_arm_pose(DEFAULT_SCAN_POSE_DEG)
+                self._send_arm_pose(self._scan_pose_deg)
             else:
                 self.get_logger().info(
                     f'구역 이탈: 일반 주행 {speed_limit:.2f} m/s 복귀'
                 )
-                self._send_arm_pose(DEFAULT_HOME_POSE_DEG)
+                self._send_arm_pose(self._home_pose_deg)
             self._last_active_state = is_active
 
         health = self._exception_handler.check_health(self._now_sec(), in_active_zone=is_active)

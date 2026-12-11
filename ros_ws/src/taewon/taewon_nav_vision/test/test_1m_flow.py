@@ -10,7 +10,7 @@ import rclpy
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
-from sensor_msgs.msg import Image
+from sensor_msgs.msg import Image, JointState
 from std_msgs.msg import Bool
 from std_srvs.srv import Trigger
 from taewon_nav_vision.nav2_patrol_node import Nav2PatrolNode
@@ -86,6 +86,8 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
             '-p', f'zones_yaml:={ZONES_1M_YAML}',
             '-p', f'workspace_yaml:={WORKSPACE_YAML}',
             '-p', 'align_enabled:=false',
+            '-p', 'use_arm_scan_pose:=true',
+            '-p', 'arm_control_mode:=joint_state',
         ]
     )
 
@@ -99,6 +101,7 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
         'cmd_vel_x': None,
         'detected': None,
         'world_pose': None,
+        'joint_cmd': None,
     }
 
     odom_pub = harness.create_publisher(Odometry, 'odom', 10)
@@ -120,6 +123,10 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
         PoseStamped, 'robot/world_pose',
         lambda m: state.__setitem__('world_pose', m), WORLD_POSE_QOS
     )
+    harness.create_subscription(
+        JointState, 'joint_command',
+        lambda m: state.__setitem__('joint_cmd', m), 10
+    )
 
     executor = SingleThreadedExecutor()
     for node in (bridge, detector, patrol, harness):
@@ -139,6 +146,8 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
             _spin_for(executor, 0.06)
         assert state['zone_active'] is True
         assert abs(state['cmd_vel_x'] - 0.25) < 1e-3
+        assert state['joint_cmd'] is not None
+        assert len(state['joint_cmd'].position) == 6
 
         # 3. 1차 원거리 탐지 (완숙 빨간 딸기 4프레임 -> K-of-N 3/5 확정)
         depth_msg = _make_depth(0.55)
