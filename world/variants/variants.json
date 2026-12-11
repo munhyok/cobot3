@@ -1,0 +1,988 @@
+{
+  "plant": "../../ros_ws/src/Hoteasik/isaac/world/strawberry_plant.usd",
+  "berries_dir": "../strawberries",
+  "calyx_to_top": 0.001636,
+  "variants": [
+    {
+      "file": "strawberry_plant_s9_spread_00.usd",
+      "n_slots": 9,
+      "layout": "spread",
+      "seed": 0,
+      "hidden_slots": [
+        "Berry_00005"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_018.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_016.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_005.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_017.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_000.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_004.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00014",
+          "berry": "berry_003.usd",
+          "new_slot": false,
+          "source": "Berry_00014",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s9_spread_01.usd",
+      "n_slots": 9,
+      "layout": "spread",
+      "seed": 10,
+      "hidden_slots": [
+        "Berry_00014"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_017.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_012.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_015.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_003.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_008.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_018.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_011.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s9_cluster_00.usd",
+      "n_slots": 9,
+      "layout": "cluster",
+      "seed": 100,
+      "hidden_slots": [
+        "Berry_00008",
+        "Berry_00002",
+        "Berry_00000",
+        "Berry_00004",
+        "Berry_00014"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_006.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_004.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_013.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_015.usd",
+          "new_slot": true,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_01",
+          "berry": "berry_012.usd",
+          "new_slot": true,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_02",
+          "berry": "berry_003.usd",
+          "new_slot": true,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_03",
+          "berry": "berry_017.usd",
+          "new_slot": true,
+          "source": "Berry_00004",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s9_cluster_01.usd",
+      "n_slots": 9,
+      "layout": "cluster",
+      "seed": 110,
+      "hidden_slots": [
+        "Berry_00014",
+        "Berry_00003",
+        "Berry_00007",
+        "Berry_00001",
+        "Berry_00002"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_007.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_003.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_008.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_018.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_017.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_009.usd",
+          "new_slot": true,
+          "source": "Berry_00014",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_01",
+          "berry": "berry_000.usd",
+          "new_slot": true,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_02",
+          "berry": "berry_012.usd",
+          "new_slot": true,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_03",
+          "berry": "berry_011.usd",
+          "new_slot": true,
+          "source": "Berry_00001",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s10_spread_00.usd",
+      "n_slots": 10,
+      "layout": "spread",
+      "seed": 200,
+      "hidden_slots": [],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_010.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_008.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_007.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_018.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_004.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_000.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_003.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_006.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00014",
+          "berry": "berry_017.usd",
+          "new_slot": false,
+          "source": "Berry_00014",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s10_spread_01.usd",
+      "n_slots": 10,
+      "layout": "spread",
+      "seed": 210,
+      "hidden_slots": [],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_007.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_011.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_008.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_003.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_005.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_004.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_012.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_014.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00014",
+          "berry": "berry_018.usd",
+          "new_slot": false,
+          "source": "Berry_00014",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s10_cluster_00.usd",
+      "n_slots": 10,
+      "layout": "cluster",
+      "seed": 300,
+      "hidden_slots": [
+        "Berry_00006",
+        "Berry_00004",
+        "Berry_00005",
+        "Berry_00014"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_011.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_014.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_006.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_010.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_013.usd",
+          "new_slot": true,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_01",
+          "berry": "berry_002.usd",
+          "new_slot": true,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_02",
+          "berry": "berry_008.usd",
+          "new_slot": true,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_03",
+          "berry": "berry_012.usd",
+          "new_slot": true,
+          "source": "Berry_00014",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s10_cluster_01.usd",
+      "n_slots": 10,
+      "layout": "cluster",
+      "seed": 310,
+      "hidden_slots": [
+        "Berry_00008",
+        "Berry_00000",
+        "Berry_00014"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_011.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_015.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_016.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_012.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_010.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_000.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_013.usd",
+          "new_slot": true,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_01",
+          "berry": "berry_003.usd",
+          "new_slot": true,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_02",
+          "berry": "berry_018.usd",
+          "new_slot": true,
+          "source": "Berry_00014",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s11_spread_00.usd",
+      "n_slots": 11,
+      "layout": "spread",
+      "seed": 400,
+      "hidden_slots": [],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_005.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_011.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_010.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_004.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_016.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_000.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_006.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_013.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_014.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00014",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00014",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_018.usd",
+          "new_slot": true,
+          "source": "Berry_00003",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s11_spread_01.usd",
+      "n_slots": 11,
+      "layout": "spread",
+      "seed": 410,
+      "hidden_slots": [],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_018.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_000.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_012.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00003",
+          "berry": "berry_002.usd",
+          "new_slot": false,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_016.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_003.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00007",
+          "berry": "berry_006.usd",
+          "new_slot": false,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_017.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00014",
+          "berry": "berry_008.usd",
+          "new_slot": false,
+          "source": "Berry_00014",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_007.usd",
+          "new_slot": true,
+          "source": "Berry_00014",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s11_cluster_00.usd",
+      "n_slots": 11,
+      "layout": "cluster",
+      "seed": 500,
+      "hidden_slots": [
+        "Berry_00003",
+        "Berry_00002",
+        "Berry_00007"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_012.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00004",
+          "berry": "berry_016.usd",
+          "new_slot": false,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_019.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_004.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_014.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00014",
+          "berry": "berry_018.usd",
+          "new_slot": false,
+          "source": "Berry_00014",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_006.usd",
+          "new_slot": true,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_01",
+          "berry": "berry_010.usd",
+          "new_slot": true,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_02",
+          "berry": "berry_008.usd",
+          "new_slot": true,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_03",
+          "berry": "berry_000.usd",
+          "new_slot": true,
+          "source": "Berry_00004",
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "file": "strawberry_plant_s11_cluster_01.usd",
+      "n_slots": 11,
+      "layout": "cluster",
+      "seed": 510,
+      "hidden_slots": [
+        "Berry_00004",
+        "Berry_00007",
+        "Berry_00003"
+      ],
+      "placed": [
+        {
+          "slot": "Berry_00000",
+          "berry": "berry_001.usd",
+          "new_slot": false,
+          "source": "Berry_00000",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00001",
+          "berry": "berry_007.usd",
+          "new_slot": false,
+          "source": "Berry_00001",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00002",
+          "berry": "berry_011.usd",
+          "new_slot": false,
+          "source": "Berry_00002",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00005",
+          "berry": "berry_009.usd",
+          "new_slot": false,
+          "source": "Berry_00005",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00006",
+          "berry": "berry_004.usd",
+          "new_slot": false,
+          "source": "Berry_00006",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00008",
+          "berry": "berry_005.usd",
+          "new_slot": false,
+          "source": "Berry_00008",
+          "scale": 1.0
+        },
+        {
+          "slot": "Berry_00014",
+          "berry": "berry_012.usd",
+          "new_slot": false,
+          "source": "Berry_00014",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_00",
+          "berry": "berry_017.usd",
+          "new_slot": true,
+          "source": "Berry_00004",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_01",
+          "berry": "berry_006.usd",
+          "new_slot": true,
+          "source": "Berry_00007",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_02",
+          "berry": "berry_010.usd",
+          "new_slot": true,
+          "source": "Berry_00003",
+          "scale": 1.0
+        },
+        {
+          "slot": "New_03",
+          "berry": "berry_003.usd",
+          "new_slot": true,
+          "source": "Berry_00004",
+          "scale": 1.0
+        }
+      ]
+    }
+  ]
+}
