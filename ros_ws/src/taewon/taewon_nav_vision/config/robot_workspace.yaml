@@ -1,0 +1,32 @@
+# config/robot_workspace.yaml
+# Doosan M0609 + Nova Carter 4대 기준 실효 작업 구역 설정
+
+m0609_workspace:
+  base_frame: 'm0609_base'
+  chassis_to_m0609_z_m: 0.5543  # sim_scene_1m.usd 실측 장착 높이 (m)
+  r_min_m: 0.35                 # 1. 충돌 방지 최소 반경 (m)
+  r_safe_max_m: 0.72            # 2. 수확 가능 & 3. 기체 안정성 (~80% of 0.90m)
+  z_min_m: 0.05                 # 수직 작업 최소 높이 (m, 딸기 0.76m - 0.5543m - 여유)
+  z_max_m: 0.50                 # 수직 작업 최대 높이 (m, 딸기 0.88m - 0.5543m + 여유)
+  harvest_side: 'left'          # 항상 로봇 진행 방향 왼쪽 베드만 작업
+  azimuth_min_deg: 45.0
+  azimuth_max_deg: 135.0
+
+  # 4. 적재 가능 여유 (수확 로봇 앞·뒤에 MiR 각 1대씩 추종 편대)
+  loading_clearance:
+    formation: 'front_and_rear'
+    min_front_margin_m: 0.65
+    min_rear_margin_m: 0.65
+    tote_reach_margin_m: 0.15
+
+detection_filter:
+  confidence_threshold: 0.75
+  k_of_n_required: 3
+  k_of_n_window: 5
+  require_ripe: true
+
+stop_control:
+  target_bbox_x_tol_px: 40
+  stop_vel_threshold_mps: 0.005
+  stop_pos_error_max_mm: 20.0
+  max_slip_retry: 2
