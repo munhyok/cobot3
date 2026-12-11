@@ -1,0 +1,175 @@
+"""
+3단계: 구역 진입 판정(2D AABB + 히스테리시스 + FSM), 저속 전환 및 RGB-D 스트림 감시 노드.
+
+실행: ros2 run taewon_nav_vision zone_camera_bridge
+"""
+
+import math
+from pathlib import Path
+from typing import Optional
+
+from nav_msgs.msg import Odometry
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import Image
+from std_msgs.msg import Bool, Float32, String
+
+try:
+    from dsr_msgs2.srv import MoveJoint
+except ImportError:
+    MoveJoint = None
+
+from taewon_nav_vision.nav_exception_handler import (
+    ERR_CAMERA_FRAME_DROP,
+    NavExceptionHandler,
+)
+from taewon_nav_vision.zone_manager import DEFAULT_ZONES_YAML, ZoneManager
+
+# ============================================================
+# 1. 상수
+# ============================================================
+DEFAULT_CHECK_RATE_HZ = 15.0  # Hz
+DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
+DEFAULT_SCAN_POSE_DEG = [0.0, 15.0, 90.0, 0.0, 75.0, 0.0]  # deg (M0609 Scan Pose 예시)
+DEFAULT_HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg
+SENSOR_QOS = QoSProfile(
+    reliability=ReliabilityPolicy.BEST_EFFORT,
+    history=HistoryPolicy.KEEP_LAST,
+    depth=5,
+)
+
+
+def _yaw_from_quaternion(x: float, y: float, z: float, w: float) -> float:
+    """쿼터니언에서 평면 yaw(rad)를 계산한다."""
+    siny_cosp = 2.0 * (w * z + x * y)
+    cosy_cosp = 1.0 - 2.0 * (y * y + z * z)
+    return math.atan2(siny_cosp, cosy_cosp)
+
+
+# ============================================================
+# 2. ZoneCameraBridgeNode 클래스
+# ============================================================
+class ZoneCameraBridgeNode(Node):
+    """구역 진입 시 저속 전환 신호와 RGB-D 프레임 헬스 상태를 발행한다."""
+
+    def __init__(self) -> None:
+        super().__init__('zone_camera_bridge')
+
+        self.declare_parameter('zones_yaml', str(DEFAULT_ZONES_YAML))
+        self.declare_parameter('normal_speed_mps', DEFAULT_NORMAL_SPEED_MPS)
+        self.declare_parameter('check_rate_hz', DEFAULT_CHECK_RATE_HZ)
+        self.declare_parameter('use_arm_scan_pose', False)
+
+        zones_path = Path(self.get_parameter('zones_yaml').get_parameter_value().string_value)
+        self._normal_speed_mps = (
+            self.get_parameter('normal_speed_mps').get_parameter_value().double_value
+        )
+        check_rate_hz = self.get_parameter('check_rate_hz').get_parameter_value().double_value
+        self._use_arm_scan_pose = (
+            self.get_parameter('use_arm_scan_pose').get_parameter_value().bool_value
+        )
+        self._move_joint_client = (
+            self.create_client(MoveJoint, 'dsr01/motion/move_joint')
+            if (self._use_arm_scan_pose and MoveJoint is not None)
+            else None
+        )
+
+        self._zone_manager = ZoneManager(zones_path)
+        self._exception_handler = NavExceptionHandler()
+
+        self._latest_pose: Optional[tuple] = None
+        self._last_active_state: Optional[bool] = None
+
+        self._active_pub = self.create_publisher(Bool, 'zone/active', 10)
+        self._speed_pub = self.create_publisher(Float32, 'zone/speed_limit', 10)
+        self._zone_id_pub = self.create_publisher(String, 'zone/active_id', 10)
+
+        self.create_subscription(Odometry, 'odom', self._on_odom, 10)
+        self.create_subscription(
+            Image, 'camera/color/image_raw', self._on_camera_frame, SENSOR_QOS
+        )
+        self.create_subscription(
+            Image, 'camera/depth/image_raw', self._on_camera_frame, SENSOR_QOS
+        )
+
+        self._timer = self.create_timer(1.0 / check_rate_hz, self._on_timer)
+        self.get_logger().info(f'구역 감시 시작: {zones_path.name}')
+
+    def _now_sec(self) -> float:
+        """현재 ROS 시각을 초(s) 단위로 반환한다."""
+        return self.get_clock().now().nanoseconds * 1e-9
+
+    def _on_odom(self, msg: Odometry) -> None:
+        """Odometry에서 로봇 평면 좌표 (x, y, yaw)를 갱신한다."""
+        pos = msg.pose.pose.position
+        ori = msg.pose.pose.orientation
+        yaw = _yaw_from_quaternion(ori.x, ori.y, ori.z, ori.w)
+        self._latest_pose = (float(pos.x), float(pos.y), yaw)
+        self._exception_handler.mark_received('odom', self._now_sec())
+
+    def _on_camera_frame(self, _msg: Image) -> None:
+        """RGB-D 카메라 프레임 수신 시각을 갱신한다."""
+        self._exception_handler.mark_received('camera', self._now_sec())
+
+    def _send_arm_pose(self, target_deg: list) -> None:
+        """Scan Pose / Home Pose 전환을 비동기로 요청한다."""
+        if self._move_joint_client is None or not self._move_joint_client.service_is_ready():
+            return
+        req = MoveJoint.Request()
+        req.pos = [float(v) for v in target_deg]
+        req.vel = 30.0
+        req.acc = 30.0
+        req.time = 0.0
+        req.sync_type = 0
+        self._move_joint_client.call_async(req)
+
+    def _on_timer(self) -> None:
+        """주기적으로 구역 진입 여부를 판정하고 저속 전환 및 E3 드롭을 확인한다."""
+        if self._latest_pose is None:
+            return
+
+        x_m, y_m, yaw_rad = self._latest_pose
+        active_zone = self._zone_manager.update(x_m, y_m, yaw_rad)
+        is_active = active_zone is not None
+        speed_limit = active_zone.max_speed_mps if is_active else self._normal_speed_mps
+
+        self._active_pub.publish(Bool(data=is_active))
+        self._speed_pub.publish(Float32(data=float(speed_limit)))
+        self._zone_id_pub.publish(String(data=active_zone.zone_id if is_active else ''))
+
+        if is_active != self._last_active_state:
+            if is_active:
+                self.get_logger().info(
+                    f'구역 진입({active_zone.zone_id}): 저속 전환 {speed_limit:.2f} m/s'
+                )
+                self._send_arm_pose(DEFAULT_SCAN_POSE_DEG)
+            else:
+                self.get_logger().info(
+                    f'구역 이탈: 일반 주행 {speed_limit:.2f} m/s 복귀'
+                )
+                self._send_arm_pose(DEFAULT_HOME_POSE_DEG)
+            self._last_active_state = is_active
+
+        health = self._exception_handler.check_health(self._now_sec(), in_active_zone=is_active)
+        if health.error_code == ERR_CAMERA_FRAME_DROP:
+            self.get_logger().warn(
+                f'[E3] {health.detail} (누적 {self._exception_handler.camera_drop_count}회)'
+            )
+
+
+def main(args: Optional[list] = None) -> None:
+    """ROS 2 노드를 실행한다."""
+    rclpy.init(args=args)
+    node = ZoneCameraBridgeNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
