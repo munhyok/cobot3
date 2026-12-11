@@ -21,7 +21,7 @@ def generate_launch_description() -> LaunchDescription:
 
     zones_arg = DeclareLaunchArgument('zones_yaml', default_value=default_zones)
     workspace_arg = DeclareLaunchArgument('workspace_yaml', default_value=default_workspace)
-    goal_x_arg = DeclareLaunchArgument('goal_x_m', default_value='1.0')
+    goal_x_arg = DeclareLaunchArgument('goal_x_m', default_value='2.0')
     color_topic_arg = DeclareLaunchArgument(
         'color_topic', default_value='camera/color/image_raw'
     )

@@ -133,16 +133,16 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
         executor.add_node(node)
 
     try:
-        # 1. 구역 밖(-0.2m): 일반 주행 속도 0.50 m/s
+        # 1. 구역 밖(0.2m): 일반 주행 속도 0.50 m/s
         for _ in range(4):
-            odom_pub.publish(_make_odom(-0.2, 0.50))
+            odom_pub.publish(_make_odom(0.20, 0.50))
             _spin_for(executor, 0.06)
         assert state['zone_active'] is False
         assert abs(state['cmd_vel_x'] - 0.50) < 1e-3
 
-        # 2. 1m 구역 진입(0.25m): 저속 0.25 m/s 전환
+        # 2. 1m 구역 진입(1.25m): 저속 0.25 m/s 전환
         for _ in range(4):
-            odom_pub.publish(_make_odom(0.25, 0.25))
+            odom_pub.publish(_make_odom(1.25, 0.25))
             _spin_for(executor, 0.06)
         assert state['zone_active'] is True
         assert abs(state['cmd_vel_x'] - 0.25) < 1e-3
@@ -153,7 +153,7 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
         depth_msg = _make_depth(0.55)
         rgb_msg = _make_rgb_with_ripe_berry()
         for _ in range(4):
-            odom_pub.publish(_make_odom(0.30, 0.25))
+            odom_pub.publish(_make_odom(1.30, 0.25))
             depth_pub.publish(depth_msg)
             rgb_pub.publish(rgb_msg)
             _spin_for(executor, 0.05)
@@ -161,18 +161,18 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
 
         # 4. 감속 정지 완료(|v| < 0.005 m/s) -> cmd_vel=0 & /robot/world_pose 발행
         for _ in range(4):
-            odom_pub.publish(_make_odom(0.32, 0.0))
+            odom_pub.publish(_make_odom(1.32, 0.0))
             _spin_for(executor, 0.06)
         assert abs(state['cmd_vel_x']) < 1e-6
         assert state['world_pose'] is not None
         assert state['world_pose'].header.frame_id == 'map'
-        assert abs(state['world_pose'].pose.position.x - 0.32) < 1e-3
+        assert abs(state['world_pose'].pose.position.x - 1.32) < 1e-3
 
         # 5. /nav/resume_patrol 서비스 호출 시 주행 재개
         assert resume_cli.wait_for_service(timeout_sec=1.0)
         future = resume_cli.call_async(Trigger.Request())
         for _ in range(10):
-            odom_pub.publish(_make_odom(0.32, 0.0))
+            odom_pub.publish(_make_odom(1.32, 0.0))
             _spin_for(executor, 0.05)
             if future.done():
                 break
