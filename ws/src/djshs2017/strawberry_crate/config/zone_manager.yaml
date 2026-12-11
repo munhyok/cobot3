@@ -4,5 +4,7 @@ robots: [robot_a, robot_b]
 default_lease_sec: 30.0       # requested_lease_sec = 0이면
 max_lease_sec: 120.0
 map_max_age_sec: 30.0         # crate_measurement.yaml max_age와 같은 값
+max_berries_per_zone: 2       # 구역당 COMMIT OCCUPIED 딸기 상한 → 15구역 × 2 = 상자당 30개에서 CRATE_FULL. 0 = 상한 없음(높이 기준만)
+                              #   I3: 누운 딸기 한 층은 높이 기준 34 mm를 거의 넘지 않아 80개를 놓아도 가득 참이 안 나왔음 (사용자 결정 2026-12-11)
 request_cache_size: 256       # request_id 멱등 처리 기억 개수
 status_rate_hz: 1.0           # /<r>/crate_status 주기 발행 (바뀔 때도 바로 발행)

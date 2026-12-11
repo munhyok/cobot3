@@ -129,6 +129,33 @@ def test_signals_disagree_is_uncertain():
     assert r.status == UNCERTAIN and r.depth_zone == TARGET and r.instance_zone == 13, r
 
 
+def test_second_berry_beside_existing_one():
+    """옆자리 (I3): 구역 7의 큰 딸기 옆 바닥에 더 낮은 딸기 → 구역 최고 높이는 그대로지만 OCCUPIED + side."""
+    x7, y7 = _c(TARGET)
+    old = berry_on(x7, y7 - 0.022, 0.034, 0.040)
+    new = berry_on(x7, y7 + 0.025, 0.026, 0.032)
+    before = _measure(_with_calyx(EXISTING + [old]))
+    after = _measure(_with_calyx(EXISTING + [old, new]))
+    r = VER.verify(before, after, TARGET)
+    assert r.depth_zone is None and r.instance_zone == TARGET, r  # 실제로 깊이 신호가 없는 상황인지
+    assert r.status == OCCUPIED and r.zone_id == TARGET and r.side and not r.stacked, r
+    assert r.local_rise is not None and r.local_rise >= 0.011, r.local_rise
+    # 끄면 I3 이전과 같음
+    strict = PlacementVerifier(GRID, VerifierParams(allow_side=False))
+    assert strict.verify(before, after, TARGET).status == UNCERTAIN
+
+
+def test_second_berry_rolls_beside_berry_in_other_zone():
+    """목표 7에 놓았는데 이미 딸기가 있는 구역 8의 옆자리로 굴러감 → ROLLED 8 (격리 아님)."""
+    x8, y8 = _c(8)
+    old = berry_on(x8, y8 - 0.022, 0.034, 0.040)
+    new = berry_on(x8, y8 + 0.025, 0.026, 0.032)
+    before = _measure(_with_calyx(EXISTING + [old]))
+    after = _measure(_with_calyx(EXISTING + [old, new]))
+    r = VER.verify(before, after, TARGET)
+    assert r.status == ROLLED and r.zone_id == 8 and r.side, r
+
+
 # ---------------------------------------------------------------------------
 # 규칙 단위 테스트 (렌더링 없이 작은 배열로)
 
@@ -157,6 +184,34 @@ def test_stacked_rule_and_switch():
     h0e, h1e = np.zeros(15), np.zeros(15)
     h1e[TARGET] = 0.030
     assert VER.verify(_obs(h0e), _obs(h1e), TARGET).status == UNCERTAIN
+
+
+def test_side_rule_needs_local_height_rise():
+    """새 픽셀은 있는데 깊이 신호가 없을 때: 그 자리 높이가 올라야 옆자리, 아니면 UNCERTAIN."""
+    h = np.zeros(15)
+    h[TARGET] = 0.030  # 구역 최고 높이는 그대로
+    before = _obs(h, None, _c(TARGET))
+    flat = _obs(h, (20, 20), _c(TARGET))  # 색만 바뀜 (점 z = 0 그대로)
+    r = VER.verify(before, flat, TARGET)
+    assert r.status == UNCERTAIN and r.local_rise == 0.0 and not r.side, r
+    raised = _obs(h, (20, 20), _c(TARGET))
+    raised.points[20:40, 20:40, 2] = 0.020
+    r = VER.verify(before, raised, TARGET)
+    assert r.status == OCCUPIED and r.side and abs(r.local_rise - 0.020) < 1e-9, r
+    low = _obs(h, (20, 20), _c(TARGET))
+    low.points[20:40, 20:40, 2] = 0.010  # 11 mm 미만
+    assert VER.verify(before, low, TARGET).status == UNCERTAIN
+    # 유효 픽셀 부족 (T2 깊이 없음) → 판단 안 함
+    holes = _obs(h, (20, 20), _c(TARGET))
+    holes.points[20:40, 20:40, 2] = np.nan
+    holes.points[20:22, 20:40, 2] = 0.020  # 40 px < 50
+    r = VER.verify(before, holes, TARGET)
+    assert r.status == UNCERTAIN and r.local_rise is None, r
+    # 깊이가 다른 구역을 가리키면 옆자리 예외를 쓰지 않음
+    h2 = h.copy()
+    h2[13] = 0.030
+    r = VER.verify(before, Observation(h2, raised.mask, raised.points), TARGET)
+    assert r.status == UNCERTAIN and r.depth_zone == 13 and r.local_rise is None, r
 
 
 def test_unknown_zone_is_excluded_from_depth_signal():
@@ -207,6 +262,8 @@ def test_invalid_inputs_rejected():
         lambda: VER.instance_signal(good.mask, np.zeros((5, 5), bool), good.points),
         lambda: VerifierParams(rise_threshold=0),
         lambda: VerifierParams(min_new_pixels=0),
+        lambda: VerifierParams(side_min_valid_px=0),
+        lambda: VER.local_rise(good.mask, good.points, np.zeros((5, 5, 3))),
     ]
     for call in bad:
         try:

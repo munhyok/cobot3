@@ -148,7 +148,7 @@ def test_config_and_bad_inputs():
     cfg = yaml.safe_load((PKG_ROOT / "config" / "crate_pose.yaml").read_text(encoding="utf-8"))
     source, params, t_arm, t_seat, seed = pose_config(cfg, "robot_b")
     assert source == "ground_truth" and params == PoseProviderParams() and seed == -1
-    assert np.allclose(t_arm[:3, 3], (0, 0, 0.40)) and np.allclose(t_seat[:3, 3], (0, 0, 0.55))
+    assert np.allclose(t_arm[:3, 3], (0, 0, 0.40)) and np.allclose(t_seat[:3, 3], (-0.004485, 0, 0.51))
     bad = [lambda: pose_config(cfg, "robot_c"),
            lambda: CratePoseEstimator(T_ARM, T_SEAT, "tag_corrected"),
            lambda: CratePoseEstimator(T_ARM, T_SEAT, "gps"),

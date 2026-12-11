@@ -15,16 +15,19 @@ noisy:                        # ground_truth_noisy: 정지할 때마다 한 번 
   yaw_deg: 1.0
   seed: -1                    # -1 = 매번 다름
 
-# 고정 변환 (xyz m, rpy rad, R = Rz·Ry·Rx). ⚠ 예시값 — URDF에서 확인해 바꿀 것
+# 고정 변환 (xyz m, rpy rad, R = Rz·Ry·Rx). harvest_base_to_arm은 ⚠ 예시값 — URDF에서 확인해 바꿀 것
 harvest_base_to_arm:          # 수확 로봇 base_link → m0609_base
   xyz_m: [0.0, 0.0, 0.40]
   rpy_rad: [0.0, 0.0, 0.0]
 robots:
   robot_a:
-    base_to_crate_seat:       # MiR base_link → robot_a/crate_seat (상자 안쪽 바닥 중심, X = MiR 길이 방향)
-      xyz_m: [0.0, 0.0, 0.55]
+    # MiR base_link → robot_a/crate_seat (상자 안쪽 바닥 중심, X = MiR 길이 방향).
+    # Isaac 장면 값 (I3 확인, 2026-12-11): x = 차체 중심 차이 −0.004485, z = MiR 윗면 0.30 + 상판 0.20 + 상자 바닥 판 0.01.
+    # ⚠ 상판 높이 0.20은 미정 — 실기 상판이 정해지면 다시 잰다. 이전 예시값 (0, 0, 0.55)
+    base_to_crate_seat:
+      xyz_m: [-0.004485, 0.0, 0.51]
       rpy_rad: [0.0, 0.0, 0.0]
   robot_b:
-    base_to_crate_seat:
-      xyz_m: [0.0, 0.0, 0.55]
+    base_to_crate_seat:       # robot_a와 같은 장착
+      xyz_m: [-0.004485, 0.0, 0.51]
       rpy_rad: [0.0, 0.0, 0.0]
