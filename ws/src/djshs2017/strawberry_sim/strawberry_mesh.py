@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 import numpy as np
 
@@ -34,6 +35,9 @@ CALYX_GREEN = np.array([0.18, 0.42, 0.12])
 
 # 착색 단계 경계 (color_ratio 기준). harvest_utils.classify_stage 와 같은 값 사용.
 HARVEST_COLOR_RATIO = 0.80
+FRUIT_DENSITY = 950.0  # kg/m³, 생육 목표 중량 → 부피 변환에 쓰는 가정
+PHYSICAL_RES = (24, 32)  # 질량 적분 기준. 시각용 detail 에 영향받지 않음
+COLLISION_RES = (16, 14)  # 입력 226 정점. PhysX cooking 시 64 정점으로 제한
 
 
 @dataclass
@@ -50,6 +54,9 @@ class FruitShape:
     noise: list = field(default_factory=list)  # [(amp, k, phase, c)] 저주파 노이즈 항
     achene_density: float = 1.6e5  # 표면적 1m^2 당 씨 개수 (실제 딸기 ~200개/개체)
     sun_dir: float = 0.0  # 햇빛 받는 방향(rad). 이쪽부터 먼저 붉어짐
+    source: str = "procedural"
+    profile_id: str = ""
+    growth_scale: float = 1.0  # 씨 홈도 과실과 같이 축소
 
 
 def random_shape(rng: np.random.Generator, size_scale: float = 1.0) -> FruitShape:
@@ -97,6 +104,14 @@ def _profile(shape: FruitShape, t: np.ndarray) -> np.ndarray:
     t_max = shape.p / (shape.p + shape.q)
     f_max = t_max**shape.p * (1.0 - t_max) ** shape.q
     return f / f_max
+
+
+def _radial_mod(shape: FruitShape, t: np.ndarray, phi: np.ndarray) -> np.ndarray:
+    mod = 1.0 + shape.lobe_amp * np.sin(shape.lobe_k * phi + shape.lobe_phase) * np.sin(np.pi * t)
+    for amp, k, phase, c in shape.noise:
+        mod += amp * np.sin(k * phi + phase) * np.cos(c * np.pi * t)
+    # 심한 수정 부족에서도 반경이 음수가 되어 표면이 뒤집히지 않게 한다.
+    return np.maximum(mod, 0.12)
 
 
 def vertex_normals(points: np.ndarray, counts: np.ndarray, indices: np.ndarray) -> np.ndarray:
@@ -164,10 +179,7 @@ def make_fruit_mesh(
     PHI = PHI.ravel()
 
     r = shape.radius * _profile(shape, T)
-    mod = 1.0 + shape.lobe_amp * np.sin(shape.lobe_k * PHI + shape.lobe_phase) * np.sin(np.pi * T)
-    for amp, k, ph, c in shape.noise:
-        mod += amp * np.sin(k * PHI + ph) * np.cos(c * np.pi * T)
-    r = r * mod
+    r = r * _radial_mod(shape, T, PHI)
     z = -shape.length * T
 
     pts = np.stack([r * np.cos(PHI), r * np.sin(PHI), z], axis=1)
@@ -208,13 +220,15 @@ def make_fruit_mesh(
         k = np.arange(n_ach)
         a_t = 0.08 + 0.88 * (k + 0.5) / n_ach
         a_phi = (k * np.pi * (3 - np.sqrt(5))) % (2 * np.pi)  # 황금각
-        a_r = shape.radius * _profile(shape, a_t)
+        a_r = shape.radius * _profile(shape, a_t) * _radial_mod(shape, a_t, a_phi)
         a_pts = np.stack([a_r * np.cos(a_phi), a_r * np.sin(a_phi), -shape.length * a_t], axis=1)
         d = np.linalg.norm(points[:, None, :] - a_pts[None, :, :], axis=2).min(axis=1)
         spot_r = 0.9 * np.sqrt(area / n_ach) / 2  # 씨 하나가 차지하는 반경의 ~절반
         s = 1.0 - _smoothstep(0.0, spot_r, d)  # 씨 중심 1 → 바깥 0
         s[-2:] = 0.0  # 극점 제외
-        points = points - normals * (0.0006 * s)[:, None]  # 0.6 mm 홈
+        dent = min(0.0006 * shape.growth_scale, 0.04 * shape.radius)
+        points = points - normals * (dent * s)[:, None]
+        normals = _vertex_normals(points, counts, idx)
         ach_col = ACHENE_UNRIPE + (ACHENE_RIPE - ACHENE_UNRIPE) * np.clip(ripeness, 0, 1)
         colors = colors * (1 - 0.85 * s[:, None]) + ach_col[None, :] * (0.85 * s[:, None])
 
@@ -264,7 +278,79 @@ def make_calyx_mesh(
     return MeshData(points, counts, idx, _vertex_normals(points, counts, idx).astype(np.float32), colors)
 
 
-def fruit_mass(shape: FruitShape, density: float = 950.0) -> float:
-    """질량 근사 [kg]. 회전타원체 부피 × 0.8(끝이 좁은 형상 보정) × 밀도."""
-    vol = 4.0 / 3.0 * np.pi * shape.radius**2 * (shape.length / 2) * 0.8
-    return float(vol * density)
+@dataclass(frozen=True)
+class MassProperties:
+    volume: float  # m³
+    mass: float  # kg
+    center: np.ndarray  # local m
+    inertia: np.ndarray  # center 기준 3×3 tensor, kg m²
+
+
+def _positive(value, name):
+    if not np.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be finite and positive")
+
+
+def mesh_mass_properties(mesh: MeshData, density: float = FRUIT_DENSITY) -> MassProperties:
+    """닫힌 바깥 방향 메시를 부호 있는 사면체로 적분. 씨/꽃받침/과경 질량은 제외."""
+    _positive(density, "density")
+    counts, indices = mesh.face_vertex_counts, mesh.face_vertex_indices
+    starts = np.r_[0, np.cumsum(counts)[:-1]]
+    triangles = []
+    for k in range(1, int(counts.max()) - 1):
+        selected = starts[counts > k + 1]
+        triangles.append(np.stack([indices[selected], indices[selected + k], indices[selected + k + 1]], axis=1))
+    points = mesh.points.astype(float)[np.vstack(triangles)]
+    a, b, c = points[:, 0], points[:, 1], points[:, 2]
+    volumes = np.einsum("ij,ij->i", a, np.cross(b, c)) / 6
+    volume = float(volumes.sum())
+    _positive(volume, "mesh signed volume")
+    sums = points.sum(axis=1)
+    center = np.einsum("i,ij->j", volumes, sums) / (4 * volume)
+    second = (np.einsum("i,ijk,ijl->kl", volumes, points, points)
+              + np.einsum("i,ij,ik->jk", volumes, sums, sums)) / 20
+    second_centered = density * (second - volume * np.outer(center, center))
+    inertia = np.eye(3) * np.trace(second_centered) - second_centered
+    return MassProperties(volume, density * volume, center, (inertia + inertia.T) / 2)
+
+
+@lru_cache(maxsize=4096)
+def _unit_mass_properties(p, q, lobe_amp, lobe_k, lobe_phase, noise):
+    _positive(p, "p")
+    _positive(q, "q")
+    shape = FruitShape(radius=1.0, length=1.0, p=p, q=q, lobe_amp=lobe_amp,
+                       lobe_k=lobe_k, lobe_phase=lobe_phase, noise=list(noise))
+    return mesh_mass_properties(make_fruit_mesh(shape, 0.0, *PHYSICAL_RES, achenes=False), density=1.0)
+
+
+def fruit_mass_properties(shape: FruitShape, density: float = FRUIT_DENSITY) -> MassProperties:
+    """같은 형상을 단위 반경·길이로 한 번 적분하고 현재 크기로 변환한다."""
+    _positive(shape.radius, "radius")
+    _positive(shape.length, "length")
+    _positive(density, "density")
+    unit = _unit_mass_properties(shape.p, shape.q, shape.lobe_amp, shape.lobe_k,
+                                 shape.lobe_phase, tuple(tuple(x) for x in shape.noise))
+    scale = np.array([shape.radius, shape.radius, shape.length])
+    determinant = float(np.prod(scale))
+    # I = tr(S)1 - S → S = tr(I)/2 1 - I. 축마다 다른 배율도 반영한다.
+    second = np.eye(3) * np.trace(unit.inertia) / 2 - unit.inertia
+    second = density * determinant * second * np.outer(scale, scale)
+    inertia = np.eye(3) * np.trace(second) - second
+    volume = unit.volume * determinant
+    return MassProperties(volume, density * volume, unit.center * scale, inertia)
+
+
+def fruit_mass(shape: FruitShape, density: float = FRUIT_DENSITY) -> float:
+    """매끈한 과실 몸체의 실제 프로파일 부피 × 밀도 [kg]."""
+    return fruit_mass_properties(shape, density).mass
+
+
+def make_fruit_collision_mesh(shape: FruitShape) -> MeshData:
+    """씨 홈을 뺀 형상별 convex hull 입력. 해상도는 시각용 detail 과 독립."""
+    return make_fruit_mesh(shape, 0.0, *COLLISION_RES, achenes=False)
+
+
+def fruit_bound_radius(shape: FruitShape) -> float:
+    """어깨~끝 중점을 중심으로 모든 둘레 굴곡을 포함하는 보수적인 구."""
+    radial_limit = shape.radius * (1 + abs(shape.lobe_amp) + sum(abs(term[0]) for term in shape.noise))
+    return float(np.hypot(radial_limit, 0.5 * shape.length))

@@ -31,12 +31,30 @@ python3 test_mir250.py                                   # MiR250 URDF·USD·대
 
 `out/` 는 `.gitignore` 에 들어 있어 생성 결과는 커밋되지 않습니다 (하우스 1동 전체는 약 600 MB).
 
+### 다른 컴퓨터에서 준비
+
+이 폴더와 `third_party/`를 Git으로 함께 받으면 D4 원본 ZIP 없이 실행할 수 있습니다. D4 형상 JSON은 현재 코드 위치를 기준으로 읽으며, 사용자별 절대 경로나 Codex 작업 폴더에 의존하지 않습니다.
+
+일반 Python에서는 별도 가상환경을 사용합니다. Linux/Bash의 검증 환경은 Python 3.12.3입니다.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python test_d4_shapes.py
+python build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
+```
+
+`requirements.txt`는 검증한 numpy/코어 USD 버전을 고정합니다. Isaac Sim의 `python.sh`를 사용하면 포함된 numpy/pxr를 쓰므로 이 설치 단계를 생략합니다. 일반 Python 가상환경은 USD 생성까지 지원하며, 로봇 주행·PhysX 시뮬레이션에는 별도 Isaac Sim 설치가 필요합니다. `.venv/`와 `out/`은 Git에서 제외됩니다.
+
 ### `build_scene.py` 주요 옵션
 
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
 | `--out` | `out/strawberry_house.usd` | 출력 USD. 베드별 파일은 `<이름>_beds/bed_XX.usd` 로 payload 연결 |
 | `--seed` | `0` | 농장 난수 시드 |
+| `--shape-source` | `d4` | D4 윤곽 추정 프로파일 199개 중 과실별 선택. `procedural`은 기존 무작위 형상 |
+| `--fruit-density` | `950` | 밀도 [kg/m³]. 실제 형상 부피와 생육 목표 중량으로 크기 보정 |
 | `--fruit-mode` | `mature` | `mature`: 다 자란 과실 + 비교용 살짝 덜 자란 과실 (봉오리·꽃 없음) / `growth`: 생육 모델 그대로 |
 | `--unripe-fraction` | `0.3` | `mature` 모드에서 살짝 덜 자란 과실 비율 |
 | `--day` | `75` | 정식 후 일수 (생육 단계) |
@@ -57,6 +75,9 @@ python3 test_mir250.py                                   # MiR250 URDF·USD·대
 | `plant_model.py` | 생육 상태 → 형상 (잎 배치, 화방 신장, thyrse 분기, 과경, 절단점) | ✅ |
 | `plant_mesh.py` | 줄기 관·톱니 소엽·3출엽·크라운 mesh, mesh 합치기 | ✅ |
 | `strawberry_mesh.py` | 과실·꽃받침 mesh, 성숙도별 색, 착색률 계산 | ✅ |
+| `shape_library.py` | D4 정규화 형상 로드·시드별 선택 | ✅ |
+| `third_party/d4_profiles/` | D4 윤곽 피팅 199개와 원본 출처·비상업 이용 조건 | |
+| `test_d4_shapes.py` | 형상 재현성, 생육 중량·관성, 충돌체 및 USD 좌표계 검증 | ✅ |
 | `harvest_utils.py` | 성숙도 판정(착색률 80 % 이상 수확), 수확 경로, 상자 슬롯, 손상 판정 | ✅ |
 | `nav_utils.py` | 통로 주행 경로(한 통로 / 지그재그), 차동구동 추종, 진행 거리 기준 대형 주행(`FormationCoordinator`) | ✅ |
 | `nova_carter_drive.py` | Isaac Sim: 하우스 + Nova Carter + 필요한 베드만 로드 후 통로 주행 | ⚠️ Isaac Sim 에서 미실행 |
@@ -74,6 +95,25 @@ python3 test_mir250.py                                   # MiR250 URDF·USD·대
 
 - [strawberry_sim_설계.md](strawberry_sim_설계.md) — 로봇·그리퍼·센서 선정, 손상 없는 수확 방법, Isaac Sim 적용 방법, 2주 일정
 - [strawberry_growth_분석.md](strawberry_growth_분석.md) — 딸기 생육 알고리즘(GDD, 엽 출현, thyrse 분기, 과실 비대) 문헌 분석과 적용 내용
+
+## D4 형상과 생육·물리 보정
+
+기본 형상은 D4의 실제 윤곽에 맞춘 `p`, `q`, 길이/지름 비율입니다. 같은 포기·화방·꽃 경로의 난수 키로 선택하므로 날짜와 부분 생성 구간을 바꿔도 같은 꽃의 프로파일은 유지됩니다. GT의 `shape.source`, `shape.profile_id`, `flower_path`로 확인할 수 있습니다. 과실 배치가 달라지면 생략되는 과실과 순차 `id`는 바뀔 수 있습니다.
+
+크기는 수정률에 따른 변형을 먼저 적용하고, 매끈한 몸체의 부피를 적분해 최종 중량에 맞춥니다. 생육 모델의 선형 배율 `size_frac=s`를 적용한 현재 중량은 `final_mass_g*s³`입니다. `--fruit-mode growth --day N`에서 날짜별 생육 상태를 생성합니다. 기본 `mature`는 기존처럼 성숙과와 비교용 미숙과를 섞습니다. 씨 홈도 과실과 함께 축소하고, 정점 노멀은 홈 적용 뒤 다시 계산합니다.
+
+USD `Fruit` 강체에는 질량·밀도·절단점 기준 질량중심·주관성 모멘트·관성축을 기록합니다. 질량과 관성은 시각용 `--detail`과 무관한 몸체 메시를 기준으로 계산하며, 꽃받침·절단 과경의 추가 질량은 생략합니다. GT에는 `volume_m3`, `mass_kg`, `density_kg_m3`, `center_of_mass_local_m`, `inertia_tensor_kg_m2`를 함께 기록합니다.
+
+충돌은 별도의 `Fruit/Collision` 메시로 처리합니다. 씨 홈이 없는 현재 과실 형상에 `convexHull`을 적용하며, 이 메시의 해상도도 `--detail`과 무관합니다. 시각용 `Body`는 충돌에서 제외해 중복 충돌을 피합니다. 접촉 여유는 현재 과실 크기에 맞춰 최대 0.5 mm로 설정하고, 과실 배치의 경계 구도 형상·굴곡에 맞게 보정합니다. `--physics`의 기존 동적/정적 선택은 유지합니다.
+
+```bash
+# 기존 usd-core 가상환경 또는 Isaac Sim Python에서 실행
+python3 test_d4_shapes.py
+python3 build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
+python3 build_scene.py --out out/d4_mature.usd --rows 1 --length 2 --shape-source d4 --fruit-mode mature --physics all
+```
+
+D4 원본 README는 **CC-BY-NC-SA / 비상업 이용**을 명시합니다. 이 프로파일로 생성한 형상에는 해당 데이터 조건을 유지해야 합니다. 프로파일은 2D 윤곽에서 추정한 회전체이며, 가려진 뒷면·비대칭의 정밀 3D 정답은 아닙니다. 원본과 변환 과정은 [출처 문서](third_party/d4_profiles/SOURCE.md)에 기록했습니다. USD 생성·읽기와 속성 검증은 가능하며, Isaac Sim의 실제 PhysX 실행 검증은 해당 런타임에서 별도로 수행해야 합니다.
 
 ## 다음 할 일
 

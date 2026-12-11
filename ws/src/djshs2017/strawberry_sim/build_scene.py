@@ -44,9 +44,9 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade, Vt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from farm_layout import BerrySpec, FarmConfig, Plant, aisle_waypoints, iter_beds, row_center_y  # noqa: E402
-from harvest_utils import classify_stage  # noqa: E402
+from harvest_utils import classify_stage, quat_from_matrix  # noqa: E402
 from plant_mesh import merge_meshes, tube_mesh  # noqa: E402
-from strawberry_mesh import fruit_mass, make_calyx_mesh, make_fruit_mesh  # noqa: E402
+from strawberry_mesh import fruit_mass_properties, make_calyx_mesh, make_fruit_collision_mesh, make_fruit_mesh  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -137,6 +137,13 @@ def _physx_body_tuning(prim, lin_damp=0.3, ang_damp=2.0, iters=16):
     prim.CreateAttribute("physxRigidBody:angularDamping", Sdf.ValueTypeNames.Float).Set(ang_damp)
     prim.CreateAttribute("physxRigidBody:solverPositionIterationCount", Sdf.ValueTypeNames.Int).Set(iters)
     prim.CreateAttribute("physxRigidBody:solverVelocityIterationCount", Sdf.ValueTypeNames.Int).Set(4)
+
+
+def _physx_collision_tuning(prim, radius):
+    """cm 크기 과실/과경에 맞춘 접촉 여유 [m]. 성장 크기에 비례한다."""
+    prim.AddAppliedSchema("PhysxCollisionAPI")
+    prim.CreateAttribute("physxCollision:contactOffset", Sdf.ValueTypeNames.Float).Set(float(min(0.0005, 0.05 * radius)))
+    prim.CreateAttribute("physxCollision:restOffset", Sdf.ValueTypeNames.Float).Set(0.0)
 
 
 def _quat_down_to(d) -> Gf.Quatd:
@@ -260,6 +267,18 @@ def build_berry(stage, spec: BerrySpec, mats, rng, physics: bool, base: str, wor
     root = f"{base}/{rel}"
     q = _quat_down_to(spec.direction)
     fruit_md = make_fruit_mesh(spec.shape, spec.ripeness, *FRUIT_RES[detail])
+    collision_md = make_fruit_collision_mesh(spec.shape)
+    properties = fruit_mass_properties(spec.shape, spec.density)
+    # 곡선 과경의 호 길이 대신 실제 절단점~꽃받침 거리를 사용한다.
+    calyx_distance = float(np.linalg.norm(np.subtract(spec.calyx_point, spec.cut_point)))
+    body_offset = -calyx_distance - 0.001
+    center = properties.center + np.array([0.0, 0.0, body_offset])
+    diagonal, axes = np.linalg.eigh(properties.inertia)
+    if np.any(diagonal <= 0):
+        raise ValueError("Fruit inertia must be positive")
+    if np.linalg.det(axes) < 0:
+        axes[:, 0] *= -1
+    principal = quat_from_matrix(axes)
     calyx_md = make_calyx_mesh(rng, spec.shape.radius)
     stage_name, harvestable = classify_stage(fruit_md.color_ratio, spec.ripeness)
 
@@ -271,22 +290,37 @@ def build_berry(stage, spec: BerrySpec, mats, rng, physics: bool, base: str, wor
         ("strawberry:stage", stage_name, Sdf.ValueTypeNames.String),
         ("strawberry:harvestable", harvestable, Sdf.ValueTypeNames.Bool),
         ("strawberry:order", spec.order, Sdf.ValueTypeNames.Int),
+        ("strawberry:shapeSource", spec.shape.source, Sdf.ValueTypeNames.String),
+        ("strawberry:profileId", spec.shape.profile_id, Sdf.ValueTypeNames.String),
+        ("strawberry:sizeFraction", spec.size_frac, Sdf.ValueTypeNames.Float),
     ]:
         berry.CreateAttribute(k, t, custom=True).Set(v)
 
     # 절단점 위쪽 과경은 포기의 Stems mesh 에 들어 있다. 여기서는 절단점 아래(Stub)부터.
     fruit = _xform(stage, f"{root}/Fruit", spec.cut_point, q)
-    _capsule(stage, f"{root}/Fruit/Stub", spec.cut_offset, 0.0013, mats["stem"], collider=True)
-    _mesh(stage, f"{root}/Fruit/Calyx", calyx_md, mats["stem"], z_offset=-spec.cut_offset, double_sided=True)
-    body = _mesh(stage, f"{root}/Fruit/Body", fruit_md, mats["berry"], z_offset=-spec.cut_offset - 0.001)
-    UsdPhysics.CollisionAPI.Apply(body.GetPrim())
-    UsdPhysics.MeshCollisionAPI.Apply(body.GetPrim()).CreateApproximationAttr(UsdPhysics.Tokens.convexHull)
+    stub = _capsule(stage, f"{root}/Fruit/Stub", calyx_distance, 0.0013, mats["stem"], collider=True)
+    _physx_collision_tuning(stub.GetPrim(), 0.0013)
+    _mesh(stage, f"{root}/Fruit/Calyx", calyx_md, mats["stem"], z_offset=-calyx_distance, double_sided=True)
+    _mesh(stage, f"{root}/Fruit/Body", fruit_md, mats["berry"], z_offset=body_offset)
+    collider = _mesh(stage, f"{root}/Fruit/Collision", collision_md, mats["berry"], z_offset=body_offset)
+    collider.CreatePurposeAttr(UsdGeom.Tokens.guide)
+    collider.CreateVisibilityAttr(UsdGeom.Tokens.invisible)
+    UsdPhysics.CollisionAPI.Apply(collider.GetPrim())
+    UsdPhysics.MeshCollisionAPI.Apply(collider.GetPrim()).CreateApproximationAttr(UsdPhysics.Tokens.convexHull)
+    collider.GetPrim().AddAppliedSchema("PhysxConvexHullCollisionAPI")
+    collider.GetPrim().CreateAttribute("physxConvexHullCollision:hullVertexLimit", Sdf.ValueTypeNames.Int).Set(64)
+    _physx_collision_tuning(collider.GetPrim(), min(spec.shape.radius, spec.shape.length / 2))
 
-    mass = fruit_mass(spec.shape)
+    mass = properties.mass
     if physics:
         # kinematicEnabled 를 미리 만들어 둬야 런타임에 True 로 바꿔 '집게로 고정'을 흉내낼 수 있다
         UsdPhysics.RigidBodyAPI.Apply(fruit.GetPrim()).CreateKinematicEnabledAttr(False)
-        UsdPhysics.MassAPI.Apply(fruit.GetPrim()).CreateMassAttr(mass)
+        mass_api = UsdPhysics.MassAPI.Apply(fruit.GetPrim())
+        mass_api.CreateMassAttr(mass)
+        mass_api.CreateDensityAttr(spec.density)
+        mass_api.CreateCenterOfMassAttr(Gf.Vec3f(*map(float, center)))
+        mass_api.CreateDiagonalInertiaAttr(Gf.Vec3f(*map(float, diagonal)))
+        mass_api.CreatePrincipalAxesAttr(Gf.Quatf(float(principal[0]), Gf.Vec3f(*map(float, principal[1:]))))
         _physx_body_tuning(fruit.GetPrim(), ang_damp=1.0)
 
         # 과실을 절단점에 고정 (body0 비움 = world). 해제하면 과실만 떨어진다
@@ -305,10 +339,20 @@ def build_berry(stage, spec: BerrySpec, mats, rng, physics: bool, base: str, wor
         stage=stage_name,
         harvestable=bool(harvestable),
         mass_kg=mass,
+        volume_m3=properties.volume,
+        density_kg_m3=spec.density,
+        center_of_mass_local_m=center.tolist(),
+        inertia_tensor_kg_m2=properties.inertia.tolist(),
         diameter_mm=2 * spec.shape.radius * 1e3,
+        length_mm=spec.shape.length * 1e3,
+        body_extent_mm=(np.ptp(fruit_md.points, axis=0) * 1e3).tolist(),
         physics=physics,
         prim=wroot,
         fruit_prim=f"{wroot}/Fruit",
+        collider_prim=f"{wroot}/Fruit/Collision",
+        collider_approximation="convexHull",
+        collider_vertices=len(collision_md.points),
+        collider_hull_vertex_limit=64,
         cut_joint=f"{wroot}/CutJoint" if physics else None,
         # 그리퍼 접근 방향: 통로 쪽(베드 바깥)에서 수평으로 들어온다
         approach_dir=[0.0, -float(spec.side), 0.0],
@@ -338,6 +382,13 @@ def build(cfg: FarmConfig, out_path: str, physics_mode: str = "ripe", progress: 
     os.makedirs(bed_dir, exist_ok=True)
 
     stage = Usd.Stage.CreateNew(out_path)
+    if cfg.shape_source == "d4":
+        stage.GetRootLayer().customLayerData = {
+            "shapeSource": "https://github.com/imanlab/strawberry-pp-w-r-dataset",
+            "dataAttribution": "Tafuro et al., Strawberry picking point localization ripeness and weight estimation, ICRA 2022, pp. 2295-2302; Intelligent Manipulation Lab",
+            "dataLicense": "CC-BY-NC-SA (source README does not specify version); noncommercial",
+            "shapeInference": "2D silhouette profiles revolved to infer hidden surfaces",
+        }
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
     UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
@@ -354,6 +405,7 @@ def build(cfg: FarmConfig, out_path: str, physics_mode: str = "ripe", progress: 
     for row, plants in iter_beds(cfg):
         bed_file = os.path.join(bed_dir, f"bed_{row:02d}.usd")
         bstage = Usd.Stage.CreateNew(bed_file)
+        bstage.GetRootLayer().customLayerData = dict(stage.GetRootLayer().customLayerData)
         UsdGeom.SetStageUpAxis(bstage, UsdGeom.Tokens.z)
         UsdGeom.SetStageMetersPerUnit(bstage, 1.0)
         base = f"/Row_{row:02d}"
@@ -409,6 +461,8 @@ def main(argv=None):
     ap.add_argument("--physics", choices=["ripe", "all", "none"], default="ripe")
     ap.add_argument("--fruit-mode", choices=["mature", "growth"], default="mature",
                     help="mature: 다 자란 과실 + 비교용 살짝 덜 자란 과실 (기본) / growth: 생육 모델 그대로 (봉오리·꽃·녹색과)")
+    ap.add_argument("--shape-source", choices=["d4", "procedural"], default="d4", help="형상: D4 윤곽 추정값(기본) / 기존 무작위 생성")
+    ap.add_argument("--fruit-density", type=float, default=950.0, help="과실 밀도 [kg/m³], 기본 950")
     ap.add_argument("--unripe-fraction", type=float, default=None, help="mature 모드에서 살짝 덜 자란 과실 비율 (기본 0.3)")
     ap.add_argument("--day", type=float, default=75.0, help="정식 후 일수 (생육 단계)")
     ap.add_argument("--tmax", type=float, default=None, help="온실 일 최고기온 [°C]")
@@ -417,6 +471,7 @@ def main(argv=None):
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     cfg = FarmConfig(seed=args.seed, day=args.day, detail=args.detail, cover=args.cover, fruit_mode=args.fruit_mode,
+                     shape_source=args.shape_source, fruit_density=args.fruit_density,
                      populate_x=tuple(args.x_range) if args.x_range else None)
     if args.rows is not None:
         cfg.n_rows = args.rows
