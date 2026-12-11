@@ -11,7 +11,11 @@ setup(
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/" + package_name]),
         ("share/" + package_name, ["package.xml"]),
-        ("share/" + package_name + "/config", glob("config/*.yaml")),
+        ("share/" + package_name + "/config", glob("config/*.yaml") + glob("config/*.xml")),
+        ("share/" + package_name + "/launch", glob("launch/*.launch.py")),
+        # fake_camera:=true 용 (Isaac 없이 시험): 가짜 카메라와 합성 장면
+        ("share/" + package_name + "/scripts", ["scripts/fake_crate_camera.py"]),
+        ("share/" + package_name + "/test", ["test/synthetic_scene.py"]),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
@@ -21,6 +25,11 @@ setup(
     license="TODO",
     tests_require=["pytest"],
     entry_points={
-        "console_scripts": [],
+        "console_scripts": [
+            "crate_height_mapper = strawberry_crate.nodes.crate_height_mapper:main",
+            "depth_noise_injector = strawberry_crate.nodes.depth_noise_injector:main",
+            "crate_pose_provider = strawberry_crate.nodes.crate_pose_provider:main",
+            "zone_manager = strawberry_crate.nodes.zone_manager:main",
+        ],
     },
 )

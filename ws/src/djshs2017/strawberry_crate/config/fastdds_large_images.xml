@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fast DDS 프로필: 큰 영상(848×480 컬러 1.2 MB, 깊이 0.8 MB)을 프로세스 사이에 넘기기 위함.
+  기본 공유 메모리 구획(512 KB)에는 영상 한 장이 들어가지 않아, 다른 프로세스에서는 camera_info만 오고
+  영상은 오지 않았다 (2026-12-11 확인: 기본 0 Hz → 이 프로필 15 Hz).
+  launch/crate_robot.launch.py가 FASTRTPS_DEFAULT_PROFILES_FILE이 비어 있으면 자동으로 지정한다.
+  ⚠ Isaac Sim(발행 쪽)에도 같은 환경 변수를 주고 띄울 것.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>shm_large</transport_id>
+      <type>SHM</type>
+      <segment_size>16777216</segment_size>
+    </transport_descriptor>
+    <transport_descriptor>
+      <transport_id>udp</transport_id>
+      <type>UDPv4</type>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="large_images" is_default_profile="true">
+    <rtps>
+      <useBuiltinTransports>false</useBuiltinTransports>
+      <userTransports>
+        <transport_id>shm_large</transport_id>
+        <transport_id>udp</transport_id>
+      </userTransports>
+    </rtps>
+  </participant>
+</profiles>

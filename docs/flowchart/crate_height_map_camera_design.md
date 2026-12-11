@@ -150,6 +150,13 @@ map  (= house 전체 좌표 = Isaac world 원점)
 | `depth_noise_injector.py` | Isaac 전용 | Isaac 깊이 영상에 D435 수준 노이즈 주입 (8.6) |
 | `crate_pose_provider.py` | 수확 로봇 측 | `m0609_base → <r>/crate_seat` 변환 제공 (`source` 파라미터로 방식 선택) |
 | `slot_manager.py` (v3) | 기존 | 슬롯 장부 대신 최신 유효 높이맵으로 구역 선택 (⚠ 6.2) |
+| `zone_manager.py` | 수확 로봇 측 (임시) | 위 `slot_manager`의 높이맵판 임시 구현. `/farm/reserve_slot`, `/<r>/crate_status` (9.4 구현 참고) |
+
+**launch (2026-12-11):**
+- `launch/crate_robot.launch.py`: 로봇 하나(`/robot_a` 또는 `/robot_b`)의 `crate_height_mapper` + (`sim:=true`) `depth_noise_injector` + (`fake_camera:=true`) 가짜 카메라. 인자 `robot`, `sim`, `fake_camera`, `noise_k`, `require_status`, `config_dir`, `fastdds_profile`. `use_sim_time`은 `sim:=true`이고 가짜 카메라가 아닐 때만.
+- `launch/crate_system.launch.py`: 위를 A·B 두 번 + 수확 로봇 쪽 `crate_pose_provider` 하나 (`pose_source`, `pose_provider` 인자).
+- **큰 영상 문제 (시험에서 발견):** Fast DDS 기본 공유 메모리 구획(512 KB)에 848×480 영상(컬러 1.2 MB, 깊이 0.8 MB)이 들어가지 않아, **다른 프로세스에서는 `camera_info`만 오고 영상은 0 Hz**였다. 구획을 16 MB로 늘린 프로필 `config/fastdds_large_images.xml`로 15 Hz 확인. launch는 `FASTRTPS_DEFAULT_PROFILES_FILE`이 비어 있으면 이 파일을 자동 지정한다. ⚠ Isaac Sim(발행 쪽)도 같은 환경 변수로 띄워야 한다 — Isaac PC에서 확인 필요.
+- 시험: `test/test_launch_plan.py` 5/5 (인자별 띄울 것 목록), `test/ros_smoke_crate_launch.py` 10/10 (실제 `ros2 launch`: 노드 7개, robot_a BASELINE → PRE_SELECT 딸기 2개(노이즈 주입 경유), robot_b BASELINE, 상자 위치 `TF_INVALID`, `sim:=false` 구성, Ctrl+C 종료).
 
 ### 4.3 인터페이스 (제안, `strawberry_msgs`에 추가 ⚠)
 
@@ -163,6 +170,16 @@ map  (= house 전체 좌표 = Isaac world 원점)
 | Topic | `/<r>/crate_pose_in_arm` | `geometry_msgs/PoseStamped` (`frame_id=m0609_base`) | `crate_pose_provider.py` → `motion_planner.py`, `place_controller.py` |
 
 깊이 영상 단위는 v3 1.2 규칙대로 원본을 유지한다(Isaac 32FC1 = m, RealSense 16UC1 = mm). 역투영 후 m로 통일한다.
+
+**구현 (임시 인터페이스, 2026-12-11):**
+- 메시지는 팀 합의(7.1 #5) 전까지 임시 패키지 `strawberry_crate_msgs`(ament_cmake)에 둔다. 합의 후 파일 그대로 `strawberry_msgs`로 옮긴다.
+  - `CrateHeightMap.msg`: 아래 제안에서 `EventMeta`(미정의) 대신 `request_id`, `zone_collision_height_m`·`grid_hash`·`reused` 추가, `ZONE_VALID`/`ZONE_UNKNOWN` 상수.
+  - `MeasureCrate.srv`: `placement_result`에 `QUARANTINED` 추가, 응답에 `stacked` 추가.
+- 노드 `strawberry_crate/nodes/crate_height_mapper.py` (`ros2 run strawberry_crate crate_height_mapper --ros-args -r __ns:=/robot_a`).
+  - `RobotStatus`·`ConveyorStatus`가 아직 없어 **임시로** `mir_stopped`·`crate_locked`(`std_msgs/Bool`), 무효화 알림 `mir_moved`·`crate_exchanged`·`crate_external_placement`(`std_msgs/Empty`)를 받는다 ⚠
+  - 팔 TCP는 TF `<r>/crate_seat ← tcp_frame`(파라미터, 기본 `tcp`). 조회 실패 = 팔 없음.
+  - 영상 콜백과 측정 서비스는 콜백 그룹을 나눠 여러 스레드로 돌린다. 측정 잠금을 영상 콜백이 잡지 않게 한다(잡으면 스레드가 모두 막힘 — 시험에서 실제로 발생).
+- Isaac 없이 시험: `scripts/fake_crate_camera.py`(합성 장면 + D435 노이즈를 실제 토픽으로 발행) + `test/ros_smoke_crate_height_mapper.py` — BASELINE → PRE_SELECT(새 측정·재사용) → POST_PLACE(OCCUPIED·ROLLED·NOT_FOUND) 10/10. 실제 시간 측정 1회 약 0.85 s (15 fps).
 
 `MeasureCrate.srv` (제안):
 
@@ -217,6 +234,14 @@ string error_code
 - `positioning_error_m`(기본 0.005 m)은 `zone_grid.py`의 여유에 들어간다. 이 값을 바꾸면 구역 격자가 다시 계산된다(상자 종류별 1회 계산 원칙은 유지).
 - 두 로봇이 정지하고 잠금을 확보했을 때만 유효로 본다. stamp가 오래됐거나 한 로봇이라도 움직이면 `TF_INVALID`.
 
+**구현:** `core/crate_pose.py` (`CratePoseEstimator`), 노드 `strawberry_crate/nodes/crate_pose_provider.py` (`ros2 run strawberry_crate crate_pose_provider`), 설정 `config/crate_pose.yaml`.
+- 수확 로봇 쪽에 하나만 띄워 A·B를 함께 계산한다. 출력 `/<r>/crate_pose_in_arm`(유효할 때만), `/<r>/crate_pose_status`(항상, `""` = 정상, 아니면 `TF_INVALID: 이유`).
+- 유효 조건 (제안값): 정답 위치 나이 ≤ 0.2 s, 최근 0.5 s 동안 이동 < 5 mm·회전 < 0.3°(두 로봇 모두), 주행 잠금. 잠금은 `SetMotionLock` 정의 전 **임시로** `/<r>/motion_locked`(`std_msgs/Bool`) ⚠
+- `ground_truth_noisy`: 정지할 때마다 상자 기준 x·y 각 ±2 cm, yaw ±1° 균등분포로 한 번 뽑아 그 정지 동안 고정. 움직였다 다시 서면 새로 뽑는다.
+- `tag_corrected`: 지정하면 시작할 때 "미구현" 오류.
+- ⚠ 고정 변환 `harvest_base_to_arm`, `base_to_crate_seat`는 **예시값** — URDF에서 확인해 넣을 것.
+- 시험: `test/test_crate_pose.py` 7/7 (손 계산 대조, 정지 판정, 오래됨·잠금, noisy 분포), `test/ros_smoke_crate_pose_provider.py` 10/10 (가짜 정답 위치 → 출력 위치 = 손 계산값, 주행 중·잠금 해제·끊김 → `TF_INVALID`, noisy 오차 고정).
+
 ---
 
 ## 5. 측정 동작
@@ -266,6 +291,16 @@ T2는 팔이 다음 딸기로 이동하는 동안 수행되므로 사이클 시�
 | 팔 ↔ 상자 변환 무효 | `TF_INVALID` (기존) | 적재 진입 금지 |
 | 격자 계산 시 구역 0개 | `CRATE_TOO_SMALL` (신규) | 오프라인 오류. 상자 치수·그리퍼 여유 재검토 (9.2) |
 | T0 안쪽 벽 위치가 YAML 치수보다 좁음 | `CRATE_POSE_INVALID` | `READY` 금지 (9.5) |
+
+**구현:** `core/crate_measurement.py` (`CrateMeasurementSession`, 설정 `config/crate_measurement.yaml`), 단독 테스트 `test/test_crate_measurement.py`. ROS 노드의 판단 부분만 떼어 냈다. 프레임·시계·로봇 상태는 함수로 주입하고, 노드는 토픽·서비스를 연결만 한다.
+- 안정화는 **5프레임 묶음끼리** 비교한다. 단일 프레임은 0.7 m 노이즈(약 5 mm)가 3 mm 기준을 넘기 때문. 정상이면 묶음 두 개(약 0.33 s)로 끝난다.
+- 팔이 영상에 보이는 묶음은 건너뛴다(TCP 보고가 틀려도 안전). 안정화 시간 내내 보이면 `ARM_CLEARANCE_FAILED`.
+- `PRE_SELECT`는 저장된 높이맵이 유효하면 다시 찍지 않는다 (`reused`). `uncertain` 결과는 저장해도 유효로 보지 않아 다음 선택 전 T1이 강제된다.
+- `POST_PLACE`가 실패하면(팔·카메라 등) 저장된 높이맵을 무효로 한다. 적재는 이미 일어났기 때문.
+- 비교 기준(T1)이 무효일 때 `POST_PLACE`는 측정만 저장하고 `placement_result = UNCERTAIN`을 돌려준다.
+- `MeasureResult.success`는 측정 자체의 성공 여부다. `NOT_FOUND`·`QUARANTINED`도 측정은 성공이며 `error_code`에 `BERRY_DROPPED`·`PLACEMENT_UNCERTAIN`을 싣는다.
+- ⚠ `CrateHeightMap.msg`에 구역별 **충돌 높이**(`zone_collision_height_m`) 필드 추가를 제안한다. 구역 선택(9.4 손가락 규칙)에 필요하다.
+- T0 전 `PRE_SELECT`·`POST_PLACE` 요청은 `CRATE_POSE_INVALID`("READY 아님")로 거절한다. 전용 코드가 필요하면 팀 합의 ⚠
 
 ---
 
@@ -485,6 +520,7 @@ flowchart TD
 | 8 | 상자 인계 방향 X (MiR 길이 방향) | 민관 | (가정) |
 | 9 | 상자 색: 빨강·초록과 대비, 검정 금지 (파랑·밝은 회색) | 민관, 전체 | 8.5 ① |
 | 10 | 상자 분할 모델(YOLOv8-seg)을 v3 4.5 학습·모델 관리 흐름에 추가 | 전체 (4.5 담당 미정) | `model_target`에 상자 분할 추가 |
+| 11 | **상자 크기 충돌.** `strawberry_sim/robot_a_conveyor_설계.md`·`crate_fill_monitor.py`는 400 × 260 × 100 mm 상자 1개를 가로로 싣는다(M0609 도달 거리 때문). 이 문서는 **600 × 400 상자(안쪽 570 × 370)를 MiR 길이 방향으로 유지하기로 결정** (2026-12-11). 400 × 260이면 9 cm 격자로 구역 4개뿐이다 | 적재 로봇 설계, 민관 | 600 × 400 유지. 적재 로봇 쪽 상자 배치·팔 도달 거리 재검토 필요, `crate_fill_monitor.py`(1 cm 격자 자유 배치)와 이 패키지 중 무엇을 쓸지 정리 필요 |
 
 ### 7.2 아직 정하지 않은 수치
 
@@ -684,6 +720,11 @@ k를 키워 가며 판정이 처음 틀리는 지점을 찾는다. Isaac 없이�
 → 기본값(k = 3)의 약 **2.7배(k ≈ 8)까지** ±5 mm 요구를 만족한다. 경계 튐은 결과에 거의 영향이 없었다 (5프레임·3×3 중앙값과 구역 최댓값 처리에서 걸러짐). UNKNOWN 구역은 k = 10까지 생기지 않았다.
 ⚠ 합성 장면은 반사·직사광선·IR 패턴 간섭을 넣지 않았다 → Isaac/실기에서 다시 확인 (DV 단계).
 
+**노드:** `strawberry_crate/nodes/depth_noise_injector.py` (`ros2 run strawberry_crate depth_noise_injector --ros-args -r __ns:=/robot_a`).
+- Isaac은 정렬 깊이를 `crate_cam/aligned_depth_to_color/image_raw_clean`으로 발행하게 바꾸고, 이 노드가 노이즈를 넣어 원래 이름 `.../image_raw`로 다시 낸다. 헤더·encoding(16UC1 mm 또는 32FC1 m)은 그대로.
+- 파라미터 `enabled`, `k`, `dropout`, `flying_ratio`, `edge_jump`, `seed`(−1 = 매번 다름)는 **실행 중 변경 가능** (`ros2 param set /robot_a/depth_noise_injector k 8.0`, DV10). 잘못된 값은 거부되고 이전 값 유지.
+- 시험 (`test/ros_smoke_depth_noise_injector.py`, 두 encoding 모두): k = 0이면 출력 = 입력(바이트 동일), k = 3이면 바닥 노이즈 표준편차 / σ(z) = 1.01, 누락 1.02%, `enabled=false`면 그대로 통과 — 12/12. 가짜 카메라 → 노이즈 주입 → 측정 노드 구성으로 측정 서비스 시험도 10/10.
+
 ### 8.7 제안 수치
 
 | 항목 | 값 |
@@ -781,6 +822,17 @@ k를 키워 가며 판정이 처음 틀리는 지점을 찾는다. Isaac 없이�
    - 그 밖에는 **`FULL`** → v3 `LP25` 상자 교환
 
 구현: `ws/src/djshs2017/strawberry_crate/strawberry_crate/core/zone_selector.py`, 파라미터 `config/zone_selector.yaml`, 단독 테스트 `test/test_zone_selector.py` (빈 상자부터 2층으로 채워 `FULL`까지 가는 시뮬레이션 포함)
+
+**예약 장부 구현 (v3 `slot_manager` 대신 임시, 2026-12-11):** `core/zone_book.py` (`ZoneBook`, ROS 없음 — 민관 파트 `slot_manager`가 그대로 가져다 쓸 수 있음), 노드 `nodes/zone_manager.py` (`ros2 run strawberry_crate zone_manager`, A·B를 노드 하나가 관리), 설정 `config/zone_manager.yaml`.
+- 서비스 `/farm/reserve_slot` (`ReserveSlot.srv`, v3 형식 그대로), 상태 `/<r>/crate_status` (`CrateStatus.msg`). 임시 메시지는 `strawberry_crate_msgs`에 v3 정의대로 두되 `EventMeta`(미정의)는 뺐고 `CrateStatus`에 `zone_count`·`eligible_zones`를 더했다 ⚠ 7.1 #1·#2
+- `RESERVE`: 높이맵이 신선할 때만(유효·불확실 아님·30 s 이내·마지막 `COMMIT`된 예약 시각과 MiR 이동·외부 적재 알림 이후) 위 9.4 규칙으로 고른다. 예약 중·격리 구역은 제외. 아니면 `HEIGHTMAP_STALE`(→ T1 후 재시도), `HEIGHTMAP_UNCERTAIN`, `CRATE_FULL`(→ `LP25`).
+- `slot_pose` = (구역 중심 x, y, 구역 높이), frame `<r>/crate_seat`, yaw = 그리퍼 개방 방향(`open_axis` x → 0, y → 90°).
+- `COMMIT OCCUPIED`: `loaded_count + 1`, 구역은 표시하지 않는다(다음 높이맵이 반영). `COMMIT QUARANTINED`: 그 구역 격리. 같은 토큰 반복 확정은 수량을 다시 늘리지 않는다. 예약 기간이 끝나도 자동으로 풀지 않는다(v3: 만료 = 새 진입 차단).
+- `request_id` 멱등 처리(같은 id·같은 내용 → 같은 응답, 다른 내용 → `REQUEST_ID_CONFLICT`). 상자 교환은 BASELINE의 새 `crate_id`로 초기화(예약이 남아 있으면 하지 않음).
+- `CrateStatus`: `capacity` = 구역 수, `remaining_slots` = `eligible_zones`(지금 고를 수 있는 구역 수). v3 관계식은 쓰지 않는다 ⚠ 민관 합의.
+- ⚠ `motion_lock_token`은 `SetMotionLock` 정의 전이라 확인하지 않는다. `is_locked`는 항상 false. DB 기록 없음.
+- 신규 오류 코드 제안 ⚠: `CRATE_MISMATCH`, `HEIGHTMAP_STALE`, `CRATE_FULL`, `ZONE_NOT_ELIGIBLE`, `TOKEN_INVALID`, `RESERVATION_EXPIRED`, `REQUEST_ID_CONFLICT`.
+- 시험: `test/test_zone_book.py` 10/10 (빈 상자부터 2층으로 채워 `CRATE_FULL`까지 30개, 신선도 규칙, 기간·갱신·해제, 반복 확정·격리, 상자 교환), `test/ros_smoke_zone_manager.py` 11/11 (가짜 카메라 + 측정 노드 + 이 노드: BASELINE → RESERVE → 놓기·POST_PLACE → COMMIT → 다른 구역 RESERVE → MiR 이동 뒤 `HEIGHTMAP_STALE` → PRE_SELECT 뒤 성공).
 
 ### 9.5 남은 것
 

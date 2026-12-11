@@ -1,0 +1,30 @@
+# 팔 기준 상자 위치 (설계 문서 4.1, 4.4). core/crate_pose.py, nodes/crate_pose_provider.py
+source: ground_truth          # ground_truth (v1) / ground_truth_noisy (강건성 시험) / tag_corrected (실기, 미구현)
+arm_robot: harvest            # 정답 위치 토픽 /sim/ground_truth/<이름>/pose
+arm_frame: m0609_base         # 발행하는 PoseStamped의 frame_id
+rate_hz: 10.0
+
+# 유효 조건 (제안값 ⚠ Isaac 시험 후 조정)
+max_age_sec: 0.2              # 정답 위치가 이보다 오래되면 TF_INVALID
+still_window_sec: 0.5         # 이 시간 동안
+still_translation_m: 0.005    #   이동이 이보다 작고
+still_rotation_deg: 0.3       #   회전이 이보다 작으면 정지
+
+noisy:                        # ground_truth_noisy: 정지할 때마다 한 번 뽑아 고정
+  xy_m: 0.02                  # 상자 기준 x, y 각각 ±
+  yaw_deg: 1.0
+  seed: -1                    # -1 = 매번 다름
+
+# 고정 변환 (xyz m, rpy rad, R = Rz·Ry·Rx). ⚠ 예시값 — URDF에서 확인해 바꿀 것
+harvest_base_to_arm:          # 수확 로봇 base_link → m0609_base
+  xyz_m: [0.0, 0.0, 0.40]
+  rpy_rad: [0.0, 0.0, 0.0]
+robots:
+  robot_a:
+    base_to_crate_seat:       # MiR base_link → robot_a/crate_seat (상자 안쪽 바닥 중심, X = MiR 길이 방향)
+      xyz_m: [0.0, 0.0, 0.55]
+      rpy_rad: [0.0, 0.0, 0.0]
+  robot_b:
+    base_to_crate_seat:
+      xyz_m: [0.0, 0.0, 0.55]
+      rpy_rad: [0.0, 0.0, 0.0]
