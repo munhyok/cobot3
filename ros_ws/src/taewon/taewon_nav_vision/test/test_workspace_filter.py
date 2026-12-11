@@ -22,8 +22,9 @@ def test_workspace_bounds_and_side_filter() -> None:
     assert wf.is_in_workspace(0.0, 0.85, 0.20) is False
     # 반대편(우측 베드 y=-0.55m) -> 오탐 차단
     assert wf.is_in_workspace(0.0, -0.55, 0.20) is False
-    # 높이 초과(z=0.90m > 0.65m) -> 차단
+    # 높이 범위 이탈(z=0.90m > 0.50m, z=0.00m < 0.05m) -> 차단
     assert wf.is_in_workspace(0.0, 0.55, 0.90) is False
+    assert wf.is_in_workspace(0.0, 0.55, 0.00) is False
 
 
 def test_unripe_and_low_conf_skipped() -> None:

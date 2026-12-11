@@ -18,8 +18,8 @@ import yaml
 DEFAULT_WORKSPACE_YAML = Path(__file__).resolve().parents[1] / 'config' / 'robot_workspace.yaml'
 DEFAULT_R_MIN_M = 0.35  # m
 DEFAULT_R_SAFE_MAX_M = 0.72  # m
-DEFAULT_Z_MIN_M = -0.25  # m
-DEFAULT_Z_MAX_M = 0.65  # m
+DEFAULT_Z_MIN_M = 0.05  # m
+DEFAULT_Z_MAX_M = 0.50  # m
 DEFAULT_AZIMUTH_MIN_DEG = 45.0  # deg
 DEFAULT_AZIMUTH_MAX_DEG = 135.0  # deg
 DEFAULT_CONF_THRESHOLD = 0.75

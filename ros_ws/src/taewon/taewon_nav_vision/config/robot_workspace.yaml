@@ -3,10 +3,11 @@
 
 m0609_workspace:
   base_frame: 'm0609_base'
+  chassis_to_m0609_z_m: 0.5543  # sim_scene_1m.usd 실측 장착 높이 (m)
   r_min_m: 0.35                 # 1. 충돌 방지 최소 반경 (m)
   r_safe_max_m: 0.72            # 2. 수확 가능 & 3. 기체 안정성 (~80% of 0.90m)
-  z_min_m: -0.25                # 수직 작업 최소 높이 (m)
-  z_max_m: 0.65                 # 수직 작업 최대 높이 (m)
+  z_min_m: 0.05                 # 수직 작업 최소 높이 (m, 딸기 0.76m - 0.5543m - 여유)
+  z_max_m: 0.50                 # 수직 작업 최대 높이 (m, 딸기 0.88m - 0.5543m + 여유)
   harvest_side: 'left'          # 항상 로봇 진행 방향 왼쪽 베드만 작업
   azimuth_min_deg: 45.0
   azimuth_max_deg: 135.0
