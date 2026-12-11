@@ -22,12 +22,13 @@ CMD_TOPIC = "/sim/crate_test/cmd"
 RESULT_TOPIC = "/sim/crate_test/result"
 
 
-def start_isaac(args: list[str], log_path: Path, profile: str = LARGE_PROFILE) -> subprocess.Popen:
+def start_isaac(args: list[str], log_path: Path, profile: str = LARGE_PROFILE, headless: bool = True) -> subprocess.Popen:
+    """headless=False면 Isaac 창을 띄운다 (눈으로 볼 때)."""
     env = dict(os.environ)
     env["CRATE_FASTDDS_PROFILE"] = profile
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log = open(log_path, "w", encoding="utf-8")  # noqa: SIM115 — 프로세스가 끝날 때까지 연다
-    return subprocess.Popen([str(PKG_ROOT / "isaac" / "run_crate_scene.sh"), "--ros", "--headless", *args],
+    return subprocess.Popen([str(PKG_ROOT / "isaac" / "run_crate_scene.sh"), "--ros", *(["--headless"] if headless else []), *args],
                             stdout=log, stderr=subprocess.STDOUT, env=env, start_new_session=True)
 
 

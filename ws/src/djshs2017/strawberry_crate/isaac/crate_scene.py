@@ -93,6 +93,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--motion-locked", choices=("true", "false"), default="true", help="/<r>/motion_locked 값")
     ap.add_argument("--no-realtime", action="store_true", help="--ros 실행 중 벽시계에 맞춰 기다리지 않음")
     ap.add_argument("--duration", type=float, default=0.0, help="--ros 실행 시간 [시뮬레이션 s], 0 = 창을 닫을 때까지")
+    ap.add_argument("--view-robot", default="", help="창 모드에서 시점을 이 로봇의 상자 위로 옮긴다 (예: robot_a)")
     ap.add_argument("--berry-pool", type=int, default=0,
                     help="--ros에서 명령으로 놓을 딸기 수 (주차 구역에 미리 만듦, I3)")
     ap.add_argument("--hold-sec", type=float, default=0.6,
@@ -476,6 +477,11 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
     # ---- 물리 시작 ---------------------------------------------------------
     world.reset()
     xf_view = {r: XFormPrim(info["base"]) for r, info in robots.items()}
+    if not args.headless and args.view_robot in robots:  # 창 모드: 상자를 비스듬히 내려다보는 시점
+        from isaacsim.core.utils.viewports import set_camera_view
+        vx, vy, _ = poses[args.view_robot]
+        set_camera_view(eye=[vx + 0.75, vy - 0.85, 1.45], target=[vx, vy, 0.55], camera_prim_path="/OmniverseKit_Persp")
+        log(f"시점: {args.view_robot} 상자 위 (--view-robot)")
     t_harvest = pose_matrix(rot_z(hyaw), (hx, hy, 0.0))
     render = args.check or args.ros or not args.headless
 

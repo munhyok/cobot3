@@ -79,6 +79,8 @@ def parse_args():
     ap.add_argument("--ks", default="0,3,5", help="t0·t1 noise_k")
     ap.add_argument("--repeats", type=int, default=3, help="t1 배치마다 PRE_SELECT 횟수")
     ap.add_argument("--fill-max", type=int, default=80)
+    ap.add_argument("--gui", action="store_true", help="Isaac 창을 띄워 딸기가 놓이는 모습을 본다 (기본은 창 없이)")
+    ap.add_argument("--step-delay", type=float, default=0.0, help="딸기를 놓은 뒤 기다리는 시간 [s] (--gui에서 눈으로 따라가기)")
     ap.add_argument("--pool", type=int, default=80, help="Isaac 딸기 풀 개수 (채우기가 CRATE_FULL 전에 바닥나지 않게)")
     return ap.parse_args()
 
@@ -298,7 +300,7 @@ def main() -> int:  # noqa: C901 — 단계를 한 곳에서 차례로
     isaac_log = out_dir / f"isaac_{stamp}.log"
     print(f"ROS_DOMAIN_ID={os.environ.get('ROS_DOMAIN_ID', '0')}, 단계 {sorted(phases)}, mask {masks}, k {ks}\n"
           f"Isaac 로그: {isaac_log}", flush=True)
-    isaac = IC.start_isaac(["--berry-pool", str(args.pool)], isaac_log)
+    isaac = IC.start_isaac(["--berry-pool", str(args.pool), "--view-robot", ROBOT], isaac_log, headless=not args.gui)
     rclpy.init()
     node = rclpy.create_node("isaac_measure_probe")
 
@@ -320,7 +322,10 @@ def main() -> int:  # noqa: C901 — 단계를 한 곳에서 차례로
         if off == "edge+x":
             c7, c8 = zones[zone].cell, zones[zone + 1].cell
             off = (((c7.xmax + c8.xmin) / 2) - zones[zone].center[0], 0.0)
-        return client.send({"op": "place", "robot": robot, "zone": zone, "offset": list(off), "on_top": on_top})
+        rr = client.send({"op": "place", "robot": robot, "zone": zone, "offset": list(off), "on_top": on_top})
+        if args.step_delay > 0:
+            spin(args.step_delay)
+        return rr
 
     def gt_now(robot=ROBOT):
         r = client.send({"op": "query", "robot": robot})
