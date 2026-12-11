@@ -1,0 +1,120 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-11-19-22-08-009778-IsaacSim11-62869
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [crate_height_mapper-1]: process started with pid [62877]
+[INFO] [depth_noise_injector-2]: process started with pid [62878]
+[INFO] [crate_height_mapper-3]: process started with pid [62879]
+[INFO] [depth_noise_injector-4]: process started with pid [62880]
+[INFO] [zone_manager-5]: process started with pid [62881]
+[depth_noise_injector-2] [INFO] [1796984528.296682141] [robot_a.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796984528.296688873] [robot_b.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[zone_manager-5] [INFO] [1796984528.309842941] [zone_manager]: robot_a: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [4, 3, 2, 1, 0, 9, 8, 7, 6, 5, 14, 13, 12, 11, 10]
+[zone_manager-5] [INFO] [1796984528.317665592] [zone_manager]: robot_b: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+[zone_manager-5] [INFO] [1796984528.318229929] [zone_manager]: /farm/reserve_slot 준비 (임시 높이맵 구역 장부, v3 slot_manager 대신)
+[crate_height_mapper-1] [INFO] [1796984528.353443456] [robot_a.crate_height_mapper]: robot_a: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-3] [INFO] [1796984528.353557046] [robot_b.crate_height_mapper]: robot_b: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-1] [INFO] [1796984528.382026225] [robot_a.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[crate_height_mapper-3] [INFO] [1796984528.382143076] [robot_b.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[depth_noise_injector-2] [INFO] [1796984530.424539968] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796984530.496307559] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796984533.224849502] [robot_a.crate_height_mapper]: BASELINE i3-fillbase-1: success=True   ok
+[zone_manager-5] [WARN] [1796984533.226044655] [zone_manager]: robot_a RESERVE i3-res-2: success=False HEIGHTMAP_STALE 구역 -1 높이맵이 오래됨 (100.7 s > 30.0 s)
+[crate_height_mapper-1] [INFO] [1796984533.254432212] [robot_a.crate_height_mapper]: PRE_SELECT i3-fillpre-3: success=True   저장된 높이맵 재사용
+[zone_manager-5] [INFO] [1796984533.274574998] [zone_manager]: robot_a RESERVE i3-res-4: success=True  구역 4 구역 4 높이 0.0 mm
+[zone_manager-5] [WARN] [1796984533.289063615] [zone_manager]: robot_a: 구역 4 예약 만료 (task 'fill-1') — 자동 해제하지 않음, COMMIT 또는 RELEASE 필요
+[crate_height_mapper-1] [WARN] [1796984535.114713343] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-5: success=False CAMERA_INVALID  최신 프레임 2장 < 3 (끊김 또는 지연)
+[zone_manager-5] [INFO] [1796984535.137200566] [zone_manager]: robot_a RELEASE i3-com-6: success=True  구역 4
+[zone_manager-5] [WARN] [1796984535.158350899] [zone_manager]: robot_a RESERVE i3-res-7: success=False HEIGHTMAP_STALE 구역 -1 높이맵이 오래됨 (102.2 s > 30.0 s)
+[crate_height_mapper-1] [WARN] [1796984535.368098195] [robot_a.crate_height_mapper]: PRE_SELECT i3-fillpre-8: success=False CAMERA_INVALID  최신 프레임 2장 < 3 (끊김 또는 지연)
+[zone_manager-5] [WARN] [1796984535.390006676] [zone_manager]: robot_a RESERVE i3-res-9: success=False HEIGHTMAP_STALE 구역 -1 높이맵이 오래됨 (102.4 s > 30.0 s)
+[crate_height_mapper-1] [WARN] [1796984535.620126720] [robot_a.crate_height_mapper]: PRE_SELECT i3-fillpre-10: success=False CAMERA_INVALID  최신 프레임 2장 < 3 (끊김 또는 지연)
+[zone_manager-5] [WARN] [1796984535.643350858] [zone_manager]: robot_a RESERVE i3-res-11: success=False HEIGHTMAP_STALE 구역 -1 높이맵이 오래됨 (102.6 s > 30.0 s)
+[crate_height_mapper-1] [WARN] [1796984535.871635898] [robot_a.crate_height_mapper]: PRE_SELECT i3-fillpre-12: success=False CAMERA_INVALID  최신 프레임 2장 < 3 (끊김 또는 지연)
+[zone_manager-5] [WARN] [1796984535.883540374] [zone_manager]: robot_a RESERVE i3-res-13: success=False HEIGHTMAP_STALE 구역 -1 높이맵이 오래됨 (102.8 s > 30.0 s)
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[ERROR] [zone_manager-5]: process[zone_manager-5] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [depth_noise_injector-4]: process[depth_noise_injector-4] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [crate_height_mapper-3]: process[crate_height_mapper-3] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [depth_noise_injector-2]: process[depth_noise_injector-2] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [crate_height_mapper-1]: process[crate_height_mapper-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [zone_manager-5]: sending signal 'SIGTERM' to process[zone_manager-5]
+[INFO] [depth_noise_injector-4]: sending signal 'SIGTERM' to process[depth_noise_injector-4]
+[INFO] [crate_height_mapper-3]: sending signal 'SIGTERM' to process[crate_height_mapper-3]
+[INFO] [depth_noise_injector-2]: sending signal 'SIGTERM' to process[depth_noise_injector-2]
+[INFO] [crate_height_mapper-1]: sending signal 'SIGTERM' to process[crate_height_mapper-1]
+[depth_noise_injector-2] Traceback (most recent call last):
+[depth_noise_injector-2]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector", line 33, in <module>
+[depth_noise_injector-2]     sys.exit(load_entry_point('strawberry-crate==0.1.0', 'console_scripts', 'depth_noise_injector')())
+[depth_noise_injector-2]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[depth_noise_injector-2]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/depth_noise_injector.py", line 110, in main
+[depth_noise_injector-2]     rclpy.spin(node)
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[depth_noise_injector-2]     executor.spin_once()
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[depth_noise_injector-2]     self._spin_once_impl(timeout_sec)
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[depth_noise_injector-2]     raise handler.exception()
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[depth_noise_injector-2]     result = coro.send(None)
+[depth_noise_injector-2]              ^^^^^^^^^^^^^^^
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 600, in handler
+[depth_noise_injector-2]     await call_coroutine()
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 488, in _execute
+[depth_noise_injector-2]     await await_or_execute(sub.callback, *msg_tuple)
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 116, in await_or_execute
+[depth_noise_injector-2]     return callback(*args)
+[depth_noise_injector-2]            ^^^^^^^^^^^^^^^
+[depth_noise_injector-2]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/depth_noise_injector.py", line 102, in _on_depth
+[depth_noise_injector-2]     self.pub.publish(out)
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+[depth_noise_injector-2]     self.__publisher.publish(msg)
+[depth_noise_injector-2] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[crate_height_mapper-1] Traceback (most recent call last):
+[crate_height_mapper-1]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/crate_height_mapper", line 33, in <module>
+[crate_height_mapper-1]     sys.exit(load_entry_point('strawberry-crate==0.1.0', 'console_scripts', 'crate_height_mapper')())
+[crate_height_mapper-1]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[crate_height_mapper-1]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/crate_height_mapper.py", line 267, in main
+[crate_height_mapper-1]     executor.spin()
+[crate_height_mapper-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 367, in spin
+[crate_height_mapper-1]     self._spin_once_impl()
+[crate_height_mapper-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 999, in _spin_once_impl
+[crate_height_mapper-1]     handler, entity, node = self.wait_for_ready_callbacks(
+[crate_height_mapper-1]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[crate_height_mapper-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+[crate_height_mapper-1]     return next(self._cb_iter)
+[crate_height_mapper-1]            ^^^^^^^^^^^^^^^^^^^
+[crate_height_mapper-1]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 765, in _wait_for_ready_callbacks
+[crate_height_mapper-1]     wait_set = _rclpy.WaitSet(
+[crate_height_mapper-1]                ^^^^^^^^^^^^^^^
+[crate_height_mapper-1] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:130
+[depth_noise_injector-4] Traceback (most recent call last):
+[depth_noise_injector-4]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector", line 33, in <module>
+[depth_noise_injector-4]     sys.exit(load_entry_point('strawberry-crate==0.1.0', 'console_scripts', 'depth_noise_injector')())
+[depth_noise_injector-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[depth_noise_injector-4]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/depth_noise_injector.py", line 110, in main
+[depth_noise_injector-4]     rclpy.spin(node)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[depth_noise_injector-4]     executor.spin_once()
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[depth_noise_injector-4]     self._spin_once_impl(timeout_sec)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[depth_noise_injector-4]     raise handler.exception()
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[depth_noise_injector-4]     result = coro.send(None)
+[depth_noise_injector-4]              ^^^^^^^^^^^^^^^
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 600, in handler
+[depth_noise_injector-4]     await call_coroutine()
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 488, in _execute
+[depth_noise_injector-4]     await await_or_execute(sub.callback, *msg_tuple)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 116, in await_or_execute
+[depth_noise_injector-4]     return callback(*args)
+[depth_noise_injector-4]            ^^^^^^^^^^^^^^^
+[depth_noise_injector-4]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/depth_noise_injector.py", line 102, in _on_depth
+[depth_noise_injector-4]     self.pub.publish(out)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+[depth_noise_injector-4]     self.__publisher.publish(msg)
+[depth_noise_injector-4] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[INFO] [zone_manager-5]: process has finished cleanly [pid 62881]
+[INFO] [crate_height_mapper-3]: process has finished cleanly [pid 62879]
+[ERROR] [depth_noise_injector-2]: process has died [pid 62878, exit code 1, cmd '/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector --ros-args -r __node:=depth_noise_injector -r __ns:=/robot_a --params-file /tmp/launch_params_97x8v6zo'].
+[ERROR] [depth_noise_injector-4]: process has died [pid 62880, exit code 1, cmd '/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector --ros-args -r __node:=depth_noise_injector -r __ns:=/robot_b --params-file /tmp/launch_params_3nvmc2e6'].
+[ERROR] [crate_height_mapper-1]: process has died [pid 62877, exit code 1, cmd '/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/crate_height_mapper --ros-args -r __node:=crate_height_mapper -r __ns:=/robot_a --params-file /tmp/launch_params_a6h0285z'].

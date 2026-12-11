@@ -1,0 +1,39 @@
+{
+ "args": {
+  "phase": "pose",
+  "masks": "gt_semantic,hsv",
+  "ks": "0,3,5",
+  "repeats": 3,
+  "fill_max": 45
+ },
+ "phases": {
+  "pose": {
+   "패키지 crate_pose.yaml, base_to_crate_seat [-0.004485, 0.0, 0.51]": {
+    "errors": {
+     "robot_a": [
+      0.0,
+      0.0,
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "robot_b": [
+      0.0,
+      0.0,
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    "status": {
+     "robot_a": "",
+     "robot_b": ""
+    }
+   }
+  }
+ }
+}

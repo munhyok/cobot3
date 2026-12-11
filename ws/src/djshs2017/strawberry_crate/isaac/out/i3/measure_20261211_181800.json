@@ -1,0 +1,7577 @@
+{
+ "args": {
+  "phase": "t0,t1,t2,fill,pose,hsv",
+  "masks": "gt_semantic,hsv",
+  "ks": "0,3,5",
+  "repeats": 3,
+  "fill_max": 45
+ },
+ "phases": {
+  "pose": {
+   "패키지 설정 (0, 0, 0.55)": {
+    "errors": {
+     "robot_a": [
+      40.25065496361522,
+      0.0,
+      [
+       0.0045,
+       0.0,
+       0.04
+      ]
+     ],
+     "robot_b": [
+      40.25065496361523,
+      0.0,
+      [
+       0.0045,
+       0.0,
+       0.04
+      ]
+     ]
+    },
+    "status": {
+     "robot_a": "",
+     "robot_b": ""
+    }
+   },
+   "장면 값 (−0.004485, 0, 0.51)": {
+    "errors": {
+     "robot_a": [
+      0.0,
+      0.0,
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "robot_b": [
+      0.0,
+      0.0,
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    "status": {
+     "robot_a": "",
+     "robot_b": ""
+    }
+   }
+  },
+  "mask_gt_semantic": {
+   "t0": [
+    {
+     "k": 0.0,
+     "robot": "robot_a",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "pre_heights_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    },
+    {
+     "k": 0.0,
+     "robot": "robot_b",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "pre_heights_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    },
+    {
+     "k": 3.0,
+     "robot": "robot_a",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "pre_heights_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    },
+    {
+     "k": 3.0,
+     "robot": "robot_b",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "pre_heights_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    },
+    {
+     "k": 5.0,
+     "robot": "robot_a",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "pre_heights_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    },
+    {
+     "k": 5.0,
+     "robot": "robot_b",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "pre_heights_mm": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    }
+   ],
+   "depth_noise": {
+    "0.0": [
+     0.0,
+     0.009996560534591192,
+     0.0
+    ],
+    "3.0": [
+     3.139495849609375,
+     0.010070263364779897,
+     18.561482429504395
+    ],
+    "5.0": [
+     5.19716739654541,
+     0.01012431210691822,
+     30.620443820953344
+    ]
+   },
+   "t1": [
+    {
+     "k": 0.0,
+     "layout": "L1 구역 2·7·12에 하나씩",
+     "gt": {
+      "berries": [
+       {
+        "zone": 2,
+        "centroid_m": [
+         -0.005630499855679544,
+         -0.08667245434573065,
+         0.009902302445587445
+        ],
+        "top_z_m": 0.029377725959689755,
+        "top_xy_m": [
+         0.0003829957046441977,
+         -0.08751256888951676
+        ],
+        "min_z_m": -0.0011416398625057264,
+        "zone_fraction": {
+         "2": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         -0.004469383813058796,
+         -0.00019604639762421392,
+         0.012712034519597105
+        ],
+        "top_z_m": 0.03277001694966621,
+        "top_xy_m": [
+         0.005007929689541488,
+         -0.0033666916458551877
+        ],
+        "min_z_m": -0.0011135643662917999,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       },
+       {
+        "zone": 12,
+        "centroid_m": [
+         0.0015368094549323384,
+         0.09190630836423894,
+         0.01415924875878792
+        ],
+        "top_z_m": 0.03517901114880129,
+        "top_xy_m": [
+         -0.00995391281824641,
+         0.09422413611474587
+        ],
+        "min_z_m": -0.001500900619258519,
+        "zone_fraction": {
+         "12": 1.0
+        },
+        "id": 2,
+        "path": "/World/berries/berry_02",
+        "radius_m": 0.017808401696760685,
+        "length_m": 0.04988030026797225
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.029377725959689755,
+        "clear": true,
+        "berry": 0,
+        "top_xy_m": [
+         0.0003829957046441977,
+         -0.08751256888951676
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.03277001694966621,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         0.005007929689541488,
+         -0.0033666916458551877
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.03517901114880129,
+        "clear": true,
+        "berry": 2,
+        "top_xy_m": [
+         -0.00995391281824641,
+         0.09422413611474587
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.56,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.82,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.69,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 6
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.56,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.82,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.69,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 6
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.56,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.83,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.69,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 6
+      }
+     ],
+     "max_berry_err_mm": 0.9486580007202137,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 0.0,
+     "layout": "L2 구역 6에 둘 나란히",
+     "gt": {
+      "berries": [
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.10936604928007827,
+         0.002571967140938019,
+         0.009911824239391173
+        ],
+        "top_z_m": 0.029369583144252462,
+        "top_xy_m": [
+         -0.11329184750651536,
+         -0.0021337494931102183
+        ],
+        "min_z_m": -0.0011504997245407392,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.07221121069467784,
+         -0.0030856228534657634,
+         0.012712151994919386
+        ],
+        "top_z_m": 0.03276682280307032,
+        "top_xy_m": [
+         -0.06222728116412851,
+         -0.002514263432974273
+        ],
+        "min_z_m": -0.001111991393505183,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.03276682280307032,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.06222728116412851,
+         -0.002514263432974273
+        ]
+       },
+       "7": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.95,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 5
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.96,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 4
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.95,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 4
+      }
+     ],
+     "max_berry_err_mm": 0.8160249174139628,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 0.0,
+     "layout": "L3 구역 7에 쌓기",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.0022393464182472902,
+         0.004656498103743341,
+         0.009915683503924008
+        ],
+        "top_z_m": 0.029369209883769155,
+        "top_xy_m": [
+         0.002655645940751129,
+         -0.00147106653896714
+        ],
+        "min_z_m": -0.0011532138435822181,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 2,
+        "centroid_m": [
+         0.006669520662873842,
+         -0.0457420242973315,
+         0.012627144572709257
+        ],
+        "top_z_m": 0.032472571971747105,
+        "top_xy_m": [
+         0.016194377435097152,
+         -0.04458006245460088
+        ],
+        "min_z_m": -0.0014998139607677943,
+        "zone_fraction": {
+         "2": 0.558,
+         "7": 0.442
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.03223983608916289,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         0.014928854018829384,
+         -0.04734219244648712
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.032472571971747105,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         0.016194377435097152,
+         -0.04458006245460088
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        31.58,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.58,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        31.58,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.58,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        31.57,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.57,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 0.0,
+     "layout": "L4 구역 7·8 경계",
+     "gt": {
+      "berries": [
+       {
+        "zone": 8,
+        "centroid_m": [
+         0.04890495055485728,
+         -0.005563610332219201,
+         0.009363946846483503
+        ],
+        "top_z_m": 0.029471497568759383,
+        "top_xy_m": [
+         0.04598043223162902,
+         -0.003748771804259121
+        ],
+        "min_z_m": -0.00107433104544577,
+        "zone_fraction": {
+         "7": 0.307,
+         "8": 0.693
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.029347691299994223,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04487479133529865,
+         -0.002739499315903903
+        ]
+       },
+       "8": {
+        "height_m": 0.029471497568759383,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04598043223162902,
+         -0.003748771804259121
+        ]
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.48,
+        29.09,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.47,
+        29.11,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.48,
+        29.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L1 구역 2·7·12에 하나씩",
+     "gt": {
+      "berries": [
+       {
+        "zone": 2,
+        "centroid_m": [
+         0.005479683847953332,
+         -0.08470550457507985,
+         0.009919973465937832
+        ],
+        "top_z_m": 0.029373201754736344,
+        "top_xy_m": [
+         0.0028500037400770355,
+         -0.09025678677187841
+        ],
+        "min_z_m": -0.0011471869262735628,
+        "zone_fraction": {
+         "2": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         -0.030234713674185794,
+         -0.010625445423233279,
+         0.012890882996804708
+        ],
+        "top_z_m": 0.03294511996233903,
+        "top_xy_m": [
+         -0.027917257786254854,
+         -0.0201301556974938
+        ],
+        "min_z_m": -0.0009792989291663584,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       },
+       {
+        "zone": 12,
+        "centroid_m": [
+         0.001145160891533723,
+         0.08312345646277812,
+         0.014153124802993371
+        ],
+        "top_z_m": 0.035191180455256516,
+        "top_xy_m": [
+         0.0061551137110477236,
+         0.09368470742521098
+        ],
+        "min_z_m": -0.001500551740426622,
+        "zone_fraction": {
+         "12": 1.0
+        },
+        "id": 2,
+        "path": "/World/berries/berry_02",
+        "radius_m": 0.017808401696760685,
+        "length_m": 0.04988030026797225
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.029373201754736344,
+        "clear": true,
+        "berry": 0,
+        "top_xy_m": [
+         0.0028500037400770355,
+         -0.09025678677187841
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.03294511996233903,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.027917257786254854,
+         -0.0201301556974938
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.035191180455256516,
+        "clear": true,
+        "berry": 2,
+        "top_xy_m": [
+         0.0061551137110477236,
+         0.09368470742521098
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        29.04,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.96,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.36,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.87,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.75,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.54,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.33,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.19,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      }
+     ],
+     "max_berry_err_mm": 1.0396868259185954,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L2 구역 6에 둘 나란히",
+     "gt": {
+      "berries": [
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.11645501351427048,
+         0.0015074387624430781,
+         0.009912216185785624
+        ],
+        "top_z_m": 0.029369770824340488,
+        "top_xy_m": [
+         -0.1108590175835392,
+         0.0040071266200073985
+        ],
+        "min_z_m": -0.001151678189794017,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.06513851100964681,
+         -0.015401103372480211,
+         0.01273006852146529
+        ],
+        "top_z_m": 0.03378790074277389,
+        "top_xy_m": [
+         -0.05489363886897044,
+         -0.015771969674330606
+        ],
+        "min_z_m": -0.0009564559345994622,
+        "zone_fraction": {
+         "6": 0.954,
+         "7": 0.046
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.03378790074277389,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.05489363886897044,
+         -0.015771969674330606
+        ]
+       },
+       "7": {
+        "height_m": 0.01798259887827138,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.0444753877603277,
+         -0.004112902302807295
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.12,
+        16.47,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 6
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.55,
+        16.78,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 6
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.46,
+        16.56,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 6
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L3 구역 7에 쌓기",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.010135329633558674,
+         -0.00900751624949383,
+         0.009912460831657699
+        ],
+        "top_z_m": 0.02937774961911829,
+        "top_xy_m": [
+         0.004487480036795421,
+         -0.006691405348119318
+        ],
+        "min_z_m": -0.001141170363235286,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.0349784509859425,
+         0.004446315375670539,
+         0.02006130377667893
+        ],
+        "top_z_m": 0.04289937617654162,
+        "top_xy_m": [
+         0.03497463472718798,
+         0.00445374403520382
+        ],
+        "min_z_m": -0.0011116314144604027,
+        "zone_fraction": {
+         "7": 0.821,
+         "8": 0.179
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.04289937617654162,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         0.03497463472718798,
+         0.00445374403520382
+        ]
+       },
+       "8": {
+        "height_m": 0.028751398305578463,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         0.046043490093038444,
+         0.004595877166232949
+        ]
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        40.64,
+        29.22,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        39.99,
+        30.23,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        40.95,
+        29.35,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L4 구역 7·8 경계",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.03478280319389361,
+         0.008623247062703893,
+         0.009861594216006351
+        ],
+        "top_z_m": 0.02935093333210338,
+        "top_xy_m": [
+         0.04008041414590833,
+         0.005749047804957906
+        ],
+        "min_z_m": -0.0011691109099162891,
+        "zone_fraction": {
+         "7": 0.833,
+         "8": 0.167
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.02935093333210338,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04008041414590833,
+         0.005749047804957906
+        ]
+       },
+       "8": {
+        "height_m": 0.027258931042853273,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.0455153590406888,
+         0.009627626003367232
+        ]
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        29.09,
+        27.12,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        29.31,
+        26.63,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        29.05,
+        27.68,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L1 구역 2·7·12에 하나씩",
+     "gt": {
+      "berries": [
+       {
+        "zone": 2,
+        "centroid_m": [
+         -0.003184682998038798,
+         -0.08964822138756776,
+         0.009917743594236209
+        ],
+        "top_z_m": 0.029370515642802908,
+        "top_xy_m": [
+         0.0020678381370667475,
+         -0.08646063237608351
+        ],
+        "min_z_m": -0.001149499039144148,
+        "zone_fraction": {
+         "2": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.004133623627640024,
+         0.004217776884949283,
+         0.01272575420893363
+        ],
+        "top_z_m": 0.032771039644560906,
+        "top_xy_m": [
+         -0.005183552390897399,
+         0.0005337730134148816
+        ],
+        "min_z_m": -0.0011028476450951272,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       },
+       {
+        "zone": 12,
+        "centroid_m": [
+         0.0014325047262386645,
+         0.09211441382139388,
+         0.01415361823750915
+        ],
+        "top_z_m": 0.03518086242381044,
+        "top_xy_m": [
+         0.006984318306933088,
+         0.1024232354159236
+        ],
+        "min_z_m": -0.0015036713980233242,
+        "zone_fraction": {
+         "12": 1.0
+        },
+        "id": 2,
+        "path": "/World/berries/berry_02",
+        "radius_m": 0.017808401696760685,
+        "length_m": 0.04988030026797225
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.029370515642802908,
+        "clear": true,
+        "berry": 0,
+        "top_xy_m": [
+         0.0020678381370667475,
+         -0.08646063237608351
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.032771039644560906,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.005183552390897399,
+         0.0005337730134148816
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.03518086242381044,
+        "clear": true,
+        "berry": 2,
+        "top_xy_m": [
+         0.006984318306933088,
+         0.1024232354159236
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        29.99,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.22,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.78,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 4
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        29.65,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.41,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.29,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 4
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        29.54,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.2,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        36.25,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 4
+      }
+     ],
+     "max_berry_err_mm": 1.0661935537724931,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L2 구역 6에 둘 나란히",
+     "gt": {
+      "berries": [
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.11267544065464284,
+         0.006123475814849123,
+         0.009912804365322277
+        ],
+        "top_z_m": 0.029368897047659177,
+        "top_xy_m": [
+         -0.11181881971743805,
+         5.0033589831875724e-05
+        ],
+        "min_z_m": -0.0011538330699692352,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.0676828255266442,
+         0.0011913314933431425,
+         0.012714881726941123
+        ],
+        "top_z_m": 0.03276428393567192,
+        "top_xy_m": [
+         -0.06455185698948052,
+         -0.008317276647362428
+        ],
+        "min_z_m": -0.0011131283738567907,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.03276428393567192,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.06455185698948052,
+         -0.008317276647362428
+        ]
+       },
+       "7": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.92,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.03,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.87,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 1.2672264174164587,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L3 구역 7에 쌓기",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.00509655649931163,
+         0.011361870417797088,
+         0.009920721250459112
+        ],
+        "top_z_m": 0.029374213675691603,
+        "top_xy_m": [
+         0.003277014215065403,
+         0.005495786486278072
+        ],
+        "min_z_m": -0.0011468131561779144,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         -0.021447517549904878,
+         -0.017923300810921073,
+         0.020059256885438432
+        ],
+        "top_z_m": 0.04289732968206957,
+        "top_xy_m": [
+         -0.021442425085907064,
+         -0.017928369614586645
+        ],
+        "min_z_m": -0.0011163442883057207,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.04289732968206957,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.021442425085907064,
+         -0.017928369614586645
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        38.73,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        40.12,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        40.72,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 4.165754669862541,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L4 구역 7·8 경계",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.03960217787898186,
+         -0.0031533192117822032,
+         0.009899588698951998
+        ],
+        "top_z_m": 0.029367868062504375,
+        "top_xy_m": [
+         0.04297858460457924,
+         0.0019207342566378034
+        ],
+        "min_z_m": -0.0011512271665312622,
+        "zone_fraction": {
+         "7": 0.736,
+         "8": 0.264
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.029367868062504375,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04297858460457924,
+         0.0019207342566378034
+        ]
+       },
+       "8": {
+        "height_m": 0.029000336193533233,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04567818645424936,
+         0.00166357989924938
+        ]
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        30.29,
+        28.71,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        29.12,
+        28.79,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        29.6,
+        29.54,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    }
+   ],
+   "t2": [
+    {
+     "case": "목표 구역에 놓음",
+     "target": 7,
+     "placed": {
+      "zone": 7,
+      "centroid_m": [
+       0.009369718906678329,
+       -0.0015117391750476645,
+       0.009852833115217478
+      ],
+      "top_z_m": 0.02933703286350486,
+      "top_xy_m": [
+       0.003341601817997298,
+       -0.0019451060962048033
+      ],
+      "min_z_m": -0.0011797130577647572,
+      "zone_fraction": {
+       "7": 1.0
+      },
+      "id": 0,
+      "path": "/World/berries/berry_00",
+      "radius_m": 0.015458731811250178,
+      "length_m": 0.03467096803138313
+     },
+     "expected": "OCCUPIED",
+     "result": "OCCUPIED",
+     "verdict": "correct",
+     "detected": 7,
+     "stacked": false
+    },
+    {
+     "case": "옆 구역에 놓음",
+     "target": 2,
+     "placed": {
+      "zone": 3,
+      "centroid_m": [
+       0.0946542462988607,
+       -0.07912030988647485,
+       0.012721307490685662
+      ],
+      "top_z_m": 0.03276304172277096,
+      "top_xy_m": [
+       0.08903719296198633,
+       -0.08742529167229647
+      ],
+      "min_z_m": -0.0011104396169369923,
+      "zone_fraction": {
+       "3": 1.0
+      },
+      "id": 1,
+      "path": "/World/berries/berry_01",
+      "radius_m": 0.01682850903357378,
+      "length_m": 0.04557813994724311
+     },
+     "expected": "ROLLED",
+     "result": "ROLLED",
+     "verdict": "correct",
+     "detected": 3,
+     "stacked": false
+    },
+    {
+     "case": "안 놓음",
+     "target": 12,
+     "placed": null,
+     "expected": "NOT_FOUND",
+     "result": "NOT_FOUND",
+     "verdict": "correct",
+     "detected": -1,
+     "stacked": false
+    },
+    {
+     "case": "쌓기",
+     "target": 7,
+     "placed": {
+      "zone": 3,
+      "centroid_m": [
+       0.05015889180505146,
+       -0.050815977873812784,
+       0.01330483046174066
+      ],
+      "top_z_m": 0.03431447227376692,
+      "top_xy_m": [
+       0.048256496612981474,
+       -0.04235908662280614
+      ],
+      "min_z_m": -0.0012833863240490802,
+      "zone_fraction": {
+       "2": 0.184,
+       "3": 0.447,
+       "7": 0.146,
+       "8": 0.224
+      },
+      "id": 2,
+      "path": "/World/berries/berry_02",
+      "radius_m": 0.017808401696760685,
+      "length_m": 0.04988030026797225
+     },
+     "expected": "ROLLED",
+     "result": "ROLLED",
+     "verdict": "correct",
+     "detected": 8,
+     "stacked": false
+    }
+   ],
+   "fill": {
+    "steps": [
+     {
+      "it": 0,
+      "zone": 4,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 4,
+       "centroid_m": [
+        0.18410149632579992,
+        -0.0899290414226654,
+        0.009914756954430122
+       ],
+       "top_z_m": 0.02936905586072822,
+       "top_xy_m": [
+        0.17939521703062122,
+        -0.09387127830222307
+       ],
+       "min_z_m": -0.0011520116867298827,
+       "zone_fraction": {
+        "4": 1.0
+       },
+       "id": 0,
+       "path": "/World/berries/berry_00",
+       "radius_m": 0.015458731811250178,
+       "length_m": 0.03467096803138313
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 4,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 1,
+      "zone": 3,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 3,
+       "centroid_m": [
+        0.07983154488450431,
+        -0.10041033196999173,
+        0.012733137182358679
+       ],
+       "top_z_m": 0.033789219096453146,
+       "top_xy_m": [
+        0.08642431731323992,
+        -0.10826552203664734
+       ],
+       "min_z_m": -0.000954355959937099,
+       "zone_fraction": {
+        "3": 1.0
+       },
+       "id": 1,
+       "path": "/World/berries/berry_01",
+       "radius_m": 0.01682850903357378,
+       "length_m": 0.04557813994724311
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 3,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 2,
+      "zone": 2,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 2,
+       "centroid_m": [
+        0.0019015243757035116,
+        -0.08903078817635053,
+        0.014161355372043782
+       ],
+       "top_z_m": 0.035179120249918774,
+       "top_xy_m": [
+        -0.006475214166769314,
+        -0.08082571378897407
+       ],
+       "min_z_m": -0.0015011246025645845,
+       "zone_fraction": {
+        "2": 1.0
+       },
+       "id": 2,
+       "path": "/World/berries/berry_02",
+       "radius_m": 0.017808401696760685,
+       "length_m": 0.04988030026797225
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 2,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 3,
+      "zone": 1,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 1,
+       "centroid_m": [
+        -0.08761540753932176,
+        -0.0835044379412891,
+        0.008453400282219586
+       ],
+       "top_z_m": 0.022074108739025836,
+       "top_xy_m": [
+        -0.09307200651876607,
+        -0.0851746815085739
+       ],
+       "min_z_m": -0.0010648060187081615,
+       "zone_fraction": {
+        "1": 1.0
+       },
+       "id": 3,
+       "path": "/World/berries/berry_03",
+       "radius_m": 0.011550410260159478,
+       "length_m": 0.029884990008922464
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 1,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 4,
+      "zone": 0,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 0,
+       "centroid_m": [
+        -0.16584140985330145,
+        -0.0794193975608319,
+        0.010705905214371165
+       ],
+       "top_z_m": 0.032107289826551054,
+       "top_xy_m": [
+        -0.1654387476217338,
+        -0.08026236378593679
+       ],
+       "min_z_m": -0.0013566319945881485,
+       "zone_fraction": {
+        "0": 1.0
+       },
+       "id": 4,
+       "path": "/World/berries/berry_04",
+       "radius_m": 0.017736961651870664,
+       "length_m": 0.036627512922860435
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 0,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 5,
+      "zone": 9,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 9,
+       "centroid_m": [
+        0.18151134281951553,
+        -0.004371615968924332,
+        0.01115711867325175
+       ],
+       "top_z_m": 0.030743312354518534,
+       "top_xy_m": [
+        0.18510504782350393,
+        0.002631400834536538
+       ],
+       "min_z_m": -0.0014460553649626937,
+       "zone_fraction": {
+        "9": 1.0
+       },
+       "id": 5,
+       "path": "/World/berries/berry_05",
+       "radius_m": 0.01595893129839706,
+       "length_m": 0.04325252057796465
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 9,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 6,
+      "zone": 8,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 8,
+       "centroid_m": [
+        0.08746441926025392,
+        0.0006110060973475888,
+        0.01051771915688455
+       ],
+       "top_z_m": 0.02558547543397811,
+       "top_xy_m": [
+        0.08963541853777177,
+        0.0018849672033815958
+       ],
+       "min_z_m": -0.0010008250479411132,
+       "zone_fraction": {
+        "8": 1.0
+       },
+       "id": 6,
+       "path": "/World/berries/berry_06",
+       "radius_m": 0.013453883679575215,
+       "length_m": 0.02897857966382687
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 8,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 7,
+      "zone": 7,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 7,
+       "centroid_m": [
+        -0.00506154247173983,
+        -0.009162164633327412,
+        0.007977756783614747
+       ],
+       "top_z_m": 0.025236151974258887,
+       "top_xy_m": [
+        -0.004049400454206643,
+        -0.002527866075577789
+       ],
+       "min_z_m": -0.001013805107587952,
+       "zone_fraction": {
+        "7": 1.0
+       },
+       "id": 7,
+       "path": "/World/berries/berry_07",
+       "radius_m": 0.013188169529708197,
+       "length_m": 0.034873820400553784
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 7,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 8,
+      "zone": 6,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 6,
+       "centroid_m": [
+        -0.09163275017867853,
+        0.002246971437094241,
+        0.0074724269949688615
+       ],
+       "top_z_m": 0.020957009590432313,
+       "top_xy_m": [
+        -0.08986810587876363,
+        0.0016414954276558775
+       ],
+       "min_z_m": -0.00043645667457715975,
+       "zone_fraction": {
+        "6": 1.0
+       },
+       "id": 8,
+       "path": "/World/berries/berry_08",
+       "radius_m": 0.011034295904920029,
+       "length_m": 0.025275475141174685
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 6,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 9,
+      "zone": 5,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 5,
+       "centroid_m": [
+        -0.1782507670746729,
+        -0.002875744502383167,
+        0.01103278851396827
+       ],
+       "top_z_m": 0.02952041919696635,
+       "top_xy_m": [
+        -0.18375084046811685,
+        -0.0009125080080352037
+       ],
+       "min_z_m": -0.001228860853367146,
+       "zone_fraction": {
+        "5": 1.0
+       },
+       "id": 9,
+       "path": "/World/berries/berry_09",
+       "radius_m": 0.015744591446671712,
+       "length_m": 0.036715432580751016
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 5,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 10,
+      "zone": 14,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 14,
+       "centroid_m": [
+        0.17176037743646336,
+        0.08387886326305004,
+        0.012290486119989813
+       ],
+       "top_z_m": 0.033355023628471175,
+       "top_xy_m": [
+        0.1760189422723677,
+        0.09000057856979761
+       ],
+       "min_z_m": -0.0013568608198671651,
+       "zone_fraction": {
+        "14": 1.0
+       },
+       "id": 10,
+       "path": "/World/berries/berry_10",
+       "radius_m": 0.017900387446374934,
+       "length_m": 0.04269639914744138
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 14,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 11,
+      "zone": 13,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 13,
+       "centroid_m": [
+        0.08683741266124186,
+        0.09398455328599488,
+        0.013972525819036206
+       ],
+       "top_z_m": 0.03309839596550678,
+       "top_xy_m": [
+        0.09473637152174896,
+        0.09289978832831242
+       ],
+       "min_z_m": -0.0015483452604519929,
+       "zone_fraction": {
+        "13": 1.0
+       },
+       "id": 11,
+       "path": "/World/berries/berry_11",
+       "radius_m": 0.017299620554072637,
+       "length_m": 0.04157224286008166
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 13,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 12,
+      "zone": 12,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 12,
+       "centroid_m": [
+        -0.013299714061851473,
+        0.10954325880495569,
+        0.013878746980253754
+       ],
+       "top_z_m": 0.0315449087317714,
+       "top_xy_m": [
+        -0.01823373023391031,
+        0.10342820635362496
+       ],
+       "min_z_m": -0.0016325213403506275,
+       "zone_fraction": {
+        "12": 1.0
+       },
+       "id": 12,
+       "path": "/World/berries/berry_12",
+       "radius_m": 0.016285826745920887,
+       "length_m": 0.03968228091155924
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 12,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 13,
+      "zone": 11,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 11,
+       "centroid_m": [
+        -0.09573195713644488,
+        0.09667240573484322,
+        0.0092391785672631
+       ],
+       "top_z_m": 0.022684841047610656,
+       "top_xy_m": [
+        -0.09359414736895916,
+        0.09415549848301698
+       ],
+       "min_z_m": -0.0010510873825754358,
+       "zone_fraction": {
+        "11": 1.0
+       },
+       "id": 13,
+       "path": "/World/berries/berry_13",
+       "radius_m": 0.011819744856361149,
+       "length_m": 0.026270648818604046
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 11,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 14,
+      "zone": 10,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 10,
+       "centroid_m": [
+        -0.17062967498695267,
+        0.07749705599756056,
+        0.009390606043350565
+       ],
+       "top_z_m": 0.02848262681978188,
+       "top_xy_m": [
+        -0.17340308065144583,
+        0.07830591099509507
+       ],
+       "min_z_m": -0.001272824392397811,
+       "zone_fraction": {
+        "10": 1.0
+       },
+       "id": 14,
+       "path": "/World/berries/berry_14",
+       "radius_m": 0.01555138193184688,
+       "length_m": 0.03494063126804934
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 10,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 15,
+      "zone": 1,
+      "zone_height_mm": 21.6,
+      "placed": {
+       "zone": 1,
+       "centroid_m": [
+        -0.08902974920080668,
+        -0.11515818306114976,
+        0.00744405365782413
+       ],
+       "top_z_m": 0.02410916928721439,
+       "top_xy_m": [
+        -0.08904301352685065,
+        -0.11864304026522472
+       ],
+       "min_z_m": -0.0006202198309226397,
+       "zone_fraction": {
+        "1": 1.0
+       },
+       "id": 15,
+       "path": "/World/berries/berry_15",
+       "radius_m": 0.012806911412261262,
+       "length_m": 0.02846408121190411
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 1,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 16,
+      "zone": 8,
+      "zone_height_mm": 25.2,
+      "placed": {
+       "zone": 8,
+       "centroid_m": [
+        0.07417625829221933,
+        -0.02910409026506119,
+        0.009287528026116173
+       ],
+       "top_z_m": 0.026428765597515773,
+       "top_xy_m": [
+        0.06890824409370631,
+        -0.031252078694493104
+       ],
+       "min_z_m": -0.001552264398706378,
+       "zone_fraction": {
+        "8": 1.0
+       },
+       "id": 16,
+       "path": "/World/berries/berry_16",
+       "radius_m": 0.013864760158285045,
+       "length_m": 0.03320833820526329
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 8,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 17,
+      "zone": 7,
+      "zone_height_mm": 24.9,
+      "placed": {
+       "zone": 7,
+       "centroid_m": [
+        0.023689147683402707,
+        -0.00046930040053695107,
+        0.011269081221209995
+       ],
+       "top_z_m": 0.03141234679663249,
+       "top_xy_m": [
+        0.02308384074667219,
+        -0.0023662524770154715
+       ],
+       "min_z_m": -0.0004239261003944998,
+       "zone_fraction": {
+        "7": 1.0
+       },
+       "id": 17,
+       "path": "/World/berries/berry_17",
+       "radius_m": 0.016371701421208848,
+       "length_m": 0.037556529386836374
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 7,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 18,
+      "zone": 6,
+      "zone_height_mm": 20.0,
+      "placed": {
+       "zone": 5,
+       "centroid_m": [
+        -0.1374921169690772,
+        -0.04460469859610686,
+        0.010119719900056995
+       ],
+       "top_z_m": 0.02598592777204223,
+       "top_xy_m": [
+        -0.13288516144428542,
+        -0.03830922201139258
+       ],
+       "min_z_m": -0.0008655712217244746,
+       "zone_fraction": {
+        "0": 0.378,
+        "1": 0.158,
+        "5": 0.25,
+        "6": 0.214
+       },
+       "id": 18,
+       "path": "/World/berries/berry_18",
+       "radius_m": 0.013355912736418783,
+       "length_m": 0.03589919482443197
+      },
+      "result": "QUARANTINED",
+      "expected": "ROLLED",
+      "verdict": "conservative",
+      "detected": 6,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 19,
+      "zone": 11,
+      "zone_height_mm": 22.9,
+      "placed": {
+       "zone": 11,
+       "centroid_m": [
+        -0.07828783060645335,
+        0.06365926159336957,
+        0.010077300286134147
+       ],
+       "top_z_m": 0.029326888096285482,
+       "top_xy_m": [
+        -0.07761707973539542,
+        0.06855747164838841
+       ],
+       "min_z_m": -0.0011433329762154595,
+       "zone_fraction": {
+        "11": 1.0
+       },
+       "id": 19,
+       "path": "/World/berries/berry_19",
+       "radius_m": 0.01570185614052521,
+       "length_m": 0.03664660091829624
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 11,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 20,
+      "zone": 4,
+      "zone_height_mm": 29.9,
+      "placed": {
+       "zone": 4,
+       "centroid_m": [
+        0.2218132906799488,
+        -0.05812009990903489,
+        0.008374086316181808
+       ],
+       "top_z_m": 0.024431777702528842,
+       "top_xy_m": [
+        0.22206821149454412,
+        -0.059749726946788456
+       ],
+       "min_z_m": -0.0007820048141656197,
+       "zone_fraction": {
+        "4": 0.677
+       },
+       "id": 20,
+       "path": "/World/berries/berry_20",
+       "radius_m": 0.013038825073770712,
+       "length_m": 0.029216946454252893
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 4,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 21,
+      "zone": 0,
+      "zone_height_mm": 31.4,
+      "placed": {
+       "zone": 0,
+       "centroid_m": [
+        -0.20521771529495014,
+        -0.09568050542584135,
+        0.010097659255670912
+       ],
+       "top_z_m": 0.030779991316413853,
+       "top_xy_m": [
+        -0.2093360014909135,
+        -0.09344331515233965
+       ],
+       "min_z_m": -0.0010699301036783335,
+       "zone_fraction": {
+        "0": 0.97
+       },
+       "id": 21,
+       "path": "/World/berries/berry_21",
+       "radius_m": 0.01691819287612476,
+       "length_m": 0.03787887572667391
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 0,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 22,
+      "zone": 9,
+      "zone_height_mm": 30.4,
+      "placed": {
+       "zone": 9,
+       "centroid_m": [
+        0.14105206517308533,
+        -0.0266895798490669,
+        0.0090329991781067
+       ],
+       "top_z_m": 0.022796776323240613,
+       "top_xy_m": [
+        0.13600677396350794,
+        -0.0255728668209623
+       ],
+       "min_z_m": -0.001186706623637384,
+       "zone_fraction": {
+        "8": 0.267,
+        "9": 0.733
+       },
+       "id": 22,
+       "path": "/World/berries/berry_22",
+       "radius_m": 0.01174931164031317,
+       "length_m": 0.02949089508464559
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 9,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 23,
+      "zone": 5,
+      "zone_height_mm": 29.7,
+      "placed": {
+       "zone": 5,
+       "centroid_m": [
+        -0.15754785443663719,
+        0.02576652888885654,
+        0.017013126108187664
+       ],
+       "top_z_m": 0.0363971409885459,
+       "top_xy_m": [
+        -0.15753753176186397,
+        0.02577933751127607
+       ],
+       "min_z_m": -0.0009451628844953284,
+       "zone_fraction": {
+        "5": 1.0
+       },
+       "id": 23,
+       "path": "/World/berries/berry_23",
+       "radius_m": 0.016486702929514062,
+       "length_m": 0.038671236898243755
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 5,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 24,
+      "zone": 12,
+      "zone_height_mm": 32.3,
+      "placed": {
+       "zone": 12,
+       "centroid_m": [
+        0.007862286079105857,
+        0.09216392017579157,
+        0.009812514433474213
+       ],
+       "top_z_m": 0.025357061880173,
+       "top_xy_m": [
+        0.002238861057526728,
+        0.08853307622489623
+       ],
+       "min_z_m": -0.001214991384580602,
+       "zone_fraction": {
+        "12": 1.0
+       },
+       "id": 24,
+       "path": "/World/berries/berry_24",
+       "radius_m": 0.013217950834408201,
+       "length_m": 0.03273676391111083
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 12,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 25,
+      "zone": 10,
+      "zone_height_mm": 28.1,
+      "placed": {
+       "zone": -1,
+       "centroid_m": [
+        -0.2167306776142419,
+        0.14162770375036715,
+        0.01554300967450927
+       ],
+       "top_z_m": 0.033303859502574605,
+       "top_xy_m": [
+        -0.21674143150153258,
+        0.14163934940322728
+       ],
+       "min_z_m": -0.0008676545563896336,
+       "zone_fraction": {
+        "10": 0.205
+       },
+       "id": 25,
+       "path": "/World/berries/berry_25",
+       "radius_m": 0.016561029859855584,
+       "length_m": 0.035382088780406676
+      },
+      "result": "QUARANTINED",
+      "expected": "ROLLED",
+      "verdict": "conservative",
+      "detected": 10,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 26,
+      "zone": 14,
+      "zone_height_mm": 33.1,
+      "placed": {
+       "zone": -1,
+       "centroid_m": [
+        0.22700191670448014,
+        0.08508502331491263,
+        0.015588940645879316
+       ],
+       "top_z_m": 0.03338354720403441,
+       "top_xy_m": [
+        0.22699610286866514,
+        0.08509613106268456
+       ],
+       "min_z_m": -0.0008672749933327528,
+       "zone_fraction": {
+        "14": 0.419
+       },
+       "id": 26,
+       "path": "/World/berries/berry_26",
+       "radius_m": 0.016691861829084567,
+       "length_m": 0.0354695597000614
+      },
+      "result": "QUARANTINED",
+      "expected": "ROLLED",
+      "verdict": "conservative",
+      "detected": 14,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 27,
+      "zone": 3,
+      "zone_height_mm": 33.9,
+      "placed": {
+       "zone": 3,
+       "centroid_m": [
+        0.08362474311338829,
+        -0.04682157908324696,
+        0.009436174268524064
+       ],
+       "top_z_m": 0.022643820828629126,
+       "top_xy_m": [
+        0.08931176157278453,
+        -0.04512547377262409
+       ],
+       "min_z_m": -0.0012796856256539722,
+       "zone_fraction": {
+        "3": 0.627,
+        "8": 0.373
+       },
+       "id": 27,
+       "path": "/World/berries/berry_27",
+       "radius_m": 0.01187715872647471,
+       "length_m": 0.028661164002884546
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 3,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 28,
+      "zone": 13,
+      "zone_height_mm": 33.3,
+      "placed": {
+       "zone": 13,
+       "centroid_m": [
+        0.05758863854792786,
+        0.06485759795895495,
+        0.013558120323140566
+       ],
+       "top_z_m": 0.03300886178702025,
+       "top_xy_m": [
+        0.04934699957468359,
+        0.06549400628109536
+       ],
+       "min_z_m": -0.0013551451003969983,
+       "zone_fraction": {
+        "12": 0.174,
+        "13": 0.826
+       },
+       "id": 28,
+       "path": "/World/berries/berry_28",
+       "radius_m": 0.01709240657564783,
+       "length_m": 0.04195683503611063
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 13,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     }
+    ],
+    "full": true,
+    "wrong": 0,
+    "conservative": 14,
+    "final_zone_heights_mm": {
+     "0": 32.1,
+     "1": 24.2,
+     "2": 35.2,
+     "3": 33.8,
+     "4": 29.4,
+     "5": 36.4,
+     "6": 26.0,
+     "7": 31.4,
+     "8": 26.4,
+     "9": 30.7,
+     "10": 28.5,
+     "11": 29.3,
+     "12": 31.6,
+     "13": 33.0,
+     "14": 33.4
+    },
+    "berries_in_crate": 29,
+    "upper_layer": 0
+   }
+  },
+  "hsv_iou": [
+   {
+    "layout": "L1 구역 2·7·12에 하나씩",
+    "iou": 0.7157133011716058,
+    "precision": 1.0,
+    "recall": 0.7157133011716058,
+    "gt_px": 2902,
+    "hsv_px": 2077,
+    "calyx_as_berry_px": 0
+   },
+   {
+    "layout": "L2 구역 6에 둘 나란히",
+    "iou": 0.644794952681388,
+    "precision": 1.0,
+    "recall": 0.644794952681388,
+    "gt_px": 1585,
+    "hsv_px": 1022,
+    "calyx_as_berry_px": 0
+   },
+   {
+    "layout": "L3 구역 7에 쌓기",
+    "iou": 0.7089018843404808,
+    "precision": 0.9981701738334858,
+    "recall": 0.7098243331164606,
+    "gt_px": 1537,
+    "hsv_px": 1093,
+    "calyx_as_berry_px": 2
+   },
+   {
+    "layout": "L4 구역 7·8 경계",
+    "iou": 0.5298126064735945,
+    "precision": 1.0,
+    "recall": 0.5298126064735945,
+    "gt_px": 587,
+    "hsv_px": 311,
+    "calyx_as_berry_px": 0
+   }
+  ],
+  "mask_hsv": {
+   "t1": [
+    {
+     "k": 0.0,
+     "layout": "L1 구역 2·7·12에 하나씩",
+     "gt": {
+      "berries": [
+       {
+        "zone": 2,
+        "centroid_m": [
+         -0.0008974539398101313,
+         -0.09301441922817291,
+         0.009907127282218226
+        ],
+        "top_z_m": 0.029370014207850542,
+        "top_xy_m": [
+         -0.003603810823120137,
+         -0.08753429995076892
+        ],
+        "min_z_m": -0.0011505583122675168,
+        "zone_fraction": {
+         "2": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.0003605605664373806,
+         0.0205128480123158,
+         0.013822692119743015
+        ],
+        "top_z_m": 0.03281597686934205,
+        "top_xy_m": [
+         -0.010659922724234305,
+         0.025505032971511906
+        ],
+        "min_z_m": -0.0016632939329256913,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       },
+       {
+        "zone": 12,
+        "centroid_m": [
+         0.004571814414026779,
+         0.08903722112695664,
+         0.014160475234822055
+        ],
+        "top_z_m": 0.035179872435421554,
+        "top_xy_m": [
+         -0.0027208841066435167,
+         0.0982155066086253
+        ],
+        "min_z_m": -0.0015003392224710345,
+        "zone_fraction": {
+         "12": 1.0
+        },
+        "id": 2,
+        "path": "/World/berries/berry_02",
+        "radius_m": 0.017808401696760685,
+        "length_m": 0.04988030026797225
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.029370014207850542,
+        "clear": true,
+        "berry": 0,
+        "top_xy_m": [
+         -0.003603810823120137,
+         -0.08753429995076892
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.03281597686934205,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.010659922724234305,
+         0.025505032971511906
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.035179872435421554,
+        "clear": true,
+        "berry": 2,
+        "top_xy_m": [
+         -0.0027208841066435167,
+         0.0982155066086253
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.3,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.53,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.15,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.21,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.53,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.36,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.21,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.53,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.15,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      }
+     ],
+     "max_berry_err_mm": 1.287250649211133,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 0.0,
+     "layout": "L2 구역 6에 둘 나란히",
+     "gt": {
+      "berries": [
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.11252511150172254,
+         0.0020952420033637223,
+         0.009922435683154632
+        ],
+        "top_z_m": 0.029372385790999572,
+        "top_xy_m": [
+         -0.11321634198400572,
+         -0.004018814226102015
+        ],
+        "min_z_m": -0.0011515016155903904,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.06566949634716464,
+         -0.002342135657173894,
+         0.012714036295219874
+        ],
+        "top_z_m": 0.03276812603996766,
+        "top_xy_m": [
+         -0.05583621683630562,
+         -0.0005158771178148764
+        ],
+        "min_z_m": -0.0011136171209275535,
+        "zone_fraction": {
+         "6": 0.963,
+         "7": 0.037
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.03276812603996766,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.05583621683630562,
+         -0.0005158771178148764
+        ]
+       },
+       "7": {
+        "height_m": 0.021681128470284517,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.044494091181962965,
+         -0.009630648431827035
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.21,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.21,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.21,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 0.0,
+     "layout": "L3 구역 7에 쌓기",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         -0.004021748674958713,
+         -0.004398987158777897,
+         0.009916591048319764
+        ],
+        "top_z_m": 0.029372345216058745,
+        "top_xy_m": [
+         -0.002086968324754715,
+         0.0014225501910409
+        ],
+        "min_z_m": -0.0011488943964125843,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.004525313216599022,
+         -0.03831519491046412,
+         0.02006002812418751
+        ],
+        "top_z_m": 0.04289809481795219,
+        "top_xy_m": [
+         0.004529675901785987,
+         -0.038297549845491864
+        ],
+        "min_z_m": -0.0011126595895514643,
+        "zone_fraction": {
+         "2": 0.271,
+         "7": 0.729
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.034905602766898344,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         0.004231961584249151,
+         -0.045015931709037914
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.04289809481795219,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         0.004529675901785987,
+         -0.038297549845491864
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        37.11,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        37.11,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        37.37,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 0.0,
+     "layout": "L4 구역 7·8 경계",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.04125619352771809,
+         0.004251854620446602,
+         0.009911810227614117
+        ],
+        "top_z_m": 0.029372721965058454,
+        "top_xy_m": [
+         0.047023381282357446,
+         0.0022091842837298464
+        ],
+        "min_z_m": -0.0011471570856062298,
+        "zone_fraction": {
+         "7": 0.661,
+         "8": 0.339
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.029251429335444362,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04486732979608336,
+         0.0005144011397905475
+        ]
+       },
+       "8": {
+        "height_m": 0.029372721965058454,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.047023381282357446,
+         0.0022091842837298464
+        ]
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        27.5,
+        28.09,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.08,
+        28.09,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        27.5,
+        27.82,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L1 구역 2·7·12에 하나씩",
+     "gt": {
+      "berries": [
+       {
+        "zone": 2,
+        "centroid_m": [
+         0.00402155106115007,
+         -0.09325346275899359,
+         0.009907716043493954
+        ],
+        "top_z_m": 0.029370385679212664,
+        "top_xy_m": [
+         -0.0018619386098247606,
+         -0.09159542708483911
+        ],
+        "min_z_m": -0.0011496459688258506,
+        "zone_fraction": {
+         "2": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         -0.006758517547120745,
+         0.0031684600792427613,
+         0.012723182724662493
+        ],
+        "top_z_m": 0.03274471008816029,
+        "top_xy_m": [
+         -0.0009734026557451786,
+         -0.0050696227928794906
+        ],
+        "min_z_m": -0.0011161152333567098,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       },
+       {
+        "zone": 12,
+        "centroid_m": [
+         0.0012465506519080455,
+         0.09111124354939401,
+         0.01415992699039683
+        ],
+        "top_z_m": 0.0351803067011858,
+        "top_xy_m": [
+         -0.00069740693263564,
+         0.10266996754889814
+        ],
+        "min_z_m": -0.0015011730261025452,
+        "zone_fraction": {
+         "12": 1.0
+        },
+        "id": 2,
+        "path": "/World/berries/berry_02",
+        "radius_m": 0.017808401696760685,
+        "length_m": 0.04988030026797225
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.029370385679212664,
+        "clear": true,
+        "berry": 0,
+        "top_xy_m": [
+         -0.0018619386098247606,
+         -0.09159542708483911
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.03274471008816029,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.0009734026557451786,
+         -0.0050696227928794906
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0351803067011858,
+        "clear": true,
+        "berry": 2,
+        "top_xy_m": [
+         -0.00069740693263564,
+         0.10266996754889814
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.51,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.73,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.83,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.49,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.47,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.77,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        34.81,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      }
+     ],
+     "max_berry_err_mm": 1.2244130398903832,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L2 구역 6에 둘 나란히",
+     "gt": {
+      "berries": [
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.11216984001107404,
+         -0.0017310929776782836,
+         0.009914837893989737
+        ],
+        "top_z_m": 0.029372513760124938,
+        "top_xy_m": [
+         -0.11805117312767621,
+         -0.0034541173577559182
+        ],
+        "min_z_m": -0.001147440825362639,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.06040456536708682,
+         -0.0022943235131488346,
+         0.012719539089230038
+        ],
+        "top_z_m": 0.03276391591076598,
+        "top_xy_m": [
+         -0.06594021595227911,
+         0.006058798784327302
+        ],
+        "min_z_m": -0.0011116425923464075,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.03276391591076598,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.06594021595227911,
+         0.006058798784327302
+        ]
+       },
+       "7": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.64,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.87,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 1.1269476557229514,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L3 구역 7에 쌓기",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.010737991955357113,
+         -0.0068673639560237806,
+         0.009359522495931069
+        ],
+        "top_z_m": 0.02946939757596393,
+        "top_xy_m": [
+         0.007471566986612855,
+         -0.00582648233768246
+        ],
+        "min_z_m": -0.001076491760077812,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         -0.04071000693983222,
+         0.03999728871241003,
+         0.012628050704376018
+        ],
+        "top_z_m": 0.032471288268968904,
+        "top_xy_m": [
+         -0.03412480773531919,
+         0.03301193869270285
+        ],
+        "min_z_m": -0.00149837982298167,
+        "zone_fraction": {
+         "6": 0.193,
+         "7": 0.412,
+         "11": 0.229,
+         "12": 0.167
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.027138650707360476,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.045272127142277796,
+         0.03829237484552368
+        ]
+       },
+       "7": {
+        "height_m": 0.032471288268968904,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.03412480773531919,
+         0.03301193869270285
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.024280905710007603,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.045803239708736974,
+         0.04566289370498576
+        ]
+       },
+       "12": {
+        "height_m": 0.02663959163281305,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.03254005699234201,
+         0.04534851166430959
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        26.91,
+        31.33,
+        0.0,
+        0.0,
+        0.0,
+        22.78,
+        27.63,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        27.01,
+        32.2,
+        0.0,
+        0.0,
+        0.0,
+        21.23,
+        27.64,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        26.75,
+        31.89,
+        0.0,
+        0.0,
+        0.0,
+        22.88,
+        27.38,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 3.0,
+     "layout": "L4 구역 7·8 경계",
+     "gt": {
+      "berries": [
+       {
+        "zone": 8,
+        "centroid_m": [
+         0.04806693379904387,
+         -0.004936198991443699,
+         0.00990836754014992
+        ],
+        "top_z_m": 0.029368976765914268,
+        "top_xy_m": [
+         0.04305939332641167,
+         -0.001419201787661791
+        ],
+        "min_z_m": -0.0011509591148900628,
+        "zone_fraction": {
+         "7": 0.337,
+         "8": 0.663
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.029368976765914268,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04305939332641167,
+         -0.001419201787661791
+        ]
+       },
+       "8": {
+        "height_m": 0.029247778007755694,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.045591420966082194,
+         -0.0003657756101773362
+        ]
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.46,
+        28.46,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.68,
+        28.04,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.33,
+        28.32,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L1 구역 2·7·12에 하나씩",
+     "gt": {
+      "berries": [
+       {
+        "zone": 2,
+        "centroid_m": [
+         -0.003765560334244376,
+         -0.08370868731235014,
+         0.009911643659348391
+        ],
+        "top_z_m": 0.029369647318399816,
+        "top_xy_m": [
+         0.001294052441850423,
+         -0.08716505166158811
+        ],
+        "min_z_m": -0.0011503677973542063,
+        "zone_fraction": {
+         "2": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 7,
+        "centroid_m": [
+         0.0019765853542146636,
+         0.008045387301234311,
+         0.012651834166048537
+        ],
+        "top_z_m": 0.03276453998030296,
+        "top_xy_m": [
+         -0.002271063962898951,
+         -0.000878270121019235
+        ],
+        "min_z_m": -0.0011312582054340027,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       },
+       {
+        "zone": 12,
+        "centroid_m": [
+         0.002474869112620027,
+         0.08750240697184507,
+         0.014156751095496783
+        ],
+        "top_z_m": 0.0351797850318942,
+        "top_xy_m": [
+         0.002515443099629892,
+         0.09921862789130656
+        ],
+        "min_z_m": -0.0015032607876267548,
+        "zone_fraction": {
+         "12": 1.0
+        },
+        "id": 2,
+        "path": "/World/berries/berry_02",
+        "radius_m": 0.017808401696760685,
+        "length_m": 0.04988030026797225
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.029369647318399816,
+        "clear": true,
+        "berry": 0,
+        "top_xy_m": [
+         0.001294052441850423,
+         -0.08716505166158811
+        ]
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.03276453998030296,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.002271063962898951,
+         -0.000878270121019235
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0351797850318942,
+        "clear": true,
+        "berry": 2,
+        "top_xy_m": [
+         0.002515443099629892,
+         0.09921862789130656
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        27.13,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.83,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.32,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.33,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.35,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.69,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        28.92,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        33.78,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.82,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 3
+      }
+     ],
+     "max_berry_err_mm": 2.2435678931840943,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L2 구역 6에 둘 나란히",
+     "gt": {
+      "berries": [
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.12145686322076495,
+         -0.0042119358749732405,
+         0.009900549918262362
+        ],
+        "top_z_m": 0.029367620204294745,
+        "top_xy_m": [
+         -0.11800014467291506,
+         0.0008124360971232883
+        ],
+        "min_z_m": -0.001151900416730113,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 6,
+        "centroid_m": [
+         -0.07494587173283929,
+         0.024970431057817363,
+         0.012885565290976054
+        ],
+        "top_z_m": 0.03294075630832323,
+        "top_xy_m": [
+         -0.08471818546297369,
+         0.024553613258909552
+        ],
+        "min_z_m": -0.000980352961628586,
+        "zone_fraction": {
+         "6": 1.0
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.03294075630832323,
+        "clear": true,
+        "berry": 1,
+        "top_xy_m": [
+         -0.08471818546297369,
+         0.024553613258909552
+        ]
+       },
+       "7": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": false,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.31,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.41,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        32.9,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 1.5311164431632411,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L3 구역 7에 쌓기",
+     "gt": {
+      "berries": [
+       {
+        "zone": 7,
+        "centroid_m": [
+         -0.008319013862829003,
+         0.006515736341919989,
+         0.009923416112079255
+        ],
+        "top_z_m": 0.029379165302567525,
+        "top_xy_m": [
+         -0.003076318671373285,
+         0.003330141747395198
+        ],
+        "min_z_m": -0.0011393703256710394,
+        "zone_fraction": {
+         "7": 1.0
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       },
+       {
+        "zone": 12,
+        "centroid_m": [
+         -0.031691356588424265,
+         0.04513326935245476,
+         0.02262228594598058
+        ],
+        "top_z_m": 0.038191708045490234,
+        "top_xy_m": [
+         -0.04368910596347074,
+         0.05342581584154593
+        ],
+        "min_z_m": -0.00130913102417499,
+        "zone_fraction": {
+         "6": 0.006,
+         "7": 0.424,
+         "11": 0.06,
+         "12": 0.51
+        },
+        "id": 1,
+        "path": "/World/berries/berry_01",
+        "radius_m": 0.01682850903357378,
+        "length_m": 0.04557813994724311
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.027026613609405715,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.04513725340660749,
+         0.0437285860024473
+        ]
+       },
+       "7": {
+        "height_m": 0.036726196283964674,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.03604993186078544,
+         0.04461330408084359
+        ]
+       },
+       "8": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0379663984531973,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.045172893146221256,
+         0.05535011838221155
+        ]
+       },
+       "12": {
+        "height_m": 0.038191708045490234,
+        "clear": false,
+        "berry": 1,
+        "top_xy_m": [
+         -0.04368910596347074,
+         0.05342581584154593
+        ]
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        36.38,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        37.88,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        36.16,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        37.67,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        35.69,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        37.49,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 2
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    },
+    {
+     "k": 5.0,
+     "layout": "L4 구역 7·8 경계",
+     "gt": {
+      "berries": [
+       {
+        "zone": 8,
+        "centroid_m": [
+         0.05117472913576347,
+         0.0002461067574399852,
+         0.009906385148494663
+        ],
+        "top_z_m": 0.0293682955803387,
+        "top_xy_m": [
+         0.045782095898177166,
+         -0.002637223168552411
+        ],
+        "min_z_m": -0.0011517381543764728,
+        "zone_fraction": {
+         "7": 0.269,
+         "8": 0.731
+        },
+        "id": 0,
+        "path": "/World/berries/berry_00",
+        "radius_m": 0.015458731811250178,
+        "length_m": 0.03467096803138313
+       }
+      ],
+      "zones": {
+       "0": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "1": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "2": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "3": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "4": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "5": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "6": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "7": {
+        "height_m": 0.029273084910442122,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.04483814390069964,
+         -0.0004584393875470844
+        ]
+       },
+       "8": {
+        "height_m": 0.0293682955803387,
+        "clear": false,
+        "berry": 0,
+        "top_xy_m": [
+         0.045782095898177166,
+         -0.002637223168552411
+        ]
+       },
+       "9": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "10": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "11": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "12": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "13": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       },
+       "14": {
+        "height_m": 0.0,
+        "clear": true,
+        "berry": -1,
+        "top_xy_m": null
+       }
+      }
+     },
+     "measures": [
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        27.33,
+        27.8,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        28.02,
+        28.02,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      },
+      {
+       "heights_mm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        26.44,
+        27.15,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "uncertain": false,
+       "berries": 1
+      }
+     ],
+     "max_berry_err_mm": 0.0,
+     "max_empty_err_mm": 0.0
+    }
+   ],
+   "t2": [
+    {
+     "case": "목표 구역에 놓음",
+     "target": 7,
+     "placed": {
+      "zone": 7,
+      "centroid_m": [
+       0.0025595826320556864,
+       0.0064442512940451864,
+       0.009367615160474555
+      ],
+      "top_z_m": 0.029473395600913332,
+      "top_xy_m": [
+       0.002639872518725349,
+       0.0029929922818393937
+      ],
+      "min_z_m": -0.0010713403421749139,
+      "zone_fraction": {
+       "7": 1.0
+      },
+      "id": 0,
+      "path": "/World/berries/berry_00",
+      "radius_m": 0.015458731811250178,
+      "length_m": 0.03467096803138313
+     },
+     "expected": "OCCUPIED",
+     "result": "OCCUPIED",
+     "verdict": "correct",
+     "detected": 7,
+     "stacked": false
+    },
+    {
+     "case": "옆 구역에 놓음",
+     "target": 2,
+     "placed": {
+      "zone": 3,
+      "centroid_m": [
+       0.09052460941204121,
+       -0.08793781853026482,
+       0.0127148485773975
+      ],
+      "top_z_m": 0.03276560950473102,
+      "top_xy_m": [
+       0.08215325999700446,
+       -0.08245305628492185
+      ],
+      "min_z_m": -0.0011138479458578307,
+      "zone_fraction": {
+       "3": 1.0
+      },
+      "id": 1,
+      "path": "/World/berries/berry_01",
+      "radius_m": 0.01682850903357378,
+      "length_m": 0.04557813994724311
+     },
+     "expected": "ROLLED",
+     "result": "ROLLED",
+     "verdict": "correct",
+     "detected": 3,
+     "stacked": false
+    },
+    {
+     "case": "안 놓음",
+     "target": 12,
+     "placed": null,
+     "expected": "NOT_FOUND",
+     "result": "NOT_FOUND",
+     "verdict": "correct",
+     "detected": -1,
+     "stacked": false
+    },
+    {
+     "case": "쌓기",
+     "target": 7,
+     "placed": {
+      "zone": 7,
+      "centroid_m": [
+       0.022139341740193694,
+       0.020345388458681078,
+       0.02198798024590915
+      ],
+      "top_z_m": 0.04696771815410964,
+      "top_xy_m": [
+       0.022131692158851735,
+       0.0203514245196466
+      ],
+      "min_z_m": -0.0012126594026392427,
+      "zone_fraction": {
+       "7": 1.0
+      },
+      "id": 2,
+      "path": "/World/berries/berry_02",
+      "radius_m": 0.017808401696760685,
+      "length_m": 0.04988030026797225
+     },
+     "expected": "OCCUPIED",
+     "result": "OCCUPIED",
+     "verdict": "correct",
+     "detected": 7,
+     "stacked": false
+    }
+   ],
+   "fill": {
+    "steps": [
+     {
+      "it": 0,
+      "zone": 4,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 4,
+       "centroid_m": [
+        0.18636419135599355,
+        -0.08584562735380069,
+        0.009921420921379882
+       ],
+       "top_z_m": 0.02937115602802408,
+       "top_xy_m": [
+        0.1828907042794894,
+        -0.09092526653046416
+       ],
+       "min_z_m": -0.0011509027970885537,
+       "zone_fraction": {
+        "4": 1.0
+       },
+       "id": 0,
+       "path": "/World/berries/berry_00",
+       "radius_m": 0.015458731811250178,
+       "length_m": 0.03467096803138313
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 4,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 1,
+      "zone": 3,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 3,
+       "centroid_m": [
+        0.08316272399172377,
+        -0.09282661306536824,
+        0.012711562815941633
+       ],
+       "top_z_m": 0.03276767520995655,
+       "top_xy_m": [
+        0.09311163800515009,
+        -0.09380976476971063
+       ],
+       "min_z_m": -0.001112740669023178,
+       "zone_fraction": {
+        "3": 1.0
+       },
+       "id": 1,
+       "path": "/World/berries/berry_01",
+       "radius_m": 0.01682850903357378,
+       "length_m": 0.04557813994724311
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 3,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 2,
+      "zone": 2,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 2,
+       "centroid_m": [
+        -9.649519678868553e-05,
+        -0.09240517984613192,
+        0.014157442482193193
+       ],
+       "top_z_m": 0.03518584953100968,
+       "top_xy_m": [
+        0.010592048256003404,
+        -0.08763018554037334
+       ],
+       "min_z_m": -0.0014996695913439516,
+       "zone_fraction": {
+        "2": 1.0
+       },
+       "id": 2,
+       "path": "/World/berries/berry_02",
+       "radius_m": 0.017808401696760685,
+       "length_m": 0.04988030026797225
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 2,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 3,
+      "zone": 1,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 1,
+       "centroid_m": [
+        -0.08591250397329431,
+        -0.09743414420352112,
+        0.008458006209660753
+       ],
+       "top_z_m": 0.02207424377155864,
+       "top_xy_m": [
+        -0.0847541901621979,
+        -0.09183554896588995
+       ],
+       "min_z_m": -0.0010653919070708513,
+       "zone_fraction": {
+        "1": 1.0
+       },
+       "id": 3,
+       "path": "/World/berries/berry_03",
+       "radius_m": 0.011550410260159478,
+       "length_m": 0.029884990008922464
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 1,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 4,
+      "zone": 0,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 0,
+       "centroid_m": [
+        -0.19520114716944767,
+        -0.08710857583347896,
+        0.010965405800825395
+       ],
+       "top_z_m": 0.03215525882635466,
+       "top_xy_m": [
+        -0.19329529164538292,
+        -0.08586609531891015
+       ],
+       "min_z_m": -0.001020799385000215,
+       "zone_fraction": {
+        "0": 1.0
+       },
+       "id": 4,
+       "path": "/World/berries/berry_04",
+       "radius_m": 0.017736961651870664,
+       "length_m": 0.036627512922860435
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 0,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 5,
+      "zone": 9,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 9,
+       "centroid_m": [
+        0.17939596701740054,
+        -0.0027194690080405495,
+        0.01116710470706294
+       ],
+       "top_z_m": 0.030735832420193954,
+       "top_xy_m": [
+        0.18729974328877091,
+        -0.002305755016493092
+       ],
+       "min_z_m": -0.0014489112400014152,
+       "zone_fraction": {
+        "9": 1.0
+       },
+       "id": 5,
+       "path": "/World/berries/berry_05",
+       "radius_m": 0.01595893129839706,
+       "length_m": 0.04325252057796465
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 9,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 6,
+      "zone": 8,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 8,
+       "centroid_m": [
+        0.09235163489295495,
+        0.0004102922596000944,
+        0.010522871168382871
+       ],
+       "top_z_m": 0.025586506226468707,
+       "top_xy_m": [
+        0.09109483239390903,
+        -0.001798970129470506
+       ],
+       "min_z_m": -0.000997166730409605,
+       "zone_fraction": {
+        "8": 1.0
+       },
+       "id": 6,
+       "path": "/World/berries/berry_06",
+       "radius_m": 0.013453883679575215,
+       "length_m": 0.02897857966382687
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 8,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 7,
+      "zone": 7,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 7,
+       "centroid_m": [
+        0.004526372915247996,
+        -0.0059117228064346885,
+        0.007960624213027716
+       ],
+       "top_z_m": 0.025213275255469958,
+       "top_xy_m": [
+        -0.0011818787339286495,
+        -0.002354694764536173
+       ],
+       "min_z_m": -0.0010344586620581256,
+       "zone_fraction": {
+        "7": 1.0
+       },
+       "id": 7,
+       "path": "/World/berries/berry_07",
+       "radius_m": 0.013188169529708197,
+       "length_m": 0.034873820400553784
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 7,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 8,
+      "zone": 6,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 6,
+       "centroid_m": [
+        -0.09455307212039428,
+        -0.004770115531014885,
+        0.007472895399577364
+       ],
+       "top_z_m": 0.02095646514891533,
+       "top_xy_m": [
+        -0.09422620997394918,
+        -0.0029259229084662424
+       ],
+       "min_z_m": -0.0004364491929752211,
+       "zone_fraction": {
+        "6": 1.0
+       },
+       "id": 8,
+       "path": "/World/berries/berry_08",
+       "radius_m": 0.011034295904920029,
+       "length_m": 0.025275475141174685
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 6,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 9,
+      "zone": 5,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 5,
+       "centroid_m": [
+        -0.19035517126399573,
+        -0.006636571409427925,
+        0.011031383889596428
+       ],
+       "top_z_m": 0.029521704875274404,
+       "top_xy_m": [
+        -0.18569899972371312,
+        -0.0031257752645342113
+       ],
+       "min_z_m": -0.0012268501330830461,
+       "zone_fraction": {
+        "5": 1.0
+       },
+       "id": 9,
+       "path": "/World/berries/berry_09",
+       "radius_m": 0.015744591446671712,
+       "length_m": 0.036715432580751016
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 5,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 10,
+      "zone": 14,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 14,
+       "centroid_m": [
+        0.18926397193035974,
+        0.08243888946389707,
+        0.012297718979287236
+       ],
+       "top_z_m": 0.03335052886691627,
+       "top_xy_m": [
+        0.18279381147009421,
+        0.08621271148652242
+       ],
+       "min_z_m": -0.001359679365899414,
+       "zone_fraction": {
+        "14": 1.0
+       },
+       "id": 10,
+       "path": "/World/berries/berry_10",
+       "radius_m": 0.017900387446374934,
+       "length_m": 0.04269639914744138
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 14,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 11,
+      "zone": 13,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 13,
+       "centroid_m": [
+        0.08790700337509914,
+        0.0996520590150604,
+        0.013117657762135228
+       ],
+       "top_z_m": 0.033319085085175074,
+       "top_xy_m": [
+        0.09170161077216117,
+        0.10123549970280575
+       ],
+       "min_z_m": -0.001284322120841029,
+       "zone_fraction": {
+        "13": 1.0
+       },
+       "id": 11,
+       "path": "/World/berries/berry_11",
+       "radius_m": 0.017299620554072637,
+       "length_m": 0.04157224286008166
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 13,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 12,
+      "zone": 12,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 12,
+       "centroid_m": [
+        0.01284620660257494,
+        0.0786479138263593,
+        0.012895147117654205
+       ],
+       "top_z_m": 0.03184524205913488,
+       "top_xy_m": [
+        0.01424747380952592,
+        0.08425069920290898
+       ],
+       "min_z_m": -0.0010615024786320183,
+       "zone_fraction": {
+        "12": 1.0
+       },
+       "id": 12,
+       "path": "/World/berries/berry_12",
+       "radius_m": 0.016285826745920887,
+       "length_m": 0.03968228091155924
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 12,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 13,
+      "zone": 11,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 11,
+       "centroid_m": [
+        -0.08773331390804133,
+        0.09015259011687954,
+        0.00923664466435621
+       ],
+       "top_z_m": 0.022682587851276453,
+       "top_xy_m": [
+        -0.09020542866011703,
+        0.08796486236453885
+       ],
+       "min_z_m": -0.0010541378586509144,
+       "zone_fraction": {
+        "11": 1.0
+       },
+       "id": 13,
+       "path": "/World/berries/berry_13",
+       "radius_m": 0.011819744856361149,
+       "length_m": 0.026270648818604046
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 11,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 14,
+      "zone": 10,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 10,
+       "centroid_m": [
+        -0.18270280389365343,
+        0.0939990993582666,
+        0.009393237727402593
+       ],
+       "top_z_m": 0.0284845702075274,
+       "top_xy_m": [
+        -0.1798271679171168,
+        0.09432007377834475
+       ],
+       "min_z_m": -0.0012703257437811817,
+       "zone_fraction": {
+        "10": 1.0
+       },
+       "id": 14,
+       "path": "/World/berries/berry_14",
+       "radius_m": 0.01555138193184688,
+       "length_m": 0.03494063126804934
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "detected": 10,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 15,
+      "zone": 6,
+      "zone_height_mm": 18.5,
+      "placed": {
+       "zone": 6,
+       "centroid_m": [
+        -0.08745257454818316,
+        0.016838279610580403,
+        0.00734187267202924
+       ],
+       "top_z_m": 0.02379479394394075,
+       "top_xy_m": [
+        -0.0887091491339678,
+        0.0202442749964421
+       ],
+       "min_z_m": -0.0006037751173459879,
+       "zone_fraction": {
+        "6": 1.0
+       },
+       "id": 15,
+       "path": "/World/berries/berry_15",
+       "radius_m": 0.012806911412261262,
+       "length_m": 0.02846408121190411
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 6,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 16,
+      "zone": 8,
+      "zone_height_mm": 24.4,
+      "placed": {
+       "zone": 8,
+       "centroid_m": [
+        0.12824588307736554,
+        -0.012934366610656126,
+        0.01459329416651904
+       ],
+       "top_z_m": 0.03125678331735312,
+       "top_xy_m": [
+        0.12824441225746605,
+        -0.012946376614121033
+       ],
+       "min_z_m": -0.0008193972016885701,
+       "zone_fraction": {
+        "8": 0.792,
+        "9": 0.208
+       },
+       "id": 16,
+       "path": "/World/berries/berry_16",
+       "radius_m": 0.013864760158285045,
+       "length_m": 0.03320833820526329
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 8,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 17,
+      "zone": 7,
+      "zone_height_mm": 24.5,
+      "placed": {
+       "zone": 7,
+       "centroid_m": [
+        -0.03715780415343279,
+        0.003871453296343374,
+        0.01650389966985787
+       ],
+       "top_z_m": 0.035348300313359345,
+       "top_xy_m": [
+        -0.03711409752488256,
+        0.003896985312176553
+       ],
+       "min_z_m": -0.0009157393543891036,
+       "zone_fraction": {
+        "6": 0.217,
+        "7": 0.783
+       },
+       "id": 17,
+       "path": "/World/berries/berry_17",
+       "radius_m": 0.016371701421208848,
+       "length_m": 0.037556529386836374
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 7,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 18,
+      "zone": 11,
+      "zone_height_mm": 21.0,
+      "placed": {
+       "zone": 11,
+       "centroid_m": [
+        -0.12076994463202012,
+        0.08259723187278556,
+        0.01578406708792546
+       ],
+       "top_z_m": 0.033785548924159206,
+       "top_xy_m": [
+        -0.12078171586054512,
+        0.08258930438060302
+       ],
+       "min_z_m": -0.0008833903217823759,
+       "zone_fraction": {
+        "11": 1.0
+       },
+       "id": 18,
+       "path": "/World/berries/berry_18",
+       "radius_m": 0.013355912736418783,
+       "length_m": 0.03589919482443197
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 11,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 19,
+      "zone": 4,
+      "zone_height_mm": 27.8,
+      "placed": {
+       "zone": 4,
+       "centroid_m": [
+        0.1429283092987612,
+        -0.0485985119174232,
+        0.016109649479976628
+       ],
+       "top_z_m": 0.03449360105233778,
+       "top_xy_m": [
+        0.14293109385729036,
+        -0.048614713106392336
+       ],
+       "min_z_m": -0.0008967574734114196,
+       "zone_fraction": {
+        "3": 0.134,
+        "4": 0.52,
+        "8": 0.072,
+        "9": 0.274
+       },
+       "id": 19,
+       "path": "/World/berries/berry_19",
+       "radius_m": 0.01570185614052521,
+       "length_m": 0.03664660091829624
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 4,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 20,
+      "zone": 3,
+      "zone_height_mm": 32.6,
+      "placed": {
+       "zone": 3,
+       "centroid_m": [
+        0.0681221869000281,
+        -0.06814659483116105,
+        0.01283254366984857
+       ],
+       "top_z_m": 0.027499076336930404,
+       "top_xy_m": [
+        0.06811187855164318,
+        -0.06813043987556235
+       ],
+       "min_z_m": -0.000717425321472331,
+       "zone_fraction": {
+        "3": 1.0
+       },
+       "id": 20,
+       "path": "/World/berries/berry_20",
+       "radius_m": 0.013038825073770712,
+       "length_m": 0.029216946454252893
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 3,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 21,
+      "zone": 0,
+      "zone_height_mm": 28.2,
+      "placed": {
+       "zone": 1,
+       "centroid_m": [
+        -0.11738513560771824,
+        -0.06945999342223268,
+        0.016638318139341413
+       ],
+       "top_z_m": 0.0356513279228096,
+       "top_xy_m": [
+        -0.11737959929304005,
+        -0.06945106700806379
+       ],
+       "min_z_m": -0.0009288315958196677,
+       "zone_fraction": {
+        "1": 1.0
+       },
+       "id": 21,
+       "path": "/World/berries/berry_21",
+       "radius_m": 0.01691819287612476,
+       "length_m": 0.03787887572667391
+      },
+      "result": "QUARANTINED",
+      "expected": "ROLLED",
+      "verdict": "conservative",
+      "detected": 0,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 22,
+      "zone": 9,
+      "zone_height_mm": 30.8,
+      "placed": {
+       "zone": 9,
+       "centroid_m": [
+        0.1519532501148393,
+        -0.005962298004081963,
+        0.009617319082533764
+       ],
+       "top_z_m": 0.022812062590790418,
+       "top_xy_m": [
+        0.15064001965879867,
+        -0.009721894652666877
+       ],
+       "min_z_m": -0.0004948447189498002,
+       "zone_fraction": {
+        "9": 1.0
+       },
+       "id": 22,
+       "path": "/World/berries/berry_22",
+       "radius_m": 0.01174931164031317,
+       "length_m": 0.02949089508464559
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 9,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 23,
+      "zone": 5,
+      "zone_height_mm": 29.4,
+      "placed": {
+       "zone": 5,
+       "centroid_m": [
+        -0.1487828329635823,
+        0.03160463426817444,
+        0.011622269272912999
+       ],
+       "top_z_m": 0.030040396298874436,
+       "top_xy_m": [
+        -0.15062824408024894,
+        0.03762121116764616
+       ],
+       "min_z_m": -0.0014385665608025594,
+       "zone_fraction": {
+        "5": 0.822,
+        "6": 0.046,
+        "10": 0.132
+       },
+       "id": 23,
+       "path": "/World/berries/berry_23",
+       "radius_m": 0.016486702929514062,
+       "length_m": 0.038671236898243755
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 5,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 24,
+      "zone": 14,
+      "zone_height_mm": 32.8,
+      "placed": {
+       "zone": 14,
+       "centroid_m": [
+        0.15989231420551148,
+        0.10148986696604469,
+        0.014391392363582212
+       ],
+       "top_z_m": 0.03081029631619968,
+       "top_xy_m": [
+        0.15988012616995784,
+        0.10150342075028716
+       ],
+       "min_z_m": -0.0008076454980743364,
+       "zone_fraction": {
+        "14": 1.0
+       },
+       "id": 24,
+       "path": "/World/berries/berry_24",
+       "radius_m": 0.013217950834408201,
+       "length_m": 0.03273676391111083
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 14,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 25,
+      "zone": 13,
+      "zone_height_mm": 32.8,
+      "placed": {
+       "zone": 8,
+       "centroid_m": [
+        0.05760165893140538,
+        0.044233043852265445,
+        0.010055924083913943
+       ],
+       "top_z_m": 0.029827039387085887,
+       "top_xy_m": [
+        0.05940735253185279,
+        0.0437067693363849
+       ],
+       "min_z_m": -0.0010602793488413698,
+       "zone_fraction": {
+        "7": 0.004,
+        "8": 0.478,
+        "12": 0.053,
+        "13": 0.464
+       },
+       "id": 25,
+       "path": "/World/berries/berry_25",
+       "radius_m": 0.016561029859855584,
+       "length_m": 0.035382088780406676
+      },
+      "result": "QUARANTINED",
+      "expected": "ROLLED",
+      "verdict": "conservative",
+      "detected": 13,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 26,
+      "zone": 12,
+      "zone_height_mm": 31.3,
+      "placed": {
+       "zone": 12,
+       "centroid_m": [
+        -0.014202928947460123,
+        0.11046624153891163,
+        0.015587298698075045
+       ],
+       "top_z_m": 0.03338189368516328,
+       "top_xy_m": [
+        -0.014194243001300079,
+        0.11044402573109467
+       ],
+       "min_z_m": -0.0008684430453120599,
+       "zone_fraction": {
+        "12": 1.0
+       },
+       "id": 26,
+       "path": "/World/berries/berry_26",
+       "radius_m": 0.016691861829084567,
+       "length_m": 0.0354695597000614
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 12,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     },
+     {
+      "it": 27,
+      "zone": 10,
+      "zone_height_mm": 27.4,
+      "placed": {
+       "zone": 10,
+       "centroid_m": [
+        -0.15178834087994025,
+        0.08266389197005256,
+        0.012609479035489188
+       ],
+       "top_z_m": 0.0269765834180343,
+       "top_xy_m": [
+        -0.15175901590534457,
+        0.08263156929256492
+       ],
+       "min_z_m": -0.0007065075477198602,
+       "zone_fraction": {
+        "10": 1.0
+       },
+       "id": 27,
+       "path": "/World/berries/berry_27",
+       "radius_m": 0.01187715872647471,
+       "length_m": 0.028661164002884546
+      },
+      "result": "QUARANTINED",
+      "expected": "OCCUPIED",
+      "verdict": "conservative",
+      "detected": 10,
+      "commit": "QUARANTINED",
+      "commit_ok": true
+     }
+    ],
+    "full": true,
+    "wrong": 0,
+    "conservative": 14,
+    "final_zone_heights_mm": {
+     "0": 32.2,
+     "1": 35.6,
+     "2": 35.2,
+     "3": 32.8,
+     "4": 34.5,
+     "5": 30.0,
+     "6": 25.0,
+     "7": 35.3,
+     "8": 31.3,
+     "9": 30.7,
+     "10": 28.5,
+     "11": 33.8,
+     "12": 33.4,
+     "13": 33.1,
+     "14": 33.4
+    },
+    "berries_in_crate": 28,
+    "upper_layer": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,144 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-11-19-05-39-638330-IsaacSim11-59246
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [crate_height_mapper-1]: process started with pid [59249]
+[INFO] [depth_noise_injector-2]: process started with pid [59250]
+[INFO] [crate_height_mapper-3]: process started with pid [59251]
+[INFO] [depth_noise_injector-4]: process started with pid [59252]
+[INFO] [zone_manager-5]: process started with pid [59253]
+[depth_noise_injector-4] [INFO] [1796983539.918737463] [robot_b.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-2] [INFO] [1796983539.918736997] [robot_a.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[zone_manager-5] [INFO] [1796983539.933040306] [zone_manager]: robot_a: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [4, 3, 2, 1, 0, 9, 8, 7, 6, 5, 14, 13, 12, 11, 10]
+[zone_manager-5] [INFO] [1796983539.940590979] [zone_manager]: robot_b: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+[zone_manager-5] [INFO] [1796983539.941109513] [zone_manager]: /farm/reserve_slot 준비 (임시 높이맵 구역 장부, v3 slot_manager 대신)
+[crate_height_mapper-3] [INFO] [1796983539.970937241] [robot_b.crate_height_mapper]: robot_b: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-1] [INFO] [1796983539.971775569] [robot_a.crate_height_mapper]: robot_a: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-1] [INFO] [1796983540.348460234] [robot_a.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[depth_noise_injector-2] [INFO] [1796983542.017037026] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796983542.018190794] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-3] [INFO] [1796983543.929677479] [robot_b.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[crate_height_mapper-1] [INFO] [1796983544.849192242] [robot_a.crate_height_mapper]: BASELINE i3-t2base-1: success=True   ok
+[crate_height_mapper-1] [INFO] [1796983544.866028248] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-2: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [INFO] [1796983547.048435529] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-3: success=True  OCCUPIED ok
+[crate_height_mapper-1] [INFO] [1796983547.075591094] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-4: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [INFO] [1796983549.389270832] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-5: success=True  ROLLED ok
+[crate_height_mapper-1] [INFO] [1796983549.408740338] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-6: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [WARN] [1796983550.279840772] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-7: success=True BERRY_DROPPED NOT_FOUND 깊이·인스턴스 변화 없음
+[crate_height_mapper-1] [INFO] [1796983550.295554438] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-8: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [INFO] [1796983552.799215743] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-9: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796983554.114796615] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796983554.115189847] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796983555.111467803] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-10: success=True   ok
+[crate_height_mapper-1] [INFO] [1796983557.212020244] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-11: success=True  OCCUPIED ok
+[crate_height_mapper-1] [INFO] [1796983557.227464176] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-12: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [INFO] [1796983559.277442891] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-13: success=True  OCCUPIED ok
+[depth_noise_injector-2] [INFO] [1796983559.295307926] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796983559.348942627] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796983562.089948016] [robot_a.crate_height_mapper]: BASELINE i3-fillbase-14: success=True   ok
+[zone_manager-5] [INFO] [1796983562.112128643] [zone_manager]: robot_a RESERVE i3-res-15: success=True  구역 4 구역 4 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983564.397843848] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-16: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983564.408007966] [zone_manager]: robot_a COMMIT i3-com-17: success=True  구역 4
+[zone_manager-5] [INFO] [1796983564.438247912] [zone_manager]: robot_a RESERVE i3-res-18: success=True  구역 3 구역 3 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983566.600023759] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-19: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983566.606146725] [zone_manager]: robot_a COMMIT i3-com-20: success=True  구역 3
+[zone_manager-5] [INFO] [1796983566.627944972] [zone_manager]: robot_a RESERVE i3-res-21: success=True  구역 2 구역 2 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983568.663307632] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-22: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983568.694361075] [zone_manager]: robot_a COMMIT i3-com-23: success=True  구역 2
+[zone_manager-5] [INFO] [1796983568.716545457] [zone_manager]: robot_a RESERVE i3-res-24: success=True  구역 1 구역 1 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983570.971534723] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-25: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983570.984177131] [zone_manager]: robot_a COMMIT i3-com-26: success=True  구역 1
+[zone_manager-5] [INFO] [1796983571.007228129] [zone_manager]: robot_a RESERVE i3-res-27: success=True  구역 0 구역 0 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983573.138224411] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-28: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983573.151789434] [zone_manager]: robot_a COMMIT i3-com-29: success=True  구역 0
+[zone_manager-5] [INFO] [1796983573.173603841] [zone_manager]: robot_a RESERVE i3-res-30: success=True  구역 9 구역 9 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983575.413457597] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-31: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983575.419072520] [zone_manager]: robot_a COMMIT i3-com-32: success=True  구역 9
+[zone_manager-5] [INFO] [1796983575.440993222] [zone_manager]: robot_a RESERVE i3-res-33: success=True  구역 8 구역 8 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983577.773533061] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-34: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983577.798184540] [zone_manager]: robot_a COMMIT i3-com-35: success=True  구역 8
+[zone_manager-5] [INFO] [1796983577.826796209] [zone_manager]: robot_a RESERVE i3-res-36: success=True  구역 7 구역 7 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983580.080824939] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-37: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983580.086572905] [zone_manager]: robot_a COMMIT i3-com-38: success=True  구역 7
+[zone_manager-5] [INFO] [1796983580.109209409] [zone_manager]: robot_a RESERVE i3-res-39: success=True  구역 6 구역 6 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983582.449305971] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-40: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983582.473795230] [zone_manager]: robot_a COMMIT i3-com-41: success=True  구역 6
+[zone_manager-5] [INFO] [1796983582.504009388] [zone_manager]: robot_a RESERVE i3-res-42: success=True  구역 5 구역 5 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983584.754642792] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-43: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983584.766007833] [zone_manager]: robot_a COMMIT i3-com-44: success=True  구역 5
+[zone_manager-5] [INFO] [1796983584.786922681] [zone_manager]: robot_a RESERVE i3-res-45: success=True  구역 14 구역 14 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983587.071990865] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-46: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983587.072898898] [zone_manager]: robot_a COMMIT i3-com-47: success=True  구역 14
+[zone_manager-5] [INFO] [1796983587.094981687] [zone_manager]: robot_a RESERVE i3-res-48: success=True  구역 13 구역 13 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983589.211536485] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-49: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983589.218355675] [zone_manager]: robot_a COMMIT i3-com-50: success=True  구역 13
+[zone_manager-5] [INFO] [1796983589.240241134] [zone_manager]: robot_a RESERVE i3-res-51: success=True  구역 12 구역 12 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983591.481125619] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-52: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983591.494896838] [zone_manager]: robot_a COMMIT i3-com-53: success=True  구역 12
+[zone_manager-5] [INFO] [1796983591.516751470] [zone_manager]: robot_a RESERVE i3-res-54: success=True  구역 11 구역 11 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983594.006845424] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-55: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983594.007795106] [zone_manager]: robot_a COMMIT i3-com-56: success=True  구역 11
+[zone_manager-5] [INFO] [1796983594.029164490] [zone_manager]: robot_a RESERVE i3-res-57: success=True  구역 10 구역 10 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796983596.431528253] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-58: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983596.443265621] [zone_manager]: robot_a COMMIT i3-com-59: success=True  구역 10
+[zone_manager-5] [INFO] [1796983596.464446784] [zone_manager]: robot_a RESERVE i3-res-60: success=True  구역 1 구역 1 높이 22.2 mm
+[crate_height_mapper-1] [INFO] [1796983598.882180255] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-61: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983598.904444183] [zone_manager]: robot_a COMMIT i3-com-62: success=True  구역 1
+[zone_manager-5] [INFO] [1796983598.933086924] [zone_manager]: robot_a RESERVE i3-res-63: success=True  구역 8 구역 8 높이 24.2 mm
+[crate_height_mapper-1] [INFO] [1796983601.226736618] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-64: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983601.248772959] [zone_manager]: robot_a COMMIT i3-com-65: success=True  구역 8
+[zone_manager-5] [INFO] [1796983601.273097903] [zone_manager]: robot_a RESERVE i3-res-66: success=True  구역 6 구역 6 높이 20.3 mm
+[crate_height_mapper-1] [INFO] [1796983603.639425603] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-67: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983603.665356655] [zone_manager]: robot_a COMMIT i3-com-68: success=True  구역 6
+[zone_manager-5] [INFO] [1796983603.694882643] [zone_manager]: robot_a RESERVE i3-res-69: success=True  구역 7 구역 7 높이 25.5 mm
+[crate_height_mapper-1] [INFO] [1796983606.093674768] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-70: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983606.115306280] [zone_manager]: robot_a COMMIT i3-com-71: success=True  구역 7
+[zone_manager-5] [INFO] [1796983606.141909944] [zone_manager]: robot_a RESERVE i3-res-72: success=True  구역 11 구역 11 높이 21.6 mm
+[crate_height_mapper-1] [INFO] [1796983608.716556778] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-73: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983608.726136613] [zone_manager]: robot_a COMMIT i3-com-74: success=True  구역 11
+[zone_manager-5] [INFO] [1796983608.747223064] [zone_manager]: robot_a RESERVE i3-res-75: success=True  구역 4 구역 4 높이 29.3 mm
+[crate_height_mapper-1] [INFO] [1796983611.196775857] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-76: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983611.208564871] [zone_manager]: robot_a COMMIT i3-com-77: success=True  구역 4
+[zone_manager-5] [INFO] [1796983611.238617230] [zone_manager]: robot_a RESERVE i3-res-78: success=True  구역 9 구역 9 높이 30.3 mm
+[crate_height_mapper-1] [INFO] [1796983613.687372370] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-79: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796983613.693544257] [zone_manager]: robot_a COMMIT i3-com-80: success=True  구역 9
+[zone_manager-5] [INFO] [1796983613.715266877] [zone_manager]: robot_a RESERVE i3-res-81: success=True  구역 3 구역 3 높이 32.5 mm
+[crate_height_mapper-1] [INFO] [1796983616.025602448] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-82: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796983616.038255405] [zone_manager]: robot_a COMMIT i3-com-83: success=True  구역 3
+[zone_manager-5] [INFO] [1796983616.059012961] [zone_manager]: robot_a RESERVE i3-res-84: success=True  구역 3 구역 3 높이 32.6 mm
+[crate_height_mapper-1] [INFO] [1796983618.552125770] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-85: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983618.569741508] [zone_manager]: robot_a COMMIT i3-com-86: success=True  구역 3
+[zone_manager-5] [INFO] [1796983618.592231383] [zone_manager]: robot_a RESERVE i3-res-87: success=True  구역 9 구역 9 높이 30.6 mm
+[crate_height_mapper-1] [INFO] [1796983621.165016628] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-88: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796983621.186661066] [zone_manager]: robot_a COMMIT i3-com-89: success=True  구역 9
+[zone_manager-5] [INFO] [1796983621.213566278] [zone_manager]: robot_a RESERVE i3-res-90: success=True  구역 0 구역 0 높이 33.3 mm
+[crate_height_mapper-1] [INFO] [1796983623.650344292] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-91: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983623.672452500] [zone_manager]: robot_a COMMIT i3-com-92: success=True  구역 0
+[zone_manager-5] [INFO] [1796983623.702626076] [zone_manager]: robot_a RESERVE i3-res-93: success=True  구역 9 구역 9 높이 30.8 mm
+[crate_height_mapper-1] [INFO] [1796983626.267238909] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-94: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983626.268467611] [zone_manager]: robot_a COMMIT i3-com-95: success=True  구역 9
+[zone_manager-5] [INFO] [1796983626.292714248] [zone_manager]: robot_a RESERVE i3-res-96: success=True  구역 5 구역 5 높이 30.6 mm
+[crate_height_mapper-1] [INFO] [1796983628.683680272] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-97: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983628.704087135] [zone_manager]: robot_a COMMIT i3-com-98: success=True  구역 5
+[zone_manager-5] [INFO] [1796983628.726637535] [zone_manager]: robot_a RESERVE i3-res-99: success=True  구역 13 구역 13 높이 32.6 mm
+[crate_height_mapper-1] [INFO] [1796983631.285214994] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-100: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796983631.302768614] [zone_manager]: robot_a COMMIT i3-com-101: success=True  구역 13
+[zone_manager-5] [INFO] [1796983631.324492613] [zone_manager]: robot_a RESERVE i3-res-102: success=True  구역 13 구역 13 높이 32.9 mm
+[crate_height_mapper-1] [INFO] [1796983633.721499285] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-103: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983633.738146765] [zone_manager]: robot_a COMMIT i3-com-104: success=True  구역 13
+[zone_manager-5] [INFO] [1796983633.758496141] [zone_manager]: robot_a RESERVE i3-res-105: success=True  구역 12 구역 12 높이 30.4 mm
+[crate_height_mapper-1] [INFO] [1796983636.101670616] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-106: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983636.102529243] [zone_manager]: robot_a COMMIT i3-com-107: success=True  구역 12
+[zone_manager-5] [INFO] [1796983636.124290007] [zone_manager]: robot_a RESERVE i3-res-108: success=True  구역 10 구역 10 높이 27.8 mm
+[crate_height_mapper-1] [INFO] [1796983638.576592391] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-109: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796983638.588281376] [zone_manager]: robot_a COMMIT i3-com-110: success=True  구역 10
+[zone_manager-5] [WARN] [1796983638.613381936] [zone_manager]: robot_a RESERVE i3-res-111: success=False CRATE_FULL 구역 -1 고를 구역 없음 → 상자 교환
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [zone_manager-5]: sending signal 'SIGINT' to process[zone_manager-5]
+[INFO] [depth_noise_injector-4]: sending signal 'SIGINT' to process[depth_noise_injector-4]
+[INFO] [crate_height_mapper-3]: sending signal 'SIGINT' to process[crate_height_mapper-3]
+[INFO] [depth_noise_injector-2]: sending signal 'SIGINT' to process[depth_noise_injector-2]
+[INFO] [crate_height_mapper-1]: sending signal 'SIGINT' to process[crate_height_mapper-1]
+[INFO] [zone_manager-5]: process has finished cleanly [pid 59253]
+[INFO] [depth_noise_injector-4]: process has finished cleanly [pid 59252]
+[INFO] [depth_noise_injector-2]: process has finished cleanly [pid 59250]
+[INFO] [crate_height_mapper-1]: process has finished cleanly [pid 59249]
+[INFO] [crate_height_mapper-3]: process has finished cleanly [pid 59251]

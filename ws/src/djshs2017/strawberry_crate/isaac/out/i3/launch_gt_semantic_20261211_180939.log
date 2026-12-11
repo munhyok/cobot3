@@ -1,0 +1,57 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-11-18-10-06-052443-IsaacSim11-50295
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [crate_height_mapper-1]: process started with pid [50298]
+[INFO] [depth_noise_injector-2]: process started with pid [50299]
+[INFO] [crate_height_mapper-3]: process started with pid [50300]
+[INFO] [depth_noise_injector-4]: process started with pid [50301]
+[INFO] [zone_manager-5]: process started with pid [50302]
+[depth_noise_injector-4] [INFO] [1796980206.333927565] [robot_b.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-2] [INFO] [1796980206.333927488] [robot_a.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[zone_manager-5] [INFO] [1796980206.349791834] [zone_manager]: robot_a: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [4, 3, 2, 1, 0, 9, 8, 7, 6, 5, 14, 13, 12, 11, 10]
+[zone_manager-5] [INFO] [1796980206.357881471] [zone_manager]: robot_b: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+[zone_manager-5] [INFO] [1796980206.358423991] [zone_manager]: /farm/reserve_slot 준비 (임시 높이맵 구역 장부, v3 slot_manager 대신)
+[crate_height_mapper-3] [INFO] [1796980206.387765804] [robot_b.crate_height_mapper]: robot_b: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-1] [INFO] [1796980206.387764779] [robot_a.crate_height_mapper]: robot_a: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-3] [INFO] [1796980206.452300099] [robot_b.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[crate_height_mapper-1] [INFO] [1796980206.463401396] [robot_a.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[depth_noise_injector-2] [INFO] [1796980209.665086539] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=0.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980209.708874164] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=0.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980211.268824392] [robot_a.crate_height_mapper]: BASELINE i3-t0-1: success=True   ok
+[zone_manager-5] [INFO] [1796980211.276885878] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980211.283936983] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980212.350657830] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-2: success=True   ok
+[crate_height_mapper-3] [INFO] [1796980213.143277868] [robot_b.crate_height_mapper]: BASELINE i3-t0-3: success=True   ok
+[zone_manager-5] [INFO] [1796980213.159351060] [zone_manager]: robot_b: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-3] [INFO] [1796980213.161732177] [robot_b.crate_height_mapper]: notify_placement
+[crate_height_mapper-3] [INFO] [1796980214.255724478] [robot_b.crate_height_mapper]: PRE_SELECT i3-t1-4: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980214.278013887] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980214.311011077] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980215.875497777] [robot_a.crate_height_mapper]: BASELINE i3-t0-5: success=True   ok
+[zone_manager-5] [INFO] [1796980215.894341745] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980215.894656051] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980216.996917606] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-6: success=True   ok
+[crate_height_mapper-3] [INFO] [1796980217.836774160] [robot_b.crate_height_mapper]: BASELINE i3-t0-7: success=True   ok
+[zone_manager-5] [INFO] [1796980217.848848129] [zone_manager]: robot_b: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-3] [INFO] [1796980217.849060651] [robot_b.crate_height_mapper]: notify_placement
+[crate_height_mapper-3] [INFO] [1796980218.904875420] [robot_b.crate_height_mapper]: PRE_SELECT i3-t1-8: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980218.916772942] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=5.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980218.938306725] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=5.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980220.505739187] [robot_a.crate_height_mapper]: BASELINE i3-t0-9: success=True   ok
+[zone_manager-5] [INFO] [1796980220.516924125] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980220.517021541] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980221.551939058] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-10: success=True   ok
+[crate_height_mapper-3] [INFO] [1796980222.357761816] [robot_b.crate_height_mapper]: BASELINE i3-t0-11: success=True   ok
+[zone_manager-5] [INFO] [1796980222.358865859] [zone_manager]: robot_b: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-3] [INFO] [1796980222.361195865] [robot_b.crate_height_mapper]: notify_placement
+[crate_height_mapper-3] [INFO] [1796980223.407780383] [robot_b.crate_height_mapper]: PRE_SELECT i3-t1-12: success=True   ok
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [zone_manager-5]: sending signal 'SIGINT' to process[zone_manager-5]
+[INFO] [depth_noise_injector-4]: sending signal 'SIGINT' to process[depth_noise_injector-4]
+[INFO] [crate_height_mapper-3]: sending signal 'SIGINT' to process[crate_height_mapper-3]
+[INFO] [depth_noise_injector-2]: sending signal 'SIGINT' to process[depth_noise_injector-2]
+[INFO] [crate_height_mapper-1]: sending signal 'SIGINT' to process[crate_height_mapper-1]
+[INFO] [depth_noise_injector-4]: process has finished cleanly [pid 50301]
+[INFO] [depth_noise_injector-2]: process has finished cleanly [pid 50299]
+[INFO] [zone_manager-5]: process has finished cleanly [pid 50302]
+[INFO] [crate_height_mapper-3]: process has finished cleanly [pid 50300]
+[INFO] [crate_height_mapper-1]: process has finished cleanly [pid 50298]

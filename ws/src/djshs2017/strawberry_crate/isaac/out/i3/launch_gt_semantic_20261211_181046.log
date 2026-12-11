@@ -1,0 +1,276 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-11-18-11-06-761499-IsaacSim11-50944
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [crate_height_mapper-1]: process started with pid [50947]
+[INFO] [depth_noise_injector-2]: process started with pid [50948]
+[INFO] [crate_height_mapper-3]: process started with pid [50949]
+[INFO] [depth_noise_injector-4]: process started with pid [50950]
+[INFO] [zone_manager-5]: process started with pid [50951]
+[depth_noise_injector-2] [INFO] [1796980267.049475099] [robot_a.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980267.049521528] [robot_b.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[zone_manager-5] [INFO] [1796980267.065937482] [zone_manager]: robot_a: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [4, 3, 2, 1, 0, 9, 8, 7, 6, 5, 14, 13, 12, 11, 10]
+[zone_manager-5] [INFO] [1796980267.073705580] [zone_manager]: robot_b: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+[zone_manager-5] [INFO] [1796980267.074365588] [zone_manager]: /farm/reserve_slot 준비 (임시 높이맵 구역 장부, v3 slot_manager 대신)
+[crate_height_mapper-3] [INFO] [1796980267.104217353] [robot_b.crate_height_mapper]: robot_b: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-1] [INFO] [1796980267.107464208] [robot_a.crate_height_mapper]: robot_a: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-3] [INFO] [1796980267.824941827] [robot_b.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[crate_height_mapper-1] [INFO] [1796980268.373935110] [robot_a.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[depth_noise_injector-2] [INFO] [1796980270.368282482] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=0.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980270.413794428] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=0.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980272.060511359] [robot_a.crate_height_mapper]: BASELINE i3-t0-1: success=True   ok
+[zone_manager-5] [INFO] [1796980272.080523458] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980272.084273339] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980273.104685873] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-2: success=True   ok
+[crate_height_mapper-3] [INFO] [1796980273.933247992] [robot_b.crate_height_mapper]: BASELINE i3-t0-3: success=True   ok
+[zone_manager-5] [INFO] [1796980273.945602292] [zone_manager]: robot_b: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-3] [INFO] [1796980273.947483435] [robot_b.crate_height_mapper]: notify_placement
+[crate_height_mapper-3] [INFO] [1796980275.021616946] [robot_b.crate_height_mapper]: PRE_SELECT i3-t1-4: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980275.033275045] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980275.081126307] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980276.774577020] [robot_a.crate_height_mapper]: BASELINE i3-t0-5: success=True   ok
+[zone_manager-5] [INFO] [1796980276.791172486] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980276.792976757] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980277.899174782] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-6: success=True   ok
+[crate_height_mapper-3] [INFO] [1796980278.803948812] [robot_b.crate_height_mapper]: BASELINE i3-t0-7: success=True   ok
+[zone_manager-5] [INFO] [1796980278.823623453] [zone_manager]: robot_b: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-3] [INFO] [1796980278.824042805] [robot_b.crate_height_mapper]: notify_placement
+[crate_height_mapper-3] [INFO] [1796980279.872110512] [robot_b.crate_height_mapper]: PRE_SELECT i3-t1-8: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980279.882116110] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=5.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980279.904238983] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=5.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980281.489352171] [robot_a.crate_height_mapper]: BASELINE i3-t0-9: success=True   ok
+[zone_manager-5] [INFO] [1796980281.511901670] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980281.518603694] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980282.521832190] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-10: success=True   ok
+[crate_height_mapper-3] [INFO] [1796980283.356404417] [robot_b.crate_height_mapper]: BASELINE i3-t0-11: success=True   ok
+[zone_manager-5] [INFO] [1796980283.378693329] [zone_manager]: robot_b: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-3] [INFO] [1796980283.380059146] [robot_b.crate_height_mapper]: notify_placement
+[crate_height_mapper-3] [INFO] [1796980284.394696772] [robot_b.crate_height_mapper]: PRE_SELECT i3-t1-12: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980284.414826024] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=0.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980284.437198852] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=0.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980287.257936639] [robot_a.crate_height_mapper]: BASELINE i3-t1base-13: success=True   ok
+[zone_manager-5] [INFO] [1796980293.125402298] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980293.125653279] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980294.165035005] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-14: success=True   ok
+[zone_manager-5] [INFO] [1796980294.176688941] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980294.177063073] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980295.159430857] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-15: success=True   ok
+[zone_manager-5] [INFO] [1796980295.178880859] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980295.181879400] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980296.166073458] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-16: success=True   ok
+[zone_manager-5] [INFO] [1796980300.400529023] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980300.457066651] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980301.429467225] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-17: success=True   ok
+[zone_manager-5] [INFO] [1796980301.444337611] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980301.448487050] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980302.430676286] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-18: success=True   ok
+[zone_manager-5] [INFO] [1796980302.442191757] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980302.443128774] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980303.453475677] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-19: success=True   ok
+[zone_manager-5] [INFO] [1796980308.032009937] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980308.086629580] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980309.102823265] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-20: success=True   ok
+[zone_manager-5] [INFO] [1796980309.125038645] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980309.129886525] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980310.166171603] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-21: success=True   ok
+[zone_manager-5] [INFO] [1796980310.167477335] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980310.170140901] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980311.155663929] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-22: success=True   ok
+[zone_manager-5] [INFO] [1796980313.977433317] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980313.977834913] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980314.957550654] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-23: success=True   ok
+[zone_manager-5] [INFO] [1796980314.968786889] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980314.969761968] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980315.964120293] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-24: success=True   ok
+[zone_manager-5] [INFO] [1796980315.977758328] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980315.980786470] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980316.961236134] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-25: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980317.077624817] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980317.099684345] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980319.870833736] [robot_a.crate_height_mapper]: BASELINE i3-t1base-26: success=True   ok
+[zone_manager-5] [INFO] [1796980326.022685955] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980326.052889597] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980327.084981724] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-27: success=True   ok
+[zone_manager-5] [INFO] [1796980327.085953906] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980327.086597673] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980328.130501211] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-28: success=True   ok
+[zone_manager-5] [INFO] [1796980328.131976421] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980328.166700996] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980329.202259911] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-29: success=True   ok
+[zone_manager-5] [INFO] [1796980333.488633676] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980333.490866727] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980334.507300628] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-30: success=True   ok
+[zone_manager-5] [INFO] [1796980334.511223654] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980334.527959421] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980335.519855720] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-31: success=True   ok
+[zone_manager-5] [INFO] [1796980335.539111097] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980335.541068269] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980336.510658713] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-32: success=True   ok
+[zone_manager-5] [INFO] [1796980340.899048732] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980340.900239382] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980341.963220721] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-33: success=True   ok
+[zone_manager-5] [INFO] [1796980341.974586482] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980341.974872290] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980343.319579554] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-34: success=True   ok
+[zone_manager-5] [INFO] [1796980343.321006905] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980343.322682315] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980344.392351134] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-35: success=True   ok
+[zone_manager-5] [INFO] [1796980347.300250585] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980347.302141586] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980348.336886982] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-36: success=True   ok
+[zone_manager-5] [INFO] [1796980348.338707010] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980348.339423772] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980349.377905778] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-37: success=True   ok
+[zone_manager-5] [INFO] [1796980349.398311046] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980349.398979543] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980350.508574752] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-38: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980350.545097869] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=5.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980350.566687549] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=5.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980353.338785865] [robot_a.crate_height_mapper]: BASELINE i3-t1base-39: success=True   ok
+[zone_manager-5] [INFO] [1796980359.086717548] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980359.086910360] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980360.162325259] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-40: success=True   ok
+[zone_manager-5] [INFO] [1796980360.163608080] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980360.163868398] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980361.211014356] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-41: success=True   ok
+[zone_manager-5] [INFO] [1796980361.233359428] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980361.234263138] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980362.243469488] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-42: success=True   ok
+[zone_manager-5] [INFO] [1796980366.444873749] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980366.445183078] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980367.439765651] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-43: success=True   ok
+[zone_manager-5] [INFO] [1796980367.444848001] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980367.449258806] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980368.534651558] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-44: success=True   ok
+[zone_manager-5] [INFO] [1796980368.535596976] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980368.535912100] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980369.572918992] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-45: success=True   ok
+[zone_manager-5] [INFO] [1796980374.259299209] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980374.261038545] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980375.328253384] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-46: success=True   ok
+[zone_manager-5] [INFO] [1796980375.346570249] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980375.347197523] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980376.502354668] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-47: success=True   ok
+[zone_manager-5] [INFO] [1796980376.524400712] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980376.525153244] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980377.607614693] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-48: success=True   ok
+[zone_manager-5] [INFO] [1796980380.581514750] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980380.586528091] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980381.671288764] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-49: success=True   ok
+[zone_manager-5] [INFO] [1796980381.687214017] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980381.688201533] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980382.715752141] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-50: success=True   ok
+[zone_manager-5] [INFO] [1796980382.737939357] [zone_manager]: robot_a: crate_external_placement → 이전 높이맵으로는 예약하지 않음
+[crate_height_mapper-1] [INFO] [1796980382.740951706] [robot_a.crate_height_mapper]: notify_placement
+[crate_height_mapper-1] [INFO] [1796980383.802279015] [robot_a.crate_height_mapper]: PRE_SELECT i3-t1-51: success=True   ok
+[depth_noise_injector-2] [INFO] [1796980383.823823507] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980383.844725994] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980386.672199968] [robot_a.crate_height_mapper]: BASELINE i3-t2base-52: success=True   ok
+[crate_height_mapper-1] [INFO] [1796980386.684779972] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-53: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [INFO] [1796980388.832068525] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-54: success=True  OCCUPIED ok
+[crate_height_mapper-1] [INFO] [1796980388.844432458] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-55: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [INFO] [1796980391.232501750] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-56: success=True  ROLLED ok
+[crate_height_mapper-1] [INFO] [1796980391.244906526] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-57: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [WARN] [1796980392.004414099] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-58: success=True BERRY_DROPPED NOT_FOUND 깊이·인스턴스 변화 없음
+[crate_height_mapper-1] [INFO] [1796980392.006074820] [robot_a.crate_height_mapper]: PRE_SELECT i3-t2pre-59: success=True   저장된 높이맵 재사용
+[crate_height_mapper-1] [INFO] [1796980394.525748895] [robot_a.crate_height_mapper]: POST_PLACE i3-t2-60: success=True  ROLLED ok
+[depth_noise_injector-2] [INFO] [1796980394.553977090] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796980394.575495120] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796980397.343662844] [robot_a.crate_height_mapper]: BASELINE i3-fillbase-61: success=True   ok
+[zone_manager-5] [INFO] [1796980397.345840861] [zone_manager]: robot_a RESERVE i3-res-62: success=True  구역 4 구역 4 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980399.457920780] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-63: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980399.474727598] [zone_manager]: robot_a COMMIT i3-com-64: success=True  구역 4
+[zone_manager-5] [INFO] [1796980399.500839600] [zone_manager]: robot_a RESERVE i3-res-65: success=True  구역 3 구역 3 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980401.734508640] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-66: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980401.754715274] [zone_manager]: robot_a COMMIT i3-com-67: success=True  구역 3
+[zone_manager-5] [INFO] [1796980401.777363491] [zone_manager]: robot_a RESERVE i3-res-68: success=True  구역 2 구역 2 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980403.928873347] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-69: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980403.944988508] [zone_manager]: robot_a COMMIT i3-com-70: success=True  구역 2
+[zone_manager-5] [INFO] [1796980403.967432180] [zone_manager]: robot_a RESERVE i3-res-71: success=True  구역 1 구역 1 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980406.258411518] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-72: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980406.271186000] [zone_manager]: robot_a COMMIT i3-com-73: success=True  구역 1
+[zone_manager-5] [INFO] [1796980406.299832893] [zone_manager]: robot_a RESERVE i3-res-74: success=True  구역 0 구역 0 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980408.740045326] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-75: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980408.756332329] [zone_manager]: robot_a COMMIT i3-com-76: success=True  구역 0
+[zone_manager-5] [INFO] [1796980408.779173252] [zone_manager]: robot_a RESERVE i3-res-77: success=True  구역 9 구역 9 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980411.003713505] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-78: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980411.023348304] [zone_manager]: robot_a COMMIT i3-com-79: success=True  구역 9
+[zone_manager-5] [INFO] [1796980411.044605174] [zone_manager]: robot_a RESERVE i3-res-80: success=True  구역 8 구역 8 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980413.297926648] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-81: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980413.312858614] [zone_manager]: robot_a COMMIT i3-com-82: success=True  구역 8
+[zone_manager-5] [INFO] [1796980413.339557645] [zone_manager]: robot_a RESERVE i3-res-83: success=True  구역 7 구역 7 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980415.568452143] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-84: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980415.579021261] [zone_manager]: robot_a COMMIT i3-com-85: success=True  구역 7
+[zone_manager-5] [INFO] [1796980415.604652035] [zone_manager]: robot_a RESERVE i3-res-86: success=True  구역 6 구역 6 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980417.873025545] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-87: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980417.878930525] [zone_manager]: robot_a COMMIT i3-com-88: success=True  구역 6
+[zone_manager-5] [INFO] [1796980417.900649517] [zone_manager]: robot_a RESERVE i3-res-89: success=True  구역 5 구역 5 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980420.136370446] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-90: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980420.137511834] [zone_manager]: robot_a COMMIT i3-com-91: success=True  구역 5
+[zone_manager-5] [INFO] [1796980420.166062083] [zone_manager]: robot_a RESERVE i3-res-92: success=True  구역 14 구역 14 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980422.504359996] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-93: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980422.524697307] [zone_manager]: robot_a COMMIT i3-com-94: success=True  구역 14
+[zone_manager-5] [INFO] [1796980422.545613804] [zone_manager]: robot_a RESERVE i3-res-95: success=True  구역 13 구역 13 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980424.832466492] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-96: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980424.844074986] [zone_manager]: robot_a COMMIT i3-com-97: success=True  구역 13
+[zone_manager-5] [INFO] [1796980424.874255666] [zone_manager]: robot_a RESERVE i3-res-98: success=True  구역 12 구역 12 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980427.412120753] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-99: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980427.413279659] [zone_manager]: robot_a COMMIT i3-com-100: success=True  구역 12
+[zone_manager-5] [INFO] [1796980427.434982503] [zone_manager]: robot_a RESERVE i3-res-101: success=True  구역 11 구역 11 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980429.735589181] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-102: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980429.753465154] [zone_manager]: robot_a COMMIT i3-com-103: success=True  구역 11
+[zone_manager-5] [INFO] [1796980429.775504502] [zone_manager]: robot_a RESERVE i3-res-104: success=True  구역 10 구역 10 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796980432.075041020] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-105: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796980432.100418232] [zone_manager]: robot_a COMMIT i3-com-106: success=True  구역 10
+[zone_manager-5] [INFO] [1796980432.125259744] [zone_manager]: robot_a RESERVE i3-res-107: success=True  구역 1 구역 1 높이 22.7 mm
+[crate_height_mapper-1] [WARN] [1796980435.341917337] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-108: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 2
+[zone_manager-5] [INFO] [1796980435.357229920] [zone_manager]: robot_a COMMIT i3-com-109: success=True  구역 1
+[zone_manager-5] [INFO] [1796980435.378990344] [zone_manager]: robot_a RESERVE i3-res-110: success=True  구역 8 구역 8 높이 24.8 mm
+[crate_height_mapper-1] [WARN] [1796980438.590394226] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-111: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 7
+[zone_manager-5] [INFO] [1796980438.591440693] [zone_manager]: robot_a COMMIT i3-com-112: success=True  구역 8
+[zone_manager-5] [INFO] [1796980438.612140534] [zone_manager]: robot_a RESERVE i3-res-113: success=True  구역 7 구역 7 높이 25.7 mm
+[crate_height_mapper-1] [WARN] [1796980442.087168904] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-114: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 7
+[zone_manager-5] [INFO] [1796980442.108772709] [zone_manager]: robot_a COMMIT i3-com-115: success=True  구역 7
+[zone_manager-5] [INFO] [1796980442.131078406] [zone_manager]: robot_a RESERVE i3-res-116: success=True  구역 6 구역 6 높이 20.5 mm
+[crate_height_mapper-1] [WARN] [1796980445.287027529] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-117: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 1
+[zone_manager-5] [INFO] [1796980445.308755094] [zone_manager]: robot_a COMMIT i3-com-118: success=True  구역 6
+[zone_manager-5] [INFO] [1796980445.338999130] [zone_manager]: robot_a RESERVE i3-res-119: success=True  구역 11 구역 11 높이 21.6 mm
+[crate_height_mapper-1] [WARN] [1796980448.471938012] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-120: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 11
+[zone_manager-5] [INFO] [1796980448.489247243] [zone_manager]: robot_a COMMIT i3-com-121: success=True  구역 11
+[zone_manager-5] [INFO] [1796980448.510985731] [zone_manager]: robot_a RESERVE i3-res-122: success=True  구역 4 구역 4 높이 29.3 mm
+[crate_height_mapper-1] [WARN] [1796980451.474080839] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-123: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 4
+[zone_manager-5] [INFO] [1796980451.490113586] [zone_manager]: robot_a COMMIT i3-com-124: success=True  구역 4
+[zone_manager-5] [INFO] [1796980451.511989044] [zone_manager]: robot_a RESERVE i3-res-125: success=True  구역 0 구역 0 높이 31.1 mm
+[crate_height_mapper-1] [WARN] [1796980454.435151718] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-126: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 0
+[zone_manager-5] [INFO] [1796980454.457984304] [zone_manager]: robot_a COMMIT i3-com-127: success=True  구역 0
+[zone_manager-5] [INFO] [1796980454.487091653] [zone_manager]: robot_a RESERVE i3-res-128: success=True  구역 3 구역 3 높이 33.2 mm
+[crate_height_mapper-1] [WARN] [1796980457.642103140] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-129: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 3
+[zone_manager-5] [INFO] [1796980457.666106086] [zone_manager]: robot_a COMMIT i3-com-130: success=True  구역 3
+[zone_manager-5] [INFO] [1796980457.687949744] [zone_manager]: robot_a RESERVE i3-res-131: success=True  구역 9 구역 9 높이 30.5 mm
+[crate_height_mapper-1] [WARN] [1796980461.019903306] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-132: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 8
+[zone_manager-5] [INFO] [1796980461.041739076] [zone_manager]: robot_a COMMIT i3-com-133: success=True  구역 9
+[zone_manager-5] [INFO] [1796980461.070891553] [zone_manager]: robot_a RESERVE i3-res-134: success=True  구역 5 구역 5 높이 29.6 mm
+[crate_height_mapper-1] [WARN] [1796980464.221383623] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-135: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 6
+[zone_manager-5] [INFO] [1796980464.243100564] [zone_manager]: robot_a COMMIT i3-com-136: success=True  구역 5
+[zone_manager-5] [INFO] [1796980464.273376080] [zone_manager]: robot_a RESERVE i3-res-137: success=True  구역 14 구역 14 높이 33.3 mm
+[crate_height_mapper-1] [WARN] [1796980467.364757635] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-138: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 14
+[zone_manager-5] [INFO] [1796980467.376693564] [zone_manager]: robot_a COMMIT i3-com-139: success=True  구역 14
+[zone_manager-5] [INFO] [1796980467.402162557] [zone_manager]: robot_a RESERVE i3-res-140: success=True  구역 12 구역 12 높이 32.1 mm
+[crate_height_mapper-1] [WARN] [1796980470.315115193] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-141: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 12
+[zone_manager-5] [INFO] [1796980470.328430158] [zone_manager]: robot_a COMMIT i3-com-142: success=True  구역 12
+[zone_manager-5] [INFO] [1796980470.355656214] [zone_manager]: robot_a RESERVE i3-res-143: success=True  구역 13 구역 13 높이 33.6 mm
+[crate_height_mapper-1] [WARN] [1796980473.463525175] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-144: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 13
+[zone_manager-5] [INFO] [1796980473.480057370] [zone_manager]: robot_a COMMIT i3-com-145: success=True  구역 13
+[zone_manager-5] [INFO] [1796980473.501664360] [zone_manager]: robot_a RESERVE i3-res-146: success=True  구역 10 구역 10 높이 28.2 mm
+[crate_height_mapper-1] [WARN] [1796980476.458800961] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-147: success=True PLACEMENT_UNCERTAIN QUARANTINED 재측정 후에도 두 신호가 다름 → 목표 구역 격리. 두 신호가 다름: 깊이 None, 인스턴스 10
+[zone_manager-5] [INFO] [1796980476.478671542] [zone_manager]: robot_a COMMIT i3-com-148: success=True  구역 10
+[zone_manager-5] [WARN] [1796980476.500397757] [zone_manager]: robot_a RESERVE i3-res-149: success=False CRATE_FULL 구역 -1 고를 구역 없음 → 상자 교환
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [zone_manager-5]: sending signal 'SIGINT' to process[zone_manager-5]
+[INFO] [depth_noise_injector-4]: sending signal 'SIGINT' to process[depth_noise_injector-4]
+[INFO] [crate_height_mapper-3]: sending signal 'SIGINT' to process[crate_height_mapper-3]
+[INFO] [depth_noise_injector-2]: sending signal 'SIGINT' to process[depth_noise_injector-2]
+[INFO] [crate_height_mapper-1]: sending signal 'SIGINT' to process[crate_height_mapper-1]
+[INFO] [depth_noise_injector-4]: process has finished cleanly [pid 50950]
+[INFO] [depth_noise_injector-2]: process has finished cleanly [pid 50948]
+[INFO] [zone_manager-5]: process has finished cleanly [pid 50951]
+[INFO] [crate_height_mapper-1]: process has finished cleanly [pid 50947]
+[INFO] [crate_height_mapper-3]: process has finished cleanly [pid 50949]

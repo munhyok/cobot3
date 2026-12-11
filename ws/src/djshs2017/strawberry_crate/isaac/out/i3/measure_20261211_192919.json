@@ -1,0 +1,1111 @@
+{
+ "args": {
+  "phase": "fill",
+  "masks": "gt_semantic",
+  "ks": "0,3,5",
+  "repeats": 3,
+  "fill_max": 80,
+  "gui": true,
+  "step_delay": 1.0,
+  "pool": 80
+ },
+ "phases": {
+  "mask_gt_semantic": {
+   "fill": {
+    "steps": [
+     {
+      "it": 0,
+      "zone": 4,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 4,
+       "centroid_m": [
+        0.17437992151770543,
+        -0.08653141591054042,
+        0.009911422418769935
+       ],
+       "top_z_m": 0.02937042570334762,
+       "top_xy_m": [
+        0.18044873659554533,
+        -0.08735404406234488
+       ],
+       "min_z_m": -0.0011502503975490096,
+       "zone_fraction": {
+        "4": 1.0
+       },
+       "id": 0,
+       "path": "/World/berries/berry_00",
+       "radius_m": 0.015458731811250178,
+       "length_m": 0.03467096803138313
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 4,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 1,
+      "zone": 3,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 3,
+       "centroid_m": [
+        0.08469142023770117,
+        -0.09083063794634906,
+        0.012704997915203357
+       ],
+       "top_z_m": 0.03277915022437635,
+       "top_xy_m": [
+        0.09404655683275104,
+        -0.09425188772351288
+       ],
+       "min_z_m": -0.0011103458115976732,
+       "zone_fraction": {
+        "3": 1.0
+       },
+       "id": 1,
+       "path": "/World/berries/berry_01",
+       "radius_m": 0.01682850903357378,
+       "length_m": 0.04557813994724311
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 3,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 2,
+      "zone": 2,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 2,
+       "centroid_m": [
+        0.0015624350058239013,
+        -0.08806867195581772,
+        0.01415820277181628
+       ],
+       "top_z_m": 0.035183097194528515,
+       "top_xy_m": [
+        -0.009909579526478557,
+        -0.08570517203887003
+       ],
+       "min_z_m": -0.0015017360570789007,
+       "zone_fraction": {
+        "2": 1.0
+       },
+       "id": 2,
+       "path": "/World/berries/berry_02",
+       "radius_m": 0.017808401696760685,
+       "length_m": 0.04988030026797225
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 2,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 3,
+      "zone": 1,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 1,
+       "centroid_m": [
+        -0.08348136177519767,
+        -0.09046282274007766,
+        0.009176881914164048
+       ],
+       "top_z_m": 0.02260689372369344,
+       "top_xy_m": [
+        -0.08779708873397034,
+        -0.09302268759400713
+       ],
+       "min_z_m": -0.0002703294543340753,
+       "zone_fraction": {
+        "1": 1.0
+       },
+       "id": 3,
+       "path": "/World/berries/berry_03",
+       "radius_m": 0.011550410260159478,
+       "length_m": 0.029884990008922464
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 1,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 4,
+      "zone": 0,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 0,
+       "centroid_m": [
+        -0.19255267959822794,
+        -0.0904372623021203,
+        0.010997352649369178
+       ],
+       "top_z_m": 0.0318662453368868,
+       "top_xy_m": [
+        -0.19134309537401745,
+        -0.08914098121671896
+       ],
+       "min_z_m": -0.0012417697154835095,
+       "zone_fraction": {
+        "0": 1.0
+       },
+       "id": 4,
+       "path": "/World/berries/berry_04",
+       "radius_m": 0.017736961651870664,
+       "length_m": 0.036627512922860435
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 0,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 5,
+      "zone": 9,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 9,
+       "centroid_m": [
+        0.1779411027438335,
+        0.0022098900832053683,
+        0.011172281199419695
+       ],
+       "top_z_m": 0.030740466048039827,
+       "top_xy_m": [
+        0.1753687007965638,
+        -0.005276419613651821
+       ],
+       "min_z_m": -0.0014430236572812866,
+       "zone_fraction": {
+        "9": 1.0
+       },
+       "id": 5,
+       "path": "/World/berries/berry_05",
+       "radius_m": 0.01595893129839706,
+       "length_m": 0.04325252057796465
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 9,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 6,
+      "zone": 8,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 8,
+       "centroid_m": [
+        0.08418872319898758,
+        0.0013627532468282822,
+        0.01052067418993
+       ],
+       "top_z_m": 0.025584533826814578,
+       "top_xy_m": [
+        0.08668317475246355,
+        0.0018437296247967687
+       ],
+       "min_z_m": -0.0010040411675630335,
+       "zone_fraction": {
+        "8": 1.0
+       },
+       "id": 6,
+       "path": "/World/berries/berry_06",
+       "radius_m": 0.013453883679575215,
+       "length_m": 0.02897857966382687
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 8,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 7,
+      "zone": 7,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 7,
+       "centroid_m": [
+        -0.0006338368961606192,
+        -0.01577669300927973,
+        0.008410715788885548
+       ],
+       "top_z_m": 0.025929324954305832,
+       "top_xy_m": [
+        -0.00676296017661693,
+        -0.015197844720844698
+       ],
+       "min_z_m": -0.0003118314865624035,
+       "zone_fraction": {
+        "7": 1.0
+       },
+       "id": 7,
+       "path": "/World/berries/berry_07",
+       "radius_m": 0.013188169529708197,
+       "length_m": 0.034873820400553784
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 7,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 8,
+      "zone": 6,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 6,
+       "centroid_m": [
+        -0.09003000252039789,
+        0.010321724978493183,
+        0.007207120911257985
+       ],
+       "top_z_m": 0.021075064615821093,
+       "top_xy_m": [
+        -0.09196350184879097,
+        0.008645377451295611
+       ],
+       "min_z_m": -0.0007091890176187839,
+       "zone_fraction": {
+        "6": 1.0
+       },
+       "id": 8,
+       "path": "/World/berries/berry_08",
+       "radius_m": 0.011034295904920029,
+       "length_m": 0.025275475141174685
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 6,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 9,
+      "zone": 5,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 5,
+       "centroid_m": [
+        -0.1803270361305856,
+        0.013732467355837082,
+        0.012255423600939277
+       ],
+       "top_z_m": 0.029810742048317213,
+       "top_xy_m": [
+        -0.1768824591451698,
+        0.007696104953409498
+       ],
+       "min_z_m": -0.0012941648163324639,
+       "zone_fraction": {
+        "5": 1.0
+       },
+       "id": 9,
+       "path": "/World/berries/berry_09",
+       "radius_m": 0.015744591446671712,
+       "length_m": 0.036715432580751016
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 5,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 10,
+      "zone": 14,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 14,
+       "centroid_m": [
+        0.17482977268224792,
+        0.08183711606157575,
+        0.012292098260421375
+       ],
+       "top_z_m": 0.03335670741340831,
+       "top_xy_m": [
+        0.17757978211817177,
+        0.08876858073644174
+       ],
+       "min_z_m": -0.0013555064976280805,
+       "zone_fraction": {
+        "14": 1.0
+       },
+       "id": 10,
+       "path": "/World/berries/berry_10",
+       "radius_m": 0.017900387446374934,
+       "length_m": 0.04269639914744138
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 14,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 11,
+      "zone": 13,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 13,
+       "centroid_m": [
+        0.0893440522476026,
+        0.08717993558576115,
+        0.013180296170626953
+       ],
+       "top_z_m": 0.03335920041257966,
+       "top_xy_m": [
+        0.09496529127016971,
+        0.08719777189587234
+       ],
+       "min_z_m": -0.001540353187130361,
+       "zone_fraction": {
+        "13": 1.0
+       },
+       "id": 11,
+       "path": "/World/berries/berry_11",
+       "radius_m": 0.017299620554072637,
+       "length_m": 0.04157224286008166
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 13,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 12,
+      "zone": 12,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 12,
+       "centroid_m": [
+        -0.006892162436052017,
+        0.09484320715291404,
+        0.012348321258388
+       ],
+       "top_z_m": 0.03081438721901583,
+       "top_xy_m": [
+        -0.0024430240880450923,
+        0.09802797993214797
+       ],
+       "min_z_m": -0.001253395328087447,
+       "zone_fraction": {
+        "12": 1.0
+       },
+       "id": 12,
+       "path": "/World/berries/berry_12",
+       "radius_m": 0.016285826745920887,
+       "length_m": 0.03968228091155924
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 12,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 13,
+      "zone": 11,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 11,
+       "centroid_m": [
+        -0.08394748463503195,
+        0.0838682391276999,
+        0.009234388510876056
+       ],
+       "top_z_m": 0.022684867989194404,
+       "top_xy_m": [
+        -0.08616072259592573,
+        0.08629250639503547
+       ],
+       "min_z_m": -0.0010500422351912113,
+       "zone_fraction": {
+        "11": 1.0
+       },
+       "id": 13,
+       "path": "/World/berries/berry_13",
+       "radius_m": 0.011819744856361149,
+       "length_m": 0.026270648818604046
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 11,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 14,
+      "zone": 10,
+      "zone_height_mm": 0.0,
+      "placed": {
+       "zone": 10,
+       "centroid_m": [
+        -0.19452269533873007,
+        0.09647760626951649,
+        0.010705103075965148
+       ],
+       "top_z_m": 0.0292238667898193,
+       "top_xy_m": [
+        -0.1912113142477893,
+        0.10249100206744657
+       ],
+       "min_z_m": -0.000899491240121477,
+       "zone_fraction": {
+        "10": 1.0
+       },
+       "id": 14,
+       "path": "/World/berries/berry_14",
+       "radius_m": 0.01555138193184688,
+       "length_m": 0.03494063126804934
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": false,
+      "detected": 10,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 15,
+      "zone": 1,
+      "zone_height_mm": 22.5,
+      "placed": {
+       "zone": 1,
+       "centroid_m": [
+        -0.09480450465056608,
+        -0.07226477325251461,
+        0.007321847069885697
+       ],
+       "top_z_m": 0.02366847220530858,
+       "top_xy_m": [
+        -0.09458517610190369,
+        -0.06892692464578347
+       ],
+       "min_z_m": -0.0007026645270118096,
+       "zone_fraction": {
+        "1": 1.0
+       },
+       "id": 15,
+       "path": "/World/berries/berry_15",
+       "radius_m": 0.012806911412261262,
+       "length_m": 0.02846408121190411
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 1,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 16,
+      "zone": 8,
+      "zone_height_mm": 25.6,
+      "placed": {
+       "zone": 8,
+       "centroid_m": [
+        0.1178010436793949,
+        0.004341702522492273,
+        0.01459285003344934
+       ],
+       "top_z_m": 0.03125633115387524,
+       "top_xy_m": [
+        0.11781961449545741,
+        0.00435001861892482
+       ],
+       "min_z_m": -0.0008116536239937565,
+       "zone_fraction": {
+        "8": 1.0
+       },
+       "id": 16,
+       "path": "/World/berries/berry_16",
+       "radius_m": 0.013864760158285045,
+       "length_m": 0.03320833820526329
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 8,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 17,
+      "zone": 6,
+      "zone_height_mm": 20.1,
+      "placed": {
+       "zone": 6,
+       "centroid_m": [
+        -0.11100341329299834,
+        -0.014899608745629402,
+        0.016510068340078544
+       ],
+       "top_z_m": 0.0353544688863888,
+       "top_xy_m": [
+        -0.1110460900067088,
+        -0.014872322955567193
+       ],
+       "min_z_m": -0.000909990863022481,
+       "zone_fraction": {
+        "6": 1.0
+       },
+       "id": 17,
+       "path": "/World/berries/berry_17",
+       "radius_m": 0.016371701421208848,
+       "length_m": 0.037556529386836374
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 6,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 18,
+      "zone": 7,
+      "zone_height_mm": 25.7,
+      "placed": {
+       "zone": 7,
+       "centroid_m": [
+        0.0049468908147966475,
+        0.01950340287634888,
+        0.015786916807994763
+       ],
+       "top_z_m": 0.0337884012379512,
+       "top_xy_m": [
+        0.004937727986015263,
+        0.01950830877195095
+       ],
+       "min_z_m": -0.0008779399739823866,
+       "zone_fraction": {
+        "7": 1.0
+       },
+       "id": 18,
+       "path": "/World/berries/berry_18",
+       "radius_m": 0.013355912736418783,
+       "length_m": 0.03589919482443197
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 7,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 19,
+      "zone": 11,
+      "zone_height_mm": 22.3,
+      "placed": {
+       "zone": 11,
+       "centroid_m": [
+        -0.10952716277645569,
+        0.11138331446536624,
+        0.01071037565236213
+       ],
+       "top_z_m": 0.0299053706611333,
+       "top_xy_m": [
+        -0.11208348724908625,
+        0.11090271103400609
+       ],
+       "min_z_m": -0.0009812755152769116,
+       "zone_fraction": {
+        "11": 1.0
+       },
+       "id": 19,
+       "path": "/World/berries/berry_19",
+       "radius_m": 0.01570185614052521,
+       "length_m": 0.03664660091829624
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 11,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 20,
+      "zone": 4,
+      "zone_height_mm": 29.6,
+      "placed": {
+       "zone": -1,
+       "centroid_m": [
+        0.16216395260089098,
+        -0.13969254007477258,
+        0.00876787681478306
+       ],
+       "top_z_m": 0.024634887007867826,
+       "top_xy_m": [
+        0.1648865068611009,
+        -0.13890293847627402
+       ],
+       "min_z_m": -0.0006458264827196199,
+       "zone_fraction": {
+        "4": 0.273
+       },
+       "id": 20,
+       "path": "/World/berries/berry_20",
+       "radius_m": 0.013038825073770712,
+       "length_m": 0.029216946454252893
+      },
+      "result": "OCCUPIED",
+      "expected": "ROLLED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 4,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 21,
+      "zone": 3,
+      "zone_height_mm": 32.6,
+      "placed": {
+       "zone": 3,
+       "centroid_m": [
+        0.05241002242952316,
+        -0.08980559834788758,
+        0.009718749059912475
+       ],
+       "top_z_m": 0.03023564638266625,
+       "top_xy_m": [
+        0.05163848902443215,
+        -0.09523672254416646
+       ],
+       "min_z_m": -0.00147138798982005,
+       "zone_fraction": {
+        "2": 0.223,
+        "3": 0.777
+       },
+       "id": 21,
+       "path": "/World/berries/berry_21",
+       "radius_m": 0.01691819287612476,
+       "length_m": 0.03787887572667391
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 3,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 22,
+      "zone": 0,
+      "zone_height_mm": 32.6,
+      "placed": {
+       "zone": 0,
+       "centroid_m": [
+        -0.13652221748563653,
+        -0.07095437197490007,
+        0.009036541054801905
+       ],
+       "top_z_m": 0.02279369429693934,
+       "top_xy_m": [
+        -0.1326452299456242,
+        -0.07439723052041491
+       ],
+       "min_z_m": -0.0011872778774023492,
+       "zone_fraction": {
+        "0": 0.607,
+        "1": 0.393
+       },
+       "id": 22,
+       "path": "/World/berries/berry_22",
+       "radius_m": 0.01174931164031317,
+       "length_m": 0.02949089508464559
+      },
+      "result": "ROLLED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 1,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 23,
+      "zone": 0,
+      "zone_height_mm": 32.2,
+      "placed": {
+       "zone": 1,
+       "centroid_m": [
+        -0.1274683917951798,
+        -0.11092661242645392,
+        0.011619004130591519
+       ],
+       "top_z_m": 0.03004117886284268,
+       "top_xy_m": [
+        -0.13025968994197293,
+        -0.10529951053370834
+       ],
+       "min_z_m": -0.0014370264987360465,
+       "zone_fraction": {
+        "0": 0.246,
+        "1": 0.754
+       },
+       "id": 23,
+       "path": "/World/berries/berry_23",
+       "radius_m": 0.016486702929514062,
+       "length_m": 0.038671236898243755
+      },
+      "result": "ROLLED",
+      "expected": "ROLLED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 1,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 24,
+      "zone": 0,
+      "zone_height_mm": 32.0,
+      "placed": {
+       "zone": 0,
+       "centroid_m": [
+        -0.15815928509131996,
+        -0.09632994526036366,
+        0.009459147478610253
+       ],
+       "top_z_m": 0.026301194106280405,
+       "top_xy_m": [
+        -0.15391329204805926,
+        -0.09470738258994016
+       ],
+       "min_z_m": -0.0005853376360943421,
+       "zone_fraction": {
+        "0": 1.0
+       },
+       "id": 24,
+       "path": "/World/berries/berry_24",
+       "radius_m": 0.013217950834408201,
+       "length_m": 0.03273676391111083
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 0,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 25,
+      "zone": 9,
+      "zone_height_mm": 30.0,
+      "placed": {
+       "zone": 4,
+       "centroid_m": [
+        0.15151600670638773,
+        -0.05216720148370679,
+        0.01005523608102015
+       ],
+       "top_z_m": 0.029826280691964517,
+       "top_xy_m": [
+        0.15134900436173654,
+        -0.050293061738380815
+       ],
+       "min_z_m": -0.0010609819659518974,
+       "zone_fraction": {
+        "3": 0.013,
+        "4": 0.734,
+        "8": 0.005,
+        "9": 0.247
+       },
+       "id": 25,
+       "path": "/World/berries/berry_25",
+       "radius_m": 0.016561029859855584,
+       "length_m": 0.035382088780406676
+      },
+      "result": "OCCUPIED",
+      "expected": "ROLLED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 9,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 26,
+      "zone": 5,
+      "zone_height_mm": 29.3,
+      "placed": {
+       "zone": 5,
+       "centroid_m": [
+        -0.189839097611445,
+        -0.042757369358822385,
+        0.011464863959149413
+       ],
+       "top_z_m": 0.03116352745865772,
+       "top_xy_m": [
+        -0.1864515396492972,
+        -0.04533118839622318
+       ],
+       "min_z_m": -0.0014484432699523528,
+       "zone_fraction": {
+        "0": 0.378,
+        "5": 0.622
+       },
+       "id": 26,
+       "path": "/World/berries/berry_26",
+       "radius_m": 0.016691861829084567,
+       "length_m": 0.0354695597000614
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 5,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 27,
+      "zone": 14,
+      "zone_height_mm": 33.2,
+      "placed": {
+       "zone": 14,
+       "centroid_m": [
+        0.2163882246742261,
+        0.07043221367059535,
+        0.009118823385818368
+       ],
+       "top_z_m": 0.02303974118618317,
+       "top_xy_m": [
+        0.21338639762725778,
+        0.06702014229471694
+       ],
+       "min_z_m": -0.0010714754565311572,
+       "zone_fraction": {
+        "14": 0.855
+       },
+       "id": 27,
+       "path": "/World/berries/berry_27",
+       "radius_m": 0.01187715872647471,
+       "length_m": 0.028661164002884546
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 14,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 28,
+      "zone": 13,
+      "zone_height_mm": 33.6,
+      "placed": {
+       "zone": 12,
+       "centroid_m": [
+        0.041888434145234923,
+        0.08535735384535302,
+        0.01196970223680842
+       ],
+       "top_z_m": 0.03200434584737525,
+       "top_xy_m": [
+        0.03756153506470593,
+        0.081456554512537
+       ],
+       "min_z_m": -0.00116763686556684,
+       "zone_fraction": {
+        "12": 0.529,
+        "13": 0.471
+       },
+       "id": 28,
+       "path": "/World/berries/berry_28",
+       "radius_m": 0.01709240657564783,
+       "length_m": 0.04195683503611063
+      },
+      "result": "ROLLED",
+      "expected": "ROLLED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 12,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 29,
+      "zone": 10,
+      "zone_height_mm": 28.8,
+      "placed": {
+       "zone": 10,
+       "centroid_m": [
+        -0.16283169190149552,
+        0.0876686590336837,
+        0.007244953637143514
+       ],
+       "top_z_m": 0.0225451557138157,
+       "top_xy_m": [
+        -0.16231922909161567,
+        0.08551409785123734
+       ],
+       "min_z_m": -0.0008422188417380218,
+       "zone_fraction": {
+        "10": 1.0
+       },
+       "id": 29,
+       "path": "/World/berries/berry_29",
+       "radius_m": 0.011995525138930428,
+       "length_m": 0.02608044402556978
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 10,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     },
+     {
+      "it": 30,
+      "zone": 13,
+      "zone_height_mm": 33.4,
+      "placed": {
+       "zone": 13,
+       "centroid_m": [
+        0.07445646057571206,
+        0.11694651523608668,
+        0.010720373410607097
+       ],
+       "top_z_m": 0.029308236696159527,
+       "top_xy_m": [
+        0.07464114276774494,
+        0.11562448808311128
+       ],
+       "min_z_m": -0.0009689373784072357,
+       "zone_fraction": {
+        "13": 1.0
+       },
+       "id": 30,
+       "path": "/World/berries/berry_30",
+       "radius_m": 0.016512097580219685,
+       "length_m": 0.03406820313097874
+      },
+      "result": "OCCUPIED",
+      "expected": "OCCUPIED",
+      "verdict": "correct",
+      "side": true,
+      "detected": 13,
+      "commit": "OCCUPIED",
+      "commit_ok": true
+     }
+    ],
+    "full": true,
+    "wrong": 0,
+    "conservative": 0,
+    "side": 16,
+    "loaded": 31,
+    "capacity": 30,
+    "book_zone_counts": [
+     2,
+     4,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "true_zone_counts": [
+     3,
+     3,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "quarantined": 0,
+    "final_zone_heights_mm": {
+     "0": 31.9,
+     "1": 30.4,
+     "2": 35.2,
+     "3": 32.8,
+     "4": 29.8,
+     "5": 31.0,
+     "6": 35.4,
+     "7": 33.8,
+     "8": 31.3,
+     "9": 30.7,
+     "10": 29.2,
+     "11": 29.9,
+     "12": 32.0,
+     "13": 33.4,
+     "14": 33.4
+    },
+    "berries_in_crate": 31,
+    "upper_layer": 0
+   }
+  }
+ }
+}

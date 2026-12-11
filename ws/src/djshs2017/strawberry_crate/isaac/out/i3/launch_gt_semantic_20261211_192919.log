@@ -1,0 +1,176 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-11-19-29-42-844731-IsaacSim11-65618
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [crate_height_mapper-1]: process started with pid [65621]
+[INFO] [depth_noise_injector-2]: process started with pid [65622]
+[INFO] [crate_height_mapper-3]: process started with pid [65623]
+[INFO] [depth_noise_injector-4]: process started with pid [65624]
+[INFO] [zone_manager-5]: process started with pid [65625]
+[depth_noise_injector-4] [INFO] [1796984983.121719091] [robot_b.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-2] [INFO] [1796984983.121719201] [robot_a.depth_noise_injector]: 깊이 노이즈 주입: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[zone_manager-5] [INFO] [1796984983.135991618] [zone_manager]: robot_a: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [4, 3, 2, 1, 0, 9, 8, 7, 6, 5, 14, 13, 12, 11, 10]
+[zone_manager-5] [INFO] [1796984983.143848810] [zone_manager]: robot_b: 구역 15개 (grid_hash 17fdaae70f5d3127), 채우는 순서 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+[zone_manager-5] [INFO] [1796984983.144377679] [zone_manager]: /farm/reserve_slot 준비 (임시 높이맵 구역 장부, v3 slot_manager 대신)
+[crate_height_mapper-3] [INFO] [1796984983.177225038] [robot_b.crate_height_mapper]: robot_b: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-1] [INFO] [1796984983.177564510] [robot_a.crate_height_mapper]: robot_a: 상자 crate_600x400_example, 구역 15개 (grid_hash 17fdaae70f5d3127), mask_source=gt_semantic
+[crate_height_mapper-1] [INFO] [1796984983.294842034] [robot_a.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[crate_height_mapper-3] [INFO] [1796984986.095728879] [robot_b.crate_height_mapper]: camera_info 수신: 848×480, fx 612.3
+[depth_noise_injector-2] [INFO] [1796984986.956991846] [robot_a.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[depth_noise_injector-4] [INFO] [1796984986.979100467] [robot_b.depth_noise_injector]: 파라미터 변경: enabled=True, k=3.0, dropout=0.01, flying_ratio=0.5, edge_jump=0.02 m
+[crate_height_mapper-1] [INFO] [1796984989.815784050] [robot_a.crate_height_mapper]: BASELINE i3-fillbase-1: success=True   ok
+[zone_manager-5] [INFO] [1796984989.823740886] [zone_manager]: robot_a RESERVE i3-res-2: success=True  구역 4 구역 4 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796984993.204767266] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-3: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796984993.221291593] [zone_manager]: robot_a COMMIT i3-com-4: success=True  구역 4
+[zone_manager-5] [INFO] [1796984993.243126180] [zone_manager]: robot_a RESERVE i3-res-5: success=True  구역 3 구역 3 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796984996.515489370] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-6: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796984996.534997380] [zone_manager]: robot_a COMMIT i3-com-7: success=True  구역 3
+[zone_manager-5] [INFO] [1796984996.556601212] [zone_manager]: robot_a RESERVE i3-res-8: success=True  구역 2 구역 2 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796984999.695551109] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-9: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796984999.696448579] [zone_manager]: robot_a COMMIT i3-com-10: success=True  구역 2
+[zone_manager-5] [INFO] [1796984999.717980803] [zone_manager]: robot_a RESERVE i3-res-11: success=True  구역 1 구역 1 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985002.928936470] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-12: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985002.941469545] [zone_manager]: robot_a COMMIT i3-com-13: success=True  구역 1
+[zone_manager-5] [INFO] [1796985002.968641321] [zone_manager]: robot_a RESERVE i3-res-14: success=True  구역 0 구역 0 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985006.342558164] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-15: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985006.343690148] [zone_manager]: robot_a COMMIT i3-com-16: success=True  구역 0
+[zone_manager-5] [INFO] [1796985006.368454708] [zone_manager]: robot_a RESERVE i3-res-17: success=True  구역 9 구역 9 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985009.553630358] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-18: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985009.554918690] [zone_manager]: robot_a COMMIT i3-com-19: success=True  구역 9
+[zone_manager-5] [INFO] [1796985009.576985265] [zone_manager]: robot_a RESERVE i3-res-20: success=True  구역 8 구역 8 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985012.673196361] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-21: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985012.674273107] [zone_manager]: robot_a COMMIT i3-com-22: success=True  구역 8
+[zone_manager-5] [INFO] [1796985012.700432626] [zone_manager]: robot_a RESERVE i3-res-23: success=True  구역 7 구역 7 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985016.007252493] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-24: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985016.008305224] [zone_manager]: robot_a COMMIT i3-com-25: success=True  구역 7
+[zone_manager-5] [INFO] [1796985016.033000818] [zone_manager]: robot_a RESERVE i3-res-26: success=True  구역 6 구역 6 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985019.128777618] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-27: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985019.140312574] [zone_manager]: robot_a COMMIT i3-com-28: success=True  구역 6
+[zone_manager-5] [INFO] [1796985019.166701552] [zone_manager]: robot_a RESERVE i3-res-29: success=True  구역 5 구역 5 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985022.300108653] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-30: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985022.311674206] [zone_manager]: robot_a COMMIT i3-com-31: success=True  구역 5
+[zone_manager-5] [INFO] [1796985022.335391004] [zone_manager]: robot_a RESERVE i3-res-32: success=True  구역 14 구역 14 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985025.644901385] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-33: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985025.669706274] [zone_manager]: robot_a COMMIT i3-com-34: success=True  구역 14
+[zone_manager-5] [INFO] [1796985025.691644087] [zone_manager]: robot_a RESERVE i3-res-35: success=True  구역 13 구역 13 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985028.965996877] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-36: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985028.977722223] [zone_manager]: robot_a COMMIT i3-com-37: success=True  구역 13
+[zone_manager-5] [INFO] [1796985029.000811220] [zone_manager]: robot_a RESERVE i3-res-38: success=True  구역 12 구역 12 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985032.332304669] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-39: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985032.333615701] [zone_manager]: robot_a COMMIT i3-com-40: success=True  구역 12
+[zone_manager-5] [INFO] [1796985032.355880749] [zone_manager]: robot_a RESERVE i3-res-41: success=True  구역 11 구역 11 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985035.675696914] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-42: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985035.676910745] [zone_manager]: robot_a COMMIT i3-com-43: success=True  구역 11
+[zone_manager-5] [INFO] [1796985035.697296496] [zone_manager]: robot_a RESERVE i3-res-44: success=True  구역 10 구역 10 높이 0.0 mm
+[crate_height_mapper-1] [INFO] [1796985039.171726000] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-45: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985039.183315635] [zone_manager]: robot_a COMMIT i3-com-46: success=True  구역 10
+[zone_manager-5] [INFO] [1796985039.205625117] [zone_manager]: robot_a RESERVE i3-res-47: success=True  구역 1 구역 1 높이 22.5 mm
+[crate_height_mapper-1] [INFO] [1796985042.690029301] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-48: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985042.704470099] [zone_manager]: robot_a COMMIT i3-com-49: success=True  구역 1
+[zone_manager-5] [INFO] [1796985042.726395260] [zone_manager]: robot_a RESERVE i3-res-50: success=True  구역 8 구역 8 높이 25.6 mm
+[crate_height_mapper-1] [INFO] [1796985045.971114379] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-51: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985045.992937974] [zone_manager]: robot_a COMMIT i3-com-52: success=True  구역 8
+[zone_manager-5] [INFO] [1796985046.013899434] [zone_manager]: robot_a RESERVE i3-res-53: success=True  구역 6 구역 6 높이 20.1 mm
+[crate_height_mapper-1] [INFO] [1796985049.302060859] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-54: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985049.324343274] [zone_manager]: robot_a COMMIT i3-com-55: success=True  구역 6
+[zone_manager-5] [INFO] [1796985049.348609421] [zone_manager]: robot_a RESERVE i3-res-56: success=True  구역 7 구역 7 높이 25.7 mm
+[crate_height_mapper-1] [INFO] [1796985052.514512601] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-57: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985052.526006575] [zone_manager]: robot_a COMMIT i3-com-58: success=True  구역 7
+[zone_manager-5] [INFO] [1796985052.555237841] [zone_manager]: robot_a RESERVE i3-res-59: success=True  구역 11 구역 11 높이 22.3 mm
+[crate_height_mapper-1] [INFO] [1796985055.886651201] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-60: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985055.904238026] [zone_manager]: robot_a COMMIT i3-com-61: success=True  구역 11
+[zone_manager-5] [INFO] [1796985055.925378170] [zone_manager]: robot_a RESERVE i3-res-62: success=True  구역 4 구역 4 높이 29.6 mm
+[crate_height_mapper-1] [INFO] [1796985059.338641310] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-63: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985059.359674256] [zone_manager]: robot_a COMMIT i3-com-64: success=True  구역 4
+[zone_manager-5] [INFO] [1796985059.381380868] [zone_manager]: robot_a RESERVE i3-res-65: success=True  구역 3 구역 3 높이 32.6 mm
+[crate_height_mapper-1] [INFO] [1796985062.691236356] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-66: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985062.694410048] [zone_manager]: robot_a COMMIT i3-com-67: success=True  구역 3
+[zone_manager-5] [INFO] [1796985062.716350929] [zone_manager]: robot_a RESERVE i3-res-68: success=True  구역 0 구역 0 높이 32.6 mm
+[crate_height_mapper-1] [INFO] [1796985066.133718848] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-69: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796985066.134913261] [zone_manager]: robot_a COMMIT i3-com-70: success=True  구역 0
+[zone_manager-5] [INFO] [1796985066.157398168] [zone_manager]: robot_a RESERVE i3-res-71: success=True  구역 0 구역 0 높이 32.2 mm
+[crate_height_mapper-1] [INFO] [1796985069.690337238] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-72: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796985069.694533194] [zone_manager]: robot_a COMMIT i3-com-73: success=True  구역 0
+[zone_manager-5] [INFO] [1796985069.716288329] [zone_manager]: robot_a RESERVE i3-res-74: success=True  구역 0 구역 0 높이 32.0 mm
+[crate_height_mapper-1] [INFO] [1796985073.509007686] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-75: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985073.520929288] [zone_manager]: robot_a COMMIT i3-com-76: success=True  구역 0
+[zone_manager-5] [INFO] [1796985073.546585504] [zone_manager]: robot_a RESERVE i3-res-77: success=True  구역 9 구역 9 높이 30.0 mm
+[crate_height_mapper-1] [INFO] [1796985077.236222419] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-78: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985077.247426070] [zone_manager]: robot_a COMMIT i3-com-79: success=True  구역 9
+[zone_manager-5] [INFO] [1796985077.273289738] [zone_manager]: robot_a RESERVE i3-res-80: success=True  구역 5 구역 5 높이 29.3 mm
+[crate_height_mapper-1] [INFO] [1796985080.754288510] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-81: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985080.769439624] [zone_manager]: robot_a COMMIT i3-com-82: success=True  구역 5
+[zone_manager-5] [INFO] [1796985080.791297008] [zone_manager]: robot_a RESERVE i3-res-83: success=True  구역 14 구역 14 높이 33.2 mm
+[crate_height_mapper-1] [INFO] [1796985084.312760606] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-84: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985084.313996651] [zone_manager]: robot_a COMMIT i3-com-85: success=True  구역 14
+[zone_manager-5] [INFO] [1796985084.338810542] [zone_manager]: robot_a RESERVE i3-res-86: success=True  구역 13 구역 13 높이 33.6 mm
+[crate_height_mapper-1] [INFO] [1796985087.887641081] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-87: success=True  ROLLED ok
+[zone_manager-5] [INFO] [1796985087.904963850] [zone_manager]: robot_a COMMIT i3-com-88: success=True  구역 13
+[zone_manager-5] [INFO] [1796985087.926569486] [zone_manager]: robot_a RESERVE i3-res-89: success=True  구역 10 구역 10 높이 28.8 mm
+[crate_height_mapper-1] [INFO] [1796985091.379566949] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-90: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985091.391621665] [zone_manager]: robot_a COMMIT i3-com-91: success=True  구역 10
+[zone_manager-5] [INFO] [1796985091.416732419] [zone_manager]: robot_a RESERVE i3-res-92: success=True  구역 13 구역 13 높이 33.4 mm
+[crate_height_mapper-1] [INFO] [1796985095.121811998] [robot_a.crate_height_mapper]: POST_PLACE i3-fillpost-93: success=True  OCCUPIED ok
+[zone_manager-5] [INFO] [1796985095.126540447] [zone_manager]: robot_a COMMIT i3-com-94: success=True  구역 13
+[zone_manager-5] [WARN] [1796985095.149323692] [zone_manager]: robot_a RESERVE i3-res-95: success=False CRATE_FULL 구역 -1 고를 구역 없음 → 상자 교환
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[ERROR] [zone_manager-5]: process[zone_manager-5] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [depth_noise_injector-4]: process[depth_noise_injector-4] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [crate_height_mapper-3]: process[crate_height_mapper-3] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [depth_noise_injector-2]: process[depth_noise_injector-2] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[ERROR] [crate_height_mapper-1]: process[crate_height_mapper-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+[INFO] [zone_manager-5]: sending signal 'SIGTERM' to process[zone_manager-5]
+[INFO] [depth_noise_injector-4]: sending signal 'SIGTERM' to process[depth_noise_injector-4]
+[INFO] [crate_height_mapper-3]: sending signal 'SIGTERM' to process[crate_height_mapper-3]
+[INFO] [depth_noise_injector-2]: sending signal 'SIGTERM' to process[depth_noise_injector-2]
+[INFO] [crate_height_mapper-1]: sending signal 'SIGTERM' to process[crate_height_mapper-1]
+[depth_noise_injector-2] Traceback (most recent call last):
+[depth_noise_injector-2]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector", line 33, in <module>
+[depth_noise_injector-2]     sys.exit(load_entry_point('strawberry-crate==0.1.0', 'console_scripts', 'depth_noise_injector')())
+[depth_noise_injector-2]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[depth_noise_injector-2]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/depth_noise_injector.py", line 110, in main
+[depth_noise_injector-2]     rclpy.spin(node)
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[depth_noise_injector-2]     executor.spin_once()
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[depth_noise_injector-4] Traceback (most recent call last):
+[depth_noise_injector-4]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector", line 33, in <module>
+[depth_noise_injector-4]     sys.exit(load_entry_point('strawberry-crate==0.1.0', 'console_scripts', 'depth_noise_injector')())
+[depth_noise_injector-4]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[depth_noise_injector-4]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/depth_noise_injector.py", line 110, in main
+[depth_noise_injector-4]     rclpy.spin(node)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 247, in spin
+[depth_noise_injector-4]     executor.spin_once()
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 934, in spin_once
+[depth_noise_injector-4]     self._spin_once_impl(timeout_sec)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 926, in _spin_once_impl
+[depth_noise_injector-4]     raise handler.exception()
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/task.py", line 286, in _execute_coroutine_step
+[depth_noise_injector-4]     result = coro.send(None)
+[depth_noise_injector-4]              ^^^^^^^^^^^^^^^
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 600, in handler
+[depth_noise_injector-4]     await call_coroutine()
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 488, in _execute
+[depth_noise_injector-4]     await await_or_execute(sub.callback, *msg_tuple)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 116, in await_or_execute
+[depth_noise_injector-4]     return callback(*args)
+[depth_noise_injector-4]            ^^^^^^^^^^^^^^^
+[depth_noise_injector-4]   File "/home/rokey/cobot3/ws/install/strawberry_crate/lib/python3.12/site-packages/strawberry_crate/nodes/depth_noise_injector.py", line 102, in _on_depth
+[depth_noise_injector-4]     self.pub.publish(out)
+[depth_noise_injector-4]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/publisher.py", line 70, in publish
+[depth_noise_injector-4]     self.__publisher.publish(msg)
+[depth_noise_injector-4] rclpy._rclpy_pybind11.RCLError: Failed to publish: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[depth_noise_injector-2]     self._spin_once_impl(timeout_sec)
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 915, in _spin_once_impl
+[depth_noise_injector-2]     handler, entity, node = self.wait_for_ready_callbacks(
+[depth_noise_injector-2]                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 885, in wait_for_ready_callbacks
+[depth_noise_injector-2]     return next(self._cb_iter)
+[depth_noise_injector-2]            ^^^^^^^^^^^^^^^^^^^
+[depth_noise_injector-2]   File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/executors.py", line 765, in _wait_for_ready_callbacks
+[depth_noise_injector-2]     wait_set = _rclpy.WaitSet(
+[depth_noise_injector-2]                ^^^^^^^^^^^^^^^
+[depth_noise_injector-2] rclpy._rclpy_pybind11.RCLError: failed to initialize wait set: the given context is not valid, either rcl_init() was not called or rcl_shutdown() was called., at ./src/rcl/wait.c:130
+[INFO] [zone_manager-5]: process has finished cleanly [pid 65625]
+[INFO] [crate_height_mapper-1]: process has finished cleanly [pid 65621]
+[INFO] [crate_height_mapper-3]: process has finished cleanly [pid 65623]
+[ERROR] [depth_noise_injector-2]: process has died [pid 65622, exit code 1, cmd '/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector --ros-args -r __node:=depth_noise_injector -r __ns:=/robot_a --params-file /tmp/launch_params_rv1cb5g6'].
+[ERROR] [depth_noise_injector-4]: process has died [pid 65624, exit code 1, cmd '/home/rokey/cobot3/ws/install/strawberry_crate/lib/strawberry_crate/depth_noise_injector --ros-args -r __node:=depth_noise_injector -r __ns:=/robot_b --params-file /tmp/launch_params_6iyxb2nv'].

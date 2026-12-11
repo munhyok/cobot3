@@ -1,0 +1,87 @@
+{
+ "args": {
+  "phase": "t0,pose",
+  "masks": "gt_semantic",
+  "ks": "3",
+  "repeats": 3,
+  "fill_max": 45
+ },
+ "phases": {
+  "pose": {
+   "패키지 설정 (0, 0, 0.55)": {
+    "errors": {
+     "robot_a": [
+      40.25065496361522,
+      0.0,
+      [
+       0.0045,
+       0.0,
+       0.04
+      ]
+     ],
+     "robot_b": [
+      40.25065496361523,
+      0.0,
+      [
+       0.0045,
+       0.0,
+       0.04
+      ]
+     ]
+    },
+    "status": {
+     "robot_a": "",
+     "robot_b": ""
+    }
+   },
+   "장면 값 (−0.004485, 0, 0.51)": {
+    "errors": {
+     "robot_a": [
+      40.25065496361522,
+      0.0,
+      [
+       0.0045,
+       0.0,
+       0.04
+      ]
+     ],
+     "robot_b": [
+      40.25065496361523,
+      0.0,
+      [
+       0.0045,
+       0.0,
+       0.04
+      ]
+     ]
+    },
+    "status": {
+     "robot_a": "",
+     "robot_b": ""
+    }
+   }
+  },
+  "gt_semantic": {
+   "t0": [
+    {
+     "k": 3.0,
+     "robot": "robot_a",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    },
+    {
+     "k": 3.0,
+     "robot": "robot_b",
+     "success": true,
+     "error": "",
+     "message": "ok",
+     "max_abs_mm": 0.0,
+     "unknown": 0
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,205 @@
+{
+  "lens": {
+    "focal_mm": 15.131431634824954,
+    "h_aperture_mm": 20.955,
+    "v_aperture_mm": 11.861320754716981,
+    "fx": 612.3337640816779,
+    "fy": 612.3337640816779,
+    "cx": 423.5,
+    "cy": 239.5,
+    "hfov_deg": 69.40000000000002,
+    "vfov_deg": 42.804707984294296
+  },
+  "robots": {
+    "robot_a": {
+      "base_z_m": -3.129243850708008e-07,
+      "base_tilt_deg": 0.0,
+      "settle_dz_m": 2.8312206268310547e-07,
+      "floor_top_m": -1.1175871339474952e-10,
+      "wall_face_err_m": 1.6763818111442674e-10,
+      "cam_pos_err_m": 0.0,
+      "cam_ang_err_deg": 1.2074182697257333e-06,
+      "cam_eye_m": [
+        0.0,
+        0.225,
+        0.5
+      ],
+      "depth_dtype": "float32",
+      "depth_shape": [
+        480,
+        848
+      ],
+      "depth_center_m": 0.5482931137084961,
+      "depth_center_expected_m": 0.5482928049865328,
+      "floor_points": 205556,
+      "floor_rms_m": 2.2719628365843186e-07,
+      "floor_mean_m": -1.6224820012954678e-07,
+      "t0_ok": true,
+      "t0_error": "",
+      "t0_message": "ok",
+      "t0_walls": {
+        "+x": [
+          0.0,
+          0.0,
+          20542,
+          true
+        ],
+        "-x": [
+          -0.0,
+          0.0,
+          20544,
+          true
+        ],
+        "+y": [
+          NaN,
+          NaN,
+          0,
+          false
+        ],
+        "-y": [
+          -0.0,
+          0.0,
+          30056,
+          true
+        ]
+      },
+      "t0_plane_rms_m": 1.5797031896931062e-07,
+      "t0_offset_m": -1.5828888183348012e-07,
+      "t0_tilt_deg": 1.1197136397927998e-05,
+      "rim_inside": 0,
+      "rim_margin_px": -65.83080427424431,
+      "floor_corners_inside": 4
+    },
+    "robot_b": {
+      "base_z_m": 0.0,
+      "base_tilt_deg": 0.0,
+      "settle_dz_m": 1.341104507446289e-07,
+      "floor_top_m": -1.1175871339474952e-10,
+      "wall_face_err_m": 1.6763807009212428e-10,
+      "cam_pos_err_m": 0.0,
+      "cam_ang_err_deg": 1.2074182697257333e-06,
+      "cam_eye_m": [
+        0.0,
+        0.225,
+        0.5
+      ],
+      "depth_dtype": "float32",
+      "depth_shape": [
+        480,
+        848
+      ],
+      "depth_center_m": 0.548292875289917,
+      "depth_center_expected_m": 0.5482928049865328,
+      "floor_points": 205556,
+      "floor_rms_m": 3.11390950837729e-07,
+      "floor_mean_m": 2.5956166231170317e-07,
+      "t0_ok": true,
+      "t0_error": "",
+      "t0_message": "ok",
+      "t0_walls": {
+        "+x": [
+          0.0,
+          0.0,
+          20543,
+          true
+        ],
+        "-x": [
+          -0.0,
+          0.0,
+          20544,
+          true
+        ],
+        "+y": [
+          NaN,
+          NaN,
+          0,
+          false
+        ],
+        "-y": [
+          0.0,
+          0.0,
+          30056,
+          true
+        ]
+      },
+      "t0_plane_rms_m": 1.6871554693850328e-07,
+      "t0_offset_m": 2.6678069981126884e-07,
+      "t0_tilt_deg": 2.0347774359157065e-05,
+      "rim_inside": 0,
+      "rim_margin_px": -65.83080427424431,
+      "floor_corners_inside": 4
+    }
+  },
+  "results": [
+    {
+      "ok": true,
+      "name": "robot_a 장면·MiR 안정",
+      "detail": "없는 prim [], base z -0.0 mm, 마지막 1.5 s 변화 0.00 mm, 기울기 0.000°"
+    },
+    {
+      "ok": 1.0,
+      "name": "robot_a 안쪽 바닥 = crate_seat z 0",
+      "detail": "바닥 윗면 -0.000 mm, 벽 안쪽 면 최대 오차 0.000 mm"
+    },
+    {
+      "ok": true,
+      "name": "robot_a 카메라 장착 = crate_cam.yaml",
+      "detail": "위치 오차 0.000 mm, 각도 오차 0.0000°, eye [0.0, 0.225, 0.5]"
+    },
+    {
+      "ok": true,
+      "name": "robot_a 깊이 distance_to_image_plane",
+      "detail": "float32 (480, 848), 중앙 0.5483 m (예상 0.5483 m), 유효 100.0%"
+    },
+    {
+      "ok": true,
+      "name": "robot_a 역투영 바닥 z",
+      "detail": "점 205556개, z RMS 0.000 mm, 평균 -0.000 mm"
+    },
+    {
+      "ok": true,
+      "name": "robot_a T0 점검 (check_empty_crate)",
+      "detail": "ok ok; 평면 RMS 0.000 mm, 벽(밀림 mm, 각도°, 점, 점검) {'+x': (0.0, 0.0, 20542, True), '-x': (-0.0, 0.0, 20544, True), '+y': (nan, nan, 0, False), '-y': (-0.0, 0.0, 30056, True)}"
+    },
+    {
+      "ok": false,
+      "name": "robot_a 테두리 모서리 8점 화면 안 (마스트 0.50 m)",
+      "detail": "0/8, 최소 여유 -65.8 px, 바닥 모서리 4/4"
+    },
+    {
+      "ok": true,
+      "name": "robot_b 장면·MiR 안정",
+      "detail": "없는 prim [], base z 0.0 mm, 마지막 1.5 s 변화 0.00 mm, 기울기 0.000°"
+    },
+    {
+      "ok": 1.0,
+      "name": "robot_b 안쪽 바닥 = crate_seat z 0",
+      "detail": "바닥 윗면 -0.000 mm, 벽 안쪽 면 최대 오차 0.000 mm"
+    },
+    {
+      "ok": true,
+      "name": "robot_b 카메라 장착 = crate_cam.yaml",
+      "detail": "위치 오차 0.000 mm, 각도 오차 0.0000°, eye [0.0, 0.225, 0.5]"
+    },
+    {
+      "ok": true,
+      "name": "robot_b 깊이 distance_to_image_plane",
+      "detail": "float32 (480, 848), 중앙 0.5483 m (예상 0.5483 m), 유효 100.0%"
+    },
+    {
+      "ok": true,
+      "name": "robot_b 역투영 바닥 z",
+      "detail": "점 205556개, z RMS 0.000 mm, 평균 +0.000 mm"
+    },
+    {
+      "ok": true,
+      "name": "robot_b T0 점검 (check_empty_crate)",
+      "detail": "ok ok; 평면 RMS 0.000 mm, 벽(밀림 mm, 각도°, 점, 점검) {'+x': (0.0, 0.0, 20543, True), '-x': (-0.0, 0.0, 20544, True), '+y': (nan, nan, 0, False), '-y': (0.0, 0.0, 30056, True)}"
+    },
+    {
+      "ok": false,
+      "name": "robot_b 테두리 모서리 8점 화면 안 (마스트 0.50 m)",
+      "detail": "0/8, 최소 여유 -65.8 px, 바닥 모서리 4/4"
+    }
+  ]
+}
