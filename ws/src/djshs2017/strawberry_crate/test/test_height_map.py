@@ -192,6 +192,33 @@ def test_invalid_inputs_rejected():
         raise AssertionError("잘못된 입력을 받아들임")
 
 
+def test_release_height_is_height_under_placement_point():
+    """놓는 높이 = 구역 중심 반경 25 mm 원 안의 최고 높이 (설계: 낙하 거리 줄이기 1단계)."""
+    x, y = _center(7)
+    # 빈 상자: 구역 높이와 같음
+    hm = _map()
+    assert np.all(np.abs(hm.release_height) < 1e-6)
+    # 가운데에 딸기: 구역 높이 = 놓는 높이
+    hm = _map([berry_on(x, y, 0.030, 0.040)])
+    assert abs(hm.release_height[7] - hm.zone_height[7]) < 1e-9
+    # 칸 구석에 굴러온 딸기 (중심에서 42 mm, 가장자리까지 27 mm): 구역 높이는 딸기 높이, 놓는 높이는 바닥
+    hm = _map([berry_on(x + 0.030, y - 0.030, 0.030)])
+    assert abs(hm.zone_height[7] - 0.030) <= TOL, hm.zone_height[7]
+    assert abs(hm.release_height[7]) <= TOL, hm.release_height[7]
+    # 항상 구역 높이 이하, UNKNOWN 구역은 NaN
+    ok = np.isfinite(hm.zone_height)
+    assert np.all(hm.release_height[ok] <= hm.zone_height[ok] + 1e-9)
+    assert np.all(np.isnan(hm.release_height[~ok]))
+
+
+def test_release_height_noise_within_tolerance():
+    x, y = _center(7)
+    bias = MAPPER.zone_bias(_measure(noise=0.003, seed=1)[0], PLANE, CAM.position, None)
+    pts, labels = _measure([berry_on(x + 0.030, y - 0.030, 0.030)], noise=0.003, seed=2)
+    hm = MAPPER.compute(pts, PLANE, CAM.position, labels > 0, bias)
+    assert abs(hm.release_height[7]) <= TOL, hm.release_height[7]
+
+
 def _run_all() -> int:
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

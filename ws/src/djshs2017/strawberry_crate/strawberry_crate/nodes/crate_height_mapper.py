@@ -84,6 +84,7 @@ def height_map_msg(r: MeasureResult, setup: CrateSetup, robot: str, frame_id: st
 
     m.zone_height_m = f32(r.zone_height)
     m.zone_collision_height_m = f32(r.collision_height)
+    m.zone_release_height_m = f32(r.release_height)
     m.zone_valid_ratio = f32(r.zone_valid_ratio)
     m.zone_state = [] if r.zone_state is None else [int(v) for v in r.zone_state]
     m.berry_instance_count = int(min(r.berry_instance_count, 65535))

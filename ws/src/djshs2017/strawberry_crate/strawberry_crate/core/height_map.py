@@ -12,6 +12,9 @@
     i. 격자에 3×3 중앙값 (빈 칸은 그대로)
     j. 구역 높이 = 측정 창 최댓값 − b_z. 채워진 칸이 min_coverage 미만이면 UNKNOWN(NaN)
     k. 충돌 높이 = 충돌 창 최댓값 (zone_selector로 넘김)
+    l. 놓는 높이 = 구역 중심 반경 release_radius 원 안의 최댓값 − b_z (딸기 바로 아래 높이).
+       원 안 커버리지가 min_coverage 미만이면 구역 높이로 대신한다. 항상 구역 높이 이하.
+       b_z는 9 cm 칸 기준 값이라 원에는 1 mm 안팎 크게 빠진다 (놓는 여유 30 mm 안에서 흡수).
 """
 
 from __future__ import annotations
@@ -38,12 +41,15 @@ class HeightMapParams:
     shadow_reach: float = 0.060  # 그림자 채우기 거리 (카메라 쪽)
     min_coverage: float = 0.60  # 구역·충돌 창 커버리지 하한
     mask_erode_px: int = 1  # 딸기 마스크 축소 픽셀 (경계 튐 제거)
+    release_radius: float = 0.025  # 놓는 높이 원 반경 = 딸기 최대 반경 18 + 위치 오차 5 + 흔들림 약 3 mm
 
     def __post_init__(self) -> None:
         if not self.bin_size > 0:
             raise ValueError(f"bin_size는 양수: {self.bin_size}")
         if not 0 < self.min_coverage <= 1:
             raise ValueError(f"min_coverage는 (0, 1]: {self.min_coverage}")
+        if not self.release_radius > 0:
+            raise ValueError(f"release_radius는 양수: {self.release_radius}")
         if self.mask_erode_px < 0 or self.shadow_reach < 0 or self.arm_min_points < 1:
             raise ValueError("mask_erode_px, shadow_reach는 0 이상, arm_min_points는 1 이상")
 
@@ -55,6 +61,7 @@ class HeightMap:
     zone_raw_max: b_z를 빼기 전 값 (T0에서는 이것이 b_z)
     grid: 필터 후 5 mm 격자 (ny, nx), 빈 칸 NaN. grid[iy, ix] 칸 중심 = origin + (ix + ½, iy + ½)·bin_size
     measured / shadow_filled: 실제 측정된 칸 / 그림자 채우기로 채운 칸
+    release_height: 놓는 높이 (구역 중심 원 안의 최댓값 − b_z). 팔이 TCP 높이를 정할 때 쓴다
     """
 
     zone_height: np.ndarray
@@ -70,6 +77,7 @@ class HeightMap:
     origin: tuple[float, float]
     bin_size: float
     n_points: int
+    release_height: np.ndarray
 
     @property
     def unknown(self) -> np.ndarray:
@@ -108,6 +116,9 @@ class HeightMapper:
 
         self.cell_masks = [rect_mask(z.cell) for z in grid.zones]
         self.collision_masks = [rect_mask(z.collision) for z in grid.zones]
+        r2 = self.params.release_radius ** 2
+        self.release_masks = [(self.bin_x - z.center[0]) ** 2 + (self.bin_y - z.center[1]) ** 2 <= r2
+                              for z in grid.zones]
         for z, m in zip(grid.zones, self.cell_masks):
             if not m.any():
                 raise ValueError(f"구역 {z.id} 측정 창에 격자 칸이 없음")
@@ -168,7 +179,7 @@ class HeightMapper:
             empty_grid = np.full((self.ny, self.nx), np.nan)
             no = np.zeros((self.ny, self.nx), dtype=bool)
             return HeightMap(nan, np.zeros(n_zones), nan, nan.copy(), False, True, ARM_CLEARANCE_FAILED,
-                             empty_grid, no, no.copy(), self.origin, p.bin_size, 0)
+                             empty_grid, no, no.copy(), self.origin, p.bin_size, 0, nan.copy())
 
         # e. 딸기 마스크
         if mask is not None:
@@ -208,6 +219,7 @@ class HeightMapper:
         raw = np.full(n_zones, np.nan)
         cov = np.zeros(n_zones)
         coll = np.full(n_zones, np.nan)
+        rel = np.full(n_zones, np.nan)
         for i in range(n_zones):
             v = grid[self.cell_masks[i]]
             cov[i] = np.isfinite(v).mean()
@@ -216,9 +228,13 @@ class HeightMapper:
             c = grid[self.collision_masks[i]]
             if np.isfinite(c).mean() >= p.min_coverage:
                 coll[i] = np.nanmax(c)
+            if np.isfinite(raw[i]):  # l. 놓는 높이
+                d = grid[self.release_masks[i] & self.cell_masks[i]]
+                enough = d.size > 0 and np.isfinite(d).mean() >= p.min_coverage
+                rel[i] = min(np.nanmax(d), raw[i]) if enough else raw[i]
 
         return HeightMap(raw - bias, cov, raw, coll, True, False, "", grid, measured, shadow_filled,
-                         self.origin, b, int(hv.size))
+                         self.origin, b, int(hv.size), rel - bias)
 
     def zone_bias(self, empty_points: np.ndarray, plane: FloorPlane, camera_position: np.ndarray,
                   mask: np.ndarray | None = None) -> np.ndarray:

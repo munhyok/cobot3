@@ -14,6 +14,7 @@ string grid_hash            # 구역 격자 YAML의 grid_hash (zone 순서·위�
 geometry_msgs/Point[] zone_centers   # 구역 id 순서, z = 0
 float32[] zone_height_m              # 구역 측정 창 최고 높이 − T0 편향. NaN = UNKNOWN
 float32[] zone_collision_height_m    # 구역 충돌 창 최고 높이 (구역 선택 손가락 규칙). NaN = UNKNOWN
+float32[] zone_release_height_m      # 놓는 높이: 구역 중심 반경 25 mm 원 안의 최고 높이 − T0 편향. ReserveSlot.slot_pose.z
 float32[] zone_valid_ratio           # 측정 창 커버리지 0~1
 uint8[] zone_state                   # ZONE_VALID / ZONE_UNKNOWN
 

@@ -107,6 +107,7 @@ class MeasureResult:
     zone_valid_ratio: np.ndarray | None = None
     zone_state: np.ndarray | None = None  # 0 = VALID, 1 = UNKNOWN
     collision_height: np.ndarray | None = None  # zone_selector 입력 (CrateHeightMap.msg에 추가 제안 ⚠)
+    release_height: np.ndarray | None = None  # 놓는 높이 (구역 중심 원 안의 최고 높이)
     berry_instance_count: int = 0
     mask_source: str = ""
     valid: bool = False
@@ -280,6 +281,7 @@ class CrateMeasurementSession:
             stamp=g.stamp, request_id=request_id, crate_id=crate_id,
             zone_height=hm.zone_height.copy(), zone_valid_ratio=hm.zone_coverage.copy(),
             zone_state=hm.unknown.astype(np.uint8), collision_height=hm.collision_height.copy(),
+            release_height=hm.release_height.copy(),
             berry_instance_count=g.n_instances, mask_source=self.segmenter.source,
             valid=True, uncertain=not stable)
         fields.update(extra)
