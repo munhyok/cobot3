@@ -1,0 +1,19 @@
+# 구역 선택 파라미터 (설계 9.4, 9.5)
+h_full_m: 0.070              # 허용 적재 높이 (확정, 2층)
+berry_max_height_m: 0.036    # 딸기 최대 높이 (strawberry_mesh 지름 최대 36 mm) → 구역 높이 0.034 이상이면 가득 참
+tie_delta_m: 0.005           # 동률 폭
+# 손가락 충돌 조건: 충돌 창 최댓값 − 구역 높이 ≤ 0.060 + 0.030 − 0.0115 − 0.010 = 0.0685
+berry_hang_m: 0.060          # TCP 아래로 매달린 딸기 바닥까지 (harvest_utils)
+release_clearance_m: 0.030   # 놓을 때 딸기 바닥과 구역 높이 사이 (harvest_utils place_height)
+fingertip_below_tcp_m: 0.0115
+finger_safety_m: 0.010
+depth_clearance_m: 0.010     # h_full ≤ 상자 깊이 − 이 값
+
+# 로봇별 채우는 순서 (설계 9.3)
+robots:
+  robot_a:
+    arm_side: -1     # 팔이 -X 쪽에서 들어옴
+    camera_side: 1   # (가정) 마스트 측면 미정, 설계 7.2
+  robot_b:
+    arm_side: 1
+    camera_side: 1   # (가정)

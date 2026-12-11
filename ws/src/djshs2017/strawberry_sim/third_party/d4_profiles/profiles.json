@@ -1,0 +1,1805 @@
+{
+  "schema_version": 1,
+  "source": "https://github.com/imanlab/strawberry-pp-w-r-dataset",
+  "license": "CC-BY-NC-SA (version unspecified in source README)",
+  "description": "Normalized 2D silhouette fits; hidden surfaces inferred by revolution, pose and occlusion affect projected aspect. Not full 3D ground truth.",
+  "source_zip_sha256": "de26b5d0415c165767ec6fa8df9aae842ad5e447ba88709871af40a72d306d86",
+  "fit_results_sha256": "0e9b5a0f861b37dcb6801a1256329eab278c39fd3d144d2970be587bd64534bf",
+  "filter": {
+    "min_fitted_silhouette_iou": 0.85,
+    "max_profile_relative_rmse": 0.12
+  },
+  "profiles": [
+    {
+      "id": "d4_000",
+      "p": 0.47569621740214285,
+      "q": 0.7683644180004742,
+      "aspect": 1.2096211685059388,
+      "source_json": "2/011/strawberry_dyson_lincoln_tbd__011_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9279803861477168
+    },
+    {
+      "id": "d4_001",
+      "p": 0.48082120159806385,
+      "q": 0.7799020090328771,
+      "aspect": 1.2295639925539965,
+      "source_json": "2/011/strawberry_dyson_lincoln_tbd__011_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9371909000989119
+    },
+    {
+      "id": "d4_002",
+      "p": 0.5093870905743398,
+      "q": 0.699067182445307,
+      "aspect": 1.40529334205738,
+      "source_json": "2/011/strawberry_dyson_lincoln_tbd__011_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9082235347569286
+    },
+    {
+      "id": "d4_003",
+      "p": 0.4616875279561225,
+      "q": 0.7894484782983748,
+      "aspect": 1.2231195092557958,
+      "source_json": "2/011/strawberry_dyson_lincoln_tbd__011_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9322615219721329
+    },
+    {
+      "id": "d4_004",
+      "p": 0.5280489632311989,
+      "q": 0.855986533356109,
+      "aspect": 1.2589448498656202,
+      "source_json": "2/012/strawberry_dyson_lincoln_tbd__012_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.8810517529215359
+    },
+    {
+      "id": "d4_005",
+      "p": 0.6264972601030492,
+      "q": 0.6365004449481949,
+      "aspect": 1.0726991878569578,
+      "source_json": "2/012/strawberry_dyson_lincoln_tbd__012_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8925581395348837
+    },
+    {
+      "id": "d4_006",
+      "p": 0.20334647399232847,
+      "q": 0.30768990489717374,
+      "aspect": 1.6185992567630083,
+      "source_json": "2/012/strawberry_dyson_lincoln_tbd__012_1.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.8686534216335541
+    },
+    {
+      "id": "d4_007",
+      "p": 0.5522419553437201,
+      "q": 0.9142606948724613,
+      "aspect": 1.2765765221861722,
+      "source_json": "2/012/strawberry_dyson_lincoln_tbd__012_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.8770664262097986
+    },
+    {
+      "id": "d4_008",
+      "p": 0.6448832647828311,
+      "q": 0.6512865574319768,
+      "aspect": 1.0731591450009206,
+      "source_json": "2/012/strawberry_dyson_lincoln_tbd__012_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8896528016500516
+    },
+    {
+      "id": "d4_009",
+      "p": 0.43661202416198824,
+      "q": 0.8750116018920794,
+      "aspect": 1.244849012998826,
+      "source_json": "2/012/strawberry_dyson_lincoln_tbd__012_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9179064824654622
+    },
+    {
+      "id": "d4_010",
+      "p": 0.6104333515071573,
+      "q": 0.753578211673205,
+      "aspect": 1.0552356526790043,
+      "source_json": "2/012/strawberry_dyson_lincoln_tbd__012_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8879231992728925
+    },
+    {
+      "id": "d4_011",
+      "p": 0.4341400127232698,
+      "q": 0.9044425044657846,
+      "aspect": 1.5476648484610964,
+      "source_json": "2/013/strawberry_dyson_lincoln_tbd__013_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9456308438185386
+    },
+    {
+      "id": "d4_012",
+      "p": 0.4136084955812923,
+      "q": 0.8861768296695599,
+      "aspect": 1.6009355251040454,
+      "source_json": "2/013/strawberry_dyson_lincoln_tbd__013_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9532984293193717
+    },
+    {
+      "id": "d4_013",
+      "p": 0.4407121981936722,
+      "q": 0.9027368134211418,
+      "aspect": 1.5816089830426032,
+      "source_json": "2/013/strawberry_dyson_lincoln_tbd__013_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9394021007271748
+    },
+    {
+      "id": "d4_014",
+      "p": 0.6461012701964516,
+      "q": 0.8657198736088261,
+      "aspect": 1.1167358241912009,
+      "source_json": "2/013/strawberry_dyson_lincoln_tbd__013_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9496285558978076
+    },
+    {
+      "id": "d4_015",
+      "p": 0.42411276009241394,
+      "q": 0.9367704074590094,
+      "aspect": 1.5807749567362344,
+      "source_json": "2/014/strawberry_dyson_lincoln_tbd__014_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.8868045977011494
+    },
+    {
+      "id": "d4_016",
+      "p": 0.3853608062105613,
+      "q": 0.8076492701364496,
+      "aspect": 1.5888080090776593,
+      "source_json": "2/014/strawberry_dyson_lincoln_tbd__014_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9461279461279462
+    },
+    {
+      "id": "d4_017",
+      "p": 0.4519712515419514,
+      "q": 0.8616978088770338,
+      "aspect": 1.458438796712586,
+      "source_json": "2/014/strawberry_dyson_lincoln_tbd__014_1.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.8982183084169568
+    },
+    {
+      "id": "d4_018",
+      "p": 0.3618970013738977,
+      "q": 0.7542059287494299,
+      "aspect": 1.608759970003451,
+      "source_json": "2/014/strawberry_dyson_lincoln_tbd__014_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.937383525903839
+    },
+    {
+      "id": "d4_019",
+      "p": 0.37367793769881497,
+      "q": 0.7675978862570321,
+      "aspect": 1.5278578026590532,
+      "source_json": "2/014/strawberry_dyson_lincoln_tbd__014_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9520308437191787
+    },
+    {
+      "id": "d4_020",
+      "p": 0.48893457085115216,
+      "q": 0.6990319340350671,
+      "aspect": 1.3684878719718316,
+      "source_json": "2/014/strawberry_dyson_lincoln_tbd__014_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8560246481805313
+    },
+    {
+      "id": "d4_021",
+      "p": 0.401420442310599,
+      "q": 0.753698942993204,
+      "aspect": 1.3390214595080974,
+      "source_json": "2/015/strawberry_dyson_lincoln_tbd__015_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9607544294151267
+    },
+    {
+      "id": "d4_022",
+      "p": 0.18667941650008282,
+      "q": 0.543632538617139,
+      "aspect": 1.5699401385560763,
+      "source_json": "2/015/strawberry_dyson_lincoln_tbd__015_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8927374301675978
+    },
+    {
+      "id": "d4_023",
+      "p": 0.3788773876265488,
+      "q": 0.7117382391627797,
+      "aspect": 1.3301817194894392,
+      "source_json": "2/015/strawberry_dyson_lincoln_tbd__015_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9524587930799618
+    },
+    {
+      "id": "d4_024",
+      "p": 0.20975541219653193,
+      "q": 0.5624550881167149,
+      "aspect": 1.5544202084165493,
+      "source_json": "2/015/strawberry_dyson_lincoln_tbd__015_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8987538940809969
+    },
+    {
+      "id": "d4_025",
+      "p": 0.1833488206988185,
+      "q": 0.4983296435465019,
+      "aspect": 1.6712154096575895,
+      "source_json": "2/015/strawberry_dyson_lincoln_tbd__015_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.8654602091522658
+    },
+    {
+      "id": "d4_026",
+      "p": 0.4732757148108161,
+      "q": 0.8713817588295741,
+      "aspect": 1.2481590652430563,
+      "source_json": "2/015/strawberry_dyson_lincoln_tbd__015_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.955977538685756
+    },
+    {
+      "id": "d4_027",
+      "p": 0.444315000736581,
+      "q": 0.9180772901819464,
+      "aspect": 1.4384971972673242,
+      "source_json": "2/016/strawberry_dyson_lincoln_tbd__016_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9365057783820531
+    },
+    {
+      "id": "d4_028",
+      "p": 0.49944974685261406,
+      "q": 0.8499566665250279,
+      "aspect": 1.351113413364372,
+      "source_json": "2/016/strawberry_dyson_lincoln_tbd__016_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9029117210682492
+    },
+    {
+      "id": "d4_029",
+      "p": 0.4887945498785192,
+      "q": 1.009482569537226,
+      "aspect": 1.4111153386778268,
+      "source_json": "2/016/strawberry_dyson_lincoln_tbd__016_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9352233985286201
+    },
+    {
+      "id": "d4_030",
+      "p": 0.44066409484288516,
+      "q": 0.7987603153922146,
+      "aspect": 1.3088272450598935,
+      "source_json": "2/016/strawberry_dyson_lincoln_tbd__016_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9185084578343006
+    },
+    {
+      "id": "d4_031",
+      "p": 0.571164023906435,
+      "q": 0.7776659347505411,
+      "aspect": 1.1986997211740784,
+      "source_json": "2/016/strawberry_dyson_lincoln_tbd__016_2.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.9412191582002902
+    },
+    {
+      "id": "d4_032",
+      "p": 0.40977011243965616,
+      "q": 0.8387829290621304,
+      "aspect": 1.4277085501530828,
+      "source_json": "2/016/strawberry_dyson_lincoln_tbd__016_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9219722752552503
+    },
+    {
+      "id": "d4_033",
+      "p": 0.4083840620734761,
+      "q": 0.7301951482648886,
+      "aspect": 1.335168544491974,
+      "source_json": "2/016/strawberry_dyson_lincoln_tbd__016_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9083189095629598
+    },
+    {
+      "id": "d4_034",
+      "p": 0.36728402475564537,
+      "q": 0.8319915124176847,
+      "aspect": 1.3872551930985877,
+      "source_json": "2/017/strawberry_dyson_lincoln_tbd__017_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9500571864277545
+    },
+    {
+      "id": "d4_035",
+      "p": 0.353067659239424,
+      "q": 0.8203379620150848,
+      "aspect": 1.396325670430479,
+      "source_json": "2/017/strawberry_dyson_lincoln_tbd__017_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9469766028562747
+    },
+    {
+      "id": "d4_036",
+      "p": 0.3642988641002947,
+      "q": 0.808683761962697,
+      "aspect": 1.381581598476424,
+      "source_json": "2/017/strawberry_dyson_lincoln_tbd__017_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9466561555643148
+    },
+    {
+      "id": "d4_037",
+      "p": 0.353693975664921,
+      "q": 0.8581206253029207,
+      "aspect": 1.450258430776002,
+      "source_json": "2/018/strawberry_dyson_lincoln_tbd__018_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9500600480384307
+    },
+    {
+      "id": "d4_038",
+      "p": 0.450449902097952,
+      "q": 0.7781030900469531,
+      "aspect": 1.436844967879639,
+      "source_json": "2/018/strawberry_dyson_lincoln_tbd__018_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9493768469741745
+    },
+    {
+      "id": "d4_039",
+      "p": 0.35429101141132063,
+      "q": 0.8352739244638393,
+      "aspect": 1.4499148891876072,
+      "source_json": "2/018/strawberry_dyson_lincoln_tbd__018_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9499435028248587
+    },
+    {
+      "id": "d4_040",
+      "p": 0.5149468460609228,
+      "q": 0.8160235361164739,
+      "aspect": 1.5338113518702494,
+      "source_json": "2/018/strawberry_dyson_lincoln_tbd__018_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9435103244837758
+    },
+    {
+      "id": "d4_041",
+      "p": 0.49355371834292977,
+      "q": 0.9423816301494545,
+      "aspect": 1.5290649035844683,
+      "source_json": "2/018/strawberry_dyson_lincoln_tbd__018_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9475162366157627
+    },
+    {
+      "id": "d4_042",
+      "p": 0.08497958678734163,
+      "q": 0.3822734377307539,
+      "aspect": 1.6411595882621817,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.899652260307998
+    },
+    {
+      "id": "d4_043",
+      "p": 0.44607562331457795,
+      "q": 0.7888904918706489,
+      "aspect": 1.4173606627819653,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9422840769545641
+    },
+    {
+      "id": "d4_044",
+      "p": 0.4364232873719766,
+      "q": 0.7672509181403117,
+      "aspect": 1.2395650461613303,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_1.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.9285999202233746
+    },
+    {
+      "id": "d4_045",
+      "p": 0.04505310856603457,
+      "q": 0.3338889058018373,
+      "aspect": 1.685483298373186,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.8720543806646526
+    },
+    {
+      "id": "d4_046",
+      "p": 0.4357278396209672,
+      "q": 0.7878967264859944,
+      "aspect": 1.4084511322822597,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.943962310934788
+    },
+    {
+      "id": "d4_047",
+      "p": 0.3831901891314515,
+      "q": 0.540155107302583,
+      "aspect": 1.6409856606148159,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9227344159245678
+    },
+    {
+      "id": "d4_048",
+      "p": 0.35691920286314566,
+      "q": 0.6576757606466512,
+      "aspect": 1.2950763578702649,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_2.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.9334647609659931
+    },
+    {
+      "id": "d4_049",
+      "p": 0.4443356947034128,
+      "q": 0.7960130361187503,
+      "aspect": 1.4003791076470893,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9383268482490272
+    },
+    {
+      "id": "d4_050",
+      "p": 0.1575149100582958,
+      "q": 0.4269888374132671,
+      "aspect": 1.545499602954413,
+      "source_json": "2/019/strawberry_dyson_lincoln_tbd__019_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9374240148752057
+    },
+    {
+      "id": "d4_051",
+      "p": 0.45980618349232294,
+      "q": 0.8093236584510649,
+      "aspect": 1.4158741516424391,
+      "source_json": "2/020/strawberry_dyson_lincoln_tbd__020_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9480483010390339
+    },
+    {
+      "id": "d4_052",
+      "p": 0.4247112316396776,
+      "q": 0.7401317431600203,
+      "aspect": 1.469105410790104,
+      "source_json": "2/020/strawberry_dyson_lincoln_tbd__020_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9721266345492086
+    },
+    {
+      "id": "d4_053",
+      "p": 0.45033624068603606,
+      "q": 0.7925693749699504,
+      "aspect": 1.4013531021282173,
+      "source_json": "2/020/strawberry_dyson_lincoln_tbd__020_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9443681318681318
+    },
+    {
+      "id": "d4_054",
+      "p": 0.40271324087455906,
+      "q": 0.743117473538465,
+      "aspect": 1.4812063182023494,
+      "source_json": "2/020/strawberry_dyson_lincoln_tbd__020_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9741205014152851
+    },
+    {
+      "id": "d4_055",
+      "p": 0.4907672663687276,
+      "q": 0.821747017309575,
+      "aspect": 1.4421572335208102,
+      "source_json": "2/020/strawberry_dyson_lincoln_tbd__020_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.958010213731795
+    },
+    {
+      "id": "d4_056",
+      "p": 0.43012054832219043,
+      "q": 0.7889973838111194,
+      "aspect": 1.4473393723349552,
+      "source_json": "2/020/strawberry_dyson_lincoln_tbd__020_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9500838286846517
+    },
+    {
+      "id": "d4_057",
+      "p": 0.4239832635060393,
+      "q": 0.8780976204992978,
+      "aspect": 1.3201314796397143,
+      "source_json": "2/021/strawberry_dyson_lincoln_tbd__021_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9475513428120064
+    },
+    {
+      "id": "d4_058",
+      "p": 0.3790872515089573,
+      "q": 0.7955727831076147,
+      "aspect": 1.2947894852479371,
+      "source_json": "2/021/strawberry_dyson_lincoln_tbd__021_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9557459677419354
+    },
+    {
+      "id": "d4_059",
+      "p": 0.4051177210812385,
+      "q": 0.8642769115821763,
+      "aspect": 1.3193129740476885,
+      "source_json": "2/021/strawberry_dyson_lincoln_tbd__021_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9344634743096819
+    },
+    {
+      "id": "d4_060",
+      "p": 0.3574772680306713,
+      "q": 0.769002635650955,
+      "aspect": 1.2798336823162957,
+      "source_json": "2/021/strawberry_dyson_lincoln_tbd__021_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9595826468973092
+    },
+    {
+      "id": "d4_061",
+      "p": 0.40103688883573346,
+      "q": 0.8985842619219601,
+      "aspect": 1.3446266980069055,
+      "source_json": "2/021/strawberry_dyson_lincoln_tbd__021_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9334056399132321
+    },
+    {
+      "id": "d4_062",
+      "p": 0.38218424570410153,
+      "q": 0.814141794290776,
+      "aspect": 1.291257424179799,
+      "source_json": "2/021/strawberry_dyson_lincoln_tbd__021_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9590863453815262
+    },
+    {
+      "id": "d4_063",
+      "p": 0.3691926832118638,
+      "q": 0.8066192912668118,
+      "aspect": 1.2997558132978393,
+      "source_json": "2/021/strawberry_dyson_lincoln_tbd__021_4.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9553311442909361
+    },
+    {
+      "id": "d4_064",
+      "p": 0.3627077749718451,
+      "q": 0.7486996999511293,
+      "aspect": 1.3146701150486169,
+      "source_json": "2/022/strawberry_dyson_lincoln_tbd__022_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9620216184633362
+    },
+    {
+      "id": "d4_065",
+      "p": 0.28284090882744917,
+      "q": 0.8003880037284502,
+      "aspect": 1.307878061915603,
+      "source_json": "2/022/strawberry_dyson_lincoln_tbd__022_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.906392694063927
+    },
+    {
+      "id": "d4_066",
+      "p": 0.3465545545631223,
+      "q": 0.7171373337912462,
+      "aspect": 1.328818394491977,
+      "source_json": "2/022/strawberry_dyson_lincoln_tbd__022_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9635258358662614
+    },
+    {
+      "id": "d4_067",
+      "p": 0.38059418841459974,
+      "q": 0.7915631910231294,
+      "aspect": 1.303648965772989,
+      "source_json": "2/022/strawberry_dyson_lincoln_tbd__022_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9556204205635314
+    },
+    {
+      "id": "d4_068",
+      "p": 0.4197874815815862,
+      "q": 0.9526478791891023,
+      "aspect": 1.318857878643269,
+      "source_json": "2/022/strawberry_dyson_lincoln_tbd__022_3.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9097345132743363
+    },
+    {
+      "id": "d4_069",
+      "p": 0.3268461131247692,
+      "q": 0.8261185178037841,
+      "aspect": 1.2658569569834228,
+      "source_json": "2/023/strawberry_dyson_lincoln_tbd__023_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9437760667308309
+    },
+    {
+      "id": "d4_070",
+      "p": 0.3528197038162695,
+      "q": 0.7358727921847528,
+      "aspect": 1.3009773674871379,
+      "source_json": "2/023/strawberry_dyson_lincoln_tbd__023_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9502105070474098
+    },
+    {
+      "id": "d4_071",
+      "p": 0.3067248338819974,
+      "q": 0.7806283399093127,
+      "aspect": 1.2283579181816857,
+      "source_json": "2/023/strawberry_dyson_lincoln_tbd__023_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9429955290611028
+    },
+    {
+      "id": "d4_072",
+      "p": 0.4648188109954348,
+      "q": 0.8284301876225061,
+      "aspect": 1.355674948250359,
+      "source_json": "2/023/strawberry_dyson_lincoln_tbd__023_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9438202247191011
+    },
+    {
+      "id": "d4_073",
+      "p": 0.38063875576556355,
+      "q": 0.413595866862353,
+      "aspect": 1.5320868128316196,
+      "source_json": "2/023/strawberry_dyson_lincoln_tbd__023_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9250645994832042
+    },
+    {
+      "id": "d4_074",
+      "p": 0.34453942368516527,
+      "q": 0.8055775396633202,
+      "aspect": 1.2702595797631697,
+      "source_json": "2/023/strawberry_dyson_lincoln_tbd__023_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9258718136029835
+    },
+    {
+      "id": "d4_075",
+      "p": 0.4484285964870587,
+      "q": 0.8387345008519054,
+      "aspect": 1.3973072247174503,
+      "source_json": "2/023/strawberry_dyson_lincoln_tbd__023_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.946584938704028
+    },
+    {
+      "id": "d4_076",
+      "p": 0.53630808708764,
+      "q": 0.6825121600540913,
+      "aspect": 1.137863045741079,
+      "source_json": "2/025/strawberry_dyson_lincoln_tbd__025_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9784820488831716
+    },
+    {
+      "id": "d4_077",
+      "p": 0.5493376760280538,
+      "q": 0.7188923000741665,
+      "aspect": 1.166265498395277,
+      "source_json": "2/025/strawberry_dyson_lincoln_tbd__025_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9816341287057122
+    },
+    {
+      "id": "d4_078",
+      "p": 0.51558215204589,
+      "q": 0.7005185283501218,
+      "aspect": 1.1349694775550243,
+      "source_json": "2/025/strawberry_dyson_lincoln_tbd__025_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9715829497698619
+    },
+    {
+      "id": "d4_079",
+      "p": 0.4957260372859226,
+      "q": 0.5998509678507739,
+      "aspect": 1.265507594448219,
+      "source_json": "2/026/strawberry_dyson_lincoln_tbd__026_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.941952506596306
+    },
+    {
+      "id": "d4_080",
+      "p": 0.25202924398843224,
+      "q": 0.6180490556406473,
+      "aspect": 1.6846614923968395,
+      "source_json": "2/026/strawberry_dyson_lincoln_tbd__026_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9634336099585062
+    },
+    {
+      "id": "d4_081",
+      "p": 0.5667631001927738,
+      "q": 0.6241034640577907,
+      "aspect": 1.2717538012518952,
+      "source_json": "2/026/strawberry_dyson_lincoln_tbd__026_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9021828327589037
+    },
+    {
+      "id": "d4_082",
+      "p": 0.2245386950352949,
+      "q": 0.5709278450789267,
+      "aspect": 1.6784377544446596,
+      "source_json": "2/026/strawberry_dyson_lincoln_tbd__026_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9445690483819289
+    },
+    {
+      "id": "d4_083",
+      "p": 0.5256470473712734,
+      "q": 0.7243997356059938,
+      "aspect": 1.2054974153466953,
+      "source_json": "2/026/strawberry_dyson_lincoln_tbd__026_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9520335187459366
+    },
+    {
+      "id": "d4_084",
+      "p": 0.32525433100620244,
+      "q": 0.700598875961305,
+      "aspect": 1.5052472057575785,
+      "source_json": "2/026/strawberry_dyson_lincoln_tbd__026_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8935402947632487
+    },
+    {
+      "id": "d4_085",
+      "p": 0.5227409518626085,
+      "q": 0.887157763320462,
+      "aspect": 1.3578011250182085,
+      "source_json": "2/027/strawberry_dyson_lincoln_tbd__027_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9467145790554414
+    },
+    {
+      "id": "d4_086",
+      "p": 0.4551518080065484,
+      "q": 0.687153599675532,
+      "aspect": 1.4324829671775352,
+      "source_json": "2/027/strawberry_dyson_lincoln_tbd__027_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9131679389312977
+    },
+    {
+      "id": "d4_087",
+      "p": 0.608340200956402,
+      "q": 1.0016505419859936,
+      "aspect": 1.3889524435469318,
+      "source_json": "2/027/strawberry_dyson_lincoln_tbd__027_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.939088849735716
+    },
+    {
+      "id": "d4_088",
+      "p": 0.4941650372760342,
+      "q": 0.8405261132197746,
+      "aspect": 1.3548154921102418,
+      "source_json": "2/027/strawberry_dyson_lincoln_tbd__027_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.948663101604278
+    },
+    {
+      "id": "d4_089",
+      "p": 0.4905005054695093,
+      "q": 0.8033905913317575,
+      "aspect": 1.552193233128567,
+      "source_json": "2/028/strawberry_dyson_lincoln_tbd__028_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9491824145696661
+    },
+    {
+      "id": "d4_090",
+      "p": 0.29240183969712846,
+      "q": 0.556256540364591,
+      "aspect": 1.1738877833026387,
+      "source_json": "2/028/strawberry_dyson_lincoln_tbd__028_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9182948490230906
+    },
+    {
+      "id": "d4_091",
+      "p": 0.4911891780957684,
+      "q": 0.8094892512918104,
+      "aspect": 1.545436962847481,
+      "source_json": "2/028/strawberry_dyson_lincoln_tbd__028_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9501764290755117
+    },
+    {
+      "id": "d4_092",
+      "p": 0.6179001204973958,
+      "q": 0.6256709399052193,
+      "aspect": 1.1807391526561954,
+      "source_json": "2/028/strawberry_dyson_lincoln_tbd__028_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8746518105849582
+    },
+    {
+      "id": "d4_093",
+      "p": 0.5310034510128544,
+      "q": 0.8447750887618753,
+      "aspect": 1.5399308442560526,
+      "source_json": "2/028/strawberry_dyson_lincoln_tbd__028_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9599817320317406
+    },
+    {
+      "id": "d4_094",
+      "p": 0.5073723575865952,
+      "q": 0.8215456016985158,
+      "aspect": 1.3277239111428196,
+      "source_json": "2/028/strawberry_dyson_lincoln_tbd__028_3.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.851052395879982
+    },
+    {
+      "id": "d4_095",
+      "p": 0.5424469517934329,
+      "q": 0.8404351649524487,
+      "aspect": 1.361864472091334,
+      "source_json": "2/029/strawberry_dyson_lincoln_tbd__029_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9109603789836348
+    },
+    {
+      "id": "d4_096",
+      "p": 0.6335971355112352,
+      "q": 0.8448738459653461,
+      "aspect": 1.2107646349715537,
+      "source_json": "2/029/strawberry_dyson_lincoln_tbd__029_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9272211720226843
+    },
+    {
+      "id": "d4_097",
+      "p": 0.49786356355260675,
+      "q": 0.8209434676543429,
+      "aspect": 1.356990845791667,
+      "source_json": "2/029/strawberry_dyson_lincoln_tbd__029_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9123517500723171
+    },
+    {
+      "id": "d4_098",
+      "p": 0.7721843825010279,
+      "q": 0.8862134695186416,
+      "aspect": 1.2268779788031885,
+      "source_json": "2/029/strawberry_dyson_lincoln_tbd__029_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9337539432176656
+    },
+    {
+      "id": "d4_099",
+      "p": 0.5021543093997493,
+      "q": 0.8065390963060496,
+      "aspect": 1.3367794151169479,
+      "source_json": "2/029/strawberry_dyson_lincoln_tbd__029_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9281625013761973
+    },
+    {
+      "id": "d4_100",
+      "p": 0.6454445038960552,
+      "q": 0.8354865309581742,
+      "aspect": 1.2086791116109328,
+      "source_json": "2/029/strawberry_dyson_lincoln_tbd__029_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9488813559322034
+    },
+    {
+      "id": "d4_101",
+      "p": 0.410250995735285,
+      "q": 0.7426168410971224,
+      "aspect": 1.3999618693609437,
+      "source_json": "2/030/strawberry_dyson_lincoln_tbd__030_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9511221945137157
+    },
+    {
+      "id": "d4_102",
+      "p": 0.3793599238874149,
+      "q": 0.7358363914183659,
+      "aspect": 1.4126818430083639,
+      "source_json": "2/030/strawberry_dyson_lincoln_tbd__030_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9519876097057305
+    },
+    {
+      "id": "d4_103",
+      "p": 0.9584962276306652,
+      "q": 1.221621667571478,
+      "aspect": 1.2483436675045811,
+      "source_json": "2/030/strawberry_dyson_lincoln_tbd__030_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9175166125791995
+    },
+    {
+      "id": "d4_104",
+      "p": 0.4378061389017753,
+      "q": 0.7869716328555895,
+      "aspect": 1.426567925803323,
+      "source_json": "2/030/strawberry_dyson_lincoln_tbd__030_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9424542995327486
+    },
+    {
+      "id": "d4_105",
+      "p": 0.43082448965702175,
+      "q": 0.7815069394655276,
+      "aspect": 1.4022499426967134,
+      "source_json": "2/031/strawberry_dyson_lincoln_tbd__031_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9488129545766434
+    },
+    {
+      "id": "d4_106",
+      "p": 0.4639697486326829,
+      "q": 0.8239272709741645,
+      "aspect": 1.1890201301100294,
+      "source_json": "2/031/strawberry_dyson_lincoln_tbd__031_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9721913236929922
+    },
+    {
+      "id": "d4_107",
+      "p": 0.4264941048329307,
+      "q": 0.7884848967597048,
+      "aspect": 1.4186646867092851,
+      "source_json": "2/031/strawberry_dyson_lincoln_tbd__031_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9500998003992016
+    },
+    {
+      "id": "d4_108",
+      "p": 0.5433292928264316,
+      "q": 0.8505938364028077,
+      "aspect": 1.2151910312291763,
+      "source_json": "2/031/strawberry_dyson_lincoln_tbd__031_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9588631264023935
+    },
+    {
+      "id": "d4_109",
+      "p": 0.4303460296696583,
+      "q": 0.7946148724249782,
+      "aspect": 1.4310131381322406,
+      "source_json": "2/031/strawberry_dyson_lincoln_tbd__031_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9530939648586707
+    },
+    {
+      "id": "d4_110",
+      "p": 0.598393129506717,
+      "q": 0.8247175041577706,
+      "aspect": 1.1762925901602166,
+      "source_json": "2/031/strawberry_dyson_lincoln_tbd__031_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9366399082568807
+    },
+    {
+      "id": "d4_111",
+      "p": 0.5416044588837214,
+      "q": 0.8263845419885375,
+      "aspect": 1.632068206645252,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.8557850838909902
+    },
+    {
+      "id": "d4_112",
+      "p": 0.45430571433554906,
+      "q": 0.7300146554588336,
+      "aspect": 1.3915918403876943,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9545212293480192
+    },
+    {
+      "id": "d4_113",
+      "p": 0.49845055999778703,
+      "q": 0.7912184014483449,
+      "aspect": 1.246642929918283,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_1.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9445306439100077
+    },
+    {
+      "id": "d4_114",
+      "p": 0.5211004103123993,
+      "q": 0.7575668135240698,
+      "aspect": 1.4567245812344547,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9672371638141809
+    },
+    {
+      "id": "d4_115",
+      "p": 0.7166135340335793,
+      "q": 0.8031134560831965,
+      "aspect": 1.2904057373642506,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9010448678549478
+    },
+    {
+      "id": "d4_116",
+      "p": 0.5779476087612219,
+      "q": 1.0438306653333305,
+      "aspect": 1.5435806159432184,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.8975853067313071
+    },
+    {
+      "id": "d4_117",
+      "p": 0.5054080842693364,
+      "q": 0.7783553522550071,
+      "aspect": 1.2537748301861014,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9592961628153487
+    },
+    {
+      "id": "d4_118",
+      "p": 0.5646076598142893,
+      "q": 0.8709991658365872,
+      "aspect": 1.8506364592562592,
+      "source_json": "2/032/strawberry_dyson_lincoln_tbd__032_3.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9232343909928352
+    },
+    {
+      "id": "d4_119",
+      "p": 0.34060849226569745,
+      "q": 0.7622846643427612,
+      "aspect": 1.296579114495749,
+      "source_json": "2/033/strawberry_dyson_lincoln_tbd__033_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9234822934232715
+    },
+    {
+      "id": "d4_120",
+      "p": 0.3569193355244664,
+      "q": 0.7294443779923018,
+      "aspect": 1.3065117326385638,
+      "source_json": "2/033/strawberry_dyson_lincoln_tbd__033_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9550898203592815
+    },
+    {
+      "id": "d4_121",
+      "p": 0.3494724940395436,
+      "q": 0.7822581661149388,
+      "aspect": 1.3035636287814785,
+      "source_json": "2/033/strawberry_dyson_lincoln_tbd__033_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9235104669887279
+    },
+    {
+      "id": "d4_122",
+      "p": 0.2918432357472659,
+      "q": 0.687947732528983,
+      "aspect": 1.31210437402993,
+      "source_json": "2/033/strawberry_dyson_lincoln_tbd__033_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9655059132720105
+    },
+    {
+      "id": "d4_123",
+      "p": 0.3557759648584817,
+      "q": 0.7334299609566841,
+      "aspect": 1.3010752076183678,
+      "source_json": "2/033/strawberry_dyson_lincoln_tbd__033_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9100230554544352
+    },
+    {
+      "id": "d4_124",
+      "p": 0.4422142859838863,
+      "q": 0.8523300645820557,
+      "aspect": 1.4446138241117692,
+      "source_json": "2/034/strawberry_dyson_lincoln_tbd__034_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9416093618048016
+    },
+    {
+      "id": "d4_125",
+      "p": 0.38060822018793744,
+      "q": 0.866214894824535,
+      "aspect": 1.3623154275515776,
+      "source_json": "2/034/strawberry_dyson_lincoln_tbd__034_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.96240345297592
+    },
+    {
+      "id": "d4_126",
+      "p": 0.4400016106621854,
+      "q": 0.8740572722917185,
+      "aspect": 1.494477400025179,
+      "source_json": "2/034/strawberry_dyson_lincoln_tbd__034_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.948051948051948
+    },
+    {
+      "id": "d4_127",
+      "p": 0.3640438994834328,
+      "q": 0.7920624351281824,
+      "aspect": 1.3221431574697193,
+      "source_json": "2/034/strawberry_dyson_lincoln_tbd__034_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9650542941757156
+    },
+    {
+      "id": "d4_128",
+      "p": 0.4619288824270893,
+      "q": 0.9301480336334722,
+      "aspect": 1.4652446249600417,
+      "source_json": "2/034/strawberry_dyson_lincoln_tbd__034_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9535130123832859
+    },
+    {
+      "id": "d4_129",
+      "p": 0.38646115706511774,
+      "q": 0.8735742578447334,
+      "aspect": 1.3513777349844782,
+      "source_json": "2/034/strawberry_dyson_lincoln_tbd__034_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9665250344510795
+    },
+    {
+      "id": "d4_130",
+      "p": 0.32783943311563596,
+      "q": 0.7275872321300932,
+      "aspect": 1.2260923736220923,
+      "source_json": "2/035/strawberry_dyson_lincoln_tbd__035_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9530179794520548
+    },
+    {
+      "id": "d4_131",
+      "p": 0.3301525348760978,
+      "q": 0.7238479274990656,
+      "aspect": 1.2330598004917148,
+      "source_json": "2/035/strawberry_dyson_lincoln_tbd__035_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9469211032713277
+    },
+    {
+      "id": "d4_132",
+      "p": 0.3348552264192705,
+      "q": 0.7147209577717812,
+      "aspect": 1.2514925142160496,
+      "source_json": "2/035/strawberry_dyson_lincoln_tbd__035_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9526573860113847
+    },
+    {
+      "id": "d4_133",
+      "p": 0.5001335875103794,
+      "q": 0.95519520002687,
+      "aspect": 1.3533112122071158,
+      "source_json": "2/037/strawberry_dyson_lincoln_tbd__037_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9531943969935087
+    },
+    {
+      "id": "d4_134",
+      "p": 0.5669077007390744,
+      "q": 0.6698644521903464,
+      "aspect": 1.3918963142386138,
+      "source_json": "2/037/strawberry_dyson_lincoln_tbd__037_1.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.8967605207387224
+    },
+    {
+      "id": "d4_135",
+      "p": 0.5022344597822719,
+      "q": 0.9219697468559958,
+      "aspect": 1.3325700169400252,
+      "source_json": "2/037/strawberry_dyson_lincoln_tbd__037_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9616542544763113
+    },
+    {
+      "id": "d4_136",
+      "p": 0.5156040114852724,
+      "q": 0.9746487691257022,
+      "aspect": 1.3961269693747718,
+      "source_json": "2/037/strawberry_dyson_lincoln_tbd__037_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9591139067414194
+    },
+    {
+      "id": "d4_137",
+      "p": 0.6156347180052459,
+      "q": 0.7034811184019936,
+      "aspect": 1.3701159280143353,
+      "source_json": "2/037/strawberry_dyson_lincoln_tbd__037_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9094463229078613
+    },
+    {
+      "id": "d4_138",
+      "p": 0.4398527887729483,
+      "q": 0.8342715326265662,
+      "aspect": 1.353187917998131,
+      "source_json": "2/038/strawberry_dyson_lincoln_tbd__038_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9413960432997387
+    },
+    {
+      "id": "d4_139",
+      "p": 0.4304554009212285,
+      "q": 0.845537056353146,
+      "aspect": 1.3667253863144595,
+      "source_json": "2/038/strawberry_dyson_lincoln_tbd__038_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9456618300266508
+    },
+    {
+      "id": "d4_140",
+      "p": 0.4454993368708599,
+      "q": 0.7350124386021342,
+      "aspect": 1.6801692966398774,
+      "source_json": "2/038/strawberry_dyson_lincoln_tbd__038_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8827920865994774
+    },
+    {
+      "id": "d4_141",
+      "p": 0.4516176824537562,
+      "q": 0.8257715495430977,
+      "aspect": 1.3823396885733255,
+      "source_json": "2/038/strawberry_dyson_lincoln_tbd__038_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9480107395655357
+    },
+    {
+      "id": "d4_142",
+      "p": 0.6299327354997678,
+      "q": 0.8140263683777604,
+      "aspect": 1.1749161554672003,
+      "source_json": "2/039/strawberry_dyson_lincoln_tbd__039_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9157418824496506
+    },
+    {
+      "id": "d4_143",
+      "p": 0.1715923544032181,
+      "q": 0.5765032647639273,
+      "aspect": 1.2050281820942041,
+      "source_json": "2/039/strawberry_dyson_lincoln_tbd__039_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9251810136765889
+    },
+    {
+      "id": "d4_144",
+      "p": 0.49811298567800777,
+      "q": 0.8133830146059529,
+      "aspect": 1.2067418764643703,
+      "source_json": "2/039/strawberry_dyson_lincoln_tbd__039_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9503063308373043
+    },
+    {
+      "id": "d4_145",
+      "p": 0.44282142328231716,
+      "q": 0.4696481199162689,
+      "aspect": 1.5221629892224098,
+      "source_json": "2/039/strawberry_dyson_lincoln_tbd__039_2.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.9192111959287532
+    },
+    {
+      "id": "d4_146",
+      "p": 0.50456934216305,
+      "q": 0.7757551085979336,
+      "aspect": 1.2732723972719677,
+      "source_json": "2/039/strawberry_dyson_lincoln_tbd__039_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.929905875641757
+    },
+    {
+      "id": "d4_147",
+      "p": 0.3857718433028521,
+      "q": 0.7000127438971143,
+      "aspect": 1.300559227987992,
+      "source_json": "2/039/strawberry_dyson_lincoln_tbd__039_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.915952172645086
+    },
+    {
+      "id": "d4_148",
+      "p": 0.4020835636112358,
+      "q": 0.8245296563956385,
+      "aspect": 1.3427646167558156,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9553969669937555
+    },
+    {
+      "id": "d4_149",
+      "p": 0.4592283881685463,
+      "q": 0.8554994299334717,
+      "aspect": 1.3639007264986849,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9602658788774003
+    },
+    {
+      "id": "d4_150",
+      "p": 0.43367318560855633,
+      "q": 0.5335692266339113,
+      "aspect": 1.862219634853409,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_1.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.8848766535573829
+    },
+    {
+      "id": "d4_151",
+      "p": 0.3615784220450782,
+      "q": 0.7317275589870962,
+      "aspect": 1.394391323630161,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9521733206158878
+    },
+    {
+      "id": "d4_152",
+      "p": 0.5190075636353989,
+      "q": 0.8611112006724265,
+      "aspect": 1.40893114863346,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9500939093104374
+    },
+    {
+      "id": "d4_153",
+      "p": 0.3389235402901661,
+      "q": 0.45442775800400254,
+      "aspect": 1.8864012471393063,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.8877427184466019
+    },
+    {
+      "id": "d4_154",
+      "p": 0.4548600542719298,
+      "q": 0.8974652390643842,
+      "aspect": 1.3784837304324,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9529969312045993
+    },
+    {
+      "id": "d4_155",
+      "p": 0.40922333938301564,
+      "q": 0.5770332869783699,
+      "aspect": 1.722577637741125,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8969987568815486
+    },
+    {
+      "id": "d4_156",
+      "p": 0.5055168724694936,
+      "q": 0.8531968787172818,
+      "aspect": 1.4174974781707186,
+      "source_json": "2/040/strawberry_dyson_lincoln_tbd__040_3.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9366981531086988
+    },
+    {
+      "id": "d4_157",
+      "p": 0.562402915718695,
+      "q": 0.9091779715646424,
+      "aspect": 1.1233014480167314,
+      "source_json": "2/041/strawberry_dyson_lincoln_tbd__041_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9170841929462619
+    },
+    {
+      "id": "d4_158",
+      "p": 0.5064364946189057,
+      "q": 0.88154305178442,
+      "aspect": 1.1135352358326647,
+      "source_json": "2/041/strawberry_dyson_lincoln_tbd__041_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9334291717350437
+    },
+    {
+      "id": "d4_159",
+      "p": 0.5194567783965324,
+      "q": 0.8791340278992085,
+      "aspect": 1.1274107663853306,
+      "source_json": "2/041/strawberry_dyson_lincoln_tbd__041_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9302229318195258
+    },
+    {
+      "id": "d4_160",
+      "p": 0.46430958561546337,
+      "q": 0.7638825139262021,
+      "aspect": 1.2853171637717973,
+      "source_json": "2/042/strawberry_dyson_lincoln_tbd__042_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9395890410958904
+    },
+    {
+      "id": "d4_161",
+      "p": 0.45992849924097334,
+      "q": 0.793441978612088,
+      "aspect": 1.2540797109155173,
+      "source_json": "2/042/strawberry_dyson_lincoln_tbd__042_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9505768631119427
+    },
+    {
+      "id": "d4_162",
+      "p": 0.4314620940233675,
+      "q": 0.7502625031412901,
+      "aspect": 1.291278881703459,
+      "source_json": "2/042/strawberry_dyson_lincoln_tbd__042_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9488381050198998
+    },
+    {
+      "id": "d4_163",
+      "p": 0.3473054999233406,
+      "q": 0.8016355324677417,
+      "aspect": 1.3597556390513788,
+      "source_json": "2/043/strawberry_dyson_lincoln_tbd__043_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9623376623376624
+    },
+    {
+      "id": "d4_164",
+      "p": 0.3708584565407538,
+      "q": 0.82651883821643,
+      "aspect": 1.4065245108418616,
+      "source_json": "2/043/strawberry_dyson_lincoln_tbd__043_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9616096986024584
+    },
+    {
+      "id": "d4_165",
+      "p": 0.36440311697178523,
+      "q": 0.8132907231181121,
+      "aspect": 1.331956358211984,
+      "source_json": "2/043/strawberry_dyson_lincoln_tbd__043_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9551112986601962
+    },
+    {
+      "id": "d4_166",
+      "p": 0.4182265856167905,
+      "q": 0.8462413330660883,
+      "aspect": 1.4512332360559215,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9446004319654427
+    },
+    {
+      "id": "d4_167",
+      "p": 0.5942112795800601,
+      "q": 0.9512102357122676,
+      "aspect": 1.5190315196019162,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.8941885072440175
+    },
+    {
+      "id": "d4_168",
+      "p": 0.5575365309736374,
+      "q": 0.6201555102363389,
+      "aspect": 1.0992409636011231,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_1.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9705535924617197
+    },
+    {
+      "id": "d4_169",
+      "p": 0.41013303929444056,
+      "q": 0.43330261902837264,
+      "aspect": 1.1741986023353193,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_1.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.926002766251729
+    },
+    {
+      "id": "d4_170",
+      "p": 0.40852565357945875,
+      "q": 0.8276856853889497,
+      "aspect": 1.442426525113583,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9481082697771797
+    },
+    {
+      "id": "d4_171",
+      "p": 0.4163337585672611,
+      "q": 0.7147347158716039,
+      "aspect": 1.4345104947746183,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9644927536231884
+    },
+    {
+      "id": "d4_172",
+      "p": 0.5913494365569584,
+      "q": 0.9315824912491023,
+      "aspect": 1.4853694827959887,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.880325960419092
+    },
+    {
+      "id": "d4_173",
+      "p": 0.5803810973609008,
+      "q": 0.6542285991615531,
+      "aspect": 1.0835306440401524,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_2.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.9677093844601413
+    },
+    {
+      "id": "d4_174",
+      "p": 0.4558593299879393,
+      "q": 0.8766162483985414,
+      "aspect": 1.4470860994094519,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9456865694869534
+    },
+    {
+      "id": "d4_175",
+      "p": 0.4022592040488735,
+      "q": 0.7392052450396166,
+      "aspect": 1.514182296577641,
+      "source_json": "2/044/strawberry_dyson_lincoln_tbd__044_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9554336389598678
+    },
+    {
+      "id": "d4_176",
+      "p": 0.5434749080089863,
+      "q": 1.0156065576983826,
+      "aspect": 1.5049374851920214,
+      "source_json": "2/045/strawberry_dyson_lincoln_tbd__045_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9352313863614128
+    },
+    {
+      "id": "d4_177",
+      "p": 0.5664882320595843,
+      "q": 0.9976885978596188,
+      "aspect": 1.5221672426421664,
+      "source_json": "2/045/strawberry_dyson_lincoln_tbd__045_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9337200870195794
+    },
+    {
+      "id": "d4_178",
+      "p": 0.48746930678368,
+      "q": 0.9716023789952394,
+      "aspect": 1.4831316420489962,
+      "source_json": "2/045/strawberry_dyson_lincoln_tbd__045_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9462781817230737
+    },
+    {
+      "id": "d4_179",
+      "p": 0.44148041221352624,
+      "q": 0.9325667294837053,
+      "aspect": 1.475563875473612,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9501800136226525
+    },
+    {
+      "id": "d4_180",
+      "p": 0.6346992853106285,
+      "q": 0.6812505085000089,
+      "aspect": 1.0861411570568424,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_1.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.8953947368421052
+    },
+    {
+      "id": "d4_181",
+      "p": 0.40544302567829826,
+      "q": 0.8175033096978607,
+      "aspect": 1.5577413421088562,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_1.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.9219237976264835
+    },
+    {
+      "id": "d4_182",
+      "p": 0.4062869976820659,
+      "q": 0.9132659341241723,
+      "aspect": 1.4678169752805277,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.952819030095939
+    },
+    {
+      "id": "d4_183",
+      "p": 0.39270070609920127,
+      "q": 0.675666458496895,
+      "aspect": 1.6928540946507649,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9468275245755139
+    },
+    {
+      "id": "d4_184",
+      "p": 0.4891770959228912,
+      "q": 0.9095512964953528,
+      "aspect": 1.0981374563312327,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_2.json",
+      "annotation_index": 3,
+      "silhouette_iou": 0.881404174573055
+    },
+    {
+      "id": "d4_185",
+      "p": 0.4063561133735459,
+      "q": 0.9115006533889807,
+      "aspect": 1.4553002366554197,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9488955018885201
+    },
+    {
+      "id": "d4_186",
+      "p": 0.4524890676586648,
+      "q": 0.8859362892616691,
+      "aspect": 1.4475210107410323,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9133407243163341
+    },
+    {
+      "id": "d4_187",
+      "p": 0.51864355201372,
+      "q": 0.687594383493682,
+      "aspect": 1.1134755038783533,
+      "source_json": "2/046/strawberry_dyson_lincoln_tbd__046_3.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9249621020717534
+    },
+    {
+      "id": "d4_188",
+      "p": 0.26964612839458607,
+      "q": 0.5775375344081128,
+      "aspect": 1.2090666946451682,
+      "source_json": "2/047/strawberry_dyson_lincoln_tbd__047_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9643107067879636
+    },
+    {
+      "id": "d4_189",
+      "p": 0.285838770200904,
+      "q": 0.6080806476513216,
+      "aspect": 1.2168431012411516,
+      "source_json": "2/047/strawberry_dyson_lincoln_tbd__047_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.955148095909732
+    },
+    {
+      "id": "d4_190",
+      "p": 0.318619676317018,
+      "q": 0.6631735196334522,
+      "aspect": 1.2289890539239983,
+      "source_json": "2/047/strawberry_dyson_lincoln_tbd__047_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9480567665337167
+    },
+    {
+      "id": "d4_191",
+      "p": 0.2335686241765707,
+      "q": 0.38597699991980755,
+      "aspect": 1.1196929344309783,
+      "source_json": "2/047/strawberry_dyson_lincoln_tbd__047_3.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9010089991818926
+    },
+    {
+      "id": "d4_192",
+      "p": 0.4500816451927926,
+      "q": 0.8774477398949986,
+      "aspect": 1.4716001649047339,
+      "source_json": "2/049/strawberry_dyson_lincoln_tbd__049_1.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9570602061110106
+    },
+    {
+      "id": "d4_193",
+      "p": 0.4876521189108306,
+      "q": 0.813894299083611,
+      "aspect": 1.5276375329352443,
+      "source_json": "2/049/strawberry_dyson_lincoln_tbd__049_1.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9550353028613898
+    },
+    {
+      "id": "d4_194",
+      "p": 0.5746473468888283,
+      "q": 0.6443921663193432,
+      "aspect": 1.133613716778891,
+      "source_json": "2/049/strawberry_dyson_lincoln_tbd__049_1.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9105948181486437
+    },
+    {
+      "id": "d4_195",
+      "p": 0.4408083564212472,
+      "q": 0.8494204513950891,
+      "aspect": 1.4287289635936837,
+      "source_json": "2/049/strawberry_dyson_lincoln_tbd__049_2.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9585006693440429
+    },
+    {
+      "id": "d4_196",
+      "p": 0.5044918075667426,
+      "q": 0.7773627581599045,
+      "aspect": 1.5247499353071121,
+      "source_json": "2/049/strawberry_dyson_lincoln_tbd__049_2.json",
+      "annotation_index": 1,
+      "silhouette_iou": 0.9516762307459982
+    },
+    {
+      "id": "d4_197",
+      "p": 0.584047365218734,
+      "q": 0.651736147885288,
+      "aspect": 1.1370519463791493,
+      "source_json": "2/049/strawberry_dyson_lincoln_tbd__049_2.json",
+      "annotation_index": 2,
+      "silhouette_iou": 0.9176572293062459
+    },
+    {
+      "id": "d4_198",
+      "p": 0.4825413294796937,
+      "q": 0.9237031461141983,
+      "aspect": 1.493206716697782,
+      "source_json": "2/049/strawberry_dyson_lincoln_tbd__049_3.json",
+      "annotation_index": 0,
+      "silhouette_iou": 0.9486887115165337
+    }
+  ]
+}

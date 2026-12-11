@@ -1,0 +1,5 @@
+# 구역 격자 파라미터 (설계 C2, C3, 9.2)
+pitch_m: 0.09              # 확정
+safety_margin_m: 0.005
+positioning_error_m: 0.005 # crate_pose_provider의 positioning_error_m과 같은 값
+wall_exclusion_m: 0.010    # 측정 창에서 벽으로 보고 빼는 폭

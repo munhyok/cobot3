@@ -1,0 +1,29 @@
+# 구역 예약·갱신·확정·해제 (v3 strawberry_loading_minkwan.md 4.2 ②, 형식 그대로). 임시 — 팀 합의 후 strawberry_msgs로 옮긴다.
+# 높이맵 구역 모델 (설계 7.1 #1): slot_index = 구역 번호, slot_pose = (구역 중심 x, y, 구역 높이), frame <r>/crate_seat.
+# requested_slot_index: RESERVE에서 -1 이면 최저 높이 구역 자동 선택. COMMIT에서는 딸기가 실제 들어간 구역
+#   (ROLLED면 MeasureCrate POST_PLACE의 detected_zone_index, -1 = 예약한 구역) — 구역당 개수 상한을 세는 데 쓴다.
+# Request
+uint8 RESERVE=0
+uint8 RENEW=1
+uint8 COMMIT=2
+uint8 RELEASE=3
+uint8 operation
+string request_id
+string task_id
+string robot_id
+string crate_id
+string motion_lock_token      # ⚠ SetMotionLock 정의 전에는 확인하지 않는다
+string reservation_token
+int32 requested_slot_index
+float32 requested_lease_sec   # 0 = 기본값
+string final_slot_state       # COMMIT: OCCUPIED 또는 QUARANTINED
+string berry_id
+string quality_status         # OK, DAMAGED, UNKNOWN
+---
+# Response
+bool success
+string error_code
+ResourceGrant grant
+int32 slot_index
+geometry_msgs/PoseStamped slot_pose
+CrateStatus crate_after

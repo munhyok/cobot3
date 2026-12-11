@@ -46,7 +46,8 @@ from plant_mesh import (
     truncate_from_end,
     tube_mesh,
 )
-from strawberry_mesh import FruitShape, MeshData, random_shape
+from strawberry_mesh import FRUIT_DENSITY, FruitShape, MeshData, fruit_bound_radius, fruit_mass
+from shape_library import sample_shape
 
 DOWN = -UP
 LEAF_RES = {"high": (12, 7), "low": (7, 4)}  # 소엽 격자 해상도 (cfg.detail)
@@ -74,14 +75,17 @@ class BerrySpec:
     days_to_ripe: float = 0.0
     final_mass_g: float = 0.0
     fert: float = 0.9
+    size_frac: float = 1.0
+    density: float = FRUIT_DENSITY
+    flower_path: tuple = ()  # 같은 꽃의 날짜별 형상 추적용 (화방 안 분기 경로)
 
     @property
     def fruit_center(self) -> np.ndarray:
-        return np.asarray(self.calyx_point) + np.asarray(self.direction) * (0.45 * self.shape.length)
+        return np.asarray(self.calyx_point) + np.asarray(self.direction) * (0.001 + 0.5 * self.shape.length)
 
     @property
     def bound_radius(self) -> float:
-        return max(self.shape.radius, 0.5 * self.shape.length) * 1.1
+        return fruit_bound_radius(self.shape)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -253,18 +257,24 @@ def _pedicel(rng, start, out_dir, length, cut_offset, hang: float):
     return curve, upper, cut, end_dir
 
 
-def _fruit_shape(rng, fl: FlowerState, g: GrowthConfig) -> FruitShape:
-    """모양은 random_shape, 크기는 생육 모델: 최종 무게 [A] × S자 비대(size_frac)."""
-    shape = random_shape(rng)
-    aspect = shape.length / (2 * shape.radius)
-    m = fl.final_mass_g / 1000.0
-    r_final = (m / (4.0 / 3.0 * np.pi * aspect * 0.8 * 950.0)) ** (1 / 3)  # fruit_mass() 의 역함수
-    shape.radius = float(r_final * max(fl.size_frac, 0.12))
-    shape.length = float(2 * shape.radius * aspect)
+def _fruit_shape(rng, fl: FlowerState, g: GrowthConfig, source="d4", density=FRUIT_DENSITY) -> FruitShape:
+    """형상 선택 → 수정 부족 변형 → 최종 중량 정규화 → 생육 선형 크기 적용."""
+    if not np.isfinite(fl.final_mass_g) or fl.final_mass_g <= 0:
+        raise ValueError("final_mass_g must be finite and positive")
+    if not np.isfinite(fl.size_frac) or not 0 < fl.size_frac <= 1:
+        raise ValueError("size_frac must be in (0, 1]")
+    shape = sample_shape(rng, source)
     if fl.fert < g.normal_fert:  # 수정 부족 → 기형 경향 [A]
         k = (g.normal_fert - fl.fert) / g.normal_fert
         shape.lobe_amp += 1.5 * k
         shape.noise = [(a + 0.6 * k, kk, ph, c) for a, kk, ph, c in shape.noise]
+    # p/q・굴곡까지 포함한 부피를 사용한다. 같은 중량이라도 형상에 따라 폭/길이가 달라진다.
+    scale = (fl.final_mass_g / 1000.0 / fruit_mass(shape, density)) ** (1 / 3)
+    shape.radius *= scale * fl.size_frac
+    shape.length *= scale * fl.size_frac
+    shape.growth_scale = fl.size_frac
+    # 성장 중 씨 개수가 늘지 않도록 밀도는 면적 축소의 역수로 보정한다.
+    shape.achene_density /= fl.size_frac**2
     return shape
 
 
@@ -323,8 +333,9 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
             counts["harvested"] += 1
             continue
 
-        shape = _fruit_shape(frng, fl, g)
-        r = max(shape.radius, 0.5 * shape.length) * 1.1
+        shape = _fruit_shape(_sub_rng(key, 7, truss.index, _path_code(fl.path)), fl, g,
+                             cfg.shape_source, cfg.fruit_density)
+        r = fruit_bound_radius(shape)
         placed = False
         for _try in range(8):
             spread = _rot_z(bdir, frng.uniform(-0.9, 0.9))
@@ -332,7 +343,7 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
             full, upper, cut, fdir = _pedicel(frng, start, spread, length, cfg.cut_offset, hang)
             calyx = full[-1]
             fdir = _unit(calyx - cut)
-            center = calyx + fdir * 0.45 * shape.length
+            center = calyx + fdir * (0.001 + 0.5 * shape.length)
             if fdir[2] > -(0.5 + 0.35 * fl.size_frac):  # 다 큰 과실은 무게로 거의 수직 → 너무 기운 후보는 다시 뽑음
                 continue
             if occ.free(center, r):
@@ -345,6 +356,7 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
                     stem_len=polyline_length(full), cut_offset=cfg.cut_offset, ripeness=fl.ripeness, shape=shape,
                     truss_index=truss.index, progress=fl.progress, gdd_since_anthesis=fl.gdd_since_anthesis,
                     days_to_ripe=fl.days_to_ripe, final_mass_g=fl.final_mass_g, fert=fl.fert,
+                    size_frac=fl.size_frac, density=cfg.fruit_density, flower_path=fl.path,
                 ))
                 counts["fruit"] += 1
                 placed = True

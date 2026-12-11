@@ -1,0 +1,16 @@
+# 딸기 마스크 (설계 문서 8.5 ②). core/crate_segmenter.py
+mask_source: hsv            # gt_semantic (Isaac 1차) / hsv (기준선) / model (최종)
+
+# gt_semantic: Isaac 의미 분할의 딸기 클래스 id. ⚠ 노드가 semantic_labels(idToLabels)에서 자동으로 찾는 기능은 미구현 —
+#   Isaac 라벨표(/<r>/crate_cam/semantic_labels)에서 strawberry id를 확인해 여기(또는 노드 파라미터)에 넣는다.
+#   ⚠ Isaac 실행마다 바뀔 수 있음: 대부분 strawberry 3·calyx 2, I3 재실행에서 strawberry 2·calyx 3. berry_semantic_label은 아직 쓰이지 않음.
+berry_semantic_label: strawberry
+berry_semantic_ids: []
+
+hsv:                        # 제안값 ⚠ Isaac·실기 영상으로 조정
+  red_hue_low_deg: 10.0     # H < 10° 또는
+  red_hue_high_deg: 340.0   # H > 340°
+  min_saturation: 0.40
+  min_value: 0.20           # 그림자 속 어두운 딸기까지
+  open_radius_px: 1         # 3×3 열기
+  min_area_px: 30           # 작은 연결 성분은 잡음

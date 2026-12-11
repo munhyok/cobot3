@@ -9,5 +9,8 @@
 # Python 캐시
 __pycache__/
 *.pyc
+<<<<<<< HEAD
+=======
 
 .venv
+>>>>>>> f0b06622babfee6e6830357adc8518b93be6c698

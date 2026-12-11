@@ -1,0 +1,27 @@
+# 상자 카메라 (설계 C6~C8, 3.2). ⚠ 마스트 높이(0.5~0.7 m)·측면은 Isaac 충돌 검사 후 확정 — 예시값
+frame_id: crate_seat
+
+# 오프라인 계산·합성 영상용 공칭값. 실행 중에는 camera_info로 덮어쓴다.
+# 깊이를 컬러에 정렬하므로 컬러 화각이 유효 화각이다 (D435 컬러 약 69.4° × 42.5°, 깊이 87° × 58°보다 좁음).
+intrinsics:
+  width: 848
+  height: 480
+  hfov_deg: 69.4
+  vfov_deg: 42.5
+
+depth_scale: 0.001   # 16UC1 깊이 단위 (RealSense mm)
+
+# 장착 자세: 광학 프레임 기준 (x 오른쪽, y 아래, z 앞)
+# 상자 긴 변 외벽(600 × 400 상자 y = 0.200) 바깥 2.5 cm, 바닥 위 0.6 m, 상자 안쪽 바닥 중심을 바라봄
+# 실측 후에는 mode: xyz_rpy, xyz_m: [...], rpy_rad: [...]로 바꿔 넣는다.
+robots:
+  robot_a:
+    mount:
+      mode: look_at
+      eye_m: [0.0, 0.225, 0.60]
+      target_m: [0.0, 0.0, 0.0]
+  robot_b:
+    mount:
+      mode: look_at
+      eye_m: [0.0, 0.225, 0.60]
+      target_m: [0.0, 0.0, 0.0]
