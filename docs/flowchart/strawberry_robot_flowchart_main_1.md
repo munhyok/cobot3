@@ -24,7 +24,7 @@
 | 4 | 객체 탐지 (원거리 존재 판별) | 태원 | 4.1 |
 | 5 | 딸기 감지 시 매니퓰레이터 정지 | 태원 | 4.1 |
 | 6 | 매니퓰레이터 월드 좌표 송신·기록 | 태원(송신) / 호태식(수신·기록) | 4.1, 4.2 |
-| 7 | 객체 상세 탐지 (줄기 절단점 좌표) | 호태식 | 4.2 |
+| 7 | 객체 상세 탐지 (파지점 좌표 x, y, z) | 호태식 | 4.2 |
 | 8 | 그리퍼를 딸기 앞으로 이동 | 문혁 | 4.3 |
 | 9 | 그리퍼로 딸기 파지 | 문혁 | 4.3 |
 | 10 | 줄기 절단 | 문혁 | 4.3 |
@@ -38,10 +38,11 @@
 |---|---|
 | D1 | 5→6 인계는 태원 기준 `/robot/world_pose` (`geometry_msgs/msg/PoseStamped`, `frame_id=map`, Reliable + Transient Local). 호태식 원문의 관측 준비 토픽·월드 기준 토픽 입력은 폐지(10장). |
 | D2 | Scan Pose 전환은 태원 3단계에서 1회. 다중 관측 자세 순회와 재관측 요청 서비스는 폐지. |
-| D3 | 카메라 깊이 토픽은 두 가지 모두 기재: 태원 `/camera/depth/image_raw` (32FC1, m), 호태식 `/camera/aligned_depth_to_color/image_raw` (16UC1, mm). |
+| D3 | 카메라 깊이 토픽은 두 가지 모두 기재: 태원 `/camera/depth/image_raw` (32FC1, m), 호태식 `/camera/aligned_depth_to_color/image_raw` (16UC1, mm). **D13 이후 호태식 7단계는 시뮬레이션 씬(`pick_place_cube_ros.usd`)의 실제 토픽 `/rgb`, `/depth` (32FC1, m), `/camera_info`를 쓴다(4.2.2).** 태원 4단계 토픽 이름은 ⚠ 합의 필요. |
 | D4 | 4단계(원거리 존재 판별, 태원)와 7단계(상세 탐지, 호태식)는 별개 탐지이며 서로 다른 모델을 쓴다. |
-| D5 | 7→8 인계는 Service. 문혁 원문의 `/vision/get_stem_pose` (`GetStemPose`)를 쓴다. 응답 좌표는 `m0609_base` 기준 `PoseStamped` (m, quaternion). 카메라→베이스 변환은 호태식 담당. |
-| D6 | 경로 생성 실패 시 문혁이 `/perception/recompute_approach`로 접근 방향 재계산을 요청한다. 딸기당 최대 3회 (제안값), 소진 시 `ROUTE_FAIL`로 건너뜀. |
+| D5 | 7→8 인계는 Service. 카메라→베이스 변환은 호태식 담당. ~~문혁 원문의 `/vision/get_stem_pose` (`GetStemPose`), 응답 `PoseStamped` (m, quaternion)~~ → **D13으로 변경**. |
+| D6 | 경로 생성 실패 시 접근 방향을 바꿔 재시도한다. 딸기당 최대 3회 (제안값), 소진 시 `ROUTE_FAIL`로 건너뜀. ~~호태식 `/perception/recompute_approach` 서버~~ → **D13으로 문혁 `tf_route_node.py` 내부 처리(`PlanApproach.attempt`)로 변경, 서비스 폐지**. |
+| D13 | **7→8 인계 내용은 파지점 x, y, z만.** 서비스 `/vision/get_grasp_point` (`GetGraspPoint`), 응답 `geometry_msgs/PointStamped[] grasp_points` (`frame_id=m0609_base`, m). 자세(quaternion)와 접근 방향은 문혁 `tf_route_node.py`가 파지점으로부터 만든다. 줄기 절단점 검출(옛 H15~H17, CP4)은 호태식 파이프라인에서 빠지고, 줄기 정렬·절단 확인은 문혁 `stem_tracker.py`(D7)가 맡는다. (2026-12-11, ⚠ 문혁 확인 필요) |
 | D7 | `/vision/check_stem_bbox` (정렬 확인·절단 확인) 서버는 문혁 파트. |
 | D8 | 10→11 경계는 민관 기준: `HarvestStem`은 절단에서 끝나고 `CutDone` 발행 → `PlaceBerry`가 `MoveBasket`을 감싼다. 최종 수확 성공은 `PlaceResult` 이후에 기록. |
 | D9 | 메시지 패키지는 기존 정의 우선: `strawberry_msgs` 단일. |
@@ -139,12 +140,12 @@ flowchart TD
 
   subgraph PH["호태식 — 6~7단계 (4.2)"]
     S6["6. 월드 좌표 수신 · T_world_base 기록<br/>perception/world_reference.py"]
-    S7["7. 상세 탐지 · 줄기 절단점 · m0609_base 자세<br/>GetStemPose 서버"]
+    S7["7. 상세 탐지 · 파지점 x, y, z (m0609_base)<br/>GetGraspPoint 서버"]
   end
 
   subgraph PM["문혁 — 8~10단계 (4.3)"]
     O1["오케스트레이터<br/>ros_main_node.py"]
-    S8["8. 경로 생성 · 딸기 앞 접근 · BBox 정렬 확인<br/>tf_route_node.py, strawberry_motion_node.py"]
+    S8["8. 파지점 → 자세 생성 · 경로 생성(접근 방향 재시도 최대 3회) · 딸기 앞 접근 · BBox 정렬 확인<br/>tf_route_node.py, strawberry_motion_node.py"]
     S9["9. 파지<br/>gripper_cutter_ctrl.py"]
     S10["10. 절단 · 털기 · 절단 확인<br/>gripper_cutter_ctrl.py, stem_tracker.py"]
   end
@@ -166,12 +167,11 @@ flowchart TD
   S4 -->|확정: /vision/strawberry_detected| S5
   S5 -->|/robot/world_pose| S6
   S5 -->|/robot/world_pose| O1
-  O1 -->|/vision/get_stem_pose 요청| S7
-  S7 -->|응답: m0609_base PoseStamped 목록| O1
+  O1 -->|/vision/get_grasp_point 요청| S7
+  S7 -->|응답: m0609_base PointStamped 목록| O1
   O1 -->|대상 없음| R0["/nav/resume_patrol ⚠"]
   R0 --> S2
   O1 -->|딸기 1개씩| S8
-  S8 -.->|/perception/recompute_approach 최대 3회| S7
   S8 --> S9 --> S10
   S10 -->|/harvest/cut_done| S11
   S11 --> S12
@@ -206,8 +206,7 @@ flowchart TD
 | 경계 | 채널 | 타입 | 방향 (Pub/Client → Sub/Server) | QoS / 제한 |
 |---|---|---|---|---|
 | 5→6 | `/robot/world_pose` | `geometry_msgs/msg/PoseStamped` (`frame_id=map`, AMR `base_link` 자세) | `nav2_patrol_node.py` → `ros_main_node.py`, `perception/world_reference.py` | Reliable + Transient Local |
-| 6/7→8 | `/vision/get_stem_pose` | `strawberry_msgs/srv/GetStemPose` | `ros_main_node.py` → 호태식 `perception/stem_pose_server.py` | 처리 제한 3 s |
-| 8→7 재계산 | `/perception/recompute_approach` | `strawberry_msgs/srv/RecomputeApproach` | `ros_main_node.py` → 호태식 `perception/pose_to_target.py` | 딸기당 최대 3회 (제안값) |
+| 6/7→8 | `/vision/get_grasp_point` | `strawberry_msgs/srv/GetGraspPoint` | `ros_main_node.py` → 호태식 `perception/grasp_point_server.py` | 처리 제한 3 s (D13) |
 | 10→11 | `/harvest/cut_done` | `strawberry_msgs/msg/CutDone` | `ros_main_node.py` → `fleet_manager.py`, `db_node.py` | Reliable + Volatile + outbox |
 | 12→다음 딸기 | `/farm/harvest_ready` | `strawberry_msgs/msg/HarvestReady` | `fleet_manager.py` → `ros_main_node.py` | `valid_for_sec` 이내만 유효 |
 | 대상 없음→2 | `/nav/resume_patrol` | `std_srvs/srv/Trigger` | `ros_main_node.py` → `nav2_patrol_node.py` | ⚠ 합의 필요 (신규 제안) |
@@ -215,16 +214,16 @@ flowchart TD
 ### 3.1 경계별 설명
 
 - **5→6 `/robot/world_pose`**: 태원 `nav2_patrol_node.py`가 정지 완료(`|v| < 0.005 m/s`) 후 AMR `base_link`의 map 기준 자세를 1회 발행한다. Transient Local이므로 늦게 구독한 노드도 마지막 값을 받는다. 수신 측은 두 곳이다.
-  - `ros_main_node.py`(문혁): 아래 세 조건을 **모두** 만족할 때만 "정지 완료"로 보고 `GetStemPose`를 요청한다. (1) `header.stamp`가 이미 처리한 마지막 stamp보다 새롭다. (2) 수신 시각 기준 stamp 경과가 2 s 이내다 (제안값). (3) 요청 직전 `/odom`의 `|v| < 0.005 m/s`다. Transient Local 때문에 노드를 재시작하면 직전 정지 위치의 값을 다시 받는데, 이 조건으로 그런 값을 거른다. 처리한 stamp는 재시작 후에도 남도록 로컬 outbox에 기록한다.
+  - `ros_main_node.py`(문혁): 아래 세 조건을 **모두** 만족할 때만 "정지 완료"로 보고 `GetGraspPoint`를 요청한다. (1) `header.stamp`가 이미 처리한 마지막 stamp보다 새롭다. (2) 수신 시각 기준 stamp 경과가 2 s 이내다 (제안값). (3) 요청 직전 `/odom`의 `|v| < 0.005 m/s`다. Transient Local 때문에 노드를 재시작하면 직전 정지 위치의 값을 다시 받는데, 이 조건으로 그런 값을 거른다. 처리한 stamp는 재시작 후에도 남도록 로컬 outbox에 기록한다.
   - 호태식 `perception/world_reference.py`: `T_world_base = T_map_amr · T_amr_m0609`를 계산해 DB 기록용으로만 쓴다. 피킹 좌표 계산에는 쓰지 않는다.
-- **6/7→8 `/vision/get_stem_pose`**: `scan_trigger=true` 요청이 호태식 파이프라인(촬영 → 탐지 → 줄기 → 3D → 베이스 변환 → 자세)을 시작한다. 응답은 `m0609_base` 기준 절단 자세 목록이며 confidence 내림차순(⚠ 합의 필요). 3 s 안에 끝나지 않으면 `success=false`, `message="CAPTURE_FAILED"`.
+- **6/7→8 `/vision/get_grasp_point`** (D13): `scan_trigger=true` 요청이 호태식 파이프라인(촬영 → 탐지 → 파지점 깊이 → 3D → 베이스 변환)을 시작한다. 응답은 `m0609_base` 기준 파지점 `PointStamped` 목록(x, y, z, m)이며 자세는 없다. confidence 내림차순(⚠ 합의 필요). 3 s 안에 끝나지 않으면 `success=false`, `message="CAPTURE_FAILED"`.
   - 응답 규칙: 대상이 1개 이상이면 `success=true`, `message="OK"`. CP3는 통과했지만 모든 딸기가 `SKIPPED`인 경우를 포함해 대상이 0개면 `success=false`, `message="NO_TARGET"`이고 배열은 비운다.
   - `ros_main_node.py`의 처리: `OK`면 8단계로 간다. `NO_TARGET`이면 `/nav/resume_patrol`을 호출한다. `CAPTURE_FAILED`이면 1회 더 요청하고 (제안값), 다시 실패하면 `ErrorLog`(`CAPTURE_FAILED`, WARN)를 남긴 뒤 `/nav/resume_patrol`을 호출한다. 서비스가 응답하지 않으면(5 s, 제안값) `CAPTURE_FAILED`와 같이 처리한다.
-- **8→7 재계산**: 문혁 `ros_main_node.py`가 `PlanApproach` 실패 시 같은 `berry_id`로 요청한다. 시도 횟수는 `attempt`(1~3)로 넣고, `reject_reason`은 `PlanApproach.status_code`(IK_FAIL / JOINT_LIMIT / COLLISION_FAIL / WORKSPACE)를 그대로 넣는다. `FRAME_INVALID`이면 재계산하지 않는다. 새 `target_pose`로 `/tf_route/plan_approach`를 다시 요청한다. 호태식은 줄기 축 기준 ±10°, ±20° 회전 후보로 새 자세를 준다. 3회 소진 또는 `NO_SOLUTION`이면 문혁이 `ROUTE_FAIL`로 건너뛴다.
+- **접근 방향 재시도 (문혁 내부, D6·D13)**: 파지점에는 자세가 없으므로 `tf_route_node.py`가 파지점으로부터 접근 자세를 만든다. `PlanApproach`가 IK_FAIL / JOINT_LIMIT / COLLISION_FAIL / WORKSPACE로 실패하면 `ros_main_node.py`가 같은 파지점에 `attempt`를 1 올려 다시 요청하고, `tf_route_node.py`는 기본 접근 방향을 수직축 기준 ±10°, ±20° 돌린 후보를 쓴다 (제안값). `FRAME_INVALID`이면 재시도하지 않는다. 3회 소진 시 `ROUTE_FAIL`로 건너뛴다. 옛 `/perception/recompute_approach`는 폐지.
 - **10→11 `/harvest/cut_done`**: `HarvestStem` 성공 후 `ros_main_node.py`가 파지 상태(`/dsr01/io/get_tool_digital_input`)와 TCP(`/dsr01/system/get_current_pose`, `robot_control_adapter.py`의 변환 함수로 mm·ZYZ → m·quaternion `PoseStamped`)를 확인해 발행한다. `cut_confirmed && gripper_holding`일 때만 민관 적재가 시작된다. 실패·취소 시 발행하지 않는다.
 - **12→다음 딸기 `/farm/harvest_ready`**: 민관 `fleet_manager.py`가 다음 수확을 받을 로봇이 준비되면 발행한다. `ros_main_node.py`는 응답 목록에 남은 딸기가 있으면 8단계로, 없으면 `/nav/resume_patrol`을 호출한다. 절단 실행 명령이 아니며, 시작 직전에 상태·실행권을 다시 확인한다.
-- **대상 없음→2 `/nav/resume_patrol`**: 원문 어디에도 없던 인터페이스다. 정지 위치의 딸기를 모두 처리했거나(`SKIPPED` 포함) `GetStemPose`가 `NO_TARGET`이면 호출한다. 호출 전 팔이 Home/Scan Pose로 돌아와 있어야 한다.
-- **오케스트레이터**: 6~12단계는 문혁 `ros_main_node.py`가 이어 준다. 순서는 `world_pose` 수신 → `GetStemPose` → `PlanApproach` → `HarvestStem` → `CutDone` → `HarvestReady` 수신 → 다음 딸기 또는 주행 재개.
+- **대상 없음→2 `/nav/resume_patrol`**: 원문 어디에도 없던 인터페이스다. 정지 위치의 딸기를 모두 처리했거나(`SKIPPED` 포함) `GetGraspPoint`가 `NO_TARGET`이면 호출한다. 호출 전 팔이 Home/Scan Pose로 돌아와 있어야 한다.
+- **오케스트레이터**: 6~12단계는 문혁 `ros_main_node.py`가 이어 준다. 순서는 `world_pose` 수신 → `GetGraspPoint` → `PlanApproach` → `HarvestStem` → `CutDone` → `HarvestReady` 수신 → 다음 딸기 또는 주행 재개.
 
 ```mermaid
 sequenceDiagram
@@ -237,16 +236,15 @@ sequenceDiagram
   NAV->>MAIN: /robot/world_pose (map)
   NAV->>PER: /robot/world_pose (map)
   PER-->>DB: T_world_base 기록
-  MAIN->>PER: /vision/get_stem_pose (scan_trigger)
-  PER-->>DB: capture, detection, strawberry, stem_targets
-  PER->>MAIN: stem_poses (m0609_base), berry_ids
+  MAIN->>PER: /vision/get_grasp_point (scan_trigger)
+  PER-->>DB: capture, detection, strawberry
+  PER->>MAIN: grasp_points (m0609_base, x·y·z), berry_ids
   alt 대상 없음
     MAIN->>NAV: /nav/resume_patrol
   else 딸기마다
-    MAIN->>ROUTE: /tf_route/plan_approach
+    MAIN->>ROUTE: /tf_route/plan_approach (grasp_point, attempt=1)
     opt 경로 실패 (최대 3회)
-      MAIN->>PER: /perception/recompute_approach
-      PER->>MAIN: 새 target_pose → plan_approach 재요청
+      MAIN->>ROUTE: /tf_route/plan_approach (attempt+1, 접근 방향 회전 후보)
     end
     MAIN->>ROUTE: /motion/harvest_stem
     ROUTE->>MAIN: Result (success = 절단)
@@ -373,7 +371,7 @@ flowchart TD
 
 | 항목 | 내용 |
 | :--- | :--- |
-| **단계 설명** | 저속 주행(`0.2~0.3 m/s`) 중 비전 AI 모델이 영상 프레임 내에서 수확 대상(**완숙 딸기**)을 탐지하고, **Doosan M0609 구동 범위(Workspace: `r_min~r_max`, `z_min~z_max`) 내부 객체만** 유효 대상으로 확정 *(건너편 베드 오탐 차단, 미완숙 시 지나감)*. 존재 판별만 하며 줄기·절단점은 7단계가 담당한다. |
+| **단계 설명** | 저속 주행(`0.2~0.3 m/s`) 중 비전 AI 모델이 영상 프레임 내에서 수확 대상(**완숙 딸기**)을 탐지하고, **Doosan M0609 구동 범위(Workspace: `r_min~r_max`, `z_min~z_max`) 내부 객체만** 유효 대상으로 확정 *(건너편 베드 오탐 차단, 미완숙 시 지나감)*. 존재 판별만 하며 파지점 좌표는 7단계(호태식), 줄기 정렬·절단 확인은 8·10단계(문혁)가 담당한다(D13). |
 | **파일 이름** | `src/strawberry_vision/strawberry_detector_node.py`, `models/strawberry_yolo.pt` (또는 `.onnx`), `config/robot_workspace.yaml` |
 | **데이터 형식** | 입력: `sensor_msgs/Image`, `sensor_msgs/PointCloud2` / 출력: `std_msgs/Bool` (`/vision/strawberry_detected`) 및 `vision_msgs/Detection2DArray` (`detected`, `ripeness`, `confidence`, `bbox`) |
 | **알고리즘** | 경량 객체 탐지(YOLOv8n/s 또는 RT-DETR) + **완숙 여부 분류** + **M0609 구동 범위(Workspace) 필터링** + **K-of-N 연속 프레임 검증(5프레임 중 3회+, `confidence >= 0.75`)** |
@@ -418,102 +416,104 @@ flowchart TD
 
 ### 4.2 6~7단계 — 월드 좌표 수신·기록, 상세 탐지 (호태식)
 
-원문: `perception_part_spec_hoteasik.md`. D1·D2·D5·D6 결정을 적용했다(변경 목록은 10장).
+원문: `perception_part_spec_hoteasik.md`. D1·D2·D5·D6·**D13** 결정을 적용했다(변경 목록은 10장). D13에 따라 출력은 **파지점 x, y, z** 하나이며, 줄기 절단점 검출과 절단 자세 생성은 하지 않는다.
 
 #### 4.2.1 담당 범위
 
 | 구분 | 내용 |
 |---|---|
-| **포함** | 월드 좌표 수신과 `T_world_base` 기록(6단계), `GetStemPose` 서버, RGB-D와 촬영 자세 동기 획득(H3), 촬영 시점 카메라 pose 계산(H4), 상세 딸기 탐지(H11~H14), 줄기 절단점 검출(H15~H17), 3D 좌표 계산과 베이스 변환(H21~H26), 절단 자세 생성(H27), 응답 생성(H28), 접근 방향 재계산 서버, 월드 좌표 기록(H29), 탐지·좌표 DB 저장(H30) |
-| **제외 (다른 파트)** | 주행·정지와 Scan Pose 이동(태원), Hand-eye 계산(공통), 경로 생성·IK·충돌 검사와 로봇 명령(문혁), 모델 학습(공통) |
-| **출력의 의미** | `m0609_base` 기준 줄기 절단 자세 `geometry_msgs/PoseStamped` (m, quaternion). mm·ZYZ 변환은 하지 않는다(`robot_control_adapter.py` 담당, 1.2). |
+| **포함** | 월드 좌표 수신과 `T_world_base` 기록(6단계), `GetGraspPoint` 서버, RGB-D와 촬영 자세 동기 획득(H3), 촬영 시점 카메라 pose 계산(H4), 상세 딸기 탐지(H11~H14), 파지점 픽셀 선택과 깊이 검증(H21~H22), 3D 좌표 계산과 베이스 변환(H23~H26), 응답 생성(H28), 월드 좌표 기록(H29), 탐지·좌표 DB 저장(H30) |
+| **제외 (다른 파트)** | 주행·정지와 Scan Pose 이동(태원), Hand-eye 계산(공통), **파지점 → 접근 자세(quaternion) 생성과 접근 방향 재시도(문혁 `tf_route_node.py`, D13)**, **줄기 정렬·절단 확인(문혁 `stem_tracker.py`, D7)**, 경로 생성·IK·충돌 검사와 로봇 명령(문혁), 모델 학습(공통) |
+| **출력의 의미** | `m0609_base` 기준 **파지점** `geometry_msgs/PointStamped` (x, y, z, m). 파지점 = 딸기 열매 중심 (⚠ 문혁 합의: 열매 중심 / 표면점). 자세·mm 변환은 하지 않는다(문혁 `tf_route_node.py`, `robot_control_adapter.py`). |
 
 #### 4.2.2 경계 인터페이스
+
+카메라는 시뮬레이션 씬 `isaacpjt/M0609/scenes/pick_place_cube_ros.usd`의 손목 D455 컬러 카메라(`/World/m0609_rg2_d455/angle_bracket/realsence_d455/RSD455/Camera_OmniVision_OV9782_Color`)다. 씬의 `camera_graph`가 아래 토픽을 발행한다.
+
+| 항목 | 값 (씬에서 확인) |
+|---|---|
+| 해상도 | 640 × 640 (모델 입력과 같아 letterbox 불필요) |
+| 화각 | focal 1.93 mm, 가로 aperture 3.896 mm → 약 90°, fx ≈ fy ≈ 317 px (추정, `/camera_info`로 확인) |
+| frame_id | `sim_camera` (⚠ 광학 프레임 축 규칙 z-전방 여부 확인, URDF의 `camera_color_optical_frame`과 연결 필요) |
+| 깊이 | 컬러 카메라와 같은 render product → 이미 정렬됨, 32FC1 m |
+| 미비 | 씬 그래프에 TF·`joint_states` 발행 노드가 없음 → H4용 `ROS2PublishTransformTree` / `ROS2PublishJointState` 추가 또는 두산 드라이버 사용 ⚠ |
 
 받는 것
 
 | 데이터 | 보내는 파트 | 인터페이스 | 형식 | 비고 |
 |---|---|---|---|---|
 | 정지 위치 (월드 좌표) | 태원 | Topic `/robot/world_pose` | `geometry_msgs/msg/PoseStamped` (map, AMR `base_link`) | Reliable + Transient Local. 기록용 |
-| 상세 탐지 요청 | 문혁 `ros_main_node.py` | Service `/vision/get_stem_pose` (서버) | `strawberry_msgs/srv/GetStemPose` | `scan_trigger=true`가 촬영 시작 |
-| 접근 방향 재계산 요청 | 문혁 `ros_main_node.py` | Service `/perception/recompute_approach` (서버) | `strawberry_msgs/srv/RecomputeApproach` | 딸기당 최대 3회 (제안값) |
-| 컬러 영상 | 카메라 드라이버 | Topic `/camera/color/image_raw` | `sensor_msgs/Image` rgb8 | |
-| 정렬된 깊이 | 카메라 드라이버 | Topic `/camera/aligned_depth_to_color/image_raw` | `sensor_msgs/Image` 16UC1 (mm) | 컬러 기준 정렬(D3) |
-| 카메라 내부 파라미터 | 카메라 드라이버 | Topic `/camera/color/camera_info` | `sensor_msgs/CameraInfo` | |
-| 관절 상태 | 로봇 드라이버 | Topic `/dsr01/joint_states`, `/tf` | `sensor_msgs/JointState`, TF | 촬영 시점 FK |
-| Hand-eye | 캘리브레이션 (4.5) | `/tf_static` (`m0609_tcp` → `camera_color_optical_frame`) | TF | CP1 통과본만 사용 |
+| 상세 탐지 요청 | 문혁 `ros_main_node.py` | Service `/vision/get_grasp_point` (서버) | `strawberry_msgs/srv/GetGraspPoint` | `scan_trigger=true`가 촬영 시작 |
+| 컬러 영상 | Isaac Sim `camera_graph` | Topic `/rgb` | `sensor_msgs/Image` rgb8, 640×640 | 실기 D455는 `/camera/color/image_raw` |
+| 깊이 | Isaac Sim `camera_graph` | Topic `/depth` | `sensor_msgs/Image` 32FC1 (m) | 컬러와 정렬됨. 실기는 `/camera/aligned_depth_to_color/image_raw` 16UC1 mm |
+| 카메라 내부 파라미터 | Isaac Sim `camera_graph` | Topic `/camera_info` | `sensor_msgs/CameraInfo` | 실기는 `/camera/color/camera_info` |
+| 관절 상태 | 로봇 드라이버 | Topic `/dsr01/joint_states`, `/tf` | `sensor_msgs/JointState`, TF | 촬영 시점 FK. 시뮬레이션 씬에는 아직 없음 ⚠ |
+| Hand-eye | 캘리브레이션 (4.5) | `/tf_static` (`m0609_tcp` → `camera_color_optical_frame`) | TF | CP1 통과본만 사용. 시뮬레이션은 USD 장착 변환값을 그대로 써도 됨 |
 | AMR–팔 장착 변환 | URDF | `/tf_static` (`base_link` → `m0609_base`) | TF `T_amr_m0609` | ⚠ 값 확정 필요 |
 | 구역 정의 | 태원 | 파일 `config/zones.yaml` | `robot_bounds` | `zone_id` 조회용 |
-| 배포 모델 | 학습 (4.5) | MongoDB `model_registry` + GridFS | ONNX | 상세 탐지·줄기 모델 |
+| 배포 모델 | 학습 (4.5) | MongoDB `model_registry` + GridFS | ONNX | 상세 탐지 모델(`DETAIL`) |
+
+토픽 이름은 노드 파라미터로 받아 시뮬레이션·실기를 launch에서 바꾼다.
 
 보내는 것
 
 | 데이터 | 받는 파트 | 인터페이스 | 형식 | 비고 |
 |---|---|---|---|---|
-| **절단 자세 목록** | 문혁 | `GetStemPose` 응답 | `stem_poses` (`m0609_base`), `berry_ids`, `ripeness_scores`, `confidences`, `sigma_mm` | confidence 내림차순 ⚠ |
-| 재계산 자세 | 문혁 | `RecomputeApproach` 응답 | `geometry_msgs/PoseStamped target_pose` | 후보 소진 시 `NO_SOLUTION` |
+| **파지점 목록** | 문혁 | `GetGraspPoint` 응답 | `grasp_points` (`PointStamped`, `m0609_base`, m), `berry_ids`, `ripeness_scores`, `confidences`, `sigma_mm` | confidence 내림차순 ⚠ |
 | 진단 상태 | 전체 | Topic `/perception/status` | `diagnostic_msgs/DiagnosticArray` | 모델 강등, 동기 실패 등 |
 | 탐지·좌표 기록 | DB | MongoDB 드라이버 | 도큐먼트 + GridFS | 4.2.5 |
 
 #### 4.2.3 처리 흐름도
 
-점선 테두리 노드는 다른 파트이며 경계만 보여 준다.
+점선 테두리 노드는 다른 파트이며 경계만 보여 준다. 옛 H15~H17(줄기)·H27(자세 생성)·재계산 서버는 D13으로 삭제했다. H17은 "대상 보류" 노드로 남는다.
 
 ```mermaid
 flowchart TD
   subgraph HEXT_IN["다른 파트 → 호태식"]
     HX1["[태원] /robot/world_pose<br/>map, AMR base_link"]
-    HX0["[문혁] /vision/get_stem_pose<br/>scan_trigger=true"]
-    HX2["[카메라] color / aligned depth / camera_info"]
-    HX3["[로봇 드라이버] /dsr01/joint_states, /tf"]
-    HX4["[캘리브레이션] /tf_static m0609_tcp → camera<br/>CP1 통과본"]
-    HX6["[학습] 배포 모델 (model_registry)"]
-    HX7["[문혁] /perception/recompute_approach<br/>berry_id, attempt, reject_reason"]
+    HX0["[문혁] /vision/get_grasp_point<br/>scan_trigger=true"]
+    HX2["[Isaac Sim camera_graph] /rgb · /depth · /camera_info<br/>640×640, frame sim_camera"]
+    HX3["[로봇 드라이버] /dsr01/joint_states, /tf<br/>⚠ 시뮬레이션 씬에 발행 노드 추가 필요"]
+    HX4["[캘리브레이션] /tf_static m0609_tcp → camera<br/>CP1 통과본 (시뮬레이션: USD 장착값)"]
+    HX6["[학습] 배포 모델 (model_registry, DETAIL)"]
   end
 
   subgraph HS0["6단계. 월드 좌표 기록"]
-    H0["월드 기준 계산 (기록용)<br/>────────────<br/>파일: perception/world_reference.py<br/>입력: /robot/world_pose, T_amr_m0609 (tf_static), zones.yaml<br/>형식: TransformStamped map → m0609_base<br/>알고리즘: T_world_base = T_map_amr · T_amr_m0609, robot_bounds로 zone_id 조회<br/>통신: Topic 구독 (Reliable + Transient Local) + tf2<br/>평가지표: 명목-실측 차이(mm, deg)<br/>DB: zone_id, T_world_base, rosbag_uri, bag_time_ns<br/>예외: world_pose 미수신 → world 칸 비우고 기록<br/>※ 피킹 좌표 계산에는 사용하지 않음"]
+    H0["월드 기준 계산 (기록용)<br/>────────────<br/>파일: perception/world_reference.py<br/>입력: /robot/world_pose, T_amr_m0609 (tf_static), zones.yaml<br/>형식: TransformStamped map → m0609_base<br/>알고리즘: T_world_base = T_map_amr · T_amr_m0609, robot_bounds로 zone_id 조회<br/>통신: Topic 구독 (Reliable + Transient Local) + tf2<br/>평가지표: 명목-실측 차이(mm, deg)<br/>DB: zone_id, T_world_base, rosbag_uri, bag_time_ns<br/>예외: world_pose 미수신 → world 칸 비우고 기록<br/>※ 파지점 계산에는 사용하지 않음"]
   end
 
   subgraph HS1["A. 촬영 및 카메라 pose"]
-    H3["RGB-D + 촬영 자세 동기 획득<br/>────────────<br/>파일: perception/capture_synced.py<br/>입력: scan_trigger, color, aligned depth, camera_info, joint_states<br/>형식: Image rgb8 / 16UC1, CameraInfo, JointState<br/>알고리즘: message_filters ApproximateTime (slop 20 ms), 요청 이후 프레임만, 같은 자세에서 연속 N 프레임<br/>통신: ROS 2 Topic<br/>평가지표: 동기 성공률, 시간차(ms), 유효 프레임률<br/>DB: capture_id, zone_id, image_file_id, depth_file_id (GridFS), joint_state, stamp<br/>예외: 동기 실패 또는 프레임 누락 → 재촬영"]
-    H4["촬영 시점 카메라 pose (병행)<br/>────────────<br/>파일: perception/camera_pose_at_capture.py<br/>입력: q_capture, T_tcp_cam<br/>형식: TransformStamped m0609_base → camera_color_optical_frame<br/>알고리즘: T_base_cam = FK(q_capture) · T_tcp_cam, tf2 결과와 /dsr01/motion/fkin 결과(robot_control_adapter.py 변환 함수로 m·quaternion) 비교<br/>통신: tf2 lookup_transform(capture stamp) + ROS 2 Service<br/>평가지표: 두 FK 결과 차이(mm)<br/>DB: capture_id, T_base_cam<br/>예외: 차이 1 mm 초과 또는 TF extrapolation → 재촬영"]
+    H3["RGB-D + 촬영 자세 동기 획득<br/>────────────<br/>파일: perception/capture_synced.py<br/>입력: scan_trigger, /rgb, /depth, /camera_info, joint_states<br/>형식: Image rgb8 / 32FC1 (m), CameraInfo, JointState<br/>알고리즘: message_filters ApproximateTime (slop 20 ms), 요청 이후 프레임만, 같은 자세에서 연속 N 프레임<br/>통신: ROS 2 Topic<br/>평가지표: 동기 성공률, 시간차(ms), 유효 프레임률<br/>DB: capture_id, zone_id, image_file_id, depth_file_id (GridFS), joint_state, stamp<br/>예외: 동기 실패 또는 프레임 누락 → 재촬영"]
+    H4["촬영 시점 카메라 pose (병행)<br/>────────────<br/>파일: perception/camera_pose_at_capture.py<br/>입력: q_capture, T_tcp_cam<br/>형식: TransformStamped m0609_base → camera 광학 프레임<br/>알고리즘: T_base_cam = FK(q_capture) · T_tcp_cam, tf2 결과와 /dsr01/motion/fkin 결과(robot_control_adapter.py 변환 함수로 m·quaternion) 비교<br/>통신: tf2 lookup_transform(capture stamp) + ROS 2 Service<br/>평가지표: 두 FK 결과 차이(mm)<br/>DB: capture_id, T_base_cam<br/>예외: 차이 1 mm 초과 또는 TF extrapolation → 재촬영"]
     H4D{"⭐ CP-A 카메라 pose 유효?<br/>────────────<br/>파일: perception/camera_pose_at_capture.py<br/>입력: FK 차이, TF 시간차<br/>형식: float (mm, ms)<br/>알고리즘: FK 차이 ≤ 1 mm, TF 시간차 ≤ 20 ms (제안값)<br/>통신: 내부 함수<br/>평가지표: 통과율<br/>DB: capture_id, pose_valid<br/>예외: 실패 → 재촬영"}
     H5["재촬영<br/>────────────<br/>파일: perception/recapture.py<br/>입력: 실패 코드, capture_id<br/>형식: error_code + retry_count<br/>알고리즘: 최대 3회, 실패 시 응답 message=CAPTURE_FAILED<br/>통신: /perception/status<br/>평가지표: 재촬영 성공률<br/>DB: capture_id, error_code, retry_count<br/>예외: 연속 실패 → 카메라 점검 알림"]
   end
 
   subgraph HS2["B. 상세 딸기 탐지"]
-    H11["전처리<br/>────────────<br/>파일: perception/image_preprocess.py<br/>입력: RGB 프레임<br/>형식: OpenCV ndarray uint8 → model tensor<br/>알고리즘: letterbox resize, normalize, color conversion (depth는 원본 유지)<br/>통신: 프로세스 내부<br/>평가지표: 전처리 지연(ms), 유효 프레임률<br/>DB: camera_id, resolution, encoding, preprocess_version<br/>예외: encoding 또는 해상도 불일치 → 프레임 거부"]
+    H11["전처리<br/>────────────<br/>파일: perception/image_preprocess.py<br/>입력: RGB 프레임 (640×640)<br/>형식: OpenCV ndarray uint8 → model tensor<br/>알고리즘: normalize, color conversion (입력이 640×640이라 resize 없음, depth는 원본 유지)<br/>통신: 프로세스 내부<br/>평가지표: 전처리 지연(ms), 유효 프레임률<br/>DB: camera_id, resolution, encoding, preprocess_version<br/>예외: encoding 또는 해상도 불일치 → 프레임 거부"]
     H12["딸기 상세 탐지 (병행)<br/>────────────<br/>파일: perception/detect_objects.py<br/>입력: model tensor, 배포 모델 (4단계 원거리 모델과 별개, D4)<br/>형식: vision_msgs/Detection2DArray<br/>알고리즘: YOLO + Faster R-CNN 병행 → WBF 융합, 숙도 판정(클래스 + HSV 적색 비율 보조)<br/>통신: ROS 2 Topic /perception/detections<br/>평가지표: mAP@0.5:.95, precision, recall, FPS, latency, 모델 간 일치율<br/>DB: capture_id, model_versions, bbox, class, confidence, ripeness<br/>예외: 추론 실패 또는 OOM → YOLO 단독 모드로 강등 + 경고"]
     H13["후처리<br/>────────────<br/>파일: perception/postprocess.py<br/>입력: 융합 bbox, class, confidence<br/>형식: Nx7 배열 (bbox 4, class, conf, ripeness)<br/>알고리즘: confidence threshold + class-aware NMS + 크기·ROI 규칙<br/>통신: 프로세스 내부<br/>평가지표: 중복 박스율, 오탐률<br/>DB: threshold, nms_iou, kept_count, rejected_count<br/>예외: 탐지 0건 → 미탐 로그"]
     H14{"⭐ CP3 수확 대상 딸기 있음?<br/>────────────<br/>파일: perception/validate_detection.py<br/>입력: 후처리 결과<br/>형식: Detection 목록<br/>알고리즘: 익음 AND confidence ≥ 0.5 (제안값)<br/>통신: 내부 함수<br/>평가지표: 유효 판정률<br/>DB: detection_id, valid, reject_reason<br/>예외: 없음 → 응답 message=NO_TARGET"}
   end
 
-  subgraph HS3["C. 줄기 절단점"]
-    H15["줄기 / 절단점 검출 (병행)<br/>────────────<br/>파일: perception/stem_pose.py<br/>입력: 딸기 ROI (bbox 위쪽 확장), RGB<br/>형식: keypoints JSON (calyx, cut_point, stem_top) + mask (GridFS)<br/>알고리즘: A) keypoint 모델(YOLO-pose)  B) 줄기 segmentation → skeleton → 꽃받침 위 L mm 지점, A·B 비교<br/>통신: ROS 2 Topic /perception/stem_keypoints<br/>평가지표: keypoint error(px, mm), 절단점 성공률, 방법 간 일치율<br/>DB: detection_id, cut_uv_A, cut_uv_B, stem_dir_uv, agreement<br/>예외: 한 방법만 검출 → 신뢰도 하향"]
-    H16{"⭐ CP4 줄기 검출 및 두 방법 일치?<br/>────────────<br/>파일: perception/validate_stem.py<br/>입력: cut_uv_A, cut_uv_B<br/>형식: 픽셀 좌표<br/>알고리즘: 두 결과 거리 ≤ 10 px (제안값)<br/>통신: 내부 함수<br/>평가지표: 일치율<br/>DB: detection_id, stem_valid, reject_reason<br/>예외: 불일치 또는 가림 → 대상 보류"}
+  subgraph HS4["C. 파지점 3D 좌표 (카메라 → m0609_base)"]
+    H21["파지점 픽셀·깊이 추출 (병행)<br/>────────────<br/>파일: perception/grasp_depth.py<br/>입력: /depth (32FC1, m), 딸기 bbox<br/>형식: depth ndarray + CameraInfo<br/>알고리즘: 파지점 픽셀 (u, v) = bbox 중심. 깊이 = bbox 가운데 50% 영역 유효 깊이의 median + MAD 이상치 제거 (테두리의 잎·배경 깊이 배제)<br/>통신: 프로세스 내부<br/>평가지표: 유효 깊이 비율, ROI 깊이 분산(mm)<br/>DB: grasp_uv, depth_median, valid_ratio<br/>예외: 깊이 0·NaN·inf → 대상 보류"]
+    H22{"유효 깊이?<br/>────────────<br/>파일: perception/grasp_depth.py<br/>입력: valid_ratio, depth<br/>형식: float<br/>알고리즘: valid_ratio ≥ 0.5, 0.15 m ≤ depth ≤ 1.0 m (제안값)<br/>통신: 내부 함수<br/>평가지표: 통과율<br/>DB: depth_valid, reject_reason<br/>예외: 실패 → 대상 보류"}
     H17["대상 보류<br/>────────────<br/>파일: perception/recovery.py<br/>입력: berry_id, 실패 원인<br/>형식: error_code<br/>알고리즘: 관측 자세가 1개이므로(D2) 재관측 없이 SKIPPED 기록, 응답에서 제외<br/>통신: /perception/status<br/>평가지표: 보류 비율, 원인별 분포<br/>DB: berry_id, status=SKIPPED, error_code<br/>예외: 없음"]
-  end
-
-  subgraph HS4["D. 3D 좌표 (카메라 → m0609_base)"]
-    H21["절단점 깊이 검증 (병행)<br/>────────────<br/>파일: perception/depth_filter.py<br/>입력: aligned depth, 절단점 uv, 줄기 마스크<br/>형식: depth 16UC1 + CameraInfo<br/>알고리즘: A) 7x7 ROI 유효 깊이 median + MAD 이상치 제거  B) 줄기 마스크 3D 직선 fitting 깊이<br/>통신: 프로세스 내부<br/>평가지표: 유효 깊이 비율, A·B 차이(mm)<br/>DB: depth_median, valid_ratio, depth_fit<br/>예외: 깊이 0 또는 NaN → 대상 보류"]
-    H22{"유효 깊이?<br/>────────────<br/>파일: perception/depth_filter.py<br/>입력: valid_ratio, depth<br/>형식: float<br/>알고리즘: valid_ratio ≥ 0.5, 0.15 m ≤ depth ≤ 1.0 m (제안값)<br/>통신: 내부 함수<br/>평가지표: 통과율<br/>DB: depth_valid, reject_reason<br/>예외: 실패 → 대상 보류"}
-    H23["3D 역투영<br/>────────────<br/>파일: perception/project_3d.py<br/>입력: cut uv, depth, intrinsics, stem keypoints<br/>형식: PointStamped frame_id=camera_color_optical_frame (m)<br/>알고리즘: p = depth · K⁻¹ · [u, v, 1], 줄기 방향 = stem_top − calyx, 접근 벡터 = 줄기에 수직인 카메라 시선 성분<br/>통신: 프로세스 내부<br/>평가지표: 3D 위치 오차(mm)<br/>DB: cut_xyz_cam, stem_dir_cam, approach_cam<br/>예외: intrinsics 누락 → 출력 금지"]
-    H24["카메라 → 베이스 변환<br/>────────────<br/>파일: perception/transform_to_base.py<br/>입력: p_cam, 방향 벡터, T_base_cam (촬영 시점)<br/>형식: PoseStamped frame_id=m0609_base (m)<br/>알고리즘: p_base = T_base_cam · p_cam (world 경유 안 함)<br/>통신: 프로세스 내부<br/>평가지표: 변환 지연(ms), 기준점 검증 오차(mm)<br/>DB: cut_xyz_base, approach_base<br/>예외: T_base_cam 없음 또는 무효 → 출력 금지"]
-    H25["다중 프레임 융합 (같은 Scan Pose)<br/>────────────<br/>파일: perception/multiview_fusion.py<br/>입력: 같은 딸기의 프레임별 cut_xyz_base<br/>형식: PoseArray + berry_id<br/>알고리즘: base 좌표 거리 기반 연계 (Hungarian, gate 15 mm) → median 융합<br/>통신: 프로세스 내부<br/>평가지표: 프레임 간 σ(mm), 프레임 수<br/>DB: berry_id, n_frames, sigma_mm, fused_xyz_base<br/>예외: 유효 프레임 1개 → 신뢰도 하향 표시"]
+    H23["3D 역투영 + 열매 중심 보정<br/>────────────<br/>파일: perception/project_3d.py<br/>입력: grasp uv, depth, intrinsics, bbox 폭<br/>형식: PointStamped frame_id=카메라 광학 프레임 (m)<br/>알고리즘: p_surf = d · K⁻¹ · [u, v, 1], 반지름 r = 0.5 · bbox_w · d / fx (없으면 15 mm), p_cam = p_surf + r · (p_surf / ‖p_surf‖) — 시선 방향으로 열매 중심까지 밀어 넣음 (⚠ 파지점 정의 합의)<br/>통신: 프로세스 내부<br/>평가지표: 3D 위치 오차(mm)<br/>DB: grasp_xyz_cam, radius_m<br/>예외: intrinsics 누락 → 출력 금지"]
+    H24["카메라 → 베이스 변환<br/>────────────<br/>파일: perception/transform_to_base.py<br/>입력: p_cam, T_base_cam (촬영 시점)<br/>형식: PointStamped frame_id=m0609_base (m)<br/>알고리즘: p_base = T_base_cam · p_cam (world 경유 안 함)<br/>통신: 프로세스 내부<br/>평가지표: 변환 지연(ms), 기준점 검증 오차(mm)<br/>DB: grasp_xyz_base<br/>예외: T_base_cam 없음 또는 무효 → 출력 금지"]
+    H25["다중 프레임 융합 (같은 Scan Pose)<br/>────────────<br/>파일: perception/multiview_fusion.py<br/>입력: 같은 딸기의 프레임별 grasp_xyz_base<br/>형식: PointStamped 목록 + berry_id<br/>알고리즘: base 좌표 거리 기반 연계 (Hungarian, gate 15 mm) → median 융합<br/>통신: 프로세스 내부<br/>평가지표: 프레임 간 σ(mm), 프레임 수<br/>DB: berry_id, n_frames, sigma_mm, fused_xyz_base<br/>예외: 유효 프레임 1개 → 신뢰도 하향 표시"]
     H26{"⭐ CP5 프레임 간 좌표 일치?<br/>────────────<br/>파일: perception/multiview_fusion.py<br/>입력: sigma_mm, n_frames, confidence<br/>형식: float, int<br/>알고리즘: σ ≤ 5 mm, 또는 단일 프레임이면서 conf ≥ 0.8 (제안값)<br/>통신: 내부 함수<br/>평가지표: 통과율<br/>DB: berry_id, fused_valid<br/>예외: 불일치 → 대상 보류"}
   end
 
-  subgraph HS5["E. 절단 자세 생성 및 응답"]
-    H27["절단 자세 생성 (m0609_base, quaternion)<br/>────────────<br/>파일: perception/pose_to_target.py<br/>입력: fused xyz_base (m), 접근 벡터, 줄기 방향, (재계산 시) attempt<br/>형식: geometry_msgs/PoseStamped frame_id=m0609_base (m, quaternion)<br/>알고리즘: 툴 z축 = 접근 벡터, 툴 x축 = 커터 날이 줄기를 가로지르는 방향 → 회전행렬 → quaternion 정규화. 재계산 요청 시 줄기 축 기준 ±10°/±20° 회전 후보<br/>통신: 프로세스 내부 + Service /perception/recompute_approach 서버<br/>평가지표: 직교성 오차, quaternion 노름 오차<br/>DB: target_pose, attempt<br/>예외: 회전행렬 비직교 → 출력 금지, 재계산 후보 소진 → NO_SOLUTION 응답<br/>※ mm·ZYZ 변환은 robot_control_adapter.py (1.2)"]
-    H28["⭐ CP6 GetStemPose 응답 생성<br/>────────────<br/>파일: perception/stem_pose_server.py<br/>입력: 절단 자세, 신뢰도, sigma_mm, ripeness<br/>형식: strawberry_msgs/srv/GetStemPose Response (5장)<br/>알고리즘: 필수 필드·단위(m)·frame_id=m0609_base·배열 길이 일치 검증 후 응답, confidence 내림차순 정렬<br/>통신: ROS 2 Service /vision/get_stem_pose (서버)<br/>평가지표: 요청 → 응답 지연(ms, 목표 ≤ 1 s), 응답 성공률<br/>DB: berry_id, target_pose, frame_id, stamp<br/>예외: 필드 누락 또는 frame_id ≠ m0609_base → 해당 항목 제외, 처리 3 s 초과 → success=false, CAPTURE_FAILED"]
-    H29["베이스 → 월드 변환 (기록용)<br/>────────────<br/>파일: perception/to_world.py<br/>입력: cut_xyz_base, T_world_base (H0)<br/>형식: PointStamped frame_id=map<br/>알고리즘: p_world = T_world_base · p_base<br/>통신: 프로세스 내부<br/>평가지표: 같은 딸기 재방문 시 위치 편차(mm)<br/>DB: xyz_world<br/>예외: T_world_base 무효 → world 칸 비우고 기록<br/>※ 피킹에는 사용하지 않음"]
-    H30["탐지·좌표 DB 저장<br/>────────────<br/>파일: database/save_detection.py<br/>입력: 촬영, 탐지, 줄기, 좌표(cam / base / world), 이미지<br/>형식: MongoDB 도큐먼트 + GridFS (4.2.5, 6장)<br/>알고리즘: idempotency key = capture_id + detection_id<br/>통신: MongoDB 드라이버<br/>평가지표: 저장 성공률, 쓰기 지연, 누락 건수<br/>DB: capture, detection, strawberry, stem_targets 컬렉션<br/>예외: DB 장애 → 로컬 SQLite outbox 적재 후 재전송"]
+  subgraph HS5["D. 응답 및 기록"]
+    H28["⭐ CP6 GetGraspPoint 응답 생성<br/>────────────<br/>파일: perception/grasp_point_server.py<br/>입력: 융합 파지점, 신뢰도, sigma_mm, ripeness<br/>형식: strawberry_msgs/srv/GetGraspPoint Response (5장)<br/>알고리즘: 필수 필드·단위(m)·frame_id=m0609_base·배열 길이 일치 검증 후 응답, confidence 내림차순 정렬<br/>통신: ROS 2 Service /vision/get_grasp_point (서버)<br/>평가지표: 요청 → 응답 지연(ms, 목표 ≤ 1 s), 응답 성공률<br/>DB: berry_id, grasp_point, frame_id, stamp<br/>예외: 필드 누락 또는 frame_id ≠ m0609_base → 해당 항목 제외, 처리 3 s 초과 → success=false, CAPTURE_FAILED"]
+    H29["베이스 → 월드 변환 (기록용)<br/>────────────<br/>파일: perception/to_world.py<br/>입력: grasp_xyz_base, T_world_base (H0)<br/>형식: PointStamped frame_id=map<br/>알고리즘: p_world = T_world_base · p_base<br/>통신: 프로세스 내부<br/>평가지표: 같은 딸기 재방문 시 위치 편차(mm)<br/>DB: xyz_world<br/>예외: T_world_base 무효 → world 칸 비우고 기록<br/>※ 피킹에는 사용하지 않음"]
+    H30["탐지·좌표 DB 저장<br/>────────────<br/>파일: database/save_detection.py<br/>입력: 촬영, 탐지, 좌표(cam / base / world), 이미지<br/>형식: MongoDB 도큐먼트 + GridFS (4.2.5, 6장)<br/>알고리즘: idempotency key = capture_id + detection_id<br/>통신: MongoDB 드라이버<br/>평가지표: 저장 성공률, 쓰기 지연, 누락 건수<br/>DB: capture, detection, strawberry 컬렉션<br/>예외: DB 장애 → 로컬 SQLite outbox 적재 후 재전송"]
   end
 
   subgraph HEXT_OUT["호태식 → 다른 파트"]
-    HY1["[문혁] GetStemPose 응답 수신<br/>경로 생성 → 접근 · 파지 · 절단"]
-    HY2["[문혁] 재계산 자세 수신"]
+    HY1["[문혁] GetGraspPoint 응답 수신<br/>파지점 → 접근 자세 생성 → 경로 · 파지 · 절단"]
   end
 
   HX1 --> H0
@@ -535,10 +535,7 @@ flowchart TD
   H12 --> H13
   H13 --> H14
   H14 -->|아니오| H28
-  H14 -->|예| H15
-  H15 --> H16
-  H16 -->|아니오| H17
-  H16 -->|예| H21
+  H14 -->|예| H21
 
   H21 --> H22
   H22 -->|아니오| H17
@@ -547,13 +544,10 @@ flowchart TD
   H24 --> H25
   H25 --> H26
   H26 -->|아니오| H17
-  H26 -->|예| H27
-  H27 --> H28
+  H26 -->|예| H28
   H17 -->|제외 후 다른 딸기 계속| H28
-  HX7 -->|berry_id, attempt| H27
-  H27 -->|재계산 응답| HY2
 
-  H28 -->|/vision/get_stem_pose 응답| HY1
+  H28 -->|/vision/get_grasp_point 응답| HY1
 
   H0 -.->|T_world_base| H29
   H24 -.->|기록용| H29
@@ -569,13 +563,13 @@ flowchart TD
   classDef cp stroke:#C92A2A,stroke-width:4px;
   classDef ext stroke-dasharray:6 4;
 
-  class HX0,HX1,HX2,HX3,HX4,HX6,HX7,H3 input;
-  class H28,H30,HY1,HY2 output;
-  class H0,H4,H11,H12,H13,H15,H21,H23,H24,H25,H27,H29 process;
-  class H4D,H14,H16,H22,H26 decision;
+  class HX0,HX1,HX2,HX3,HX4,HX6,H3 input;
+  class H28,H30,HY1 output;
+  class H0,H4,H11,H12,H13,H21,H23,H24,H25,H29 process;
+  class H4D,H14,H22,H26 decision;
   class H5,H17 exception;
-  class H4D,H14,H16,H26,H28 cp;
-  class HX0,HX1,HX2,HX3,HX4,HX6,HX7,HY1,HY2 ext;
+  class H4D,H14,H26,H28 cp;
+  class HX0,HX1,HX2,HX3,HX4,HX6,HY1 ext;
 ```
 
 #### 4.2.4 이 파트의 ⭐ CP
@@ -584,7 +578,7 @@ flowchart TD
 |---|---|---|---|
 | CP-A | 카메라 pose 유효 | FK 차이 ≤ 1 mm, TF 시간차 ≤ 20 ms | 재촬영 (3회 → `CAPTURE_FAILED`) |
 | CP3 | 수확 대상 딸기 | 익음, conf ≥ 0.5 | 응답 `NO_TARGET` |
-| CP4 | 줄기 두 방법 일치 | 절단점 차이 ≤ 10 px | 대상 보류 `SKIPPED` |
+| ~~CP4~~ | ~~줄기 두 방법 일치~~ | D13으로 삭제 (줄기 확인은 문혁 CP-M1·CP-M2) | — |
 | CP5 | 프레임 간 좌표 일치 | σ ≤ 5 mm, 또는 단일 프레임 + conf ≥ 0.8 | 대상 보류 `SKIPPED` |
 | CP6 | 응답 생성 | 필수 필드, frame_id = `m0609_base`, 단위 m, 배열 길이 일치 | 해당 항목 제외 |
 
@@ -593,45 +587,46 @@ flowchart TD
 | 컬렉션 | 주요 필드 |
 |---|---|
 | `capture` | capture_id, session_id, zone_id, image_file_id, depth_file_id (GridFS), joint_state, T_base_cam, pose_valid, rosbag_uri, bag_time_ns, stamp |
-| `detection` | detection_id, capture_id, model_versions, bbox, class, confidence, ripeness, cut_uv_A, cut_uv_B, stem_valid, mask_file_id, reject_reason |
-| `strawberry` | berry_id, session_id, zone_id, n_frames, sigma_mm, xyz_cam, xyz_base, xyz_world, status (CONFIRMED / SKIPPED) |
-| `stem_targets` | berry_id, attempt, target_pose (m0609_base, m, quaternion), confidence, stamp |
+| `detection` | detection_id, capture_id, model_versions, bbox, class, confidence, ripeness, grasp_uv, depth_median, valid_ratio, reject_reason |
+| `strawberry` | berry_id, session_id, zone_id, n_frames, sigma_mm, radius_m, grasp_xyz_cam, grasp_xyz_base, xyz_world, status (CONFIRMED / SKIPPED) |
 | `perception_fault` | capture_id, error_code, retry_count, result |
 | `world_reference` | session_id, zone_id, T_world_base, world_pose, stamp |
+
+옛 `stem_targets`(자세·재계산 기록)는 D13으로 삭제했다. 문혁이 만든 접근 자세는 `harvest_logs.target_pose_base`에 남는다(4.3.5).
 
 #### 4.2.6 평가지표
 
 | 영역 | 지표 | 목표 (제안값) |
 |---|---|---|
 | 탐지 | mAP@0.5:.95, precision, recall | 데이터 확보 후 기준 설정 |
-| 줄기 | 절단점 keypoint error | ≤ 5 mm |
-| 3D | 절단점 3D RMSE (`m0609_base` 기준, 실측 대비) | ≤ 5 mm |
+| 3D | 파지점 3D RMSE (`m0609_base` 기준, 시뮬레이션 정답 위치 대비) | ≤ 5 mm |
 | 프레임 융합 | 프레임 간 σ | ≤ 5 mm |
-| 속도 | `GetStemPose` 요청 → 응답 지연 | ≤ 1 s |
+| 속도 | `GetGraspPoint` 요청 → 응답 지연 | ≤ 1 s |
 | 신뢰성 | 응답 필드 오류율 | 0 % |
 
 #### 4.2.7 원문 9장 "다른 파트와 합의할 것"의 처리
 
 | 항목 | 결과 |
 |---|---|
-| 관측 핸드셰이크 | `/robot/world_pose` 수신 + `GetStemPose` 요청·응답으로 확정 (D1, D5) |
+| 관측 핸드셰이크 | `/robot/world_pose` 수신 + `GetGraspPoint` 요청·응답으로 확정 (D1, D13) |
 | `T_base_cam` 계산 | 호태식 담당 확정 (D5) |
-| 자세 생성 | 호태식 담당, 출력은 quaternion. 재계산 서비스도 호태식 서버 (D6) |
+| 자세 생성 | **문혁 `tf_route_node.py`로 이관 (D13)**. 호태식은 파지점 x, y, z만 보냄. 재계산 서비스 폐지 |
 | 재관측 요청 | 폐지 (D2) |
-| 단위 / 좌표계 | m, quaternion, `m0609_base` (1장) |
-| 카메라 토픽 이름 | RealSense 계열 이름 예시. 실제 이름은 드라이버 설정에서 확인 |
+| 단위 / 좌표계 | m, `m0609_base` (1장) |
+| 카메라 토픽 이름 | 시뮬레이션 `/rgb`, `/depth`, `/camera_info` (씬 확인). 실기 RealSense 이름은 launch 파라미터로 교체 |
 
 ### 4.3 8~10단계 — 접근, 파지, 절단 (문혁)
 
-원문: `strawberry_collect_munhyok.md`. D5·D6·D7·D8을 적용했다(변경 목록은 10장). 문혁의 `ros_main_node.py`는 6~12단계 전체 오케스트레이터다(3장).
+원문: `strawberry_collect_munhyok.md`. D5·D6·D7·D8·**D13**을 적용했다(변경 목록은 10장). D13에 따라 호태식에게서 받는 것은 파지점 x, y, z뿐이고, **접근 자세(quaternion) 생성과 접근 방향 재시도는 이 파트의 `tf_route_node.py`가 맡는다**. 문혁의 `ros_main_node.py`는 6~12단계 전체 오케스트레이터다(3장).
 
 #### 4.3.1 동작 원리와 설계 핵심 (원문 1장)
 
 1. **Look-then-Move & Eye-in-Hand 기반 정밀 접근**
-   - 근접 시 발생하는 스테레오 뎁스 노이즈(Min-Z 한계)를 피하려고, 최적 거리(30~50 cm)의 Scan Pose에서 호태식이 확정한 `m0609_base` 기준 좌표를 받은 뒤 MoveIt `RRTConnect`로 접근하고, 마지막 파지 구간은 직선 보간(`Cartesian Path` / `LIN`)으로 진입한다.
+   - 근접 시 발생하는 스테레오 뎁스 노이즈(Min-Z 한계)를 피하려고, 최적 거리(30~50 cm)의 Scan Pose에서 호태식이 확정한 `m0609_base` 기준 **파지점(x, y, z)**을 받는다. `tf_route_node.py`가 파지점으로부터 접근 자세를 만든 뒤 MoveIt `RRTConnect`로 접근하고, 마지막 파지 구간은 직선 보간(`Cartesian Path` / `LIN`)으로 진입한다.
+   - **접근 자세 생성 (D13)**: 툴 z축(접근 방향) = `m0609_base` 원점에서 파지점으로 향하는 수평 방향 (제안값, ⚠ 대안: 촬영 시 카메라 시선 방향), 툴 x축 = 그리퍼가 열매를 좌우로 잡는 방향(수평), 회전행렬 → quaternion. Pre-grasp = 파지점에서 접근 방향 반대로 0.10 m (제안값).
    - 이동 완료 후 정지 상태에서 `/vision/check_stem_bbox`(문혁 `stem_tracker.py` 서버, D7)를 호출해 모션 블러 없는 프레임으로 BBox 정렬 및 절단 완료 여부를 동기 검증한다.
 2. **예외 복구(Retry) 루프**
-   - 경로 생성 실패 시 `/perception/recompute_approach`로 접근 방향 재계산을 딸기당 최대 3회 (제안값) 요청하고, 소진되면 `ROUTE_FAIL`로 건너뛴다(D6).
+   - 경로 생성 실패 시 `PlanApproach.attempt`를 올려 접근 방향을 수직축 기준 ±10°, ±20° 돌린 후보로 딸기당 최대 3회 (제안값) 재시도하고, 소진되면 `ROUTE_FAIL`로 건너뛴다(D6, D13).
    - BBox 중앙 정렬 이탈 시 DB에 백업된 관절 각도(`planned_joints`)로 후진 후 최대 3회 재접근한다.
    - 절단 후 잔여 줄기가 탐지되면 하단 털기 모션(`MODE_SHAKE_ONLY`)을 최대 2회 재시도한다.
 3. **종료 경계 (D8)**: `HarvestStem`은 절단에서 끝난다. 파지·TCP를 확인한 뒤 `/harvest/cut_done`을 발행하고, 적재(11~12단계)는 민관 `PlaceBerry`가 맡는다.
@@ -643,17 +638,17 @@ flowchart LR
   subgraph MLEFT[" "]
     direction TB
     subgraph MS1["1. 상세 탐지 좌표 수신 및 검증 (Main / TF Route Node)"]
-      MSTART(["GetStemPose 응답 수신<br/>• 파일 이름: ros_main_node.py (Client)<br/>• 채널명: /vision/get_stem_pose<br/>• 데이터 형식: strawberry_msgs/srv/GetStemPose<br/>• 좌표: m0609_base, m, quaternion<br/>• 여러 개면 confidence 내림차순 ⚠"])
-      MTF["좌표 frame·stamp 검증<br/>• 파일 이름: tf_route_node.py<br/>• 알고리즘: frame_id == m0609_base, stamp 신선도, quaternion 노름<br/>• 변환은 하지 않음 (호태식이 변환 완료, D5)<br/>• 데이터 형식: geometry_msgs/PoseStamped"]
-      MPLAN["접근(Pre-grasp) 및 직선 진입 경로 생성<br/>• 파일 이름: tf_route_node.py<br/>• 알고리즘: MoveIt 2 OMPL (RRTConnect) + IK<br/>• 로봇 인터페이스: moveit_msgs/action/MoveGroup<br/>• 데이터 형식: strawberry_msgs/srv/PlanApproach (target_pose)"]
+      MSTART(["GetGraspPoint 응답 수신 (D13)<br/>• 파일 이름: ros_main_node.py (Client)<br/>• 채널명: /vision/get_grasp_point<br/>• 데이터 형식: strawberry_msgs/srv/GetGraspPoint<br/>• 좌표: m0609_base 파지점 x, y, z (m), 자세 없음<br/>• 여러 개면 confidence 내림차순 ⚠"])
+      MTF["파지점 검증 및 접근 자세 생성 (D13)<br/>• 파일 이름: tf_route_node.py<br/>• 알고리즘: frame_id == m0609_base, stamp 신선도 → 툴 z = 베이스→파지점 수평 방향 (attempt별 ±10°/±20° 회전), 툴 x = 수평 파지 방향 → quaternion<br/>• 좌표 변환은 하지 않음 (호태식이 변환 완료, D5)<br/>• 데이터 형식: geometry_msgs/PointStamped → PoseStamped"]
+      MPLAN["접근(Pre-grasp) 및 직선 진입 경로 생성<br/>• 파일 이름: tf_route_node.py<br/>• 알고리즘: MoveIt 2 OMPL (RRTConnect) + IK<br/>• 로봇 인터페이스: moveit_msgs/action/MoveGroup<br/>• 데이터 형식: strawberry_msgs/srv/PlanApproach (grasp_point, attempt)"]
     end
 
     subgraph MS2["2. 경로 검증, 재계산 및 DB 기록 (ROS Main Node)"]
       MROUTE{"경로 생성<br/>성공 유무?"}
       MRECNT{"재계산 횟수 < 3?<br/>(제안값, D6)"}
-      MRECOMP["접근 방향 재계산 요청<br/>• 파일 이름: ros_main_node.py (Client, berry_id·recompute_count 보유)<br/>• 채널명: /perception/recompute_approach<br/>• 데이터 형식: strawberry_msgs/srv/RecomputeApproach<br/>• reject_reason ← PlanApproach.status_code: IK_FAIL / JOINT_LIMIT / COLLISION_FAIL / WORKSPACE<br/>• FRAME_INVALID는 재계산하지 않고 바로 ROUTE_FAIL"]
+      MRECOMP["접근 방향 재시도 (D6, D13)<br/>• 파일 이름: ros_main_node.py (berry_id·recompute_count 보유)<br/>• 동작: 같은 grasp_point로 PlanApproach 재요청, attempt += 1<br/>• 대상 status_code: IK_FAIL / JOINT_LIMIT / COLLISION_FAIL / WORKSPACE<br/>• FRAME_INVALID는 재시도하지 않고 바로 ROUTE_FAIL<br/>• 옛 /perception/recompute_approach 폐지"]
       MERRROUTE["[예외 1] 역기구학(IK) 실패 / 충돌 경로 (재계산 소진)<br/>• 파일 이름: exception_handler.py<br/>• 통신 방법: Service Response (success: false)<br/>• 반환 상태: [ROUTE_FAIL] -> 대상 스킵<br/>• DB 기록: fail_reason='PLAN_FAIL', recompute_count"]
-      MROUTEOK["경로 생성 성공 & DB 저장<br/>• 파일 이름: ros_main_node.py<br/>• 통신 방법: Service Response [ROUTE_SUCCEED]<br/>• DB 적재: harvest_logs (planned_joints, stem_pose_base)"]
+      MROUTEOK["경로 생성 성공 & DB 저장<br/>• 파일 이름: ros_main_node.py<br/>• 통신 방법: Service Response [ROUTE_SUCCEED]<br/>• DB 적재: harvest_logs (planned_joints, grasp_point_base, target_pose_base)"]
     end
   end
 
@@ -694,7 +689,7 @@ flowchart LR
   MPLAN --> MROUTE
   MROUTE -- "NO" --> MRECNT
   MRECNT -- "YES" --> MRECOMP
-  MRECOMP -. "새 target_pose" .-> MPLAN
+  MRECOMP -. "attempt + 1 (접근 방향 회전)" .-> MTF
   MRECNT -- "NO" --> MERRROUTE
   MERRROUTE --> MEND
   MROUTE -- "YES" --> MROUTEOK
@@ -742,9 +737,8 @@ flowchart LR
 
 | 구분 | 채널명 | 인터페이스 타입 | 통신 방향 (Client → Server) | 호출 시점 및 역할 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Service** | `/vision/get_stem_pose` | `strawberry_msgs/srv/GetStemPose` | `ros_main_node.py` → 호태식 `perception/stem_pose_server.py` | 정지 후 `m0609_base` 기준 줄기 절단 자세 요청 (3장) |
-| **Service** | `/tf_route/plan_approach` | `strawberry_msgs/srv/PlanApproach` | `ros_main_node.py` → `tf_route_node.py` | frame 검증 + `RRTConnect` 접근 경로 생성 |
-| **Service** | `/perception/recompute_approach` | `strawberry_msgs/srv/RecomputeApproach` | `ros_main_node.py` → 호태식 `perception/pose_to_target.py` | 경로 실패 시 접근 방향 재계산 (최대 3회, 제안값) |
+| **Service** | `/vision/get_grasp_point` | `strawberry_msgs/srv/GetGraspPoint` | `ros_main_node.py` → 호태식 `perception/grasp_point_server.py` | 정지 후 `m0609_base` 기준 파지점 x, y, z 요청 (3장, D13) |
+| **Service** | `/tf_route/plan_approach` | `strawberry_msgs/srv/PlanApproach` | `ros_main_node.py` → `tf_route_node.py` | frame 검증 + 파지점 → 접근 자세 생성 + `RRTConnect` 접근 경로 생성. 실패 시 `attempt`를 올려 최대 3회 (제안값) |
 | **Service** | `/vision/check_stem_bbox` | `strawberry_msgs/srv/CheckStemBBox` | `strawberry_motion_node.py` → `stem_tracker.py` (문혁) | ① 근접 이동 후 중앙 정렬 확인<br/>② 하단 털기 후 절단 완료 확인 |
 | **Service** | `/gripper/cut_and_shake` | `strawberry_msgs/srv/GripCutShake` | `strawberry_motion_node.py` → `gripper_cutter_ctrl.py` | 그리퍼 파지·절단 및 하단 털기 모션 실행 |
 | **Action** | `/motion/harvest_stem` | `strawberry_msgs/action/HarvestStem` | `ros_main_node.py` → `strawberry_motion_node.py` | 근접 이동 → BBox 서비스 검사 → 절단 전체 시퀀스. `success`는 절단 결과 |
@@ -771,10 +765,11 @@ flowchart LR
 | :--- | :--- | :--- |
 | `session_id` | string | 수확 작업 세션 고유 ID |
 | `berry_id` | string | 개별 딸기 식별자 (키) |
-| `stem_pose_cam` | object (x, y, z) | 카메라 광학 좌표계 기준 초기 탐지 좌표 (호태식 `strawberry.xyz_cam` 사본) |
-| `stem_pose_base` | object (x, y, z, qx, qy, qz, qw) | `m0609_base` 기준 목표 Pose |
+| `grasp_point_cam` | object (x, y, z) | 카메라 광학 좌표계 기준 파지점 (호태식 `strawberry.grasp_xyz_cam` 사본, D13) |
+| `grasp_point_base` | object (x, y, z) | `m0609_base` 기준 파지점 (`GetGraspPoint` 응답, D13) |
+| `target_pose_base` | object (x, y, z, qx, qy, qz, qw) | `tf_route_node.py`가 만든 `m0609_base` 기준 접근 목표 Pose (`PlanApproach.target_pose_base`, D13) |
 | `planned_joints` | double[6] | 경로 생성 성공 시점의 6축 관절 각도(rad, 재접근 복구용 백업) |
-| `recompute_count` | int | 접근 방향 재계산 횟수 (D6) |
+| `recompute_count` | int | 접근 방향 재시도 횟수 (`PlanApproach.attempt` − 1, D6·D13) |
 | `bbox_offset_px` | double[2] | 근접 이동 후 카메라 중앙 대비 줄기 BBox 픽셀 오차 (Δu, Δv) |
 | `reapproach_count` | int | BBox 이탈 재접근 수행 횟수 |
 | `shake_retry_count` | int | 잔여 줄기 털기 모션 재시도 횟수 |
@@ -1239,7 +1234,7 @@ flowchart TD
   end
 
   subgraph EV["성능 평가"]
-    EV1["성능 / 로그 평가<br/>────────────<br/>파일: analytics/evaluate_pipeline.py<br/>입력: 탐지 로그, 좌표, 로봇 결과, 적재 결과, timestamps<br/>형식: MongoDB aggregation → JSON/CSV report<br/>알고리즘: 집계, 분포, 추세 분석, 손상률(6.3) 집계<br/>통신: MongoDB 조회 / 배치 분석<br/>평가지표: mAP, 절단점 3D RMSE, 정지 오차, latency, pick success, cycle time, 손상률<br/>DB: metrics (metric_name, metric_value, period, model_version)<br/>예외: 로그 누락 또는 시간 불일치 → 평가 제외, 품질 경고"]
+    EV1["성능 / 로그 평가<br/>────────────<br/>파일: analytics/evaluate_pipeline.py<br/>입력: 탐지 로그, 좌표, 로봇 결과, 적재 결과, timestamps<br/>형식: MongoDB aggregation → JSON/CSV report<br/>알고리즘: 집계, 분포, 추세 분석, 손상률(6.3) 집계<br/>통신: MongoDB 조회 / 배치 분석<br/>평가지표: mAP, 파지점 3D RMSE, 정지 오차, latency, pick success, cycle time, 손상률<br/>DB: metrics (metric_name, metric_value, period, model_version)<br/>예외: 로그 누락 또는 시간 불일치 → 평가 제외, 품질 경고"]
   end
 
   CAL1 -->|샘플 쌍| CAL2
@@ -1252,7 +1247,8 @@ flowchart TD
   TR5 -->|통과| TR6
   TR5 -->|미달: 재학습| TR4
   TR6 -.->|FAR 모델| DEP4(["4단계 strawberry_detector_node.py"])
-  TR6 -.->|DETAIL · STEM 모델| DEP7(["7단계 호태식 perception"])
+  TR6 -.->|DETAIL 모델| DEP7(["7단계 호태식 perception"])
+  TR6 -.->|STEM 모델 ⚠| DEP8(["8·10단계 문혁 stem_tracker.py"])
   TR6 -.-> EV1
 
   classDef input fill:#D3F9D8,stroke:#2F9E44,stroke-width:2px,color:#123D1E;
@@ -1262,7 +1258,7 @@ flowchart TD
   classDef exception fill:#FFD8A8,stroke:#E8590C,stroke-width:2px,color:#5C2400;
   classDef cp stroke:#C92A2A,stroke-width:4px;
   class CAL1,TR0 input;
-  class TR6,EV1,CALOK,DEP4,DEP7 output;
+  class TR6,EV1,CALOK,DEP4,DEP7,DEP8 output;
   class CAL2,TR1,TR2,TR3,TR4 process;
   class CAL3,TR5 decision;
   class CAL4 exception;
@@ -1270,7 +1266,7 @@ flowchart TD
 ```
 
 - CP1을 통과한 Hand-eye만 `/tf_static`으로 발행하며, 호태식 H4가 이것을 쓴다.
-- `model_target` 값: `FAR`(4단계 원거리), `DETAIL`(7단계 상세 탐지), `STEM`(7단계 줄기).
+- `model_target` 값: `FAR`(4단계 원거리), `DETAIL`(7단계 상세 탐지), `STEM`(줄기, D13 이후 문혁 `stem_tracker.py`가 사용 — ⚠ 문혁 YOLO11n을 이 파이프라인으로 학습할지 합의).
 
 ---
 
@@ -1292,11 +1288,10 @@ flowchart TD
 | 4 | Topic | `/vision/strawberry_detected` | `std_msgs/msg/Bool` | `strawberry_detector_node.py` → `nav2_patrol_node.py` | 태원 |
 | 4 | Topic | `/vision/strawberry_1st_det` | `vision_msgs/msg/Detection2DArray` | `strawberry_detector_node.py` → DB | 태원 |
 | 5→6 | Topic | `/robot/world_pose` | `geometry_msgs/msg/PoseStamped` | `nav2_patrol_node.py` → `ros_main_node.py`, `perception/world_reference.py` | 태원 |
-| 7 | Topic | `/camera/aligned_depth_to_color/image_raw` (16UC1), `/camera/color/camera_info` | `Image`, `CameraInfo` | 카메라 → 호태식 | 호태식 |
-| 7 | Service | `/vision/get_stem_pose` | `strawberry_msgs/srv/GetStemPose` | `ros_main_node.py` → `perception/stem_pose_server.py` | 호태식 서버 |
-| 7 | Topic | `/perception/detections`, `/perception/stem_keypoints`, `/perception/status` | `Detection2DArray`, 내부, `DiagnosticArray` | 호태식 내부·진단 | 호태식 |
+| 7 | Topic | `/rgb` (rgb8), `/depth` (32FC1, m), `/camera_info` — 시뮬레이션 씬 (실기: `/camera/color/image_raw`, `/camera/aligned_depth_to_color/image_raw` 16UC1, `/camera/color/camera_info`) | `Image`, `CameraInfo` | Isaac Sim `camera_graph` → 호태식 | 호태식 |
+| 7 | Service | `/vision/get_grasp_point` | `strawberry_msgs/srv/GetGraspPoint` | `ros_main_node.py` → `perception/grasp_point_server.py` | 호태식 서버 |
+| 7 | Topic | `/perception/detections`, `/perception/status` | `Detection2DArray`, `DiagnosticArray` | 호태식 내부·진단 | 호태식 |
 | 8 | Service | `/tf_route/plan_approach` | `strawberry_msgs/srv/PlanApproach` | `ros_main_node.py` → `tf_route_node.py` | 문혁 |
-| 8 | Service | `/perception/recompute_approach` | `strawberry_msgs/srv/RecomputeApproach` | `ros_main_node.py` → `perception/pose_to_target.py` | 호태식 서버 / 문혁 호출 |
 | 8~10 | Action | `/motion/harvest_stem` | `strawberry_msgs/action/HarvestStem` | `ros_main_node.py` → `strawberry_motion_node.py` | 문혁 |
 | 8 | Action | `/motion/approach_target`, `/motion/linear_insert` | 내부 Action | `strawberry_motion_node.py` 내부 | 문혁 |
 | 8, 10 | Service | `/vision/check_stem_bbox` | `strawberry_msgs/srv/CheckStemBBox` | `strawberry_motion_node.py` → `stem_tracker.py` | 문혁 |
@@ -1593,9 +1588,9 @@ uint64 resource_version
 
 ### 5.3 Service (`.srv`)
 
-#### ① `GetStemPose.srv` — 문혁 원문 + 응답 필드 추가 (D5)
+#### ① `GetGraspPoint.srv` — 옛 `GetStemPose.srv` 대체 (D5, D13)
 
-Scan Pose에서 같은 자세 연속 프레임의 median 융합을 거친 `m0609_base` 기준 줄기 절단 자세를 반환한다. 서버 호태식 `perception/stem_pose_server.py`, 클라이언트 문혁 `ros_main_node.py`. 기존 필드 순서는 그대로 두고 뒤에만 추가했다.
+Scan Pose에서 같은 자세 연속 프레임의 median 융합을 거친 `m0609_base` 기준 **파지점 x, y, z**를 반환한다. 자세(quaternion)는 없다. 서버 호태식 `perception/grasp_point_server.py`, 클라이언트 문혁 `ros_main_node.py`. 요청 필드와 응답의 나머지 필드는 옛 `GetStemPose`와 같고, `stem_poses`만 `grasp_points`로 바뀌었다.
 
 ```text
 # Request
@@ -1605,27 +1600,28 @@ float32 min_ripeness                       # 최소 숙도 기준 (예: 0.8)
 # Response
 bool success                               # 탐지 성공 여부
 string message                             # "OK" | "NO_TARGET" | "CAPTURE_FAILED" | 상세 사유
-geometry_msgs/PoseStamped[] stem_poses     # m0609_base 기준 줄기 절단 자세 (m, quaternion), confidence 내림차순
+geometry_msgs/PointStamped[] grasp_points  # m0609_base 기준 파지점 (x, y, z, m), confidence 내림차순
 float32[] ripeness_scores                  # 각 개체의 숙도 점수
-string[] berry_ids                         # (추가) 각 개체의 berry_id
-float32[] confidences                      # (추가) 탐지 × 줄기 × 융합 신뢰도 0~1
-float32[] sigma_mm                         # (추가) 프레임 간 좌표 표준편차 (mm, 기록·진단용)
+string[] berry_ids                         # 각 개체의 berry_id
+float32[] confidences                      # 탐지 × 깊이 × 융합 신뢰도 0~1
+float32[] sigma_mm                         # 프레임 간 좌표 표준편차 (mm, 기록·진단용)
 ```
 
-모든 배열의 길이는 같다. `success=false`이면 배열은 비어 있다.
+모든 배열의 길이는 같다. `success=false`이면 배열은 비어 있다. 파지점 = 열매 중심 (⚠ 문혁 합의).
 
-#### ② `PlanApproach.srv` — 문혁 원문, 요청 필드 이름 변경
+#### ② `PlanApproach.srv` — 문혁 원문, 요청 필드 변경 (D13)
 
-`m0609_base` 기준 목표 자세를 검증하고 MoveIt 2(`RRTConnect`)로 접근 경로를 생성한 뒤 DB 적재용 백업 데이터를 반환한다. 카메라 좌표 변환은 하지 않는다(D5).
+`m0609_base` 기준 파지점을 검증하고, 파지점으로부터 접근 자세를 만든 뒤 MoveIt 2(`RRTConnect`)로 접근 경로를 생성하고 DB 적재용 백업 데이터를 반환한다. 카메라 좌표 변환은 하지 않는다(D5). 경로 실패 시 클라이언트가 `attempt`를 올려 다시 부른다(D6).
 
 ```text
 # Request
-geometry_msgs/PoseStamped target_pose      # m0609_base 기준 목표 자세 (GetStemPose 또는 RecomputeApproach 결과)
+geometry_msgs/PointStamped grasp_point     # m0609_base 기준 파지점 (GetGraspPoint 결과, m)
+uint8 attempt                              # 1~3. 1 = 기본 접근 방향, 2·3 = 수직축 기준 ±10°/±20° 회전 후보 (제안값)
 ---
 # Response
 bool success                               # 경로 생성 성공 여부 ([ROUTE_SUCCEED] / [ROUTE_FAIL])
 string status_code                         # "ROUTE_SUCCEED" | "IK_FAIL" | "JOINT_LIMIT" | "COLLISION_FAIL" | "WORKSPACE" | "FRAME_INVALID"
-geometry_msgs/PoseStamped target_pose_base # 검증된 m0609_base 기준 좌표 (DB 저장용)
+geometry_msgs/PoseStamped target_pose_base # 생성·검증된 m0609_base 기준 접근 목표 자세 (m, quaternion, DB 저장용)
 float64[] planned_joints                   # 목표 지점 6축 관절 각도 J1~J6 (rad, 재접근 백업용)
 moveit_msgs/RobotTrajectory trajectory     # 생성된 접근 궤적
 ```
@@ -1665,20 +1661,9 @@ bool success                               # 하드웨어(디지털 출력/모�
 string message
 ```
 
-#### ⑤ `RecomputeApproach.srv` — 호태식 원문, 응답 타입 변경 (D6)
+#### ~~⑤ `RecomputeApproach.srv`~~ — 폐지 (D13)
 
-서버 호태식 `perception/pose_to_target.py`, 클라이언트 문혁 `ros_main_node.py`(berry_id와 시도 횟수를 가진 오케스트레이터). 딸기당 최대 3회 (제안값). `reject_reason`은 `PlanApproach.status_code`를 그대로 옮긴다. `FRAME_INVALID`이면 재계산하지 않는다. 새 `target_pose`로 `/tf_route/plan_approach`를 다시 요청하고, 사용한 횟수를 `harvest_logs.recompute_count`에 기록한다.
-
-```text
-string berry_id
-uint8  attempt                  # 1~3
-string reject_reason            # IK_FAIL / JOINT_LIMIT / COLLISION_FAIL / WORKSPACE (PlanApproach.status_code)
----
-uint8  OK=0
-uint8  NO_SOLUTION=1
-uint8  status
-geometry_msgs/PoseStamped target_pose   # m0609_base 기준 새 절단 자세 (m, quaternion)
-```
+파지점에는 자세가 없으므로 호태식이 다시 계산할 것이 없다. 접근 방향 재시도는 `PlanApproach.attempt`로 문혁 `tf_route_node.py` 안에서 한다(D6).
 
 #### 민관 서비스 공통 규칙
 
@@ -2031,9 +2016,8 @@ I/O 번호·모터 속도·센서 종류·PLC/드라이버 프로토콜은 **추
 | 태원 | 5 | `stop_pose_logs` | (session_id, timestamp) | zone_id, stop_x, stop_y, stop_yaw, target_depth_m, stop_error_mm, is_reachable, status |
 | 호태식 | 6 | `world_reference` | (session_id, zone_id, stamp) | T_world_base, world_pose |
 | 호태식 | 7 | `capture` | `capture_id` | session_id, zone_id, image_file_id, depth_file_id, joint_state, T_base_cam, pose_valid, rosbag_uri, bag_time_ns, stamp |
-| 호태식 | 7 | `detection` | `detection_id` | capture_id, model_versions, bbox, class, confidence, ripeness, cut_uv_A, cut_uv_B, stem_valid, mask_file_id, reject_reason |
-| 호태식 | 7 | `strawberry` | `berry_id` | session_id, zone_id, n_frames, sigma_mm, xyz_cam, xyz_base, xyz_world, status |
-| 호태식 | 7~8 | `stem_targets` | (berry_id, attempt) | target_pose, confidence, stamp |
+| 호태식 | 7 | `detection` | `detection_id` | capture_id, model_versions, bbox, class, confidence, ripeness, grasp_uv, depth_median, valid_ratio, reject_reason |
+| 호태식 | 7 | `strawberry` | `berry_id` | session_id, zone_id, n_frames, sigma_mm, radius_m, grasp_xyz_cam, grasp_xyz_base, xyz_world, status |
 | 호태식 | 7 | `perception_fault` | (capture_id, error_code) | retry_count, result |
 | 문혁+민관 | 8~12 | `harvest_logs` | `berry_id` | 4.3.5 필드 + cut_success, place_success, 손상 필드(6.3) |
 | 민관 | 전체 | `processed_events` | `event_id` | 모든 영속 이벤트의 중복 방지·원문 |
@@ -2141,7 +2125,7 @@ db.createCollection("harvest_logs", { validator: { $jsonSchema: {
   required: ["session_id","berry_id","reapproach_count","shake_retry_count","recompute_count","quality_status"],
   properties: {
     session_id: { bsonType: "string" }, berry_id: { bsonType: "string", maxLength: 64 },
-    stem_pose_cam: { bsonType: ["object","null"] }, stem_pose_base: { bsonType: ["object","null"] },
+    grasp_point_cam: { bsonType: ["object","null"] }, grasp_point_base: { bsonType: ["object","null"] }, target_pose_base: { bsonType: ["object","null"] },
     planned_joints: { bsonType: ["array","null"], minItems: 6, maxItems: 6, items: { bsonType: ["double","int"] } },
     bbox_offset_px: { bsonType: ["array","null"], minItems: 2, maxItems: 2, items: { bsonType: ["double","int"] } },
     reapproach_count: { bsonType: "int", minimum: 0 },
@@ -2352,7 +2336,6 @@ CP는 다음 단계로 넘어가기 전에 반드시 통과해야 하는 검증 
 | CP-T | 4 | 태원 | 완숙 딸기 확정 | K-of-N 5프레임 중 3회+, conf ≥ 0.75, 실효 범위 안, 완숙 | 지나감 (주행 유지) |
 | CP-A | 7 | 호태식 | H4D 카메라 pose 유효 | FK 차이 ≤ 1 mm, TF 시간차 ≤ 20 ms | 재촬영 3회 → `CAPTURE_FAILED` |
 | CP3 | 7 | 호태식 | H14 수확 대상 딸기 | 익음, conf ≥ 0.5 | `NO_TARGET` |
-| CP4 | 7 | 호태식 | H16 줄기 두 방법 일치 | 절단점 차이 ≤ 10 px | `SKIPPED` |
 | CP5 | 7 | 호태식 | H26 프레임 간 좌표 일치 | σ ≤ 5 mm, 또는 단일 프레임 + conf ≥ 0.8 | `SKIPPED` |
 | CP6 | 7 | 호태식 | H28 응답 생성 | 필수 필드, frame_id = `m0609_base`, 단위 m | 항목 제외 |
 | CP-M1 | 8 | 문혁 | MALIGN BBox 중앙 정렬 | 오차 ≤ `tolerance_px` (예: 25 px) | 재접근 최대 3회 → `BBOX_LOST` |
@@ -2374,7 +2357,7 @@ CP는 다음 단계로 넘어가기 전에 반드시 통과해야 하는 검증 
 | 태원 3 | FPS, 전송 지연, Zone 판정 정확도 | FPS ≥ 15, < 100 ms | 4.1 |
 | 태원 4 | Precision, Recall, mAP@0.5, 완숙 분류 정확도, 추론 시간, 범위 외 오탐 차단율 | < 50 ms/frame | 4.1 |
 | 태원 5 | 정지 위치 정밀도, 정지 시간, Reachability 만족률 | ±20 mm | 4.1 |
-| 호태식 7 | mAP, 절단점 keypoint error, 3D RMSE, 프레임 간 σ, 응답 지연, 필드 오류율 | ≤ 5 mm, ≤ 5 mm, ≤ 5 mm, ≤ 1 s, 0 % | 4.2.6 |
+| 호태식 7 | mAP, 파지점 3D RMSE, 프레임 간 σ, 응답 지연, 필드 오류율 | ≤ 5 mm, ≤ 5 mm, ≤ 1 s, 0 % | 4.2.6 |
 | 문혁 8~10 | 파지 정밀도·성공률, 절단 완결성, 사이클 타임, 경로 생성·복구율 | ≤ 5 mm·≥ 90 %, ≥ 95 %(98 %), ≤ 12 s ⚠, ≥ 98 %·≥ 85 % | 4.3.6 |
 | 민관 11~12 | 추후 확정 | 추후 확정 | 4.4 |
 | 공통 | 손상률 (6.3) | 추후 확정 | 6.3 |
@@ -2393,11 +2376,10 @@ CP는 다음 단계로 넘어가기 전에 반드시 통과해야 하는 검증 
 | `E3` | 태원 | 3 | 프레임 타임아웃 >200 ms, RGB-Depth stamp 불일치 | 드롭 기록, 스트림 재요청 |
 | `E4` | 태원 | 4 | 미감지·범위 밖·K-of-N 미달·미완숙 | 정지 안 함, 저속 주행 유지 |
 | `E5` | 태원 | 5 | 제동 슬립으로 작업 반경 이탈 | 미세 보정 최대 2회, 실패 시 스킵 |
-| `CAPTURE_FAILED` | 호태식 | 7 | 동기 실패·카메라 pose 무효 3회, 처리 3 s 초과 | `GetStemPose` `success=false` |
+| `CAPTURE_FAILED` | 호태식 | 7 | 동기 실패·카메라 pose 무효 3회, 처리 3 s 초과 | `GetGraspPoint` `success=false` |
 | `NO_TARGET` | 호태식 | 7 | CP3 불통과 | `success=false`, 주행 재개 |
-| `SKIPPED` | 호태식 | 7 | CP4·CP5 불통과, 깊이 무효 | 해당 딸기 응답에서 제외 |
-| `NO_SOLUTION` | 호태식 | 8 | 재계산 후보 소진 | 문혁 `ROUTE_FAIL` |
-| `ROUTE_FAIL` / `PLAN_FAIL` | 문혁 | 8 | IK 실패·충돌 경로, 재계산 3회 소진 | 대상 스킵 |
+| `SKIPPED` | 호태식 | 7 | CP5 불통과, 깊이 무효 | 해당 딸기 응답에서 제외 |
+| `ROUTE_FAIL` / `PLAN_FAIL` | 문혁 | 8 | IK 실패·충돌 경로, 접근 방향 재시도 3회 소진 | 대상 스킵 |
 | `BBOX_LOST` | 문혁 | 8 | BBox 중앙 이탈, 재접근 3회 소진 | 대상 실패 |
 | `CUT_FAIL` | 문혁 | 10 | 잔여 줄기, 털기 2회 소진 | 대상 실패 |
 | `HOLDING_UNCONFIRMED` | 문혁·민관 | 10~11 | 파지 확인 불가 | `CutDone` 미발행, 그리퍼 유지 |
@@ -2426,14 +2408,19 @@ CP는 다음 단계로 넘어가기 전에 반드시 통과해야 하는 검증 
 | 4 | 3단계 Scan Pose 이동(`/dsr01/motion/move_joint` 직접 호출)을 `robot_control_adapter.py` 단일 암 실행권으로 거칠지 | 태원, 민관 | 미정 |
 | 5 | 한 정지 위치에서 딸기 여러 개일 때 처리 순서 | 호태식, 문혁 | confidence 내림차순 |
 | 6 | 사이클 타임 KPI 측정 구간 (문혁 ≤ 12 s는 11~12단계 포함, 민관 KPI 미정) | 문혁, 민관 | 문혁 원문 유지 |
-| 7 | `RecomputeApproach` 딸기당 최대 횟수 | 호태식, 문혁 | 3회 (제안값) |
+| 7 | 접근 방향 재시도(`PlanApproach.attempt`) 딸기당 최대 횟수와 회전 후보 | 문혁 | 3회, ±10°/±20° (제안값, D13) |
 | 8 | `T_amr_m0609` (AMR `base_link` → `m0609_base`) 값 | 태원, 호태식 | URDF 또는 실측 |
 | 9 | 그리퍼 개방 I/O 극성 (index 1, value 0) 실기 확인 | 문혁, 민관 | 문혁 정의 사용 |
 | 10 | 손상률 분모에 `UNKNOWN` 포함 여부, 손상 판정 기준값 | 민관, 전체 | 추후 확정 |
 | 11 | 민관 원문 7.4의 연동 항목 (B 후방 도달성, MiR 플랫폼·API, 재도킹 수치 등) | 민관, 전체 | 4.4.3 표 |
 | 12 | `/robot/world_pose` 유효 판정 (stamp 경과 2 s, `/odom` 정지 확인) | 태원, 문혁 | 제안값 (3.1) |
-| 13 | `GetStemPose` `CAPTURE_FAILED` 시 재요청 1회, 서비스 무응답 5 s | 호태식, 문혁 | 제안값 (3.1) |
+| 13 | `GetGraspPoint` `CAPTURE_FAILED` 시 재요청 1회, 서비스 무응답 5 s | 호태식, 문혁 | 제안값 (3.1) |
 | 14 | `robot_control_adapter.py` 변환 함수 이름·제공 방식 (라이브러리 / 노드) | 전체 | `to_dsr_posj`, `from_dsr_posx`, `to_dsr_posx` 제안 |
+| 15 | D13 채택: 7→8 인계를 파지점 x, y, z(`GetGraspPoint`)로 바꾸고 자세 생성을 문혁으로 이관 | 호태식, 문혁 | 이 문서의 가정 (2026-12-11) |
+| 16 | 파지점 정의 (열매 중심 / 카메라 쪽 표면점), 열매 반지름 추정 방식 | 호태식, 문혁 | 열매 중심, r = bbox 폭 기반 (기본 15 mm) |
+| 17 | 기본 접근 방향 (베이스→파지점 수평 / 촬영 시 카메라 시선) | 문혁 | 베이스→파지점 수평 |
+| 18 | 시뮬레이션 카메라 토픽(`/rgb`, `/depth`, `/camera_info`)을 4단계(태원)도 같이 쓸지, frame `sim_camera` ↔ `camera_color_optical_frame` 연결 | 태원, 호태식 | 7단계만 시뮬레이션 토픽 사용 |
+| 19 | 시뮬레이션 씬에 TF·`joint_states` 발행 노드 추가 (H4 FK용) | 호태식, 태원 | 미정 |
 
 ---
 
@@ -2479,6 +2466,12 @@ CP는 다음 단계로 넘어가기 전에 반드시 통과해야 하는 검증 
 | 호태식·문혁 | `GetStemPose` 실패 응답 처리 없음 | `NO_TARGET`(전부 SKIPPED 포함) → 주행 재개, `CAPTURE_FAILED` → 1회 재요청 후 주행 재개 | 최종 검토 |
 | 민관 | validator 정수 `long`, 실수 `double` 단일 타입 | `["int","long"]`, `["double","int"]` 허용 (PyMongo 호환) | 최종 검토 |
 | 문혁 | `/vision/check_stem_bbox` 서버 "Vision Node" | 문혁 `stem_tracker.py` | D7 |
+| 호태식·문혁 | `/vision/get_stem_pose` (`GetStemPose`), 응답 `stem_poses` (`PoseStamped`, 줄기 절단 자세) | `/vision/get_grasp_point` (`GetGraspPoint`), 응답 `grasp_points` (`PointStamped`, 파지점 x·y·z) | D13 |
+| 호태식 | H15~H17 줄기 절단점 검출, CP4, H27 절단 자세 생성, `perception/stem_pose.py`, `perception/pose_to_target.py` | 삭제. H21을 파지점 깊이 추출(`perception/grasp_depth.py`)로, 서버를 `perception/grasp_point_server.py`로 | D13 |
+| 호태식·문혁 | `/perception/recompute_approach` (`RecomputeApproach`, 호태식 서버) | 폐지. `PlanApproach.attempt`로 문혁 `tf_route_node.py` 내부 재시도 | D6, D13 |
+| 문혁 | `PlanApproach` 요청 `target_pose` (`PoseStamped`) | 요청 `grasp_point` (`PointStamped`) + `attempt`, 자세는 `tf_route_node.py`가 생성 | D13 |
+| 호태식·문혁 | DB `stem_targets`, `detection.cut_uv_A/B·stem_valid`, `harvest_logs.stem_pose_cam/base` | `stem_targets` 삭제, `detection.grasp_uv`, `harvest_logs.grasp_point_cam/base`·`target_pose_base` | D13 |
+| 호태식 | 카메라 `/camera/color/image_raw`, `/camera/aligned_depth_to_color/image_raw` (16UC1) | 시뮬레이션 `/rgb`, `/depth` (32FC1), `/camera_info` (`pick_place_cube_ros.usd`) | D3, D13 |
 | 문혁 | 절단 후 `MoveBasket`, `DB_FINAL status=SUCCESS` | 파지·TCP 확인 → `CutDone` 발행. 적재는 민관, 최종 성공은 적재 후 | D8 |
 | 문혁 | `harvest_logs` | `recompute_count`, `cut_success`, 손상 필드 추가 | D6, D11 |
 | 문혁 | 두산 서비스 직접 호출 | `robot_control_adapter.py` 경유 | 1.2 |
