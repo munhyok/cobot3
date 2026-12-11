@@ -32,6 +32,14 @@ def generate_launch_description() -> LaunchDescription:
     arm_mode_arg = DeclareLaunchArgument('arm_control_mode', default_value='joint_state')
     joint_cmd_arg = DeclareLaunchArgument('joint_command_topic', default_value='joint_command')
 
+    tf_broadcaster_node = Node(
+        package='taewon_nav_vision',
+        executable='tf_broadcaster',
+        name='tf_broadcaster',
+        output='screen',
+        parameters=[{'workspace_yaml': LaunchConfiguration('workspace_yaml')}],
+    )
+
     zone_bridge_node = Node(
         package='taewon_nav_vision',
         executable='zone_camera_bridge',
@@ -78,6 +86,7 @@ def generate_launch_description() -> LaunchDescription:
         use_arm_arg,
         arm_mode_arg,
         joint_cmd_arg,
+        tf_broadcaster_node,
         zone_bridge_node,
         detector_node,
         patrol_node,

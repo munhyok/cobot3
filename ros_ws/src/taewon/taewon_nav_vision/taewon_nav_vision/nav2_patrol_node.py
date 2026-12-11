@@ -14,6 +14,7 @@ from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPo
 from std_msgs.msg import Bool, Float32
 from std_srvs.srv import Trigger
 from taewon_nav_vision.nav_exception_handler import ERR_NONE, NavExceptionHandler
+from tf2_ros import Buffer, TransformException, TransformListener
 from vision_msgs.msg import Detection2DArray
 
 # ============================================================
@@ -102,6 +103,8 @@ class Nav2PatrolNode(Node):
         self._world_pose_sent = False
         self._last_err_log_sec = 0.0
         self._exception_handler = NavExceptionHandler(sensor_timeout_sec=sensor_timeout_sec)
+        self._tf_buffer = Buffer()
+        self._tf_listener = TransformListener(self._tf_buffer, self)
 
         self._cmd_vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self._world_pose_pub = self.create_publisher(
@@ -182,7 +185,14 @@ class Nav2PatrolNode(Node):
         pose_msg = PoseStamped()
         pose_msg.header.stamp = self.get_clock().now().to_msg()
         pose_msg.header.frame_id = 'map'
-        pose_msg.pose = odom.pose.pose
+        try:
+            tf_msg = self._tf_buffer.lookup_transform('map', 'base_link', rclpy.time.Time())
+            pose_msg.pose.position.x = float(tf_msg.transform.translation.x)
+            pose_msg.pose.position.y = float(tf_msg.transform.translation.y)
+            pose_msg.pose.position.z = float(tf_msg.transform.translation.z)
+            pose_msg.pose.orientation = tf_msg.transform.rotation
+        except TransformException:
+            pose_msg.pose = odom.pose.pose
         self._world_pose_pub.publish(pose_msg)
         self._world_pose_sent = True
         self.get_logger().info(
