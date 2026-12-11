@@ -47,6 +47,7 @@ from farm_layout import BerrySpec, FarmConfig, Plant, aisle_waypoints, iter_beds
 from harvest_utils import classify_stage, quat_from_matrix  # noqa: E402
 from plant_mesh import merge_meshes, tube_mesh  # noqa: E402
 from strawberry_mesh import fruit_mass_properties, make_calyx_mesh, make_fruit_collision_mesh, make_fruit_mesh  # noqa: E402
+from scene_paths import project_path  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -376,7 +377,7 @@ def build(cfg: FarmConfig, out_path: str, physics_mode: str = "ripe", progress: 
     <out>_beds/bed_XX.usd     : 베드 1줄 (거터·기둥·포기·딸기). Isaac Sim 에서 베드 단위로 load/unload 가능
     """
     rng = np.random.default_rng(cfg.seed + 1000)
-    out_path = os.path.abspath(out_path)
+    out_path = str(project_path(out_path))
     stem = os.path.splitext(os.path.basename(out_path))[0]
     bed_dir = os.path.join(os.path.dirname(out_path), f"{stem}_beds")
     os.makedirs(bed_dir, exist_ok=True)
@@ -437,8 +438,8 @@ def build(cfg: FarmConfig, out_path: str, physics_mode: str = "ripe", progress: 
 
     stage.GetRootLayer().Save()
     return {
-        "usd": out_path,
-        "bed_files": sorted(os.path.join(bed_dir, f) for f in os.listdir(bed_dir) if f.endswith(".usd")),
+        "usd": os.path.basename(out_path),
+        "bed_files": [f"{stem}_beds/bed_{row:02d}.usd" for row in range(cfg.n_rows)],
         "house": cfg.house_info(),
         "config": asdict(cfg),
         "physics_mode": physics_mode,
@@ -468,6 +469,8 @@ def main(argv=None):
     ap.add_argument("--tmax", type=float, default=None, help="온실 일 최고기온 [°C]")
     ap.add_argument("--tmin", type=float, default=None, help="온실 일 최저기온 [°C]")
     args = ap.parse_args(argv)
+
+    args.out = str(project_path(args.out))
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     cfg = FarmConfig(seed=args.seed, day=args.day, detail=args.detail, cover=args.cover, fruit_mode=args.fruit_mode,

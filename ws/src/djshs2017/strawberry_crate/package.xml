@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>strawberry_crate</name>
+  <version>0.1.0</version>
+  <description>상자 내부 깊이 카메라 높이맵으로 딸기 적재 구역을 고르고 적재를 확인한다.</description>
+  <maintainer email="todo@example.com">djshs2017</maintainer>
+  <license>TODO</license>
+
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

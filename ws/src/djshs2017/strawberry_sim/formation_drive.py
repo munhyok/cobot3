@@ -24,10 +24,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import sys
 from pathlib import Path
+from scene_paths import asset_location, export_portable_scene, load_scene_inputs, project_path
 
 HERE = Path(__file__).resolve().parent
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -46,6 +46,14 @@ ap.add_argument("--max-seconds", type=float, default=3600.0, help="시뮬레이�
 ap.add_argument("--save", default=None, help="로봇을 넣은 씬(루트 레이어)을 이 경로로 저장")
 ap.add_argument("--headless", action="store_true")
 args, _ = ap.parse_known_args()
+try:
+    HOUSE_PATH, GT_PATH, SCENE_GT = load_scene_inputs(args.house, args.gt)
+    if args.asset:
+        args.asset = asset_location(args.asset)
+    if args.save:
+        args.save = str(project_path(args.save))
+except (OSError, ValueError) as error:
+    ap.error(str(error))
 
 # ============================================================
 # 1. 앱 시작 (Isaac 모듈보다 먼저)
@@ -160,9 +168,7 @@ def bumper_gaps(fc: FormationCoordinator, cfg: RobotAConfig) -> dict:
 # 5. main
 # ============================================================
 def main() -> None:
-    house = Path(args.house).resolve()
-    gt_path = Path(args.gt) if args.gt else house.with_name(house.stem + "_gt.json")
-    gt = json.loads(gt_path.read_text(encoding="utf-8"))
+    house, gt_path, gt = HOUSE_PATH, GT_PATH, SCENE_GT
     h = gt["house"]
     route = aisle_route(gt["aisles"], args.aisle, args.serpentine, front_x=h["x_range"][0] + 1.5)
     route_aisles = [a["aisle"] for a in gt["aisles"] if any(abs(w.y - a["start"][1]) < 1e-6 and w.in_aisle for w in route)]
@@ -190,14 +196,14 @@ def main() -> None:
 
     # --- 로봇 (World 를 먼저 만들고 그 위에 올린다) ---
     world = World(stage_units_in_meters=1.0, physics_dt=args.physics_dt, rendering_dt=args.physics_dt)
-    mir_usd = str(Path(args.mir_usd).resolve()) if args.mir_usd else str(ensure_usd(DEFAULT_USD))
+    mir_usd = asset_location(args.mir_usd) if args.mir_usd else str(ensure_usd(DEFAULT_USD))
     log(f"MiR250 USD: {mir_usd}")
     harvester, ctrl_h = add_harvester(stage, starts["H"])
     loader_speed = args.speed * fc.cfg.speed_factor
     loaders = {n: add_loader(stage, n, starts[n], cfg, mir_usd, loader_speed) for n in LOADER_PATHS}
     if args.save:
-        stage.GetRootLayer().Export(str(Path(args.save).resolve()))
-        log(f"로봇 씬 저장: {args.save}")
+        export_portable_scene(stage, args.save, gt_path)
+        log(f"이동용 로봇 씬 저장: {args.save} (동명의 _assets 폴더·GT·bundle JSON과 함께 이동)")
 
     world.scene.add(harvester)
     for _info, robot, _ctrl in loaders.values():

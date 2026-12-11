@@ -30,7 +30,7 @@ git checkout djshs2017_strawberry-sim && git pull
 
 ## 2. 코드 폴더로 이동
 
-**아래 3~6번 명령은 모두 이 폴더 안에서 실행해야 합니다.** 결과 파일을 지금 폴더 기준 `out/`에 만들고 읽기 때문입니다.
+아래 예제는 이 폴더에서 실행하는 형식입니다. 다른 폴더에서 스크립트의 전체 경로를 지정해 실행해도 됩니다. **상대 입력·출력 경로는 항상 `strawberry_sim` 코드 폴더 기준**이며, 절대경로와 외부 에셋 URL도 지원합니다. 기본 결과는 코드 폴더의 `out/`에 저장됩니다.
 
 ```bash
 cd ws/src/djshs2017/strawberry_sim
@@ -53,6 +53,7 @@ Isaac Sim의 `python.sh`를 사용한다면 위 가상환경 설치는 생략합
 ```bash
 python3 test_strawberry_sim.py
 python3 test_d4_shapes.py
+python3 test_scene_paths.py
 python3 test_mir250.py
 python3 test_robot_a_conveyor.py
 python3 test_crate_fill_monitor.py
@@ -60,8 +61,19 @@ python3 test_crate_fill_monitor.py
 
 - usd-core(pxr)가 없으면 USD를 만드는 테스트는 `(pxr 없음 → ... 건너뜀)`이라고 나오고 넘어갑니다. 위 `requirements.txt`로 설치하면 USD 테스트도 실행할 수 있습니다.
 - `test_d4_shapes.py`는 `Ran 7 tests ... OK`로 끝나면 정상입니다.
+- `test_scene_paths.py`는 원래 복사본을 삭제하고 한글·공백 경로로 옮긴 코드/씬을 새 Python 프로세스에서 여는 검사까지 실행합니다.
 
 ## 4. 하우스 씬 만들기
+
+처음 실행할 때는 작은 예제를 한 번에 준비할 수 있습니다. USD·GT·베드가 함께 생성되며, `--with-mir`는 동봉 URDF로 MiR250 USD도 만듭니다(ROS 불필요).
+
+```bash
+~/isaacsim/python.sh prepare_scene.py --with-mir
+```
+
+기본 출력은 `out/strawberry_house.usd`, `out/strawberry_house_gt.json`, `out/strawberry_house_beds/`입니다. 일반 Python 가상환경에서는 `python3 prepare_scene.py --with-mir`로 실행합니다. 주행 스크립트는 `--house`를 생략하면 이 하우스를 사용합니다.
+
+하우스 옵션을 직접 지정할 때는 기존 생성기를 사용합니다.
 
 ```bash
 ~/isaacsim/python.sh build_scene.py --out out/house_dev.usd --x-range 0 10
@@ -85,6 +97,8 @@ python3 build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-sourc
 
 생성한 씬을 다른 곳으로 옮길 때는 `.usd`, `_gt.json`, `_beds/` 폴더를 함께 복사합니다. 원본 코드만 Git으로 공유할 경우에는 `out/` 없이 새 컴퓨터에서 다시 생성하면 됩니다.
 
+USD 또는 GT가 없으면 주행 스크립트가 Isaac 앱 시작 전에 누락 파일을 알려줍니다. 저장소에 올라간 `house_dev_1m_02.usd`에는 대응 GT가 포함되어 있지 않으므로, 위 준비 명령으로 새 USD와 GT를 함께 만든 후 사용하세요.
+
 ## 5. 로봇 주행 (Isaac Sim 필요)
 
 4번에서 만든 하우스를 불러와서 주행합니다. Isaac Sim 창이 뜨고, 창을 닫으면 끝납니다.
@@ -106,6 +120,20 @@ python3 build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-sourc
 - Nova Carter 모델은 Isaac Sim 기본 에셋(인터넷)에서 자동으로 찾습니다. MiR250은 레포 안의 URDF로 만들어서 인터넷이 필요 없습니다. **인터넷 연결이 필요합니다.** 다른 Nova Carter USD를 쓰려면 `--asset <USD 경로>`로 넘깁니다.
 - 창 없이 돌리려면 `--headless`를 붙입니다.
 
+### 저장한 주행 씬을 다른 PC로 이동
+
+```bash
+~/isaacsim/python.sh formation_drive.py --save out/share/formation.usd
+# Nova Carter 단독 주행도 같은 방식
+~/isaacsim/python.sh nova_carter_drive.py --save out/share/nova.usd
+```
+
+`--save`는 루트 USD와 함께 하우스·베드·로컬 로봇·텍스처를 재귀적으로 복사하고, 복사본 사이의 참조를 상대경로로 바꿉니다. GT와 파일 목록도 함께 저장합니다. 실행 중인 씬과 원본 에셋은 수정하지 않습니다.
+
+예를 들어 `formation.usd`, `formation_assets/`, `formation_gt.json`, `formation_bundle.json`이 생깁니다. **`share/` 폴더 전체**를 옮기면 원래 저장 위치 없이 열 수 있습니다. 두 씬을 같은 폴더에 저장하면 각각의 동명 assets/GT/bundle 파일도 함께 보존하세요.
+
+NVIDIA의 HTTP/Omniverse 에셋 URL은 변경하거나 다운로드하지 않습니다. 이런 외부 에셋은 대상 PC에서도 해당 서버에 접근할 수 있어야 합니다. 외부 URL 목록은 `_bundle.json`에서 확인할 수 있습니다.
+
 ## 6. 그 밖의 씬 만들기 (선택)
 
 ```bash
@@ -122,7 +150,7 @@ python3 build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-sourc
 
 | 단계 | 상태 |
 |---|---|
-| 3. 테스트 스크립트 5개 | D4 형상·생육·물리 속성 테스트 포함. 실제 PhysX 실행은 별도 확인 필요 |
+| 3. 테스트 스크립트 6개 | D4 형상·생육·물리 속성 및 폴더 이동 테스트 포함. 실제 PhysX 실행은 별도 확인 필요 |
 | 4. 하우스 씬 만들기 | ✅ 테스트에서 확인 (pxr 있을 때) |
 | 5. `nova_carter_drive.py`, `formation_drive.py` | ⚠️ 아직 Isaac Sim에서 직접 실행해 보지 않음 |
 | `robot_a_conveyor.py`의 Isaac 런타임 부분 | ⚠️ 아직 Isaac Sim에서 직접 실행해 보지 않음 |

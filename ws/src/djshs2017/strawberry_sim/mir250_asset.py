@@ -1,7 +1,7 @@
 """MiR250 URDF(DFKI mir_description) → Isaac Sim 용 USD 차동구동 articulation.
 
 실행:
-    # 1) URDF 다시 만들기 (ROS 2 Jazzy 의 xacro 필요. 결과는 저장소에 들어 있으므로 보통은 안 해도 됨)
+    # 1) URDF 다시 만들기 (현재 Python의 xacro/PyYAML 필요. 동봉 URDF 사용 시 생략)
     python3 mir250_asset.py urdf
     # 2) USD 만들기 (usd-core 또는 ~/isaacsim/python.sh 로 실행. Isaac Sim 없어도 됨)
     python3 mir250_asset.py usd --out out/mir250.usd
@@ -24,13 +24,13 @@ import argparse
 import math
 import shutil
 import struct
-import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
+from scene_paths import project_path
 
 # ============================================================
 # 1. 상수
@@ -39,7 +39,6 @@ HERE = Path(__file__).resolve().parent
 MIR_DIR = HERE / "third_party" / "mir_description"
 URDF_PATH = MIR_DIR / "urdf" / "mir_250.urdf"  # mir250_asset.py urdf 로 생성, 저장소에 포함
 DEFAULT_USD = HERE / "out" / "mir250.usd"
-ROS_PY_PATH = "/opt/ros/jazzy/lib/python3.12/site-packages"  # xacro 모듈 위치
 
 LEFT_WHEEL_JOINT = "left_wheel_joint"
 RIGHT_WHEEL_JOINT = "right_wheel_joint"
@@ -77,13 +76,12 @@ class DriveConfig:
 # ============================================================
 def generate_urdf(out: Path = URDF_PATH, mir_type: str = "mir_250") -> Path:
     """mir.urdf.xacro → 정리된 URDF. Gazebo·transmission 제거, base_footprint 제거, 메시 경로를 상대 경로로."""
-    if ROS_PY_PATH not in sys.path:
-        sys.path.append(ROS_PY_PATH)
+    out = project_path(out)
     try:
         import xacro
         import yaml  # noqa: F401  xacro 가 안에서 쓴다 (venv 에는 없을 수 있음)
     except ImportError as e:
-        raise RuntimeError("xacro 를 실행할 수 없음. ROS 2 Jazzy 의 시스템 python3 로 실행하세요") from e
+        raise RuntimeError("현재 Python 환경에서 xacro/PyYAML을 찾을 수 없습니다. ROS 환경을 활성화하거나 해당 환경에 설치하세요. 기본 USD 생성은 동봉 URDF를 사용하므로 xacro가 필요하지 않습니다.") from e
 
     # $(find mir_description) 은 ament 인덱스를 찾는데, 이 패키지는 설치하지 않았으므로 경로로 바꿔 임시 폴더에서 처리
     with tempfile.TemporaryDirectory() as tmp:
@@ -254,7 +252,7 @@ def _geom(el, base_dir: Path, colors: dict) -> Geom | None:
 
 
 def parse_urdf(path: Path = URDF_PATH) -> UrdfRobot:
-    path = Path(path)
+    path = project_path(path)
     root = ET.parse(path).getroot()
     colors = {}
     for m in root.iter("material"):
@@ -499,7 +497,7 @@ def build_usd(out: Path = DEFAULT_USD, urdf: Path = URDF_PATH, drive: DriveConfi
     """MiR250 USD 파일 생성. defaultPrim = /MiR250 (reference 로 불러 쓰기 좋게)."""
     from pxr import Usd, UsdGeom, UsdPhysics
 
-    out = Path(out)
+    out = project_path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     stage = Usd.Stage.CreateNew(str(out))
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
@@ -513,7 +511,7 @@ def build_usd(out: Path = DEFAULT_USD, urdf: Path = URDF_PATH, drive: DriveConfi
 
 def ensure_usd(path: Path = DEFAULT_USD) -> Path:
     """USD 가 없거나 URDF 보다 오래됐으면 새로 만든다."""
-    path = Path(path)
+    path = project_path(path)
     if not path.exists() or path.stat().st_mtime < URDF_PATH.stat().st_mtime:
         build_usd(path)
     return path
@@ -525,7 +523,7 @@ def ensure_usd(path: Path = DEFAULT_USD) -> Path:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    u = sub.add_parser("urdf", help="xacro 로 mir_250.urdf 다시 생성 (ROS 2 필요)")
+    u = sub.add_parser("urdf", help="현재 Python의 xacro/PyYAML로 mir_250.urdf 다시 생성")
     u.add_argument("--out", default=str(URDF_PATH))
     s = sub.add_parser("usd", help="URDF → USD (pxr 필요)")
     s.add_argument("--out", default=str(DEFAULT_USD))

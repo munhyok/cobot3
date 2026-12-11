@@ -42,10 +42,28 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python test_d4_shapes.py
+python test_scene_paths.py
 python build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
 ```
 
 `requirements.txt`는 검증한 numpy/코어 USD 버전을 고정합니다. Isaac Sim의 `python.sh`를 사용하면 포함된 numpy/pxr를 쓰므로 이 설치 단계를 생략합니다. 일반 Python 가상환경은 USD 생성까지 지원하며, 로봇 주행·PhysX 시뮬레이션에는 별도 Isaac Sim 설치가 필요합니다. `.venv/`와 `out/`은 Git에서 제외됩니다.
+
+### 경로 규칙과 이동형 씬
+
+모든 생성·주행 CLI에서 상대경로는 **코드 폴더 기준**입니다. 현재 작업 폴더에 따라 `out/` 위치가 달라지지 않습니다. 절대경로·`~` 경로는 그대로 지정할 수 있으며, Nova Carter/MiR의 외부 에셋 URL도 지원합니다.
+
+```bash
+# 기본 예제: 2개 베드 × 2 m, D4 형상, 생육 65일째. USD/GT/베드를 동시에 생성
+python prepare_scene.py --with-mir
+# 위 하우스가 기본 입력. Isaac Sim Python에서 주행·저장
+~/isaacsim/python.sh formation_drive.py --save out/share/formation.usd
+```
+
+`scene_paths.load_scene_inputs()`가 USD와 GT 존재/형식을 앱 시작 전에 확인합니다. 업로드된 `house_dev_1m_02.usd`의 GT는 저장소에 없으므로 준비 스크립트로 새 예제를 생성하세요. JSON의 `usd`, `bed_files`도 GT 파일 위치 기준 상대경로로 기록합니다.
+
+`--save`는 `_assets/`에 로컬 USD·베드·로봇·AssetPath 텍스처를 복사하고, 복사한 레이어의 sublayer/reference/payload/텍스처를 상대경로로 저장합니다. GT는 `<이름>_gt.json`, 파일 목록은 `<이름>_bundle.json`입니다. 원본 파일과 실행 중 stage는 변경하지 않습니다. 저장 폴더 전체를 옮겨야 하며, 외부 HTTP/Omniverse URL은 그대로 남으므로 대상 PC에서도 서버 접근이 필요합니다.
+
+MiR250 기본 USD는 동봉 URDF를 사용하므로 ROS가 필요하지 않습니다. URDF를 다시 만들 때만 현재 Python에 `xacro`와 `PyYAML`이 필요합니다. 특정 ROS 배포판/설치 경로를 `sys.path`에 강제로 넣지 않습니다.
 
 ### `build_scene.py` 주요 옵션
 
@@ -76,6 +94,9 @@ python build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source
 | `plant_mesh.py` | 줄기 관·톱니 소엽·3출엽·크라운 mesh, mesh 합치기 | ✅ |
 | `strawberry_mesh.py` | 과실·꽃받침 mesh, 성숙도별 색, 착색률 계산 | ✅ |
 | `shape_library.py` | D4 정규화 형상 로드·시드별 선택 | ✅ |
+| `scene_paths.py` | 코드 기준 경로·USD/GT 사전 검사·로컬 의존성을 포함한 이동형 저장 | ✅ |
+| `prepare_scene.py` | 기본 하우스 USD·GT·베드(+선택 MiR250)를 한 번에 준비 | ✅ |
+| `test_scene_paths.py` | 실행 위치 독립성·원본 삭제 후 이동 로딩·텍스처/GT/로봇 검증 | ✅ |
 | `third_party/d4_profiles/` | D4 윤곽 피팅 199개와 원본 출처·비상업 이용 조건 | |
 | `test_d4_shapes.py` | 형상 재현성, 생육 중량·관성, 충돌체 및 USD 좌표계 검증 | ✅ |
 | `harvest_utils.py` | 성숙도 판정(착색률 80 % 이상 수확), 수확 경로, 상자 슬롯, 손상 판정 | ✅ |

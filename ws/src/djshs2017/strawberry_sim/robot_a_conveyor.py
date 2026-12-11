@@ -40,6 +40,7 @@ import enum
 from dataclasses import dataclass, field
 
 import numpy as np
+from scene_paths import project_path, relative_asset_path
 
 
 # ===========================================================================
@@ -517,6 +518,8 @@ def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None, f: Formatio
 
     cfg = cfg or RobotAConfig()
     f = f or Formation()
+    out_path = str(project_path(out_path))
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     stage = Usd.Stage.CreateNew(out_path)
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
@@ -531,7 +534,7 @@ def build_demo_stage(out_path: str, cfg: RobotAConfig | None = None, f: Formatio
     station = build_station(stage, "/World/Station", (1.5, 0.0, 0.0), 0.0, cfg)
     # 로봇 A: 앞끝(Dock_Front)이 스테이션 도킹점에 오도록 → 차체 중심 = dock - base_len/2
     if mir_usd is not None:  # reference 는 씬 파일 기준 상대 경로로 (폴더째 옮겨도 열리게)
-        mir_usd = os.path.relpath(os.path.abspath(mir_usd), os.path.dirname(os.path.abspath(out_path)))
+        mir_usd = relative_asset_path(mir_usd, out_path)
     robot_a = build_robot_a(stage, "/World/RobotA", (1.5 - cfg.base_len / 2, 0.0, 0.0), 0.0, cfg, Role.FRONT, CrateState.FULL,
                             mir_usd=mir_usd)
 
@@ -631,6 +634,7 @@ if __name__ == "__main__":
     ap.add_argument("--mir", action="store_true", help="차체를 MiR250 articulation 으로 (out/mir250.usd 가 없으면 생성)")
     ap.add_argument("--mir-usd", default=None, help="MiR250 USD 경로 (기본: mir250_asset.DEFAULT_USD)")
     a = ap.parse_args()
+    a.out = str(project_path(a.out))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     mir = None
     if a.mir or a.mir_usd:

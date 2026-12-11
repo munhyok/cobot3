@@ -1,0 +1,4 @@
+# RG2 최대 개방 평면 반폭 (main 브랜치 isaac_ws/isaacpjt/M0609/robot/m0609_rg2.urdf FK, finger_joint = 0, 설계 C3).
+# 커터가 이 크기 밖으로 튀어나오면 값을 키우고 구역 YAML을 다시 만든다 (설계 9.5).
+half_open_m: 0.0736    # 손가락이 벌어지는 방향
+half_across_m: 0.0428  # 그와 수직 방향

@@ -10,6 +10,7 @@ GUI(File > Import)로 변환한 뒤 아래 apply_wheel_drives() 와 같은 드�
 
 import argparse
 from pathlib import Path
+from scene_paths import project_path
 
 # ============================================================
 # 1. 앱 시작 (Isaac 모듈보다 먼저)
@@ -19,6 +20,10 @@ ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDe
 ap.add_argument("--urdf", default=str(HERE / "third_party" / "mir_description" / "urdf" / "mir_250.urdf"))
 ap.add_argument("--out", default=str(HERE / "out" / "mir250_importer.usd"))
 args, _ = ap.parse_known_args()
+args.urdf = str(project_path(args.urdf))
+args.out = str(project_path(args.out))
+if not Path(args.urdf).is_file():
+    ap.error(f"URDF가 없습니다: {args.urdf}")
 
 from isaacsim import SimulationApp  # noqa: E402
 
