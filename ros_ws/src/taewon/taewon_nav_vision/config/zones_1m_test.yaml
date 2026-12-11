@@ -1,0 +1,30 @@
+# config/zones_1m_test.yaml
+# 1차 통합 목표(인식 -> 절단 -> 적재) 검증용 1m 단일 재배구역 테스트 설정
+
+zone_config:
+  frame_id: 'map'
+  hysteresis_margin_m: 0.08     # 경계선 깜빡임 방지용 이탈 여유 마진 (m)
+  check_rate_hz: 15.0           # 구역 진입 판정 주기 (Hz)
+  yaw_tolerance_deg: 30.0       # 진행 방향 허용 오차 (deg)
+  normal_speed_mps: 0.50        # 구역 밖 일반 주행 속도 (m/s)
+  resume_service: 'nav/resume_patrol'  # 6~12단계 완료 후 주행 재개 서비스 (⚠ 팀 합의 필요)
+
+route_order:
+  - 'row1_left_zone1'
+
+zones:
+  row1_left_zone1:
+    row: 1
+    side: 'left_pass'
+    center_pose:
+      x: 1.50
+      y: 0.0
+      yaw_deg: 0.0
+    robot_bounds:
+      x1: 1.0
+      y1: -0.45
+      x2: 2.0
+      y2: 0.45
+    target_yaw_deg: 0.0
+    max_speed_mps: 0.25         # 구역 진입 시 저속 주행 속도 (m/s)
+    status: 'PENDING'
