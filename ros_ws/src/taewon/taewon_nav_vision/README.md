@@ -19,9 +19,10 @@
 - `taewon_nav_vision/zone_manager.py`: 2D AABB + 히스테리시스(`0.08 m`) + FSM(`PENDING → ACTIVE → DONE`)
 - `taewon_nav_vision/workspace_filter.py`: M0609 4대 기준 실효범위 + 완숙 판별 + K-of-N(`3/5`, `conf >= 0.75`)
 - `taewon_nav_vision/nav_exception_handler.py`: `200ms` TF/센서 타임아웃(`302`), Nav2 차단(`301`), 카메라 드롭(`E3`), 슬립(`E5`)
-- `taewon_nav_vision/zone_camera_bridge_node.py`: 구역 진입 감속(`0.50 → 0.25 m/s`), `Scan Pose` 전환, RGB-D 감시
-- `taewon_nav_vision/strawberry_detector_node.py`: 활성 구역 내 1차 원거리 탐지 → `vision/strawberry_detected` 발행
-- `taewon_nav_vision/nav2_patrol_node.py`: 주행·정지 안정화(`|v| < 0.005 m/s`) → `robot/world_pose` (`map`, Transient Local) 발행, `nav/resume_patrol` 서비스 서버
+- `taewon_nav_vision/tf_broadcaster_node.py`: Static TF(`/tf_static`) 발행 (`base_link → m0609_base`, `z = 0.5543 m`)
+- `taewon_nav_vision/zone_camera_bridge_node.py`: TF2(`map → base_link`, `/odom` 폴백) 기반 구역 진입 감속(`0.50 → 0.25 m/s`), `Scan Pose` 전환, RGB-D 감시
+- `taewon_nav_vision/strawberry_detector_node.py`: 활성 구역 내 1차 원거리 탐지 + TF2(`m0609_base → camera_color_optical_frame`) 변환 → `vision/strawberry_detected` 발행
+- `taewon_nav_vision/nav2_patrol_node.py`: 주행·정지 안정화(`|v| < 0.005 m/s`) → `robot/world_pose` (`map`, Transient Local, TF2 우선) 발행, `nav/resume_patrol` 서비스 서버
 
 ## 3. 빌드 및 실행
 
