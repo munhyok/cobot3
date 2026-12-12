@@ -217,8 +217,10 @@ def plan_variant(slots: list[Slot], berries: list[BerryMeta], n_slots: int, layo
     if layout not in ("spread", "cluster"):
         raise ValueError(f"layout 은 spread 또는 cluster: {layout}")
     n0 = len(slots)
-    if n_slots not in (n0 - 1, n0, n0 + 1):
-        raise ValueError(f"n_slots 는 원래 자리 수 {n0} ±1 이어야 함: {n_slots}")
+    if not 1 <= n_slots <= n0 + 1:
+        raise ValueError(f"n_slots 는 1 ~ 원래 자리 수 {n0}+1 이어야 함: {n_slots}")
+    if layout == "cluster" and n_slots < CLUSTER_RANGE[0]:
+        raise ValueError(f"cluster 는 n_slots ≥ {CLUSTER_RANGE[0]} 이어야 함: {n_slots}")
     rng = np.random.default_rng(seed)
     plan = VariantPlan(name=f"s{n_slots}_{layout}", n_slots=n_slots, layout=layout, seed=seed)
     by_name = {s.name: s for s in slots}
@@ -227,7 +229,8 @@ def plan_variant(slots: list[Slot], berries: list[BerryMeta], n_slots: int, layo
     anchor = by_name[order[int(rng.integers(n0))]]
     new_sites = []  # (anchor Slot, source_slot)
     if layout == "cluster":
-        m = int(rng.integers(CLUSTER_RANGE[0], CLUSTER_RANGE[1] + 1))
+        # 화방 크기는 n_slots 를 넘지 않는다 (n_slots ≥ 5 이면 기존과 같은 난수 흐름)
+        m = int(rng.integers(CLUSTER_RANGE[0], min(CLUSTER_RANGE[1], n_slots) + 1))
         others = [n for n in order if n != anchor.name]
         moved = [others[i] for i in rng.choice(len(others), size=m - 1, replace=False)]
         plan.hidden_slots.extend(moved)
@@ -236,9 +239,11 @@ def plan_variant(slots: list[Slot], berries: list[BerryMeta], n_slots: int, layo
         if layout == "spread":
             anchor = by_name[order[int(rng.integers(n0))]]
         new_sites.append((anchor, order[int(rng.integers(n0))]))
-    elif n_slots == n0 - 1:
-        cand = [n for n in order if n not in plan.hidden_slots and n != anchor.name]
-        plan.hidden_slots.append(cand[int(rng.integers(len(cand)))])
+    elif n_slots < n0:
+        # 원래 자리를 하나씩 더 숨겨 보이는 과육을 n_slots 개로 맞춘다 (anchor 는 남김; n0-1 이면 기존과 같은 난수 흐름)
+        for _ in range(n0 - n_slots):
+            cand = [n for n in order if n not in plan.hidden_slots and n != anchor.name]
+            plan.hidden_slots.append(cand[int(rng.integers(len(cand)))])
 
     visible = [n for n in order if n not in plan.hidden_slots]
     plan.hidden_bodies = list(visible)

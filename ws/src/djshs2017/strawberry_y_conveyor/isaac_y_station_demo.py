@@ -1,20 +1,19 @@
-"""Isaac Sim standalone: Y자 교환대에서 상자 교환 1회 이상을 실제로 굴려 본다 (ROS 없음).
+"""Isaac Sim standalone: Y자 교환대(피벗 벨트)에서 상자 교환 1회 이상을 실제로 굴려 본다 (ROS 없음).
 
-    ~/isaacsim/python.sh y_station_usd.py --out out/y_station.usd
+    ~/isaacsim/python.sh isaac_y_station_demo.py --build                 # 씬을 (다시) 만들고 실행
     ~/isaacsim/python.sh isaac_y_station_demo.py --mode surface          # 벨트 표면 속도(물리)로 이송
     ~/isaacsim/python.sh isaac_y_station_demo.py --mode scripted         # 상자를 직접 옮김 (항상 동작, 흐름 확인용)
     ~/isaacsim/python.sh isaac_y_station_demo.py --cycles 2 --headless
 
 모드
-    surface  : 벨트(키네마틱 강체)의 PhysX 표면 속도로 상자를 굴린다. 분기 패드는 선속도 + 각속도(원호 이송). 실제 마찰·벽 접촉이 들어간다.
-               상자 위치는 물리에서 읽어 ExchangeController 에 넣는다 = 실제 센서 자리.
+    surface  : 벨트(키네마틱 강체)의 PhysX 표면 속도(선속도)로 상자를 굴리고, 피벗 벨트는 강체를 직접 돌린다.
+               실제 마찰·벽 접촉이 들어간다. 상자 위치는 물리에서 읽어 ExchangeController 에 넣는다 = 실제 센서 자리.
     scripted : 상자를 키네마틱으로 바꾸고 BeltFieldSim 이 계산한 위치를 그대로 넣는다.
                표면 속도가 설치 버전에서 안 먹을 때 형상·순서만 눈으로 확인하는 용도.
 
-두 모드 모두 벨트 가로줄이 벨트 속도로 흐르고 분기 패드의 휠이 이송 방향으로 돌아서, 벨트가 도는 것이 보인다.
-
-주의: 이 스크립트는 Isaac Sim 이 없는 PC 에서 작성했고 **Isaac Sim 안에서 아직 실행해 보지 않았다**.
-      처음 실행할 때 확인할 것은 README 의 "Isaac Sim 첫 실행 점검" 참고.
+순서는 docs/flowchart 4.4 의 LE16 그대로다: TransferCoordinator(상위 조정기)가 ControlConveyor 의
+UNLOAD_FULL 을 보내고, 찬 상자 수신 확인(FULL_RECEIVED) 뒤에 LOAD_EMPTY 를 보낸다.
+두 모드 모두 벨트 가로줄이 벨트 속도로 흘러 벨트가 도는 것이 보인다. --headless 는 화면을 그리지 않고 물리만 돌린다.
 """
 
 import argparse
@@ -23,15 +22,15 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.stdout.reconfigure(line_buffering=True)  # app.close() 가 프로세스를 바로 끝내도 출력이 남게
 ap = argparse.ArgumentParser()
 ap.add_argument("--usd", default=os.path.join(HERE, "out", "y_station.usd"))
 ap.add_argument("--mode", choices=["surface", "scripted"], default="surface")
 ap.add_argument("--cycles", type=int, default=1, help="교환 횟수 (2회째부터는 로봇 위 빈 상자를 '찬 상자'로 보고 다시 교환)")
 ap.add_argument("--headless", action="store_true")
+ap.add_argument("--build", action="store_true", help="씬(USD)을 다시 만든 뒤 실행. 씬이 없으면 자동으로 만든다")
 args = ap.parse_args()
 info_path = os.path.splitext(args.usd)[0] + "_info.json"
-if not (os.path.exists(args.usd) and os.path.exists(info_path)):
-    sys.exit(f"씬이 없습니다. 먼저 실행: python y_station_usd.py --out {args.usd}")
 
 from isaacsim import SimulationApp  # noqa: E402
 
@@ -41,13 +40,17 @@ import numpy as np  # noqa: E402
 import omni.usd  # noqa: E402
 from isaacsim.core.api import World  # noqa: E402
 from isaacsim.core.prims import SingleRigidPrim  # noqa: E402
-from pxr import Gf, UsdGeom, Vt  # noqa: E402
+from pxr import Gf  # noqa: E402
 
 sys.path.insert(0, HERE)
+if args.build or not (os.path.exists(args.usd) and os.path.exists(info_path)):
+    # pxr 는 Isaac Sim 앱이 켜진 뒤에만 import 할 수 있어서 여기서 만든다 (usd-core 가 있으면 y_station_usd.py 단독 실행도 된다)
+    from y_station_usd import main as build_usd  # noqa: E402
+
+    build_usd(["--out", args.usd])
 from y_station_layout import YStationConfig, YStationLayout  # noqa: E402
-from y_station_sim import BeltFieldSim, ExchangeController, State  # noqa: E402
-from y_station_sim import field_velocity  # noqa: E402
-from y_station_usd import SV_ANGULAR, SV_ENABLED, SV_VELOCITY  # noqa: E402
+from y_station_sim import BeltFieldSim, ExchangeController, TransferCoordinator  # noqa: E402
+from y_station_usd import SV_ENABLED, SV_VELOCITY  # noqa: E402
 
 with open(info_path, encoding="utf-8") as f:
     INFO = json.load(f)
@@ -82,55 +85,60 @@ def read_poses() -> dict:
 
 
 def set_belts(cmd_belts: dict):
-    """교환대 좌표계 명령 (vx, vy[, w]) → 각 벨트 강체의 로컬 표면 속도(+ 패드는 각속도)."""
-    for name, b in INFO["station"]["belts"].items():
-        cmd = cmd_belts.get(name, (0.0, 0.0))
-        v = np.asarray(cmd[:2], float)
-        w = float(cmd[2]) if len(cmd) > 2 else 0.0
-        a = np.deg2rad(b["yaw_deg"])
-        local = np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]) @ v
+    """벨트 명령(로컬 +X 방향 속도) → 각 벨트 강체의 로컬 표면 속도."""
+    for name, b in BELTS.items():
+        v = float(cmd_belts.get(name, 0.0))
+        if _belt_v.get(name) == v:
+            continue
+        _belt_v[name] = v
         prim = stage.GetPrimAtPath(b["prim"])
-        prim.GetAttribute(SV_ENABLED).Set(bool(np.linalg.norm(v) > 0 or w != 0))
-        prim.GetAttribute(SV_VELOCITY).Set(Gf.Vec3f(float(local[0]), float(local[1]), 0.0))
-        prim.GetAttribute(SV_ANGULAR).Set(Gf.Vec3f(0.0, 0.0, w))
+        prim.GetAttribute(SV_ENABLED).Set(v != 0.0)
+        prim.GetAttribute(SV_VELOCITY).Set(Gf.Vec3f(v, 0.0, 0.0))
 
 
-# ----- 벨트가 도는 모습 (시각용): 가로줄을 벨트 속도만큼 흘리고, 패드의 분류 휠을 이송 방향으로 돌린다 -----
+def set_pivot(yaw_deg: float):
+    """피벗 벨트 강체(키네마틱)와 겉모습을 같은 각도로. 키네마틱 강체는 자세를 바꾸면 그 위 상자를 끌고 돈다."""
+    for path in (PIVOT["prim"], PIVOT["visual"]):
+        stage.GetPrimAtPath(path).GetAttribute("xformOp:rotateZ").Set(float(yaw_deg))
+
+
+# ----- 벨트가 도는 모습 (시각용): 가로줄을 벨트 속도만큼 흘린다 -----
+BELTS = INFO["station"]["belts"]
+PIVOT = BELTS["pivot"]
+_belt_v = {}
 _slat_x0 = {}
 _slat_off = {}
-for _name, _b in INFO["station"]["belts"].items():
-    for _p in _b.get("slats", []):
+for _name, _b in BELTS.items():
+    for _p in _b["slats"]:
         _slat_x0[_p] = stage.GetPrimAtPath(_p).GetAttribute("xformOp:translate").Get()
     _slat_off[_name] = 0.0
-_PAD = INFO["station"]["belts"]["pad"]
-_wheel_xy = np.asarray(_PAD["wheel_xy"])
-_wheels = UsdGeom.PointInstancer(stage.GetPrimAtPath(_PAD["wheels"]))
 
 
 def animate_belts(cmd_belts: dict, dt: float):
-    for name, b in INFO["station"]["belts"].items():
-        cmd = cmd_belts.get(name)
-        if cmd is None:
+    for name, v in cmd_belts.items():
+        if not v:
             continue
-        if b["kind"] == "belt":
-            a = np.deg2rad(b["yaw_deg"])
-            _slat_off[name] += float(cmd[0] * np.cos(a) + cmd[1] * np.sin(a)) * dt
-            span = b["slat_span"]
-            for p in b["slats"]:
-                x0 = _slat_x0[p]
-                x = (x0[0] + _slat_off[name] + span / 2) % span - span / 2
-                stage.GetPrimAtPath(p).GetAttribute("xformOp:translate").Set(Gf.Vec3d(x, x0[1], x0[2]))
-        else:
-            v = field_velocity(cmd, _wheel_xy, L.J)
-            half = np.arctan2(v[:, 1], v[:, 0]) / 2  # 휠 축(로컬 Y)이 이송 방향에 직각이 되게
-            _wheels.GetOrientationsAttr().Set(Vt.QuathArray([Gf.Quath(float(np.cos(h)), 0.0, 0.0, float(np.sin(h))) for h in half]))
+        b = BELTS[name]
+        _slat_off[name] += float(v) * dt
+        span = b["slat_span"]
+        for p in b["slats"]:
+            x0 = _slat_x0[p]
+            x = (x0[0] + _slat_off[name] + span / 2) % span - span / 2
+            stage.GetPrimAtPath(p).GetAttribute("xformOp:translate").Set(Gf.Vec3d(x, x0[1], x0[2]))
 
 
-def set_lock(enabled: bool, crate_id=None):
+_lock_state = [None]
+
+
+def set_lock(crate_id):
+    """잠금 관절 (world ↔ 상자). crate_id = None 이면 해제."""
+    if _lock_state[0] == crate_id:
+        return
+    _lock_state[0] = crate_id
     lock = stage.GetPrimAtPath(INFO["robot"]["lock"])
-    if enabled and crate_id is not None:
+    if crate_id is not None:
         lock.GetRelationship("physics:body1").SetTargets([INFO["crates"][crate_id]])
-    lock.GetAttribute("physics:jointEnabled").Set(bool(enabled))
+    lock.GetAttribute("physics:jointEnabled").Set(crate_id is not None)
 
 
 def place_scripted(sim: BeltFieldSim):
@@ -142,51 +150,67 @@ def place_scripted(sim: BeltFieldSim):
 
 
 # ----- 준비 -----
+RENDER = not args.headless
 for _ in range(int(1.0 / DT)):  # 상자가 벨트 위에 내려앉을 때까지
-    world.step(render=True)
+    world.step(render=RENDER)
 
-ctrl = ExchangeController(L, b_queue=list(INFO["b_queue"]))
+full_id = INFO["full_on_robot"]
+ctrl = ExchangeController(L, on_robot=full_id, b_queue=list(INFO["b_queue"]))
+_lock_state[0] = full_id  # USD 의 잠금 관절은 처음에 찬 상자에 걸려 있다
 sim = None
 if args.mode == "scripted":
     for path in INFO["crates"].values():
         stage.GetPrimAtPath(path).GetAttribute("physics:kinematicEnabled").Set(True)
-    set_lock(False)
+    set_lock(None)
     sim = BeltFieldSim(L, {cid: np.array([p[0], p[1], np.deg2rad(p[2])]) for cid, p in read_poses().items()})
 
-full_id = INFO["full_on_robot"]
+pivot_yaw = 0.0  # 피벗 실제 각도 [deg]. 실제 장치에서는 엔코더 값
+exit_code = 0
 for cycle in range(args.cycles):
-    if not ctrl.start(full_id):
-        print(f"[y_station] 교환 {cycle + 1} 시작 불가: {ctrl.error}")
+    coord = TransferCoordinator(ctrl, f"demo_{cycle}")
+    if not coord.start(full_id):
+        print(f"[y_station] 교환 {cycle + 1} 시작 불가: {coord.error}")
+        exit_code = 1
         break
-    set_lock(False)
     t, last = 0.0, None
-    while app.is_running():
+    while app.is_running() and not coord.done and t < 120.0:
         poses = sim.poses() if sim else read_poses()
-        cmd = ctrl.step(poses, DT)
-        if cmd.state != last:
-            print(f"[y_station] t={t:6.2f}s  {cmd.state.value}")
-            last = cmd.state
-        if cmd.state in (State.DONE, State.ERROR):
-            break
+        cmd = ctrl.step(poses, DT, sim.pivot_yaw_deg if sim else pivot_yaw)
+        coord.update()
+        if cmd.step != last:
+            where = poses.get(ctrl._crate or "", (0.0, 0.0, 0.0))
+            print(f"[y_station] t={t:6.2f}s  {cmd.status.transfer_phase:14s} {cmd.step.value:14s}"
+                  f" 피벗 {pivot_yaw:+6.1f}°  상자 x {where[0]:+.3f} y {where[1]:+.3f} yaw {where[2]:+6.1f}°")
+            last = cmd.step
         if sim:
-            sim.step(cmd.belts, DT, locked_id=ctrl.on_robot if cmd.lock else None)
+            sim.step(cmd.belts, DT, cmd.pivot_yaw_deg, locked_id=cmd.lock_id)
+            pivot_yaw = sim.pivot_yaw_deg
             place_scripted(sim)
         else:
+            rate = PIVOT["rate_deg_s"] * DT
+            pivot_yaw += float(np.clip(cmd.pivot_yaw_deg - pivot_yaw, -rate, rate))
             set_belts(cmd.belts)
-            if cmd.lock and ctrl.on_robot is not None:
-                set_lock(True, ctrl.on_robot)
+            set_lock(cmd.lock_id)
+        set_pivot(pivot_yaw)
         animate_belts(cmd.belts, DT)
-        world.step(render=True)
+        world.step(render=RENDER)
         t += DT
     set_belts({})
-    p = (sim.poses() if sim else read_poses()).get(ctrl.on_robot or "", None)
-    if ctrl.state is State.DONE and p is not None:
-        print(f"[y_station] 교환 {cycle + 1} 완료 {t:.1f}s — 로봇 위 상자 오차: x {1e3 * (p[0] - L.rest_x):+.1f} mm, y {1e3 * p[1]:+.1f} mm, yaw {p[2]:+.2f}°")
+    poses = sim.poses() if sim else read_poses()
+    p = poses.get(ctrl.on_robot or "", None)
+    if coord.ok and p is not None:
+        a = poses[ctrl.a_stored[-1]]
+        print(f"[y_station] 교환 {cycle + 1} 완료 {t:.1f}s — 로봇 위 상자 오차: x {1e3 * (p[0] - L.rest_x):+.1f} mm, y {1e3 * p[1]:+.1f} mm,"
+              f" yaw {p[2]:+.2f}° / 가지 A 상자 yaw {a[2]:+.2f}° (목표 {L.branch_yaw_deg('A'):+.1f}°)")
     else:
-        print(f"[y_station] 교환 {cycle + 1} 실패: {ctrl.error}")
+        print(f"[y_station] 교환 {cycle + 1} 실패: {coord.error or 'TIMEOUT'} (phase {ctrl.phase.value}, 멈춘 단계 {ctrl._fault[2].value if ctrl._fault else '-'})")
+        for cid, q in poses.items():
+            print(f"    {cid}: x {q[0]:+.3f} y {q[1]:+.3f} yaw {q[2]:+.1f}°")
+        exit_code = 1
         break
-    full_id, ctrl.on_robot = ctrl.on_robot, None  # 다음 회차: 방금 받은 상자를 채워 온 것으로 본다
+    full_id = ctrl.on_robot  # 다음 회차: 방금 받은 상자를 채워 온 것으로 본다
 
 while app.is_running() and not args.headless:
     world.step(render=True)
 app.close()
+sys.exit(exit_code)

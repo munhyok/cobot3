@@ -33,7 +33,7 @@ from tf2_ros import Buffer, TransformException, TransformListener
 DEFAULT_CHECK_RATE_HZ = 15.0  # Hz
 DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
 M0609_JOINT_NAMES = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']
-DEFAULT_SCAN_POSE_DEG = [90.0, -5.0, 100.0, 0.0, -5.0, 90.0]  # deg (고설베드 하단 딸기 높이 맞춤)
+DEFAULT_SCAN_POSE_DEG = [90.0, -25.0, 95.0, 0.0, 20.0, 90.0]  # deg (GPU PC 실물 검증 자세)
 DEFAULT_HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg
 SENSOR_QOS = QoSProfile(
     reliability=ReliabilityPolicy.BEST_EFFORT,

@@ -9,19 +9,23 @@
 
 prim 구조 (/World/YStation 아래는 모두 교환대 좌표계)
     /World/YStation                    Xform  도킹 자세(위치 + yaw)
-      Belts/<stem|pad|a_out|b_feed|b_store>   키네마틱 강체 + 표면 속도(PhysxSurfaceVelocityAPI) = 실제로 상자를 움직이는 면
+      Belts/<stem|pivot|a_out|b_feed|b_store>   키네마틱 강체 + 표면 속도(PhysxSurfaceVelocityAPI) = 실제로 상자를 움직이는 면
+      Belts/pivot                      피벗 벨트. 원점 = 피벗 축 P, xformOp:rotateZ 를 바꿔 돌린다 (데모가 매 스텝 설정)
+        Surface, Plate_<head|tail>, Walls/<이름>   벨트면, 같이 도는 데드플레이트, 같이 도는 가이드 (모두 충돌체)
       Visual/<벨트>/Slats/Slat_i       벨트 위 가로줄 (시각용). 데모가 벨트 속도만큼 흘려보내 '벨트가 도는 것'을 보여 준다
       Visual/<벨트>/{DrumHead,DrumTail,RailL,RailR,Leg_i}   구동 드럼, 옆 프레임, 다리 (시각용)
-      Visual/pad/Wheels                분기 패드의 분류 휠 (PointInstancer). 데모가 이송 방향으로 휠을 돌려 세운다
+      Visual/pivot                     피벗 벨트의 겉모습. Belts/pivot 과 같은 rotateZ 를 넣어 같이 돌린다
+      Visual/pivot_base/<Ring|Column|Foot>      턴테이블 선회 베어링과 받침 (고정, 시각용)
+      Visual/plates/<stem|A|B>         고정 데드플레이트 (시각용. 틈이 좁아 상자는 판 없이도 건넌다)
       Walls/<이름>                     고정 가이드 (충돌체)
-      Markers/<J|A_park_k|B_queue_k|Rest>     기준 위치 표시 (Xform)
+      Markers/<P|A_park_k|B_queue_k|Rest>     기준 위치 표시 (Xform)
     /World/Robot                       적재 로봇 자리표시자 (교환대와 같은 도킹 자세)
       Body, Belts/deck, Visual/deck, Walls/<deck_guide, deck_flare, stopper>
       Lock                             FixedJoint world ↔ 로봇 위 상자 (주행 중 잠금, 교환 때 해제)
     /World/Crates/<full_0|empty_k>     동적 강체 상자 (위가 열린 5면). 놓인 벨트 방향과 나란하다
 
-표면 속도는 **강체 로컬 좌표** 기준이다. 사각 벨트는 로컬 +X 가 벨트 방향.
-분기 패드는 원점 = J, 로컬 축 = 교환대 축이고, 선속도 + 각속도(surfaceAngularVelocity)로 원호 이송을 만든다.
+표면 속도는 **강체 로컬 좌표** 기준이고 로컬 +X 가 벨트 방향이다. 선속도만 쓴다.
+(surfaceAngularVelocity 는 쓰지 않는다. 단위가 deg/s 라서 예전 분기 패드가 rad/s 값을 넣고 직진했던 속성이다)
 
 표면 속도 자체는 눈에 보이지 않는다 (판은 가만히 있고 접촉면 속도만 생긴다). 그래서 시각용 가로줄을 따로 둔다.
 """
@@ -45,11 +49,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SURFACE_VEL_API = "PhysxSurfaceVelocityAPI"
 SV_ENABLED = "physxSurfaceVelocity:surfaceVelocityEnabled"
 SV_VELOCITY = "physxSurfaceVelocity:surfaceVelocity"
-SV_ANGULAR = "physxSurfaceVelocity:surfaceAngularVelocity"
 SV_LOCAL = "physxSurfaceVelocity:surfaceVelocityLocalSpace"
 BELT_T = 0.02  # 벨트 판 두께
 SLAT_PITCH = 0.10  # 가로줄 간격
-WHEEL_PITCH = 0.085  # 분류 휠 간격
+PLATE_T = 0.006  # 데드플레이트 두께
+PLATE_DROP = 0.001  # 데드플레이트 윗면을 벨트보다 이만큼 낮춘다 (상자 모서리가 걸리지 않게)
 
 # 겉보기 재질 (UsdPreviewSurface): (색, 거칠기, 금속성)
 LOOKS = {
@@ -57,8 +61,8 @@ LOOKS = {
     "slat": ((0.02, 0.10, 0.06), 0.9, 0.0),  # 벨트 가로줄 (짙은 녹색 돌기)
     "steel": ((0.72, 0.74, 0.76), 0.28, 1.0),  # 드럼·가이드 (스테인리스)
     "alu": ((0.80, 0.81, 0.83), 0.45, 1.0),  # 프레임 (알루미늄 프로파일)
-    "plate": ((0.40, 0.42, 0.45), 0.5, 1.0),  # 분기 패드 바닥판
-    "wheel": ((0.95, 0.45, 0.05), 0.6, 0.0),  # 분류 휠 (우레탄, 주황)
+    "plate": ((0.55, 0.57, 0.60), 0.35, 1.0),  # 데드플레이트 (스테인리스 판)
+    "base": ((0.20, 0.22, 0.25), 0.6, 1.0),  # 턴테이블 받침 (도장 강재)
     "rubber": ((0.03, 0.03, 0.03), 0.95, 0.0),
     "stop": ((0.80, 0.08, 0.08), 0.5, 0.0),
     "full": ((0.75, 0.15, 0.15), 0.55, 0.0),  # 찬 상자 (빨강)
@@ -107,10 +111,10 @@ def _box(stage, path, center, size, look, yaw_deg=0.0, collider=True, phys=None)
     return c
 
 
-def _cyl_y(stage, path, center, radius, length, look):
-    """Y 축 방향 원기둥 (드럼, 시각용)."""
+def _cyl_y(stage, path, center, radius, length, look, axis=UsdGeom.Tokens.y):
+    """원기둥 (드럼·선회 베어링, 시각용). 기본은 Y 축 방향."""
     c = UsdGeom.Cylinder.Define(stage, path)
-    c.CreateAxisAttr(UsdGeom.Tokens.y)
+    c.CreateAxisAttr(axis)
     c.CreateRadiusAttr(float(radius))
     c.CreateHeightAttr(float(length))
     c.AddTranslateOp().Set(Gf.Vec3d(*map(float, center)))
@@ -142,34 +146,39 @@ def _belt_body(stage, path, pos_xy=(0.0, 0.0), yaw_deg=0.0):
     p.AddAppliedSchema(SURFACE_VEL_API)
     p.CreateAttribute(SV_ENABLED, Sdf.ValueTypeNames.Bool).Set(False)
     p.CreateAttribute(SV_VELOCITY, Sdf.ValueTypeNames.Vector3f).Set(Gf.Vec3f(0, 0, 0))
-    p.CreateAttribute(SV_ANGULAR, Sdf.ValueTypeNames.Vector3f).Set(Gf.Vec3f(0, 0, 0))
     p.CreateAttribute(SV_LOCAL, Sdf.ValueTypeNames.Bool).Set(True)
     return p
 
 
-def _prism_mesh(stage, path, polygon, origin, z_top, thickness, look, phys):
-    """다각형을 아래로 thickness 만큼 밀어낸 판 (분기 패드). 좌표는 origin 기준. 삼각형 메시 충돌체."""
-    poly = np.asarray(polygon, float) - np.asarray(origin, float)
-    n = len(poly)
-    ctr = np.array([poly[:, 0].mean(), 0.0])  # 좌우 대칭 축 위의 점 → 모든 꼭짓점이 보이는 부채꼴 중심
-    top = [(*ctr, z_top)] + [(x, y, z_top) for x, y in poly]
-    bot = [(*ctr, z_top - thickness)] + [(x, y, z_top - thickness) for x, y in poly]
-    pts = top + bot
+def _plate_mesh(stage, path, plate, z_top, look, phys=None, collider=False):
+    """데드플레이트: 두 변(a, b = 같은 폭 위치의 점 쌍) 사이를 메운 얇은 판. collider 면 볼록 껍질 충돌체."""
+    a, b = np.asarray(plate["a"], float), np.asarray(plate["b"], float)
+    n = len(a)
+    pts = [(x, y, z) for z in (z_top, z_top - PLATE_T) for edge in (a, b) for x, y in edge]  # 위 a, 위 b, 아래 a, 아래 b
+    ta, tb, ba, bb = 0, n, 2 * n, 3 * n
     counts, idx = [], []
-    for i in range(n):
-        a, b = 1 + i, 1 + (i + 1) % n
-        counts += [3, 3, 4]
-        idx += [0, a, b, n + 1, n + 1 + b, n + 1 + a, a, n + 1 + a, n + 1 + b, b]  # 윗면 / 아랫면 / 옆면
+    for i in range(n - 1):
+        up = np.cross([*(a[i + 1] - a[i]), 0.0], [*(b[i] - a[i]), 0.0])[2] > 0  # 윗면 법선이 +Z 가 되게 감는 순서를 고른다
+        top = [ta + i, ta + i + 1, tb + i + 1, tb + i]
+        bot = [ba + i, ba + i + 1, bb + i + 1, bb + i]
+        counts += [4, 4, 4, 4]
+        idx += (top if up else top[::-1]) + (bot[::-1] if up else bot)
+        idx += [ta + i, ba + i, ba + i + 1, ta + i + 1] + [tb + i, tb + i + 1, bb + i + 1, bb + i]  # 옆면 (a 변, b 변)
+    for i in (0, n - 1):  # 양 끝 마구리
+        counts.append(4)
+        idx += [ta + i, tb + i, bb + i, ba + i]
     m = UsdGeom.Mesh.Define(stage, path)
     m.CreatePointsAttr(Vt.Vec3fArray([Gf.Vec3f(*map(float, p)) for p in pts]))
     m.CreateFaceVertexCountsAttr(counts)
     m.CreateFaceVertexIndicesAttr(idx)
     m.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
+    m.CreateDoubleSidedAttr(True)
     arr = np.array(pts)
     m.CreateExtentAttr([Gf.Vec3f(*map(float, arr.min(0))), Gf.Vec3f(*map(float, arr.max(0)))])
-    UsdPhysics.CollisionAPI.Apply(m.GetPrim())
-    UsdPhysics.MeshCollisionAPI.Apply(m.GetPrim()).CreateApproximationAttr(UsdPhysics.Tokens.none)
-    _bind(stage, m.GetPrim(), look, phys)
+    if collider:
+        UsdPhysics.CollisionAPI.Apply(m.GetPrim())
+        UsdPhysics.MeshCollisionAPI.Apply(m.GetPrim()).CreateApproximationAttr(UsdPhysics.Tokens.convexHull)
+    _bind(stage, m.GetPrim(), look, phys if collider else None)
     return m
 
 
@@ -238,34 +247,31 @@ def _add_straight_belt(stage, root: str, belt: Belt, cfg: YStationConfig, mats, 
     return {"prim": body, "yaw_deg": belt.yaw_deg, "kind": "belt", "slats": slats, "slat_span": span}
 
 
-def _add_pad(stage, root: str, layout: YStationLayout, mats) -> dict:
-    """분기 패드: 강판(충돌체, 표면 속도장) + 분류 휠 격자. 휠은 이송 방향으로 돌려 세운다 (데모가 갱신)."""
-    cfg, belt = layout.cfg, layout.belts["pad"]
-    z = cfg.lane_z
-    body = f"{root}/Belts/pad"
-    _belt_body(stage, body, belt.center, 0.0)
-    _prism_mesh(stage, f"{body}/Surface", belt.polygon, belt.center, z, BELT_T, "plate", mats["belt"])
+def _add_pivot(stage, root: str, layout: YStationLayout, mats) -> dict:
+    """피벗 벨트: 턴테이블 위의 짧은 직선 벨트. 벨트면 + 같이 도는 데드플레이트·가이드가 한 키네마틱 강체다.
 
-    poly = np.asarray(belt.polygon)
-    xs = np.arange(poly[:, 0].min() + 0.04, poly[:, 0].max(), WHEEL_PITCH)
-    ys = np.arange(0.0, poly[:, 1].max(), WHEEL_PITCH)
-    ys = np.concatenate([-ys[:0:-1], ys])
-    grid = np.array([[x, y] for x in xs for y in ys])
-    # 가장자리에서 3 cm 안쪽에 있는 점만 (휠이 벽에 걸치지 않게)
-    keep = belt.contains(grid)
-    for dx, dy in ((0.03, 0), (-0.03, 0), (0, 0.03), (0, -0.03)):
-        keep &= belt.contains(grid + np.array([dx, dy]))
-    grid = grid[keep]
-    inst = UsdGeom.PointInstancer.Define(stage, f"{root}/Visual/pad/Wheels")
-    wheel = _cyl_y(stage, f"{root}/Visual/pad/Wheels/Proto/Wheel", (0, 0, 0), 0.018, 0.022, "wheel")
-    inst.CreatePrototypesRel().SetTargets([wheel.GetPath()])
-    inst.CreatePositionsAttr([Gf.Vec3f(float(x), float(y), z - 0.018 + 0.002) for x, y in grid])  # 휠 윗부분이 판 위로 2 mm
-    inst.CreateOrientationsAttr([Gf.Quath(1, 0, 0, 0)] * len(grid))
-    inst.CreateProtoIndicesAttr([0] * len(grid))
-    # 받침: 패드 아래 기둥 3개
-    for i, (px, py) in enumerate([(layout.J[0] - 0.15, 0.0), (layout.nose["A"][0] - 0.1, -0.3), (layout.nose["B"][0] - 0.1, 0.3)]):
-        _box(stage, f"{root}/Visual/pad/Leg_{i}", (px, py, (z - BELT_T) / 2), (0.06, 0.06, z - BELT_T), "alu", collider=False)
-    return {"prim": body, "yaw_deg": 0.0, "kind": "pad", "wheels": f"{root}/Visual/pad/Wheels", "wheel_xy": grid.tolist()}
+    회전은 강체의 xformOp:rotateZ 로 한다 (데모가 매 스텝 설정). 겉모습(Visual/pivot)에도 같은 값을 넣는다.
+    """
+    cfg, belt = layout.cfg, layout.belts["pivot"]
+    z = cfg.lane_z
+    info = _add_straight_belt(stage, root, belt, cfg, mats, legs=False)
+    body = info["prim"]
+    for name, plate in layout.pivot_plates.items():
+        _plate_mesh(stage, f"{body}/Plate_{name}", plate, z - PLATE_DROP, "plate", mats["wall"], collider=True)
+    for w in layout.pivot_walls:
+        _wall(stage, f"{body}/Walls/{w['name']}", w["p0"], w["p1"], z, cfg.wall_h, cfg.wall_t, "steel", mats["wall"])
+    # 고정 받침: 선회 베어링 + 기둥 + 바닥판 (시각용)
+    base = f"{root}/Visual/pivot_base"
+    px, py = layout.P
+    ring_z = z - 0.13
+    _cyl_y(stage, f"{base}/Ring", (px, py, ring_z), 0.26, 0.05, "steel", axis=UsdGeom.Tokens.z)
+    _box(stage, f"{base}/Column", (px, py, (ring_z - 0.025) / 2), (0.22, 0.22, ring_z - 0.025), "base", collider=False)
+    _box(stage, f"{base}/Foot", (px, py, 0.01), (0.50, 0.50, 0.02), "base", collider=False)
+    # 고정 데드플레이트 (줄기·가지 벨트 끝 ~ 피벗 회전 원). 가장 넓은 곳도 수 cm 라 상자는 판 없이 건넌다 → 시각용
+    for name, plate in layout.fixed_plates.items():
+        _plate_mesh(stage, f"{root}/Visual/plates/{name}", plate, z - PLATE_DROP, "plate")
+    info.update(kind="pivot", visual=f"{root}/Visual/pivot", rate_deg_s=cfg.pivot_rate_deg_s)
+    return info
 
 
 # ---------------------------------------------------------------------------
@@ -279,11 +285,11 @@ def build_station(stage, root: str, layout: YStationLayout, dock_pos=(0, 0, 0), 
     info = {"root": root, "dock_pos": list(map(float, dock_pos)), "dock_yaw_deg": float(dock_yaw_deg), "belts": {}}
     for name in ("stem", "a_out", "b_feed", "b_store"):
         info["belts"][name] = _add_straight_belt(stage, root, layout.belts[name], cfg, mats)
-    info["belts"]["pad"] = _add_pad(stage, root, layout, mats)
+    info["belts"]["pivot"] = _add_pivot(stage, root, layout, mats)
     for w in layout.walls:
         if not w["name"].startswith("deck_"):
             _wall(stage, f"{root}/Walls/{w['name']}", w["p0"], w["p1"], cfg.lane_z, cfg.wall_h, cfg.wall_t, "steel", mats["wall"])
-    marks = {"J": [*layout.J, 0.0], "Rest": [layout.rest_x, 0.0, 0.0]}
+    marks = {"P": [*layout.P, 0.0], "Rest": [layout.rest_x, 0.0, 0.0]}
     marks.update({f"A_park_{k}": layout.spot("A", layout.a_park_s(k)) for k in range(layout.a_capacity)})
     marks.update({f"B_queue_{k}": layout.spot("B", layout.b_queue_s(k)) for k in range(layout.b_capacity)})
     for n, (mx, my, myaw) in marks.items():
