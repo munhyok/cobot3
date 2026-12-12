@@ -157,6 +157,26 @@ def test_plan_counts(n_slots, layout):
     assert n_ripe == round(n_slots * 0.7)
 
 
+@pytest.mark.parametrize("n_slots", [1, 2, 3, 4, 5])
+@pytest.mark.parametrize("layout", ["spread", "cluster"])
+def test_plan_counts_few(n_slots, layout):
+    slots = _fake_slots()
+    if layout == "cluster" and n_slots < 3:
+        with pytest.raises(ValueError):
+            plan_variant(slots, _fake_berries(), n_slots, layout, seed=11, calyx_to_top=0.004)
+        return
+    plan = plan_variant(slots, _fake_berries(), n_slots, layout, seed=11, calyx_to_top=0.004)
+    assert len(plan.placed) == n_slots
+    names = {s.name for s in slots}
+    visible_orig = names - set(plan.hidden_slots)
+    assert {p.slot_name for p in plan.placed if not p.new_slot} == visible_orig
+    new = [p for p in plan.placed if p.new_slot]
+    if layout == "cluster":
+        assert 2 <= len(new) <= n_slots - 1
+    else:
+        assert new == [] and len(visible_orig) == n_slots
+
+
 def test_plan_keeps_generated_size():
     # 사용자 결정(2026-12-11): 배치할 때 딸기 크기를 바꾸지 않는다 (생성 크기 30–50 mm 그대로)
     slots, berries = _fake_slots(), _fake_berries()

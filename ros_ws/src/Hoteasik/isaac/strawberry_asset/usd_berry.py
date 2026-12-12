@@ -73,6 +73,8 @@ def write_berry_usd(path: Path, mesh, tex: dict, material: dict = MATERIAL_DEFAU
     shader.SetSourceAsset(Sdf.AssetPath("OmniPBR_ClearCoat.mdl"), "mdl")
     shader.SetSourceAssetSubIdentifier("OmniPBR_ClearCoat", "mdl")
     for key, inputs in _TEX_INPUTS.items():
+        if key not in tex:  # 없으면 그 텍스처 입력을 두지 않는다 (예: 거칠기를 상수로)
+            continue
         rel = _rel(tex[key], path.parent)
         for name, cs in inputs:
             inp = shader.CreateInput(name, Sdf.ValueTypeNames.Asset)

@@ -1,11 +1,12 @@
-"""모종 배치 변형 USD 생성 CLI.
+"""모종 변형 USD 생성 CLI — 딸기 수에 맞는 화방 줄기를 변형마다 새로 만든다.
 
     cd ~/Desktop/cobot3/ros_ws/src/Hoteasik/isaac
-    strawberry_asset/isaac_py.sh strawberry_asset/place_berries.py      # → cobot3/world/variants (12개)
+    strawberry_asset/isaac_py.sh strawberry_asset/place_berries.py      # → cobot3/world/variants (32개)
 
-자리 수 (9, 10, 11) × 배치 (spread 흩어짐, cluster 뭉침) × per-combo 개.
-파일명 strawberry_plant_s{n}_{layout}_{k:02d}.usd, 변형 seed = placement_math.variant_seed(seed, 조합번호, k, 재시도).
-자리를 못 찾으면(PlacementError) 재시도 번호를 올려 최대 5번 다시 시도한다 (다른 변형 seed 와 겹치지 않음).
+딸기 수 (기본 1 2 3 4 5 9 10 11) × per-count 개. 원본 줄기·딸기 자리는 숨기고 잎만 남긴다.
+파일명 strawberry_plant_s{n}_t{k}_{i:02d}.usd (k = 화방 수), 변형 seed = placement_math.variant_seed(seed, n, i, 재시도).
+화방을 못 만들면(PlacementError) 재시도 번호를 올려 최대 5번 다시 시도한다.
+--merge 면 기존 variants.json 에 합친다 (같은 파일명은 새 것으로 교체).
 """
 
 from __future__ import annotations
@@ -18,9 +19,10 @@ from pathlib import Path
 
 from pxr import Usd
 
-from placement_math import RETRIES, BerryMeta, PlacementError, plan_variant, variant_seed
+from placement_math import RETRIES, BerryMeta, PlacementError, variant_seed
 from plant_slots import PLANT_DEFAULT, measure_calyx_to_top, read_slots
-from usd_variant import write_variant_usd
+from truss_math import plan_trusses
+from usd_truss import stub_offsets, write_truss_usd
 
 COBOT3 = Path(__file__).resolve().parents[5]
 BERRIES_DEFAULT = COBOT3 / "world" / "strawberries"
@@ -37,10 +39,11 @@ def main(argv=None) -> None:
     ap.add_argument("--plant", type=Path, default=PLANT_DEFAULT)
     ap.add_argument("--berries", type=Path, default=BERRIES_DEFAULT)
     ap.add_argument("--out", type=Path, default=OUT_DEFAULT)
-    ap.add_argument("--slots", type=int, nargs="+", default=[9, 10, 11])
-    ap.add_argument("--layouts", nargs="+", default=["spread", "cluster"])
-    ap.add_argument("--per-combo", type=int, default=2)
+    ap.add_argument("--counts", type=int, nargs="+", default=[1, 2, 3, 4, 5, 9, 10, 11])
+    ap.add_argument("--per-count", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--merge", action="store_true",
+                    help="기존 variants.json 의 항목을 남기고 새 변형을 합친다 (같은 파일명은 새 것으로 교체)")
     args = ap.parse_args(argv)
 
     meta = json.loads((args.berries / "berries.json").read_text(encoding="utf-8"))
@@ -49,37 +52,43 @@ def main(argv=None) -> None:
     plant_stage = Usd.Stage.Open(str(args.plant))
     slots = read_slots(plant_stage)
     by_name = {s.name: s for s in slots}
-    c2t = measure_calyx_to_top(slots)
+    offsets = stub_offsets(plant_stage, slots)
     args.out.mkdir(parents=True, exist_ok=True)
     plant_rel, berries_rel = _rel(args.plant, args.out), _rel(args.berries, args.out)
 
     variants = []
-    combos = [(n, lay) for n in args.slots for lay in args.layouts]
-    for ci, (n, layout) in enumerate(combos):
-        for k in range(args.per_combo):
+    for n in args.counts:
+        for i in range(args.per_count):
             for attempt in range(RETRIES):
-                vs = variant_seed(args.seed, ci, k, attempt)
+                vs = variant_seed(args.seed, n, i, attempt)
                 try:
-                    plan = plan_variant(slots, berries, n, layout, vs, c2t)
+                    plan = plan_trusses(berries, n, vs, slots, offsets)
                     break
                 except PlacementError as e:
-                    print(f"s{n}_{layout}_{k:02d}: seed {vs} 실패 ({e}) → 다시 시도")
+                    print(f"s{n}_{i:02d}: seed {vs} 실패 ({e}) → 다시 시도")
             else:
-                sys.exit(f"s{n}_{layout}_{k:02d}: {RETRIES}번 모두 자리를 못 찾음")
-            fname = f"strawberry_plant_s{n}_{layout}_{k:02d}.usd"
-            write_variant_usd(plan, plant_stage, by_name, plant_rel, berries_rel, args.out / fname)
+                sys.exit(f"s{n}_{i:02d}: {RETRIES}번 모두 화방을 못 만듦")
+            fname = f"strawberry_plant_s{n}_t{plan.k}_{i:02d}.usd"
+            write_truss_usd(plan, plant_stage, by_name, plant_rel, berries_rel, args.out / fname)
             variants.append(dict(
-                file=fname, n_slots=n, layout=layout, seed=plan.seed, hidden_slots=plan.hidden_slots,
-                placed=[dict(slot=p.slot_name, berry=p.berry, new_slot=p.new_slot, source=p.source_slot,
-                             scale=round(float(p.scale), 5)) for p in plan.placed],
+                file=fname, n=n, k=plan.k, seed=plan.seed,
+                trusses=[dict(index=t.index, fruits=[dict(berry=f.berry, order=f.order, ripe=f.ripe, source=f.source_slot)
+                                                     for f in t.fruits]) for t in plan.trusses],
             ))
-            n_new = sum(p.new_slot for p in plan.placed)
-            print(f"{fname}: 과육 {len(plan.placed)}개 (새 자리 {n_new}), 숨긴 자리 {plan.hidden_slots}, seed {plan.seed}")
+            sizes = [len(t.fruits) for t in plan.trusses]
+            print(f"{fname}: 딸기 {n}개, 화방 {plan.k}개 {sizes}, seed {plan.seed}")
 
-    (args.out / "variants.json").write_text(json.dumps(
-        dict(plant=plant_rel, berries_dir=berries_rel, calyx_to_top=round(c2t, 6), variants=variants),
-        indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"{len(variants)}개 생성: {args.out}")
+    json_path = args.out / "variants.json"
+    if args.merge and json_path.exists():
+        old = json.loads(json_path.read_text(encoding="utf-8"))
+        if (old["plant"], old["berries_dir"]) != (plant_rel, berries_rel):
+            sys.exit(f"--merge: 기존 variants.json 의 plant/berries_dir 가 다름 ({old['plant']}, {old['berries_dir']})")
+        new_files = {v["file"] for v in variants}
+        variants = [v for v in old["variants"] if v["file"] not in new_files] + variants
+    json_path.write_text(json.dumps(
+        dict(plant=plant_rel, berries_dir=berries_rel, calyx_to_top=round(measure_calyx_to_top(slots), 6),
+             variants=variants), indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"variants.json 에 {len(variants)}개 기록: {args.out}")
 
 
 if __name__ == "__main__":
