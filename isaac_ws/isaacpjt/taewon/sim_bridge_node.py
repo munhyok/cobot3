@@ -39,7 +39,7 @@ from std_msgs.msg import Bool  # noqa: E402
 # 3. 상수
 # ============================================================
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SCENE_USD = REPO_ROOT / "ros_ws" / "src" / "taewon" / "sim_scene_1m.usd"
+SCENE_USD = REPO_ROOT / "world" / "1m_test.usd"
 ARTICULATION_PRIM = "/World/NovaCarter/chassis_link"
 M0609_JOINT_NAMES = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
 HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg (M0609 초기 홈 포즈)
