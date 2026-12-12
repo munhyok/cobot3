@@ -17,7 +17,6 @@
       Isaac Sim 4.5 / 5.x 의 isaacsim.* 모듈 이름을 쓰고, 4.2 이하(omni.isaac.*)로 자동 대체한다.
 """
 
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import argparse
 import json
 import os

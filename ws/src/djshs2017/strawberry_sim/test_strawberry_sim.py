@@ -3,7 +3,6 @@
 씬 빌드 테스트는 pxr(usd-core 또는 Isaac Sim python)이 있을 때만 실행된다.
 """
 
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import json
 import math
 import os

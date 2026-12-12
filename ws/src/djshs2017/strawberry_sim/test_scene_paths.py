@@ -1,7 +1,6 @@
 """경로·이동형 USD 회귀 검증. python test_scene_paths.py (Isaac 앱 불필요)."""
 from __future__ import annotations
 
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import importlib.util
 import json
 import os
@@ -61,10 +60,9 @@ class PathsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
             env.pop("PYTHONPATH", None)
-            for name in ("machine/formation/formation_drive.py", "machine/nova_carter/nova_carter_drive.py",
-                         "common/isaac_harvest_demo.py"):
-                option = "--usd" if name.endswith("isaac_harvest_demo.py") else "--house"
-                result = subprocess.run([sys.executable, str(_paths.ROOT / name), option,
+            for name in ("formation_drive.py", "nova_carter_drive.py", "isaac_harvest_demo.py"):
+                option = "--usd" if name == "isaac_harvest_demo.py" else "--house"
+                result = subprocess.run([sys.executable, str(PROJECT_DIR / name), option,
                                          str(Path(directory) / "missing.usd")], cwd=directory,
                                         env=env, text=True, capture_output=True)
                 self.assertEqual(result.returncode, 2, result.stderr)
@@ -166,11 +164,8 @@ for f in p.rglob('*.usda'):
     def test_real_project_and_robot_bundle_work_with_original_folder_deleted(self):
         with tempfile.TemporaryDirectory(prefix="strawberry-portability-") as directory:
             base = Path(directory); original = base / "원래 저장소"
-            repo = original / "딸기 저장소"  # world/house + machine + common 을 구조 그대로 복사 (폴더 간 import 포함)
-            for part in ("world/house", "machine", "common"):
-                shutil.copytree(_paths.ROOT / part, repo / part,
-                                ignore=shutil.ignore_patterns("out", ".venv", "venv", "__pycache__"))
-            copied = repo / "world" / "house"
+            copied = original / "딸기 코드"
+            shutil.copytree(PROJECT_DIR, copied, ignore=shutil.ignore_patterns("out", ".venv", "venv", "__pycache__"))
             cwd = base / "관계없는 실행 폴더"; cwd.mkdir()
             child([sys.executable, str(copied / "prepare_scene.py"), "--rows", "2", "--length", "0.4", "--with-mir"], cwd)
             house = copied / "out/strawberry_house.usd"
@@ -182,7 +177,7 @@ for f in p.rglob('*.usda'):
             save = original / "share" / "주행 장면.usda"
             code = '''from pathlib import Path
 import json,sys
-project=Path(sys.argv[1]); sys.path.insert(0,str(project)); import _paths
+project=Path(sys.argv[1]); sys.path.insert(0,str(project))
 from pxr import Usd,UsdGeom
 from scene_paths import DEFAULT_HOUSE,load_scene_inputs,export_portable_scene
 from mir250_asset import DEFAULT_USD
@@ -198,16 +193,15 @@ gt_path.write_text(json.dumps(data))
 export_portable_scene(stage,sys.argv[2],gt_path)
 '''
             child([sys.executable, "-c", code, str(copied), str(save)], cwd)
-            moved_repo = base / "이동 후 저장소"
-            moved_project = moved_repo / "world" / "house"
+            moved_project = base / "이동 후 코드"
             moved_bundle = base / "이동 후 장면"
-            shutil.move(str(repo), str(moved_repo)); shutil.move(str(save.parent), str(moved_bundle))
+            shutil.move(str(copied), str(moved_project)); shutil.move(str(save.parent), str(moved_bundle))
             shutil.rmtree(original)
             self.assertFalse(original.exists())
             code = '''from pathlib import Path
 import json,sys
 from pxr import Usd,Sdf,UsdPhysics
-project=Path(sys.argv[1]); sys.path.insert(0,str(project)); import _paths
+project=Path(sys.argv[1]); sys.path.insert(0,str(project))
 from shape_library import d4_profiles
 from scene_paths import load_scene_inputs
 assert len(d4_profiles())==199

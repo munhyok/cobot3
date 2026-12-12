@@ -32,7 +32,6 @@ prim 구조 (하우스 씬 기준)
 
 from __future__ import annotations
 
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import argparse
 import json
 from dataclasses import asdict
