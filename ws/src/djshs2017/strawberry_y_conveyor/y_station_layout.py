@@ -15,7 +15,8 @@
                              [적재 로봇 덱 벨트 + 스토퍼]
 
 좌표계: 원점 = 도킹 지점(바닥), +X = 로봇에서 교환대 안쪽으로, +Y = 왼쪽, +Z = 위.
-    적재 로봇은 x < 0 에 정면으로 도킹한다. 상자는 긴 변(600)이 벨트 진행 방향이다.
+    적재 로봇은 x < 0 에 정면으로 도킹한다. 상자는 긴 변(525)이 벨트 진행 방향이다
+    (로봇 위에는 세로 적재: 긴 변이 로봇 길이 방향).
 
 핵심 규칙
     - 분기는 **피벗 벨트**가 한다. 상자를 피벗 벨트 가운데에 세우고, 벨트를 멈춘 채 피벗을 돌린 뒤,
@@ -36,17 +37,18 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
-MAX_BRIDGE = 0.20  # [m] 벨트와 벨트 사이(데드플레이트 구간)를 상자가 건널 수 있는 최대 길이 (상자 길이의 1/3)
+BRIDGE_RATIO = 1 / 3  # 벨트와 벨트 사이(데드플레이트 구간)를 상자가 건널 수 있는 최대 길이 = 상자 길이 × 이 값
 
 
 @dataclass
 class YStationConfig:
-    # --- 상자 (팀 결정: 600 × 400 × 100) ---
-    crate: tuple = (0.60, 0.40, 0.10)  # (진행 방향, 폭, 높이)
+    # --- 상자 (농장 공통: 화성 멀티박스 525 × 330 × 80, world/box/box.json 과 같은 바깥 치수) ---
+    # 벽이 바깥으로 기운 모양은 무시하고 윗테두리 바깥 치수의 직육면체로 다룬다 (바닥은 455 × 280).
+    crate: tuple = (0.525, 0.33, 0.08)  # (진행 방향, 폭, 높이)
     crate_mass: float = 1.5  # [kg] 빈 상자
     # --- 공통 ---
     lane_z: float = 0.50  # 벨트 윗면 높이 = 적재 로봇 덱 높이 (MiR250 0.30 + 모듈 0.20)
-    lane_width: float = 0.44  # 가이드 사이 폭 (상자 400 + 양쪽 20). 줄기·피벗·가지·덱 모두 같다
+    lane_width: float = 0.37  # 가이드 사이 폭 (상자 330 + 양쪽 20). 줄기·피벗·가지·덱 모두 같다
     belt_speed: float = 0.25  # [m/s]
     wall_h: float = 0.05
     wall_t: float = 0.008
@@ -56,13 +58,13 @@ class YStationConfig:
     branch_angle_deg: float = 30.0  # 줄기 축에서 가지가 벌어진 각도 (한쪽)
     dock_gap: float = 0.01  # 로봇 덱 끝 ~ 줄기 벨트 사이 틈
     stem_len: float = 0.60
-    a_len: float = 1.35  # 가지 A (찬 상자 적재) 벨트 길이
-    b_feed_len: float = 0.70  # 가지 B 공급 벨트 (피벗 쪽, 상자 1개 대기)
-    b_store_len: float = 1.40  # 가지 B 저장 벨트 (빈 상자 대기열)
+    a_len: float = 1.20  # 가지 A (찬 상자 적재) 벨트 길이. 상자 2개 + 간격 + 여유 80 mm
+    b_feed_len: float = 0.625  # 가지 B 공급 벨트 (피벗 쪽, 상자 1개 대기). 상자 525 + 100
+    b_store_len: float = 1.25  # 가지 B 저장 벨트 (빈 상자 대기열). 빈 상자 3개가 서는 길이 + 여유 70 mm
     crate_gap: float = 0.05  # 가지 위 상자 사이 간격
     n_empty: int = 3  # 처음에 놓는 빈 상자 수
     # --- 피벗 벨트 ---
-    pivot_len: float = 0.70  # 벨트 길이 (상자 600 + 앞뒤 50)
+    pivot_len: float = 0.625  # 벨트 길이 (상자 525 + 앞뒤 50)
     pivot_rate_deg_s: float = 20.0  # 회전 속도 (30° 를 1.5 초)
     pivot_clearance: float = 0.008  # 회전부와 고정부 사이 틈
     plate_min: float = 0.010  # 고정 데드플레이트의 가장 좁은 곳 (중심선)
@@ -126,7 +128,9 @@ class YStationLayout:
         # 가지 벨트 시작 (P 에서 거리). 각도가 작으면 두 가지의 안쪽 가이드가 겹치지 않는 곳까지 물린다
         self.s_b0 = max(self.swing_r + c.plate_min, (hw + 1.5 * t + c.flare + 0.002) / np.tan(self.theta))
         bridge = self.s_b0 - c.pivot_len / 2
-        assert bridge <= MAX_BRIDGE, f"가지 각도가 너무 작다: 피벗~가지 사이 {bridge:.2f} m 를 상자가 건너야 한다"
+        self.max_bridge = c.crate[0] * BRIDGE_RATIO
+        assert bridge <= self.max_bridge, (
+            f"피벗~가지 사이 {bridge:.3f} m 를 상자가 건너야 한다 (허용 {self.max_bridge:.3f} m): 가지 각도가 작거나 레인이 넓다")
         self.pitch = c.crate[0] + c.crate_gap  # 가지 위 상자 중심 간격
         self.s_a_end = self.s_b0 + c.a_len
         self.s_b_end = self.s_b0 + c.b_feed_len + c.b_store_len

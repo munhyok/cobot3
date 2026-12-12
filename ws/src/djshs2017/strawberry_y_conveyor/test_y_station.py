@@ -102,6 +102,25 @@ def test_pivot_swing_clearance():
     assert L.P[0] - L.stem_x1 - c.pivot_len / 2 <= c.crate[0] / 3
 
 
+def test_crate_matches_team_box_model():
+    """상자 치수가 팀 상자 모델(world/box/box.json)의 바깥 치수와 같고, 레인·피벗 길이가 그 상자에서 나온다."""
+    from pathlib import Path
+
+    c = YStationConfig()
+    assert c.crate == (0.525, 0.33, 0.08)
+    assert abs(c.lane_width - (c.crate[1] + 0.04)) < 1e-9  # 양쪽 20 mm
+    assert abs(c.pivot_len - (c.crate[0] + 0.10)) < 1e-9  # 앞뒤 50 mm
+    L = YStationLayout(c)
+    assert abs(L.max_bridge - c.crate[0] / 3) < 1e-9
+    assert L.a_capacity == 2 and L.b_capacity == 3
+    box_json = Path(__file__).resolve().parents[4] / "world" / "box" / "box.json"
+    if not box_json.exists():
+        print("  (world/box/box.json 없음 → 모델 대조 건너뜀)")
+        return
+    d = json.loads(box_json.read_text(encoding="utf-8"))["dims_mm"]
+    assert (d["length"], d["width"], d["height"]) == tuple(round(v * 1000) for v in c.crate)
+
+
 def test_pivot_carries_crate():
     """피벗이 돌면 그 위의 상자도 같은 각도로 돌고, 중심은 P 에 그대로 있다."""
     L, sim, _ = _setup()
