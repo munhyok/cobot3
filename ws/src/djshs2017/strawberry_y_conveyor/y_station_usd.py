@@ -32,7 +32,17 @@ import os
 import sys
 
 import numpy as np
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade, Vt
+
+# Isaac Sim 5.x 의 python.sh 는 Kit 앱이 뜬 뒤에야 pxr 를 쓸 수 있다 (omni.usd.libs 확장).
+# usd-core 가 있거나 이미 SimulationApp 이 떠 있으면(데모에서 import) 그대로 쓰고, 없을 때만 headless 로 띄운다.
+_SIM_APP = None
+try:
+    from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade, Vt
+except ModuleNotFoundError:
+    from isaacsim import SimulationApp
+
+    _SIM_APP = SimulationApp({"headless": True})
+    from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade, Vt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -296,4 +306,21 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    if _SIM_APP is None:
+        main()
+    else:
+        # SimulationApp.close() 가 이 환경(Isaac Sim 5.1)에서 종료 중 멈추는 일이 있어,
+        # 파일을 다 쓴 뒤 출력만 비우고 프로세스를 바로 끝낸다.
+        code = 0
+        try:
+            main()
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        except BaseException:
+            import traceback
+
+            traceback.print_exc()
+            code = 1
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(code)
