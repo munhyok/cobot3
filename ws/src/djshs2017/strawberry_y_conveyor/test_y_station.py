@@ -1,6 +1,11 @@
-"""Y자 교환대 단독 검증 (Isaac·ROS 불필요). `python3 test_y_station.py` 또는 `pytest`.
+"""Y자 교환대(피벗 벨트) 단독 검증. 기능별로 따로 돌릴 수 있다.
 
-USD 테스트는 pxr(usd-core 또는 Isaac Sim python)이 있을 때만 실행된다.
+    python3 test_y_station.py                       # numpy 만 (Isaac·ROS 불필요). USD 테스트는 pxr 가 없으면 건너뜀
+    python3 test_y_station.py test_interlock        # 이름에 이 글자가 들어간 테스트만
+    ~/isaacsim/python.sh test_y_station.py --isaac  # Isaac Sim 앱을 켜서 pxr 로 USD 테스트까지
+    pytest test_y_station.py
+
+기준: docs/flowchart/strawberry_robot_flowchart_main_1.md 4.4 (LE16~LE20), 5.5.4, ConveyorStatus.msg, ControlConveyor.action
 """
 
 import json
@@ -13,61 +18,113 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from y_station_layout import YStationConfig, YStationLayout  # noqa: E402
-from y_station_sim import BeltFieldSim, ExchangeController, State, belt_misalign_deg, initial_crates, run_exchange  # noqa: E402
+from y_station_sim import (BeltFieldSim, ExchangeController, Op, Phase, Step, LOAD_STEPS, UNLOAD_STEPS,  # noqa: E402
+                           initial_crates, run_exchange)
+
+DT = 0.01
 
 
-def _setup(cfg=None):
+def _setup(cfg=None, n_empty=None):
     L = YStationLayout(cfg or YStationConfig())
-    crates, queue = initial_crates(L)
-    return L, BeltFieldSim(L, crates), ExchangeController(L, b_queue=queue)
+    crates, queue = initial_crates(L, n_empty)
+    return L, BeltFieldSim(L, crates), ExchangeController(L, on_robot="full_0", b_queue=queue)
 
 
+def _run_goal(ctrl, sim, sensor=None, max_s=60.0):
+    """지금 Goal 이 끝날 때까지 돌린다. 반환: 지나온 단계 이름."""
+    steps = []
+    t = 0.0
+    while ctrl.active and t < max_s:
+        poses = sim.poses()
+        cmd = ctrl.step(sensor(poses) if sensor else poses, DT, sim.pivot_yaw_deg)
+        if cmd.step is not Step.IDLE and (not steps or steps[-1] != cmd.step.value):
+            steps.append(cmd.step.value)
+        sim.step(cmd.belts, DT, cmd.pivot_yaw_deg, locked_id=cmd.lock_id)
+        t += DT
+    return steps
+
+
+# ============================================================
+# 1. 형상
+# ============================================================
 def test_layout_geometry():
     L = YStationLayout()
-    cx, cy, _ = L.cfg.crate
-    assert L.a_capacity >= 2 and L.b_capacity >= L.cfg.n_empty
-    # 가지 폭 = 줄기 폭 (상자가 가지 방향으로 돌아서 들어가므로 넓힐 필요가 없다)
-    assert abs(L.belts["a_out"].width - L.belts["stem"].width) < 1e-9
-    # 원호 끝에서 방향이 가지 각도와 같고, 경로가 끊기지 않는다
+    c = L.cfg
+    cx, cy, _ = c.crate
+    assert L.a_capacity >= 2 and L.b_capacity >= c.n_empty
+    # 모든 벨트 폭이 같다 (상자는 언제나 벨트 방향과 나란하므로 가지를 넓힐 필요가 없다)
+    assert len({round(b.width, 9) for b in L.belts.values()}) == 1
+    # 가지는 피벗 축 P 에서 곧게 뻗는다: 경로 좌표 ↔ 점 변환이 맞는다
     for br in "AB":
-        assert abs(L.path_yaw_deg(br, L.arc_len) - L.sign(br) * L.cfg.branch_angle_deg) < 1e-9
-        assert np.linalg.norm(L.path_point(br, L.arc_len - 1e-6) - L.path_point(br, L.arc_len + 1e-6)) < 1e-5
         s, lat = L.path_coords(br, L.path_point(br, 1.3, 0.05))
         assert abs(s - 1.3) < 1e-9 and abs(lat - 0.05) < 1e-9
+        assert abs(L.branch_yaw_deg(br)) == c.branch_angle_deg
     # 대기 위치의 상자는 가지 방향과 나란하고, 전부 통로 안, 서로 겹치지 않음
     spots = [L.spot("A", L.a_park_s(k)) for k in range(L.a_capacity)] + [L.spot("B", L.b_queue_s(k)) for k in range(L.b_capacity)]
     for x, y, yaw in spots:
-        assert abs(abs(yaw) - L.cfg.branch_angle_deg) < 1e-9
+        assert abs(abs(yaw) - c.branch_angle_deg) < 1e-9
         assert L.inside_corridor(L.crate_corners((x, y), yaw)).all(), (x, y)
-    for br, ss in (("A", [L.a_park_s(k) for k in range(L.a_capacity)]), ("B", [L.b_queue_s(k) for k in range(L.b_capacity)])):
+    for ss in ([L.a_park_s(k) for k in range(L.a_capacity)], [L.b_queue_s(k) for k in range(L.b_capacity)]):
         assert all(abs(a - b) >= cx - 1e-9 for i, a in enumerate(ss) for b in ss[i + 1:])
     # 로봇 위 정위치: 덱 안, 스토퍼에 닿음
-    assert L.stopper_x >= -L.cfg.robot_len and abs(L.stopper_x + cx / 2 - L.rest_x) < 1e-9
+    assert L.stopper_x >= -c.robot_len and abs(L.stopper_x + cx / 2 - L.rest_x) < 1e-9
 
 
-def test_pad_arc_turns_crate_with_belt():
-    """패드 속도장만 바꿔서 상자가 원하는 가지로 가고, 원호를 도는 동안 상자 방향 = 벨트 방향 (칸막이 없음)."""
-    L, sim, ctrl = _setup()
-    v = L.cfg.belt_speed
-    for br, belt in (("A", "a_out"), ("B", "b_feed")):
-        st = np.array([*L.J, 0.0])
-        vb = tuple(v * L.branch_dir(br))
+def test_pivot_swing_clearance():
+    """피벗이 0 ~ ±각도로 도는 동안, 같이 도는 것(벨트·가이드·판·상자)은 회전 원 안, 고정 구조물은 회전 원 밖."""
+    L = YStationLayout()
+    c = L.cfg
+    # 같이 도는 것의 가장 먼 점 (가이드 상자는 끝점에서 두께만큼 더 나간다 → 0.75 t 로 넉넉히 잡는다)
+    r_wall = max(np.hypot(*p) for w in L.pivot_walls for p in (w["p0"], w["p1"])) + c.wall_t * 0.75
+    rot = [p for pl in L.pivot_plates.values() for p in pl["a"] + pl["b"]]
+    rot += [(sx * c.pivot_len / 2, sy * L.belts["pivot"].width / 2) for sx in (-1, 1) for sy in (-1, 1)]
+    r_rot = max(r_wall, max(np.hypot(*p) for p in rot))
+    assert r_rot <= L.table_r, (r_rot, L.table_r)
+    # 피벗 가운데(허용 오차 끝)에 선 상자의 모서리
+    assert np.hypot(c.crate[0] / 2 + c.center_tol, c.crate[1] / 2) < L.table_r
+    # 고정 구조물: 벽(두께 절반 뺌), 고정 판, 벨트 모서리
+    fixed = [p for w in L.walls if not w["name"].startswith("deck_") for p in (w["p0"], w["p1"])]
+    fixed += [p for pl in L.fixed_plates.values() for p in pl["a"] + pl["b"]]
+    for name in ("stem", "a_out", "b_feed"):
+        b = L.belts[name]
+        n = np.array([-b.axis[1], b.axis[0]])
+        fixed += [np.asarray(b.center) + sx * b.length / 2 * b.axis + sy * b.width / 2 * n for sx in (-1, 1) for sy in (-1, 1)]
+    r_fix = min(np.linalg.norm(np.asarray(p) - L.P) for p in fixed)
+    assert r_fix >= L.swing_r - 1e-9, (r_fix, L.swing_r)
+    assert r_fix - c.wall_t / 2 > r_rot, "고정 가이드와 피벗 가이드가 닿는다"
+    # 두 가지의 안쪽 가이드가 서로 겹치지 않는다 (가지 A 는 y < 0, 가지 B 는 y > 0 쪽에만)
+    for w in L.walls:
+        if w["name"].startswith(("A_inner", "B_inner")):
+            sg = L.sign(w["name"][0])
+            assert sg * w["p0"][1] > c.wall_t / 2 and sg * w["p1"][1] > c.wall_t / 2, w
+    # 피벗이 가지 각도일 때 피벗 벨트 끝 ~ 가지 벨트 시작 사이(판 구간)가 상자 길이의 1/3 이하
+    assert L.s_b0 - c.pivot_len / 2 <= c.crate[0] / 3
+    assert L.P[0] - L.stem_x1 - c.pivot_len / 2 <= c.crate[0] / 3
+
+
+def test_pivot_carries_crate():
+    """피벗이 돌면 그 위의 상자도 같은 각도로 돌고, 중심은 P 에 그대로 있다."""
+    L, sim, _ = _setup()
+    sim.crates["full_0"][:] = [*L.P, 0.0]
+    for target in (L.branch_yaw_deg("A"), L.branch_yaw_deg("B"), 0.0):
         for _ in range(400):
-            on_arc = L.path_s(br, st) < L.arc_len
-            st = st + sim.crate_twist(st, {"pad": ctrl.pad_arc(br, True) if on_arc else vb, belt: vb}) * 0.01
-            assert belt_misalign_deg(L, st) < 0.5
-        s, lat = L.path_coords(br, st)
-        assert s > 0.9 and abs(lat) < 0.01
-        assert abs(np.rad2deg(st[2]) - L.sign(br) * L.cfg.branch_angle_deg) < 0.5
+            sim.step({}, DT, target)
+        p = sim.crates["full_0"]
+        assert abs(sim.pivot_yaw_deg - target) < 1e-9
+        assert abs(np.rad2deg(p[2]) - target) < 1e-6 and np.linalg.norm(p[:2] - L.P) < 1e-9
 
 
+# ============================================================
+# 2. 인계 순서 (flowchart LE16, 5.5.4)
+# ============================================================
 def test_full_exchange_sequence_and_seat_accuracy():
     L, sim, ctrl = _setup()
     r = run_exchange(L, ctrl, sim, "full_0")
     assert r["ok"], r
-    assert r["states"] == ["OUT_STEM", "OUT_BRANCH", "IN_BRANCH", "IN_STEM", "SEATING", "LOCKED", "REFILL", "DONE"]
+    assert r["steps"] == [s.value for s in UNLOAD_STEPS + LOAD_STEPS] + ["REFILL"]
+    assert r["phases"] == ["IDLE", "UNLOADING", "FULL_RECEIVED", "LOADING_EMPTY", "EMPTY_LOCKED"]
     assert r["max_outside"] == 0, "상자가 통로 밖으로 나감"
-    assert r["max_misalign_deg"] < 1.0, "상자 방향이 벨트 방향과 어긋남"
+    assert r["max_misalign_deg"] < 0.5, "상자 방향이 벨트 방향과 어긋남"
     assert r["time_s"] < 40
     # 찬 상자: 가지 A 맨 끝 자리, 가지 방향(-30°)으로 나란히
     f = sim.crates["full_0"]
@@ -76,73 +133,196 @@ def test_full_exchange_sequence_and_seat_accuracy():
     # 빈 상자: 로봇 위 정위치 (허용 오차 안), 로봇 방향(0°)
     e = sim.crates[ctrl.on_robot] - np.array([L.rest_x, 0.0, 0.0])
     assert abs(e[0]) <= L.cfg.seat_tol_xy and abs(e[1]) <= L.cfg.seat_tol_xy and abs(np.rad2deg(e[2])) <= L.cfg.seat_tol_yaw_deg, e
-    # 다음 빈 상자가 공급 대기 위치로 당겨짐
+    # 다음 빈 상자가 공급 대기 위치로 당겨졌고, 피벗은 줄기 방향으로 돌아와 있다
     assert abs(L.path_s("B", sim.crates[ctrl.b_queue[0]]) - L.s_feed) < 0.01
+    assert abs(sim.pivot_yaw_deg) < L.cfg.pivot_tol_deg
 
 
-def test_repeat_until_a_full():
+def test_interlock_belts_stop_while_pivot_turns():
+    """피벗이 도는 동안 모든 벨트 정지. 피벗은 상자가 가운데 섰을 때(또는 비었을 때)만 돈다."""
+    L, sim, ctrl = _setup()
+    seen = {"turn_steps": 0}
+
+    def on_step(t, cmd, s):
+        if s.pivot_rate:
+            seen["turn_steps"] += 1
+            assert not any(cmd.belts.values()), (t, cmd.step, cmd.belts)
+            near = [p for p in s.crates.values() if np.linalg.norm(p[:2] - L.P) < L.table_r]
+            assert all(np.linalg.norm(p[:2] - L.P) <= L.cfg.center_tol for p in near), (t, cmd.step)
+
+    r = run_exchange(L, ctrl, sim, "full_0", on_step=on_step)
+    assert r["ok"] and r["interlock_violations"] == 0
+    assert seen["turn_steps"] > 3 * 100  # 30° 회전 3번 (각 1.5 초)
+
+
+def test_status_follows_5_5_4_table():
+    """ConveyorStatus 가 5.5.4 의 단계별 센서 조건과 맞는다."""
+    L, sim, ctrl = _setup()
+    st = ctrl.status(sim.poses())
+    assert st.full_crate_on_robot is False and st.crate_locked and st.sensed_crate_id == "full_0"  # 아직 찬 상자로 선언 전
+    assert ctrl.send_goal(Op.UNLOAD_FULL, "full_0", "c1")
+    assert ctrl.result is None  # Goal 수락은 완료가 아니다
+    mid = {}
+
+    def sensor(poses):
+        if ctrl.step_name is Step.OUT_TO_PIVOT and -0.2 < poses["full_0"][0] < 0.2:  # 인계 경계에 걸친 순간
+            mid["st"] = ctrl.status(poses)
+        return poses
+
+    _run_goal(ctrl, sim, sensor)
+    assert mid["st"].transfer_in_progress and not mid["st"].stopped and not mid["st"].crate_locked
+    assert mid["st"].sensed_crate_id == "" and not mid["st"].full_crate_on_robot  # 양쪽에 걸친 상자는 어느 쪽에도 세지 않는다
+    # 찬 상자 수신 확인: 정지 / 정지, 로봇 측 부재 + 스테이션 측 수신
+    r = ctrl.result
+    assert r.success and r.final_status.transfer_phase == "FULL_RECEIVED"
+    assert r.final_status.stopped and r.final_status.full_crate_received_at_station
+    assert not r.final_status.full_crate_on_robot and not r.final_status.empty_crate_on_robot and not r.final_status.transfer_in_progress
+    # 빈 상자 수령 → 고정·종료: 빈 상자 존재, 잠금, 정지
+    assert ctrl.send_goal(Op.LOAD_EMPTY, ctrl.b_queue[0], "c2")
+    _run_goal(ctrl, sim)
+    r = ctrl.result
+    assert r.success and r.final_status.transfer_phase == "EMPTY_LOCKED"
+    assert r.final_status.empty_crate_on_robot and r.final_status.crate_locked and r.final_status.stopped
+    assert r.final_status.sensed_crate_id == "empty_0" == ctrl.on_robot
+
+
+def test_goal_order_and_id_checks():
+    L, sim, ctrl = _setup()
+    # 앞 단계(찬 상자 수신) 전에는 빈 상자를 요청할 수 없다
+    assert not ctrl.send_goal(Op.LOAD_EMPTY, "empty_0") and ctrl.result.error_code == "GOAL_REJECTED"
+    # 상자 ID 가 로봇 위 상자와 다르면 거절, 도킹 인터록이 없으면 거절
+    assert not ctrl.send_goal(Op.UNLOAD_FULL, "other") and ctrl.result.error_code == "GOAL_REJECTED"
+    ctrl.docked = False
+    assert not ctrl.send_goal(Op.UNLOAD_FULL, "full_0") and ctrl.result.error_code == "DOCKING_UNSAFE"
+    ctrl.docked = True
+    assert ctrl.phase is Phase.IDLE and ctrl.locked  # 거절은 상태를 바꾸지 않는다
+    assert ctrl.send_goal(Op.UNLOAD_FULL, "full_0", "u1")
+    assert not ctrl.send_goal(Op.LOAD_EMPTY, "empty_0")  # 실행 중에는 다른 Goal 거절
+    _run_goal(ctrl, sim)
+    # 예약된 빈 상자(대기열 맨 앞)가 아니면 거절
+    assert not ctrl.send_goal(Op.LOAD_EMPTY, "empty_1") and ctrl.result.error_code == "GOAL_REJECTED"
+    # 이미 끝낸 command_id 는 다시 실행하지 않고 같은 결과를 돌려준다
+    before = sim.poses()
+    assert ctrl.send_goal(Op.UNLOAD_FULL, "full_0", "u1") and ctrl.result.success and not ctrl.active
+    assert sim.poses() == before and ctrl.phase is Phase.FULL_RECEIVED
+    # 복구는 기본 비활성
+    assert not ctrl.send_goal(Op.RECOVER_ONCE, "") and ctrl.result.error_code == "GOAL_REJECTED"
+
+
+def test_repeat_until_station_full():
     L, sim, ctrl = _setup()
     full = "full_0"
     for k in range(L.a_capacity):
         r = run_exchange(L, ctrl, sim, full)
-        assert r["ok"] and r["max_outside"] == 0 and r["max_misalign_deg"] < 1.0, (k, r)
-        full = f"full_{k + 1}"  # 로봇이 받은 상자를 채워서 돌아옴
-        sim.crates[full] = sim.crates.pop(ctrl.on_robot)
+        assert r["ok"] and r["max_outside"] == 0 and r["max_misalign_deg"] < 0.5, (k, r)
+        full = ctrl.on_robot  # 로봇이 받은 상자를 채워서 돌아옴
     assert len(ctrl.a_stored) == L.a_capacity
     r = run_exchange(L, ctrl, sim, full)
-    assert not r["ok"] and r["error"] == "A_FULL"
+    assert not r["ok"] and r["error"] == "WAIT_STATION"
+    assert ctrl.locked and ctrl.on_robot == full  # 찬 상자는 로봇 위에 잠긴 채로
 
 
-def test_b_empty_error():
-    L = YStationLayout()
-    crates, _ = initial_crates(L, n_empty=0)
-    ctrl = ExchangeController(L, b_queue=[])
-    r = run_exchange(L, ctrl, BeltFieldSim(L, crates), "full_0")
-    assert not r["ok"] and r["error"] == "B_EMPTY"
+def test_empty_crate_none_keeps_full_on_robot():
+    """빈 상자가 없으면 찬 상자를 먼저 배출하지 않는다 (LE9)."""
+    L, sim, ctrl = _setup(n_empty=0)
+    r = run_exchange(L, ctrl, sim, "full_0")
+    assert not r["ok"] and r["error"] == "EMPTY_CRATE_NONE"
+    assert ctrl.locked and abs(sim.crates["full_0"][0] - L.rest_x) < 1e-9 and ctrl.phase is Phase.IDLE
 
 
-def test_seat_verify_retries_then_fails():
-    """정위치 오차가 허용값을 넘으면 뺐다가 다시 넣고, 계속 실패하면 ERROR(SEAT)."""
+# ============================================================
+# 3. 고장 (flowchart LE17~LE19, 4.4.3)
+# ============================================================
+def test_seat_error_is_crate_lock_failed():
+    """정위치 오차가 허용값을 넘으면 잠그지 않고 CRATE_LOCK_FAILED. 벨트 정지, 주행 허가 없음."""
     L, sim, ctrl = _setup()
-    seen = []
 
-    def step_with_bad_sensor():
-        poses = sim.poses()
-        if ctrl.state is State.SEATING and ctrl.empty_id:
-            x, y, _ = poses[ctrl.empty_id]
-            poses[ctrl.empty_id] = (x, y + 0.02, 0.0)  # 좌우 20 mm 어긋났다고 보고
+    def bad_sensor(poses):
+        if ctrl.step_name is Step.SEATING:
+            x, y, _ = poses["empty_0"]
+            poses["empty_0"] = (x, y + 0.02, 0.0)  # 좌우 20 mm 어긋났다고 보고
         return poses
 
-    assert ctrl.start("full_0")
-    for _ in range(20000):
-        cmd = ctrl.step(step_with_bad_sensor(), 0.01)
-        if not seen or seen[-1] != cmd.state.value:
-            seen.append(cmd.state.value)
-        if cmd.state in (State.DONE, State.ERROR):
-            break
-        sim.step(cmd.belts, 0.01)
-    assert ctrl.state is State.ERROR and ctrl.error == "SEAT"
-    assert seen.count("RESEAT") == L.cfg.seat_retries
+    r = run_exchange(L, ctrl, sim, "full_0", sensor=bad_sensor)
+    assert not r["ok"] and r["error"] == "CRATE_LOCK_FAILED"
+    assert ctrl.phase is Phase.FAULT and not ctrl.locked and ctrl.on_robot is None
+    cmd = ctrl.step(sim.poses(), DT, sim.pivot_yaw_deg)
+    assert not any(cmd.belts.values()) and cmd.status.transfer_phase == "FAULT" and not cmd.status.jam_detected
 
 
+def test_jam_timeout_and_recover_once():
+    """상자가 걸려 안 움직이면 CONVEYOR_JAM (양측 벨트 정지, 부분 인계 보존). 복구는 켜져 있을 때 1회만."""
+    for enabled in (False, True):
+        L, sim, ctrl = _setup(YStationConfig(recover_enabled=enabled, step_timeout_s=8.0))
+        assert ctrl.send_goal(Op.UNLOAD_FULL, "full_0", "u")
+        stuck = {"on": True}
+        t = 0.0
+        while ctrl.active and t < 30:
+            cmd = ctrl.step(sim.poses(), DT, sim.pivot_yaw_deg)
+            belts = dict(cmd.belts)
+            if stuck["on"] and sim.crates["full_0"][0] > 0.3:  # 줄기 위에서 걸림: 벨트가 돌아도 상자가 안 간다
+                belts = {}
+            sim.step(belts, DT, cmd.pivot_yaw_deg, locked_id=cmd.lock_id)
+            t += DT
+        assert ctrl.result.error_code == "CONVEYOR_JAM" and ctrl.phase is Phase.FAULT
+        st = ctrl.step(sim.poses(), DT, sim.pivot_yaw_deg).status
+        assert st.jam_detected and st.transfer_phase == "FAULT" and not st.crate_locked
+        assert ctrl.send_goal(Op.RECOVER_ONCE, "", "r") is enabled
+        if not enabled:
+            continue
+        x_jam = sim.crates["full_0"][0]
+        stuck["on"] = False  # 역회전으로 걸림이 풀렸다고 본다
+        seen_back = False
+        while ctrl.active and t < 80:
+            cmd = ctrl.step(sim.poses(), DT, sim.pivot_yaw_deg)
+            seen_back |= cmd.step is Step.RECOVER and cmd.belts.get("stem", 0.0) < 0
+            sim.step(cmd.belts, DT, cmd.pivot_yaw_deg, locked_id=cmd.lock_id)
+            t += DT
+        assert seen_back and x_jam > 0.3
+        assert ctrl.result.success and ctrl.phase is Phase.FULL_RECEIVED  # 멈춘 단계부터 이어서 끝냄
+        assert not ctrl.send_goal(Op.RECOVER_ONCE, "", "r2")  # 최대 1회
+
+
+def test_pivot_not_clear_is_jam():
+    """피벗 위에 엉뚱한 상자가 있으면 돌리지 않는다."""
+    L, sim, ctrl = _setup()
+    assert ctrl.send_goal(Op.UNLOAD_FULL, "full_0", "u")
+    _run_goal(ctrl, sim)
+    sim.crates["stray"] = np.array([L.P[0] + 0.1, 0.0, 0.0])
+    assert ctrl.send_goal(Op.LOAD_EMPTY, "empty_0", "l")
+    _run_goal(ctrl, sim)
+    assert ctrl.result.error_code == "CONVEYOR_JAM" and abs(sim.pivot_yaw_deg - L.branch_yaw_deg("A")) < 1e-6
+
+
+# ============================================================
+# 4. 다른 치수
+# ============================================================
 def test_other_angles_and_rest_position():
-    for ang in (25.0, 30.0):
-        L, sim, ctrl = _setup(YStationConfig(branch_angle_deg=ang, curve_radius=1.2))
+    for ang in (25.0, 30.0, 35.0):
+        L, sim, ctrl = _setup(YStationConfig(branch_angle_deg=ang))
         r = run_exchange(L, ctrl, sim, "full_0")
-        assert r["ok"] and r["max_outside"] == 0 and r["max_misalign_deg"] < 1.0, (ang, r)
-    # 상자 대기 위치를 로봇 앞쪽으로 10 cm 옮긴 경우 (암 도달 거리 때문에 바꿀 수 있는 값)
+        assert r["ok"] and r["max_outside"] == 0 and r["max_misalign_deg"] < 0.5, (ang, r)
+    try:
+        YStationLayout(YStationConfig(branch_angle_deg=15.0))
+        raise RuntimeError("15° 는 생성 때 막혀야 한다")
+    except AssertionError:
+        pass
+    # 상자 대기 위치를 로봇 앞쪽으로 옮긴 경우 (암 도달 거리 때문에 바꿀 수 있는 값)
     L, sim, ctrl = _setup(YStationConfig(crate_rest_x=-0.31))
     r = run_exchange(L, ctrl, sim, "full_0")
     assert r["ok"] and abs(sim.crates[ctrl.on_robot][0] + 0.31) <= L.cfg.seat_tol_xy
 
 
+# ============================================================
+# 5. USD (pxr 가 있을 때만)
+# ============================================================
 def test_usd_scene_if_pxr_available():
     try:
-        from pxr import Usd, UsdGeom, UsdPhysics
+        from pxr import Usd, UsdGeom, UsdPhysics, UsdShade
     except ImportError:
-        print("  (pxr 없음 → USD 테스트 건너뜀)")
+        print("  (pxr 없음 → USD 테스트 건너뜀. ~/isaacsim/python.sh test_y_station.py --isaac 로 실행)")
         return
-    from y_station_usd import SV_ANGULAR, SV_LOCAL, SV_VELOCITY, main
+    from y_station_usd import SV_LOCAL, SV_VELOCITY, main
 
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "y.usd")
@@ -150,26 +330,33 @@ def test_usd_scene_if_pxr_available():
         st = Usd.Stage.Open(out)
         saved = json.load(open(os.path.join(d, "y_info.json"), encoding="utf-8"))
         assert saved["b_queue"] == info["b_queue"]
-        # 벨트 6개: 키네마틱 강체 + 표면 속도 속성
-        for name, b in info["station"]["belts"].items():
+        belts = info["station"]["belts"]
+        assert sorted(belts) == ["a_out", "b_feed", "b_store", "deck", "pivot", "stem"]
+        # 벨트 6개: 키네마틱 강체 + 표면 선속도 속성. 각속도 속성은 어디에도 없다 (deg/s 단위 함정)
+        for name, b in belts.items():
             p = st.GetPrimAtPath(b["prim"])
             assert p.IsValid(), name
             assert p.GetAttribute("physics:kinematicEnabled").Get() is True
             assert p.GetAttribute(SV_VELOCITY).IsValid() and p.GetAttribute(SV_LOCAL).Get() is True
-        assert len(info["station"]["belts"]) == 6
-        # 분기 패드는 삼각형 메시 충돌체
-        pad = st.GetPrimAtPath(info["station"]["belts"]["pad"]["prim"] + "/Surface")
-        assert pad.IsA(UsdGeom.Mesh) and pad.HasAPI(UsdPhysics.CollisionAPI)
-        assert st.GetPrimAtPath(info["station"]["belts"]["pad"]["prim"]).GetAttribute(SV_ANGULAR).IsValid()
-        # 움직임 표시: 직선 벨트마다 가로줄, 패드에는 분류 휠. 시각용이라 충돌체가 아니다
-        for name, b in info["station"]["belts"].items():
-            if b["kind"] == "belt":
-                assert len(b["slats"]) >= 5 and not st.GetPrimAtPath(b["slats"][0]).HasAPI(UsdPhysics.CollisionAPI), name
-        wheels = UsdGeom.PointInstancer(st.GetPrimAtPath(info["station"]["belts"]["pad"]["wheels"]))
-        assert len(wheels.GetPositionsAttr().Get()) == len(info["station"]["belts"]["pad"]["wheel_xy"]) > 50
+            assert not p.GetAttribute("physxSurfaceVelocity:surfaceAngularVelocity").IsAuthored(), name
+            assert len(b["slats"]) >= 5 and not st.GetPrimAtPath(b["slats"][0]).HasAPI(UsdPhysics.CollisionAPI), name
+        # 피벗: rotateZ 로 돌린다. 강체와 겉모습 둘 다. 가이드·판은 강체의 자식 충돌체 (같이 돈다)
+        pv = belts["pivot"]
+        assert pv["kind"] == "pivot" and pv["rate_deg_s"] > 0
+        for path in (pv["prim"], pv["visual"]):
+            assert st.GetPrimAtPath(path).GetAttribute("xformOp:rotateZ").IsValid(), path
+        L = YStationLayout()
+        for w in L.pivot_walls:
+            assert st.GetPrimAtPath(f"{pv['prim']}/Walls/{w['name']}").HasAPI(UsdPhysics.CollisionAPI), w["name"]
+        for name in L.pivot_plates:
+            plate = st.GetPrimAtPath(f"{pv['prim']}/Plate_{name}")
+            assert plate.IsA(UsdGeom.Mesh) and plate.GetAttribute("physics:approximation").Get() == "convexHull"
+        # 고정 가이드는 피벗 회전 원 밖 (교환대 좌표). 삼각형 메시 충돌체는 하나도 없다
+        for x in st.Traverse():
+            if x.IsA(UsdGeom.Mesh) and x.HasAPI(UsdPhysics.CollisionAPI):
+                assert x.GetAttribute("physics:approximation").Get() == "convexHull", x.GetPath()
         # 겉보기 재질이 벨트 면에 묶여 있다
-        from pxr import UsdShade
-        mat = UsdShade.MaterialBindingAPI(st.GetPrimAtPath(info["station"]["belts"]["stem"]["prim"] + "/Surface")).ComputeBoundMaterial()[0]
+        mat = UsdShade.MaterialBindingAPI(st.GetPrimAtPath(belts["stem"]["prim"] + "/Surface")).ComputeBoundMaterial()[0]
         assert str(mat.GetPath()) == "/World/Looks/belt"
         # 가지 B 의 빈 상자는 가지 방향으로 돌아 있다 (도킹 90° + 가지 30°)
         m = UsdGeom.Xformable(st.GetPrimAtPath(info["crates"]["empty_0"])).ComputeLocalToWorldTransform(0)
@@ -183,25 +370,36 @@ def test_usd_scene_if_pxr_available():
                     assert not q.HasAPI(UsdPhysics.RigidBodyAPI), x.GetPath()
                     q = q.GetParent()
         # 상자: 월드 위치가 도킹 자세(2, 1, yaw 90°)로 변환돼 있어야 함
-        L = YStationLayout()
         full = UsdGeom.Xformable(st.GetPrimAtPath(info["crates"]["full_0"])).ComputeLocalToWorldTransform(0).ExtractTranslation()
         assert np.allclose([full[0], full[1]], [2.0, 1.0 + L.rest_x], atol=1e-6), full
         assert len(info["crates"]) == 1 + L.cfg.n_empty
         lock = UsdPhysics.FixedJoint(st.GetPrimAtPath(info["robot"]["lock"]))
         assert [str(t) for t in lock.GetBody1Rel().GetTargets()] == [info["crates"]["full_0"]]
-        # 벨트 윗면 높이 = lane_z (줄기 벨트)
-        bb = UsdGeom.BBoxCache(0, ["default"]).ComputeWorldBound(st.GetPrimAtPath(info["station"]["belts"]["stem"]["prim"])).ComputeAlignedRange()
+        # 벨트 윗면 높이 = lane_z (줄기·피벗). 피벗은 가이드 높이만큼 더 올라온다
+        bb = UsdGeom.BBoxCache(0, ["default"]).ComputeWorldBound(st.GetPrimAtPath(belts["stem"]["prim"])).ComputeAlignedRange()
+        assert abs(bb.GetMax()[2] - L.cfg.lane_z) < 1e-6
+        bb = UsdGeom.BBoxCache(0, ["default"]).ComputeWorldBound(st.GetPrimAtPath(pv["prim"] + "/Surface")).ComputeAlignedRange()
         assert abs(bb.GetMax()[2] - L.cfg.lane_z) < 1e-6
 
 
 if __name__ == "__main__":
+    app = None
+    if "--isaac" in sys.argv:  # pxr 는 Isaac Sim 앱이 켜진 뒤에만 import 된다
+        from isaacsim import SimulationApp
+
+        sys.stdout.reconfigure(line_buffering=True)
+        app = SimulationApp({"headless": True})
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
     fails = 0
     for name, fn in list(globals().items()):
-        if name.startswith("test_"):
+        if name.startswith("test_") and (not only or any(o in name for o in only)):
             try:
                 fn()
                 print(f"PASS {name}")
-            except AssertionError as e:
+            except Exception as e:  # noqa: BLE001
                 fails += 1
-                print(f"FAIL {name}: {e}")
+                print(f"FAIL {name}: {type(e).__name__}: {e}")
+    print(f"결과: {'전부 통과' if not fails else f'{fails}개 실패'}")
+    if app is not None:
+        app.close()
     sys.exit(1 if fails else 0)
