@@ -3,7 +3,6 @@
 실행: python3 test_mir250.py   (pxr 가 있으면 USD 테스트까지, ROS 2 xacro 가 있으면 URDF 재생성 비교까지)
 """
 
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import math
 import os
 import sys

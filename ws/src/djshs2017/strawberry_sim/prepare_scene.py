@@ -1,5 +1,4 @@
 """작은 하우스 USD·GT·베드를 한 번에 생성. 실행 위치와 무관하다."""
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import argparse
 
 from scene_paths import DEFAULT_HOUSE, project_path

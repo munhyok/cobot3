@@ -36,7 +36,6 @@
 
 from __future__ import annotations
 
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import enum
 from dataclasses import dataclass, field
 

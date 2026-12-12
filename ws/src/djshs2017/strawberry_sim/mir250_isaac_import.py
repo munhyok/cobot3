@@ -8,7 +8,6 @@ Isaac Sim 4.5 ~ 5.1 의 URDFCreateImportConfig / URDFParseAndImportFile 명령 �
 GUI(File > Import)로 변환한 뒤 아래 apply_wheel_drives() 와 같은 드라이브 값을 확인한다.
 """
 
-import _paths  # noqa: F401  (world / machine / common 폴더를 import 경로에 추가)
 import argparse
 from pathlib import Path
 from scene_paths import project_path

@@ -1,6 +1,6 @@
 # 딸기 생육 알고리즘 분석과 시뮬레이터 적용
 
-> 기능 폴더: `world/house/` (로봇 코드는 `machine/`, 공용은 `common/`. 예전 `ws/src/djshs2017/strawberry_sim/`)
+> 기능 폴더: `ws/src/djshs2017/strawberry_sim/`
 > 관련 코드: `growth_model.py` (생육 상태 계산), `plant_model.py` (상태 → 3D 형상), `build_scene.py --day`
 > 목표: 개수·성숙도를 '랜덤 분포'로 뽑던 방식을, **문헌의 생육 규칙으로 정식 후 N일째 상태를 계산**하는 방식으로 바꾼다.
 

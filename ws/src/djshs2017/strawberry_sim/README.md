@@ -1,6 +1,4 @@
-# world/house — 딸기 수확 시뮬레이터 (하우스 환경)
-
-> 2026-12-12: 예전 `ws/src/djshs2017/strawberry_sim/`을 `world/house`, `machine/*`, `common`으로 나눴습니다. 폴더별 내용은 [ws/src/djshs2017/README.md](../../ws/src/djshs2017/README.md)의 "폴더 구조"를 보세요. 아래 명령은 저장소 루트에서 실행하는 형식이고, 상대 경로 인자(`out/…`)는 이 폴더 기준입니다.
+# strawberry_sim — 딸기 수확 시뮬레이터
 
 Isaac Sim 에서 한국형 고설재배 딸기 하우스를 procedural 로 만들고, 로봇이 딸기를 **과실을 만지지 않고**(과경 절단 + 과경 파지) 수확하는 흐름을 검증하는 프로젝트입니다.
 
@@ -14,21 +12,21 @@ Isaac Sim 에서 한국형 고설재배 딸기 하우스를 procedural 로 만�
 ## 빠른 시작
 
 ```bash
-cd cobot3   # 저장소 루트
+cd ws/src/djshs2017/strawberry_sim
 
 # 1) 테스트 (Isaac Sim 없이 numpy 만으로 실행, pxr 가 없으면 씬 빌드 테스트는 건너뜀)
-python3 world/house/test_strawberry_sim.py
+python3 test_strawberry_sim.py
 
 # 2) 씬 생성 (usd-core 만 있어도 됨: pip install usd-core numpy)
-~/isaacsim/python.sh world/house/build_scene.py --out out/strawberry_house.usd --seed 0 --day 75      # 하우스 1동 전체
-~/isaacsim/python.sh world/house/build_scene.py --out out/house_dev.usd --x-range 0 5 --detail high   # 개발용 0~5 m 구간
+~/isaacsim/python.sh build_scene.py --out out/strawberry_house.usd --seed 0 --day 75      # 하우스 1동 전체
+~/isaacsim/python.sh build_scene.py --out out/house_dev.usd --x-range 0 5 --detail high   # 개발용 0~5 m 구간
 
 # 3) Nova Carter 통로 주행 (Isaac Sim 필요)
-~/isaacsim/python.sh machine/nova_carter/nova_carter_drive.py --house out/house_dev.usd --serpentine
+~/isaacsim/python.sh nova_carter_drive.py --house out/house_dev.usd --serpentine
 
 # 4) 대형 주행: 후방 적재 B(MiR250) — 수확 로봇 H(Nova Carter) — 전방 적재 A(MiR250) (Isaac Sim 필요)
-python3 machine/mir250/test_mir250.py                                   # MiR250 URDF·USD·대형 제어 검증 (Isaac 없이)
-~/isaacsim/python.sh machine/formation/formation_drive.py --house out/house_dev.usd --serpentine   # out/mir250.usd 는 자동 생성
+python3 test_mir250.py                                   # MiR250 URDF·USD·대형 제어 검증 (Isaac 없이)
+~/isaacsim/python.sh formation_drive.py --house out/house_dev.usd --serpentine   # out/mir250.usd 는 자동 생성
 ```
 
 `out/` 는 `.gitignore` 에 들어 있어 생성 결과는 커밋되지 않습니다 (하우스 1동 전체는 약 600 MB).
@@ -42,10 +40,10 @@ python3 machine/mir250/test_mir250.py                                   # MiR250
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r world/house/requirements.txt
-python world/house/test_d4_shapes.py
-python world/house/test_scene_paths.py
-python world/house/build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
+python -m pip install -r requirements.txt
+python test_d4_shapes.py
+python test_scene_paths.py
+python build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
 ```
 
 `requirements.txt`는 검증한 numpy/코어 USD 버전을 고정합니다. Isaac Sim의 `python.sh`를 사용하면 포함된 numpy/pxr를 쓰므로 이 설치 단계를 생략합니다. 일반 Python 가상환경은 USD 생성까지 지원하며, 로봇 주행·PhysX 시뮬레이션에는 별도 Isaac Sim 설치가 필요합니다. `.venv/`와 `out/`은 Git에서 제외됩니다.
@@ -56,9 +54,9 @@ python world/house/build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --
 
 ```bash
 # 기본 예제: 2개 베드 × 2 m, D4 형상, 생육 65일째. USD/GT/베드를 동시에 생성
-python world/house/prepare_scene.py --with-mir
+python prepare_scene.py --with-mir
 # 위 하우스가 기본 입력. Isaac Sim Python에서 주행·저장
-~/isaacsim/python.sh machine/formation/formation_drive.py --save out/share/formation.usd
+~/isaacsim/python.sh formation_drive.py --save out/share/formation.usd
 ```
 
 `scene_paths.load_scene_inputs()`가 USD와 GT 존재/형식을 앱 시작 전에 확인합니다. 업로드된 `house_dev_1m_02.usd`의 GT는 저장소에 없으므로 준비 스크립트로 새 예제를 생성하세요. JSON의 `usd`, `bed_files`도 GT 파일 위치 기준 상대경로로 기록합니다.
@@ -131,9 +129,9 @@ USD `Fruit` 강체에는 질량·밀도·절단점 기준 질량중심·주관�
 
 ```bash
 # 기존 usd-core 가상환경 또는 Isaac Sim Python에서 실행
-python3 world/house/test_d4_shapes.py
-python3 world/house/build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
-python3 world/house/build_scene.py --out out/d4_mature.usd --rows 1 --length 2 --shape-source d4 --fruit-mode mature --physics all
+python3 test_d4_shapes.py
+python3 build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
+python3 build_scene.py --out out/d4_mature.usd --rows 1 --length 2 --shape-source d4 --fruit-mode mature --physics all
 ```
 
 D4 원본 README는 **CC-BY-NC-SA / 비상업 이용**을 명시합니다. 이 프로파일로 생성한 형상에는 해당 데이터 조건을 유지해야 합니다. 프로파일은 2D 윤곽에서 추정한 회전체이며, 가려진 뒷면·비대칭의 정밀 3D 정답은 아닙니다. 원본과 변환 과정은 [출처 문서](third_party/d4_profiles/SOURCE.md)에 기록했습니다. USD 생성·읽기와 속성 검증은 가능하며, Isaac Sim의 실제 PhysX 실행 검증은 해당 런타임에서 별도로 수행해야 합니다.

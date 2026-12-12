@@ -1,6 +1,6 @@
 # 딸기 수확 시뮬레이터 설계 (Isaac Sim + ROS2 Jazzy)
 
-> 기능 폴더: `world/house/` (로봇 코드는 `machine/`, 공용은 `common/`. 예전 `ws/src/djshs2017/strawberry_sim/`)
+> 기능 폴더: `ws/src/djshs2017/strawberry_sim/`
 > 범위: 로봇·그리퍼 선정 / 딸기 mesh·랜덤 배치 / 손상 없는 수확 / Isaac Sim 적용 / 2주 일정
 > 원칙: **2주 안에 끝낼 수 있는 것부터**. 표의 ★ 개수 = 2주 내 구현 가능성 (★★★ 가장 높음)
 
@@ -218,7 +218,7 @@ Berries/Berry_xxxx
 
 ### 5-1. 씬 생성 (완료)
 ```bash
-cd world/house
+cd ws/src/djshs2017/strawberry_sim
 # usd-core 만으로도 됨:  pip install usd-core numpy
 # 하우스 1동 전체 (농진청 6벤치형: 7.6 m × 70 m, 베드 6줄 × 65 m, 약 3,900포기)
 ~/isaacsim/python.sh build_scene.py --out out/strawberry_house.usd --seed 0 --day 75

@@ -40,10 +40,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 PKG_DIR = HERE.parent
-# 저장소 루트 = world/house 와 machine 이 함께 있는 폴더 (폴더 깊이에 의존하지 않음)
-REPO_DIR = next((p for p in HERE.parents if (p / "world" / "house").is_dir() and (p / "machine").is_dir()), PKG_DIR.parent)
-SIM_DIRS = (REPO_DIR / "world" / "house", REPO_DIR / "machine" / "mir250")  # 팀원 모듈 (import만, 수정하지 않음)
-for p in (HERE, PKG_DIR, *SIM_DIRS):
+SIM_DIR = PKG_DIR.parent / "strawberry_sim"  # 팀원 모듈 (import만, 수정하지 않음)
+for p in (HERE, PKG_DIR, SIM_DIR):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
