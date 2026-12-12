@@ -1,0 +1,268 @@
+"""놓기 경로 계획 (numpy만 사용). 2026-12-12: 손목 카메라 촬영 자세와 "조금만 벌려 놓기"를 넣어 두 단계로 나눔.
+
+    plan_approach(arm, t_arm_crate, q_start, ...)             → ApproachPlan : 자른 뒤 자세 → 촬영 자세
+    plan_place(arm, t_arm_crate, xy, grasp_height, q_start, ...) → PlacePlan : 촬영 자세 → 놓기 → 올라오기
+
+구역은 촬영 자세에서 잰 뒤에 정해지므로, 촬영 자세까지(1단계)와 그 뒤(2단계)를 따로 계획한다.
+
+1단계 구간
+    RETREAT       손끝 반대 방향으로 retreat 만큼 직선 후퇴 (줄기·잎에서 빼기)
+    TO_SHOOT      촬영 자세로 관절 이동 (손목 카메라가 상자 바닥 중심을 비스듬히 내려다보는 자세)
+    SHOOT_SETTLE  shoot_settle 초 기다림 (흔들림 가라앉기). 이 뒤에 측정(5프레임 묶음)을 한다
+2단계 구간
+    TRANSFER      구역 위 대기 자세로 관절 이동 (속도 비율 joint_speed_scale, 가속 제한)
+    SETTLE        settle 초 기다림 (딸기 흔들림 가라앉기 + 이때 상자 자세 다시 확인)
+    DESCEND_FAST  놓는 높이 + slow_zone 까지 직선 하강
+    DESCEND_SLOW  마지막 slow_zone 은 천천히 (줄기를 쥐고 있어 딸기가 먼저 닿아 눕는다)
+    RELEASE       손가락을 놓는 각도(약 10° 벌림)까지만 연다 + release_wait
+    ASCEND        벌린 채 대기 높이로 직선 상승
+    OPEN_FULL     상자 위에서 완전히 연다 (다음 수확 준비)
+
+높이는 모두 "파지 위치(패드 중심)의 상자 바닥 기준 높이"다 (팔 설정의 TCP = 파지 위치).
+    대기 z_hover = 상자 깊이 + 매달린 딸기 길이(berry_bottom) + hover_clearance
+    놓기 z_rel   = 예약 응답의 grasp_height = 구역 최고 높이 + max(30 mm, 니퍼 팁 32 mm + 여유 10 mm)
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Sequence
+
+import numpy as np
+
+from .arm_kinematics import ArmModel, ik_path, interpolate_line, solve_ik
+from .collision_world import CollisionWorld
+from .error_codes import ARM_IK_FAILED, PATH_BLOCKED
+from .reachability import ShootParams, default_seeds, shoot_grasp_poses, tool_down_pose
+
+RETREAT, TO_SHOOT, SHOOT_SETTLE = "RETREAT", "TO_SHOOT", "SHOOT_SETTLE"
+TRANSFER, SETTLE = "TRANSFER", "SETTLE"
+DESCEND_FAST, DESCEND_SLOW, RELEASE, ASCEND, OPEN_FULL = "DESCEND_FAST", "DESCEND_SLOW", "RELEASE", "ASCEND", "OPEN_FULL"
+LINEAR, JOINT, WAIT, GRIPPER = "linear", "joint", "wait", "gripper"
+GRIP_RELEASE, GRIP_OPEN = "release", "open"  # 그리퍼 명령: 놓는 각도까지만 / 완전 개방
+
+
+class PlanError(Exception):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(f"{code}: {message}")
+        self.code, self.message = code, message
+
+
+@dataclass(frozen=True)
+class PlaceParams:
+    crate_depth: float = 0.075
+    berry_bottom: float = 0.065  # 파지 위치 아래로 매달린 딸기 끝까지 (꼭지까지 15~20 + 딸기 길이 30~45 mm)
+    hover_clearance: float = 0.030  # 대기 높이에서 딸기 끝과 상자 윗면 사이
+    retreat: float = 0.120
+    retreat_speed: float = 0.10  # m/s
+    descend_speed: float = 0.15
+    slow_speed: float = 0.03
+    slow_zone: float = 0.060  # 딸기가 닿기 시작하는 높이부터 천천히 (매달린 길이만큼)
+    ascend_speed: float = 0.15
+    shoot_settle: float = 0.3  # s
+    settle: float = 0.5
+    release_wait: float = 0.3
+    open_wait: float = 0.2
+    joint_speed_scale: float = 0.30  # 관절 최대 속도 대비
+    tcp_accel: float = 0.5  # m/s² (딸기 흔들림 제한)
+    line_step: float = 0.01  # 직선 구간 IK 간격
+    joint_step: float = math.radians(3.0)  # 관절 이동 충돌 검사 간격
+    release_finger_joint: float = 0.99  # 놓는 각도 (rad). strawberry_crate/config/gripper_rg2.yaml과 같은 값
+    yaw_options: tuple[float, ...] = (0.0, math.pi)
+
+    def __post_init__(self) -> None:
+        for name, value in vars(self).items():
+            if name != "yaw_options" and not value > 0:
+                raise ValueError(f"{name}는 양수: {value}")
+
+    @property
+    def z_hover(self) -> float:
+        return self.crate_depth + self.berry_bottom + self.hover_clearance
+
+
+@dataclass(frozen=True)
+class Segment:
+    name: str
+    kind: str  # linear / joint / wait / gripper
+    q_path: tuple[np.ndarray, ...] = ()  # 끝 관절각까지의 경유 관절각 (시작점 제외)
+    duration: float = 0.0  # s
+    tcp_speed: float = 0.0  # linear 구간 속도 (m/s)
+    gripper: str = ""  # gripper 구간: GRIP_RELEASE / GRIP_OPEN
+    finger_joint: float | None = None  # GRIP_RELEASE일 때 목표 각도 (rad)
+
+    @property
+    def q_end(self) -> np.ndarray | None:
+        return self.q_path[-1] if self.q_path else None
+
+
+@dataclass(frozen=True)
+class ApproachPlan:
+    segments: tuple[Segment, ...]
+    q_shoot: np.ndarray
+    t_crate_cam: np.ndarray  # 계획한 촬영 자세의 카메라 (상자 기준). 실제 측정은 FK로 구한 자세를 쓴다
+    info: dict = field(default_factory=dict)
+
+    def segment(self, name: str) -> Segment:
+        return next(s for s in self.segments if s.name == name)
+
+    @property
+    def duration(self) -> float:
+        return sum(s.duration for s in self.segments)
+
+
+@dataclass(frozen=True)
+class PlacePlan:
+    segments: tuple[Segment, ...]
+    yaw: float
+    z_hover: float
+    z_release: float
+    info: dict = field(default_factory=dict)
+
+    def segment(self, name: str) -> Segment:
+        return next(s for s in self.segments if s.name == name)
+
+    @property
+    def duration(self) -> float:
+        return sum(s.duration for s in self.segments)
+
+
+def _line_time(distance: float, speed: float, accel: float) -> float:
+    """사다리꼴 속도 (가속 accel, 최고 speed)로 distance를 가는 시간."""
+    if distance <= 0:
+        return 0.0
+    if distance < speed * speed / accel:
+        return 2.0 * math.sqrt(distance / accel)
+    return distance / speed + speed / accel
+
+
+def _joint_path(q0: np.ndarray, q1: np.ndarray, step: float) -> tuple[np.ndarray, ...]:
+    n = max(1, int(math.ceil(float(np.max(np.abs(q1 - q0))) / step)))
+    return tuple(q0 + (q1 - q0) * (k / n) for k in range(1, n + 1))
+
+
+def _joint_move(arm: ArmModel, name: str, q0: np.ndarray, q1: np.ndarray, p: PlaceParams) -> Segment:
+    """관절 이동: 관절 속도 제한과 TCP 가속 제한 중 느린 쪽으로 시간을 잡는다."""
+    dq = np.abs(q1 - q0)
+    t_joint = float(np.max(dq / (p.joint_speed_scale * arm.velocity)))
+    tcp_dist = float(np.linalg.norm(arm.fk(q1)[:3, 3] - arm.fk(q0)[:3, 3]))
+    t_accel = 2.0 * math.sqrt(tcp_dist / p.tcp_accel)
+    return Segment(name, JOINT, _joint_path(q0, q1, p.joint_step), max(t_joint, t_accel, 0.5))
+
+
+def _linear(arm: ArmModel, name: str, start_pose: np.ndarray, q_start: np.ndarray, end_position: np.ndarray,
+            speed: float, p: PlaceParams) -> Segment:
+    poses = interpolate_line(start_pose, end_position, p.line_step)
+    path = ik_path(arm, poses, q_start)
+    if path is None:
+        raise PlanError(ARM_IK_FAILED, f"{name}: 직선 경로 IK 실패")
+    dist = float(np.linalg.norm(np.asarray(end_position) - start_pose[:3, 3]))
+    return Segment(name, LINEAR, tuple(path), _line_time(dist, speed, p.tcp_accel), speed)
+
+
+def _require_free(world: CollisionWorld | None, seg: Segment, with_berry: bool,
+                  tool_margin: float | None = None, released: bool = False) -> None:
+    if world is None:
+        return
+    ok, hits = world.path_free(seg.q_path, with_berry, tool_margin, released)
+    if not ok:
+        h = max(hits, key=lambda v: v.penetration)
+        raise PlanError(PATH_BLOCKED, f"{seg.name}: {h.part} ↔ {h.box} ({h.penetration * 1000:.0f} mm)")
+
+
+def plan_approach(arm: ArmModel, t_arm_crate: np.ndarray, q_start: Sequence[float],
+                  shoot: ShootParams | None = None, params: PlaceParams | None = None,
+                  world: CollisionWorld | None = None) -> ApproachPlan:
+    """q_start: 자른 직후 관절각 (딸기를 쥔 상태). 촬영 자세 후보 중 닿고 부딪히지 않는 첫 번째를 쓴다."""
+    p = params or PlaceParams()
+    shoot = shoot or ShootParams()
+    q0 = np.asarray(q_start, dtype=float)
+    start = arm.fk(q0)
+    seg_retreat = _linear(arm, RETREAT, start, q0, start[:3, 3] - p.retreat * start[:3, 2], p.retreat_speed, p)
+    _require_free(world, seg_retreat, with_berry=True)
+    q_ret = seg_retreat.q_end
+
+    last = PlanError(ARM_IK_FAILED, "촬영 자세 후보가 없음")
+    for k, (grasp_pose, cam) in enumerate(shoot_grasp_poses(t_arm_crate, shoot)):
+        r = solve_ik(arm, grasp_pose, [q_ret, *default_seeds(grasp_pose)])
+        if not r.success:
+            last = PlanError(ARM_IK_FAILED, f"촬영 자세 IK 실패 (위치 오차 {r.position_error * 1000:.0f} mm)")
+            continue
+        seg = _joint_move(arm, TO_SHOOT, q_ret, r.q, p)
+        try:
+            _require_free(world, seg, with_berry=True)
+        except PlanError as e:
+            last = e
+            continue
+        segments = (seg_retreat, seg, Segment(SHOOT_SETTLE, WAIT, duration=p.shoot_settle))
+        return ApproachPlan(segments, r.q, cam, {"candidate": k})
+    raise last
+
+
+def plan_place(arm: ArmModel, t_arm_crate: np.ndarray, xy: Sequence[float], grasp_height: float,
+               q_start: Sequence[float], open_axis_yaw: float = 0.0, params: PlaceParams | None = None,
+               world: CollisionWorld | None = None, yaw: float | None = None) -> PlacePlan:
+    """xy: 상자 좌표의 구역 중심. grasp_height: 놓을 때 파지 위치 높이 (예약 응답). q_start: 촬영 자세 관절각.
+
+    open_axis_yaw: 손가락이 벌어지는 상자 축 방향 (x축 = 0, y축 = π/2). yaw를 주면 그 방향만 쓴다(도달 표 결과).
+    world를 주면 모든 구간을 충돌 검사한다. 실패하면 PlanError(ARM_IK_FAILED / PATH_BLOCKED).
+    """
+    p = params or PlaceParams()
+    q0 = np.asarray(q_start, dtype=float)
+    x, y = float(xy[0]), float(xy[1])
+    z_rel = float(grasp_height)
+    if not 0 < z_rel < p.z_hover:
+        raise PlanError(PATH_BLOCKED, f"파지 높이 {z_rel:.3f} m가 범위(0 ~ 대기 높이 {p.z_hover:.3f} m) 밖")
+    yaws = [yaw] if yaw is not None else [open_axis_yaw + e for e in p.yaw_options]
+
+    last: PlanError | None = None
+    best: PlacePlan | None = None
+    for yw in yaws:
+        try:
+            plan = _plan_yaw(arm, t_arm_crate, (x, y), z_rel, yw, q0, p, world)
+        except PlanError as e:
+            last = e
+            continue
+        if best is None or plan.info["transfer_angle"] < best.info["transfer_angle"]:
+            best = plan
+    if best is None:
+        raise last or PlanError(ARM_IK_FAILED, "놓기 자세를 찾지 못함")
+    return best
+
+
+def _plan_yaw(arm: ArmModel, t_arm_crate: np.ndarray, xy: tuple[float, float], z_rel: float, yaw: float,
+              q0: np.ndarray, p: PlaceParams, world: CollisionWorld | None) -> PlacePlan:
+    hover = tool_down_pose(t_arm_crate, xy, p.z_hover, yaw)
+    r = solve_ik(arm, hover, [q0, *default_seeds(hover)])
+    if not r.success:
+        raise PlanError(ARM_IK_FAILED, f"대기 자세 IK 실패 (위치 오차 {r.position_error * 1000:.0f} mm)")
+    q_hover = r.q
+
+    seg_transfer = _joint_move(arm, TRANSFER, q0, q_hover, p)
+    _require_free(world, seg_transfer, with_berry=True)
+
+    # 하강 (빠르게 → 마지막은 천천히). 딸기는 일부러 바닥·더미에 먼저 닿게 하므로 딸기 구는 빼고 검사한다.
+    up = t_arm_crate[:3, 2]
+    p_rel = tool_down_pose(t_arm_crate, xy, z_rel, yaw)[:3, 3]
+    p_slow = p_rel + up * min(p.slow_zone, p.z_hover - z_rel)
+    seg_fast = _linear(arm, DESCEND_FAST, hover, q_hover, p_slow, p.descend_speed, p)
+    mid = hover.copy()
+    mid[:3, 3] = p_slow
+    seg_slow = _linear(arm, DESCEND_SLOW, mid, seg_fast.q_end if seg_fast.q_path else q_hover, p_rel, p.slow_speed, p)
+    for s in (seg_fast, seg_slow):
+        _require_free(world, s, with_berry=False, tool_margin=0.003)
+
+    # 상승 (손가락을 놓는 폭으로 벌린 채, 딸기 없음)
+    low = hover.copy()
+    low[:3, 3] = p_rel
+    seg_up = _linear(arm, ASCEND, low, seg_slow.q_end, hover[:3, 3], p.ascend_speed, p)
+    if world is not None:  # 벌리는 순간의 자세도 검사
+        _require_free(world, Segment(RELEASE, GRIPPER, (seg_slow.q_end,)), False, 0.003, released=True)
+    _require_free(world, seg_up, with_berry=False, tool_margin=0.003, released=True)
+
+    segments = (seg_transfer, Segment(SETTLE, WAIT, duration=p.settle), seg_fast, seg_slow,
+                Segment(RELEASE, GRIPPER, duration=p.release_wait, gripper=GRIP_RELEASE,
+                        finger_joint=p.release_finger_joint),
+                seg_up, Segment(OPEN_FULL, GRIPPER, duration=p.open_wait, gripper=GRIP_OPEN))
+    dq = np.abs(q_hover - q0)
+    return PlacePlan(segments, yaw, p.z_hover, z_rel, {"transfer_angle": float(np.max(dq)), "q_hover": q_hover})

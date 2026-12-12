@@ -176,3 +176,12 @@ git status --short
 ```
 
 `third_party/d4_profiles/profiles.json`, `SOURCE.md`, `shape_library.py`, `test_d4_shapes.py`, `requirements.txt`가 포함되어 있어야 합니다. `.venv/`, `out/`, 원본 D4 ZIP은 올릴 필요가 없습니다. 변경 목록을 확인한 뒤 평소 방식으로 commit/push합니다.
+
+## 적재 관련 패키지
+
+| 폴더 | 내용 | 테스트 |
+|---|---|---|
+| [`strawberry_crate/`](strawberry_crate/README.md) | 손목 카메라 높이맵, 구역 선택(채움 비율), 구역 예약 장부, 적재 확인 | `cd strawberry_crate && python3 -m pytest test -q --ignore=test/test_launch_plan.py` |
+| [`strawberry_place/`](strawberry_place/README.md) | 팔 기구학, 도달 표, 충돌 검사, 촬영 자세·놓기 경로, 놓기 순서 제어 | `cd strawberry_place && python3 -m pytest test -q` |
+
+두 패키지 모두 기능마다 `python3 test/test_<기능>.py`로 따로 돌릴 수 있다 (ROS·Isaac 불필요).

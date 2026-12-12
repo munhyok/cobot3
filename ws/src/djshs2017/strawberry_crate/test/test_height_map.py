@@ -66,18 +66,28 @@ def test_empty_crate_all_zones_zero_and_covered():
     assert hm.valid and not hm.arm_in_view
     assert np.all(np.abs(hm.zone_height) < 1e-6)
     assert np.all(hm.zone_coverage >= 0.95), hm.zone_coverage.round(2)
-    assert np.all(np.abs(hm.collision_height) < 1e-6)
+    assert np.all(np.abs(hm.zone_mean_height) < 1e-9)  # 빈 칸의 평균 높이 = 0 → 채움 비율 0
 
 
-def test_single_berry_height_and_neighbor_collision():
+def test_single_berry_height_and_mean_height():
     x, y = _center(7)
     hm = _map([berry_on(x, y, 0.030, 0.040)])
     assert abs(hm.zone_height[7] - 0.030) <= TOL, hm.zone_height[7]
     others = np.delete(hm.zone_height, 7)
     assert np.all(np.abs(others) < 1e-6)
-    # 옆 구역(6, 8)의 충돌 창은 구역 7 중심을 덮음 → 딸기 높이가 보임
-    assert abs(hm.collision_height[6] - 0.030) <= TOL and abs(hm.collision_height[8] - 0.030) <= TOL
-    assert abs(hm.collision_height[4]) < 1e-6  # 멀리 떨어진 구역
+    # 평균 높이: 딸기(30 × 40 mm) 높이맵 부피 약 24 cm³ ÷ 칸 넓이 81 cm² ≈ 3 mm. 다른 구역은 0
+    assert 0.0020 < hm.zone_mean_height[7] < 0.0045, hm.zone_mean_height[7]
+    assert np.all(np.delete(hm.zone_mean_height, 7) < 1e-9)
+
+
+def test_mean_height_follows_berry_to_neighbor_zone():
+    """딸기가 옆 칸으로 굴러가면 평균 높이도 그 칸으로 옮겨 간다 (구역별 개수를 세지 않는 이유)."""
+    (x7, y7), (x8, y8) = _center(7), _center(8)
+    a = _map([berry_on(x7, y7, 0.030, 0.040)]).zone_mean_height
+    b = _map([berry_on(x8, y8, 0.030, 0.040)]).zone_mean_height
+    assert a[7] > 0.002 and a[8] < 1e-9 and b[8] > 0.002 and b[7] < 1e-9
+    two = _map([berry_on(x7 - 0.02, y7, 0.030, 0.040, 1.57), berry_on(x7 + 0.02, y7, 0.030, 0.040, 1.57)])
+    assert 1.6 < two.zone_mean_height[7] / a[7] < 2.4  # 두 개면 약 두 배
 
 
 def test_shadow_behind_pile_is_conservative():
@@ -153,9 +163,29 @@ def test_missing_column_is_unknown():
     assert not hm.unknown[[0, 1, 2, 3, 5, 6, 7, 8]].any()
 
 
-def test_arm_in_view_invalidates():
-    arm = Berry((0.0, 0.0, 0.25), (0.06, 0.05, 0.05))
-    hm = _map([arm])
+def test_held_berry_in_view_is_dropped_not_invalid():
+    """손목 카메라: 쥔 딸기·손가락이 영상에 들어와도 그 점만 버리고 계속 잰다."""
+    held = Berry((0.0, 0.05, 0.30), (0.02, 0.018, 0.018))  # 카메라와 상자 사이에 매달린 딸기
+    hm = _map([held], use_mask=False)
+    assert hm.valid and not hm.arm_in_view
+    assert np.nanmax(hm.zone_height) < 0.005  # 상자 안에는 아무것도 없음
+
+
+def test_self_mask_removes_marked_pixels():
+    x, y = _center(7)
+    pts, labels = _measure([berry_on(x, y, 0.030, 0.040)])
+    hm = MAPPER.compute(pts, PLANE, CAM.position, labels > 0, None, self_mask=labels > 0)
+    assert hm.valid and (np.isnan(hm.zone_height[7]) or hm.zone_height[7] < 0.005)  # 가린 픽셀은 높이에 안 들어감
+    try:
+        MAPPER.compute(pts, PLANE, CAM.position, None, None, self_mask=np.zeros((2, 2), dtype=bool))
+    except ValueError:
+        return
+    raise AssertionError("크기가 다른 self_mask가 통과됨")
+
+
+def test_too_much_occlusion_invalidates():
+    arm = Berry((0.0, 0.0, 0.25), (0.16, 0.12, 0.05))  # 상자 위를 넓게 가림
+    hm = _map([arm], use_mask=False)
     assert not hm.valid and hm.arm_in_view and hm.error_code == ARM_CLEARANCE_FAILED
     assert np.all(hm.unknown)
 
@@ -163,7 +193,7 @@ def test_arm_in_view_invalidates():
 def test_selector_takes_height_map_output():
     x, y = _center(4)
     hm = _map([berry_on(x, y, 0.030)])
-    r = ZoneSelector.for_robot(GRID, camera_side=1, arm_side=-1).select(hm.zone_height, hm.collision_height)
+    r = ZoneSelector.for_robot(GRID, camera_side=1, arm_side=-1).select(hm.zone_height, hm.zone_mean_height)
     assert r.status == SELECTED and r.zone_id == 3  # 1번 순서(구역 4)가 차 있으니 다음 순서
 
 
@@ -190,33 +220,6 @@ def test_invalid_inputs_rejected():
         except ValueError:
             continue
         raise AssertionError("잘못된 입력을 받아들임")
-
-
-def test_release_height_is_height_under_placement_point():
-    """놓는 높이 = 구역 중심 반경 25 mm 원 안의 최고 높이 (설계: 낙하 거리 줄이기 1단계)."""
-    x, y = _center(7)
-    # 빈 상자: 구역 높이와 같음
-    hm = _map()
-    assert np.all(np.abs(hm.release_height) < 1e-6)
-    # 가운데에 딸기: 구역 높이 = 놓는 높이
-    hm = _map([berry_on(x, y, 0.030, 0.040)])
-    assert abs(hm.release_height[7] - hm.zone_height[7]) < 1e-9
-    # 칸 구석에 굴러온 딸기 (중심에서 42 mm, 가장자리까지 27 mm): 구역 높이는 딸기 높이, 놓는 높이는 바닥
-    hm = _map([berry_on(x + 0.030, y - 0.030, 0.030)])
-    assert abs(hm.zone_height[7] - 0.030) <= TOL, hm.zone_height[7]
-    assert abs(hm.release_height[7]) <= TOL, hm.release_height[7]
-    # 항상 구역 높이 이하, UNKNOWN 구역은 NaN
-    ok = np.isfinite(hm.zone_height)
-    assert np.all(hm.release_height[ok] <= hm.zone_height[ok] + 1e-9)
-    assert np.all(np.isnan(hm.release_height[~ok]))
-
-
-def test_release_height_noise_within_tolerance():
-    x, y = _center(7)
-    bias = MAPPER.zone_bias(_measure(noise=0.003, seed=1)[0], PLANE, CAM.position, None)
-    pts, labels = _measure([berry_on(x + 0.030, y - 0.030, 0.030)], noise=0.003, seed=2)
-    hm = MAPPER.compute(pts, PLANE, CAM.position, labels > 0, bias)
-    assert abs(hm.release_height[7]) <= TOL, hm.release_height[7]
 
 
 def _run_all() -> int:

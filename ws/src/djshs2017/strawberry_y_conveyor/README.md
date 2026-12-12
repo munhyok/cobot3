@@ -1,0 +1,104 @@
+# strawberry_y_conveyor — Y자 상자 교환대 (피벗 벨트)
+
+통로 끝에 고정된 Y자 컨베이어. 적재 로봇이 줄기 끝에 도킹하면 **찬 상자를 받아 가지 A 에 쌓고, 가지 B 의 빈 상자를 로봇에 올려 준다.**
+듀얼 컨베이어(상단 모듈 URDF 를 구하지 못함) 대신 쓰는 구조이며, 벨트는 URDF 없이 박스 + 표면 속도로 만든다.
+
+![교환 1회 (위에서 본 모습)](docs_img/y_station_topview.png)
+
+움직이는 모습: [docs_img/y_station_exchange.gif](docs_img/y_station_exchange.gif) (순수 numpy 모델로 그린 것. Isaac Sim 화면이 아니다. `python3 plot_y_station.py` 로 다시 만든다)
+
+- 분기는 **피벗 벨트**(턴테이블 위의 0.70 m 직선 벨트)가 한다. 상자를 피벗 가운데에 세우고 → 벨트를 멈춘 채 피벗을 ±30° 돌리고 → 다시 벨트를 돌려 가지로 보낸다. 식품·포장 라인의 1→2 분배에 쓰는 방식이다.
+- 상자(600 × 400 × 100)는 언제나 직선 벨트 위에 있고 벨트 방향과 나란하다. 모든 벨트 폭은 0.44 m.
+- 피벗은 가운데(P)를 축으로 돈다. 회전 원(반경 0.437 m) 밖 8 mm 에서 고정 구조물이 시작하고, 벨트 끝과 원 사이는 데드플레이트로 메운다.
+- 기본 크기: 깊이 3.39 m × 폭 2.56 m, 벨트 높이 0.50 m, 찬 상자 자리 2, 빈 상자 자리 3, 교환 1회 약 29~33 초 (0.25 m/s, 피벗 20°/s).
+- ROS 통신은 아직 없다 (2차). `ExchangeController` 가 그대로 `conveyor_controller.py` 의 `ControlConveyor` 액션 서버 로직이 된다.
+
+## 예전 분기 패드가 직진했던 이유
+
+예전에는 분기 패드의 `physxSurfaceVelocity:surfaceAngularVelocity` 로 상자를 원호로 돌렸다. 이 속성의 단위는 **deg/s** 인데 rad/s 값(0.25)을 넣어서 각속도가 1/57 이 됐고, 상자는 돌지 않고 직진해 쐐기에 부딪혔다. 지금은 각속도 속성을 쓰지 않는다. 피벗은 키네마틱 강체의 자세(`xformOp:rotateZ`)를 직접 바꾸고, 표면 속도는 선속도만 쓴다.
+
+## 실행
+
+```bash
+cd ws/src/djshs2017/strawberry_y_conveyor
+
+# 1) 단독 검증 (numpy 만)
+python3 test_y_station.py
+python3 test_y_station.py test_interlock            # 이름에 이 글자가 들어간 테스트만
+~/isaacsim/python.sh test_y_station.py --isaac      # USD 테스트까지 (pxr 는 Isaac 앱이 켜져야 import 된다)
+
+# 2) Isaac Sim 에서 교환 구동 (씬이 없으면 자동으로 만든다. --build 는 다시 만들기)
+~/isaacsim/python.sh isaac_y_station_demo.py --build              # 표면 속도(물리)
+~/isaacsim/python.sh isaac_y_station_demo.py --cycles 2           # 2회 연속
+~/isaacsim/python.sh isaac_y_station_demo.py --mode scripted      # 상자를 직접 옮김 (흐름 확인용)
+~/isaacsim/python.sh isaac_y_station_demo.py --headless           # 화면 없이 물리만 (결과는 터미널 출력)
+
+# 3) USD 만 생성 (usd-core 가 설치된 파이썬에서)
+python3 y_station_usd.py --out out/y_station.usd                  # --dock X Y Z --dock-yaw DEG --angle 30 --n-empty 3
+```
+
+## 파일
+
+| 파일 | 역할 | 검증 |
+|---|---|---|
+| `y_station_layout.py` | 치수·벨트·피벗·가이드·데드플레이트·대기 위치 (`YStationConfig` 만 바꾸면 전체가 따라 바뀜) | ✅ 테스트 |
+| `y_station_sim.py` | 인계 제어 `ExchangeController`, 상위 조정 `TransferCoordinator`, Isaac 없이 돌려 보는 `BeltFieldSim` | ✅ 테스트 |
+| `y_station_usd.py` | USD 생성 (교환대, 피벗, 재질·가로줄·드럼·턴테이블 받침, 로봇 자리표시자, 상자, 잠금 관절) + `_info.json` | ✅ Isaac Sim 5.1 에서 생성·구조 확인 |
+| `isaac_y_station_demo.py` | Isaac Sim 구동 스크립트 | ✅ Isaac Sim 5.1 headless: surface 2회 연속, scripted 1회 완료 |
+| `test_y_station.py` | 검증 14개 (형상 3, 순서 6, 고장 3, 다른 치수 1, USD 1) | 14/14 통과 |
+| `plot_y_station.py` | `docs_img` 의 그림·GIF 생성 | 실행 확인 |
+
+## flowchart 와의 대응
+
+기준: `docs/flowchart/strawberry_robot_flowchart_main_1.md` 4.4 (상자 교환), 5.5.4 (듀얼 컨베이어·잠금 제어), `ConveyorStatus.msg`, `ControlConveyor.action`.
+
+| flowchart | 이 패키지 |
+|---|---|
+| LE16 `ControlConveyor.action` `UNLOAD_FULL → LOAD_EMPTY` | `ExchangeController.send_goal(Op, crate_id, command_id, timeout_sec)`. 수락은 완료가 아니고, 끝나면 `result`(success, error_code, final_status) |
+| "상위 조정기는 UNLOAD_FULL 의 센서 완료 후 LOAD_EMPTY 요청" | `TransferCoordinator` (찬 상자 수신 + 로봇 측 부재를 본 뒤 요청) |
+| `ConveyorStatus.msg` 필드, `transfer_phase` 6종 | `ConveyorStatus`, `Phase` (`IDLE / UNLOADING / FULL_RECEIVED / LOADING_EMPTY / EMPTY_LOCKED / FAULT`) |
+| 5.5.4 찬 상자 배출 (OUT / IN, 잠금 해제) | `UNLOCK → OUT_TO_PIVOT → PIVOT_TO_A → OUT_TO_A` |
+| 5.5.4 찬 상자 수신 확인 (정지 / 정지, 로봇 측 부재 + 스테이션 수신 + ID) | `VERIFY_FULL` → `FULL_RECEIVED` |
+| 5.5.4 빈 상자 수령 (IN / OUT, 예약된 빈 상자 ID, 앞 단계 완료) | `PIVOT_TO_B → IN_TO_PIVOT → PIVOT_TO_STEM → IN_TO_ROBOT → SEATING` |
+| LE20 / 5.5.4 고정·종료 (빈 상자 존재, 잠금, 벨트 정지) | `VERIFY_LOCK` → `EMPTY_LOCKED` |
+| LE9 빈 상자 없으면 찬 상자를 먼저 배출하지 않음 | `EMPTY_CRATE_NONE` 으로 Goal 거절, 찬 상자는 잠긴 채 |
+| LE17~LE19 잼 복구 최대 1회, 역회전 최대 1초, 기본 비활성 | `RECOVER_ONCE` (`recover_enabled=False`, `recover_reverse_s=1.0`). 역회전 뒤 멈춘 단계부터 이어서 끝낸다 |
+| `CONVEYOR_JAM`, `CRATE_LOCK_FAILED`: 양측 벨트 정지, 부분 인계 보존 | 단계 시간 초과·수신 확인 실패 / 정위치 오차·잠금 확인 실패 → `FAULT`, 벨트·피벗 정지, 잠금 상태 유지 |
+| "명령 0 만으로 정지를 대체하지 않음" | `stopped` = 명령 0 이 0.15 초 지났고 상자 속도도 0.01 m/s 미만 |
+| 같은 `command_id` 의 끝낸 명령은 재실행하지 않음 | 저장된 결과를 그대로 돌려준다 |
+
+피벗 때문에 더한 인터록: 피벗은 벨트가 멈추고 상자가 피벗 가운데(±30 mm)에 섰거나 피벗이 비었을 때만 돈다. 피벗이 도는 동안 모든 벨트 정지.
+
+`REFILL`(가지 B 의 다음 빈 상자를 공급 위치로 당김)은 `EMPTY_LOCKED` 결과를 낸 뒤 스테이션이 혼자 한다. 인계 경계 밖이라 로봇은 기다리지 않고 떠나도 된다.
+
+### flowchart 에 없어서 팀 확인이 필요한 것
+
+1. `GOAL_REJECTED`: 상자 ID 불일치, 순서 위반(수신 확인 전 `LOAD_EMPTY`), 실행 중 새 Goal, 복구 불가에 쓴 오류 코드. flowchart 오류 표에 없다.
+2. 찬 상자 놓을 자리가 없을 때 `WAIT_STATION` 을 썼다. flowchart 에서는 스테이션 예약(`station_manager.py`)이 먼저 걸러 주는 상황이다.
+3. `ConveyorStatus` 에 피벗 각도·정위치 신호가 없다. 지금은 `step(..., pivot_yaw_deg)` 로 따로 받는다. 메시지에 넣을지, 스테이션 내부 신호로 둘지 정해야 한다.
+4. flowchart 는 로봇 측 / 스테이션 측 벨트 2개를 가정한다. 여기서는 스테이션 측이 줄기·피벗·가지 벨트 5개로 나뉘지만 `ControlConveyor` 서버 안에서만 다룬다.
+
+## 남은 문제: 로봇 위 상자를 정확한 위치에 두기
+
+지금 형태에 들어 있는 것 (기계적 기준):
+- **X**: 덱 벨트가 상자를 스토퍼(빨간 벽)에 밀어붙인다 → `crate_rest_x` 로 위치 지정.
+- **Y·yaw**: 덱 가이드(폭 0.44 m, 상자와 한쪽 20 mm 여유) + 입구 깔때기.
+- **확인**: `SEATING` 에서 오차가 ±5 mm, ±1° 를 넘으면 잠그지 않고 `CRATE_LOCK_FAILED`.
+
+아직 정해야 하는 것:
+1. 가이드 여유 20 mm 가 그대로 Y 오차가 될 수 있다. 줄이려면 (a) 가이드 폭을 좁히거나 (b) 한쪽으로 밀어붙이는 측면 푸셔를 넣거나 (c) 카메라로 잰 상자 자세(`strawberry_crate` 의 crate_pose)를 높이맵 좌표 보정에 쓴다.
+2. 스토퍼 위치(`crate_rest_x`)는 암 도달 거리(약 0.71 m)에 맞춰 로봇 앞쪽으로 옮겨야 할 수 있다. 값만 바꾸면 되고 테스트에 -0.31 경우가 들어 있다.
+3. 로봇 도킹 오차(MiR ±3 mm, ±0.5°)는 아직 반영하지 않았다. 자리표시자 로봇은 정확히 도킹한 상태다.
+
+## Isaac Sim 에서 확인한 것과 안 한 것
+
+확인함 (Isaac Sim 5.1, headless, `--mode surface`):
+- 상자가 피벗과 같이 돈다: 피벗 −30.0° 일 때 상자 yaw −30.1°, 중심 이탈 4 mm.
+- 교환 2회 연속 완료 (31.2 초, 28.6 초). 가지 A 에 선 상자 yaw −30.0° / −29.9°.
+- 로봇 위 빈 상자: 스토퍼에 닿을 때 x +3 mm, y 0 mm, yaw −0.1° → 0.3 초 밀어붙인 뒤 정위치 판정(±5 mm, ±1°) 통과, 잠금.
+
+확인 안 함:
+- **화면에 보이는 모습**(재질, 가로줄 흐름, 턴테이블 받침)은 headless 로만 돌려서 눈으로 보지 않았다. GUI 로 한 번 열어 봐야 한다.
+- 찬 상자 무게(6.5 kg)는 들어 있지만 딸기가 든 상태(내용물 흔들림)는 넣지 않았다.
+- 잠금 관절을 걸 때 PhysX 가 "disjointed body transforms" 경고를 낸다. 상자가 정위치에서 수 mm 떨어진 채 잠그기 때문이고, 상자가 그만큼 끌려가 붙는다.
+- 고정 데드플레이트(초승달 판)는 시각용이다. 틈이 가장 넓은 곳도 7 cm 라 상자는 판 없이 건넌다. 각도를 25° 로 줄이면 피벗 벨트 끝 ~ 가지 벨트 사이가 18 cm 로 늘어나므로 그때는 충돌체로 바꾸는 것이 좋다.

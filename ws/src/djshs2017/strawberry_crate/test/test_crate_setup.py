@@ -22,17 +22,24 @@ from strawberry_crate.core.crate_measurement import MeasureParams  # noqa: E402
 from strawberry_crate.core.zone_grid import ZoneGridError  # noqa: E402
 from strawberry_crate.crate_setup import load_crate_setup  # noqa: E402
 
+from strawberry_crate.core.types import CrateGeometry  # noqa: E402
+
 CONFIG = PKG_ROOT / "config"
 
 
 def test_loads_package_config_for_both_robots():
     for robot in ("robot_a", "robot_b"):
         s = load_crate_setup(CONFIG, robot)
-        assert s.crate_type == "crate_600x400_example" and len(s.grid.zones) == 15
-        assert s.grid.grid_hash == "17fdaae70f5d3127" and s.depth_scale == 0.001
+        assert s.crate_type == "hs_multibox_525x330" and len(s.grid.zones) == 15
+        assert s.crate == CrateGeometry(0.455, 0.280, 0.075) and s.grid.open_axis == "y"
+        assert s.grid.grid_hash == "c70898a41a9c345c" and s.depth_scale == 0.001
         assert s.measure_params == MeasureParams()
         cam = s.camera()
-        assert cam.intrinsics.width == 848 and np.allclose(cam.position, (0.0, 0.225, 0.60))
+        # 팔 쪽(+Y)에서 비스듬히 내려다보는 공칭 촬영 자세
+        assert cam.intrinsics.width == 848 and np.allclose(cam.position, (0.0, 0.30, 0.50))
+        corners = np.array([[sx * 0.2275, sy * 0.14, 0.0] for sx in (-1, 1) for sy in (-1, 1)])
+        u, v, _ = cam.project(corners)
+        assert np.all(cam.in_image(u, v))  # 상자 바닥 네 모서리가 화면 안
         seg = s.segmenter(cam)
         assert seg.source == "hsv" and seg.opening.shape == (480, 848)
 
@@ -49,7 +56,7 @@ def test_mismatched_crate_size_is_rejected():
         for f in CONFIG.glob("*.yaml"):
             shutil.copy(f, d / f.name)
         p = d / "crate_type.yaml"
-        p.write_text(p.read_text(encoding="utf-8").replace("inner_x_m: 0.570", "inner_x_m: 0.560"), encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace("inner_x_m: 0.455", "inner_x_m: 0.445"), encoding="utf-8")
         try:
             load_crate_setup(d, "robot_a")
         except ZoneGridError as e:

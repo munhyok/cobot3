@@ -140,6 +140,10 @@ class CameraModel:
         # 깊이 1 m일 때의 카메라 프레임 점 (Z 깊이 규칙이므로 z 성분 = 1)
         self._rays = np.stack([(uu - i.cx) / i.fx, (vv - i.cy) / i.fy, np.ones_like(uu)], axis=-1)
 
+    def with_pose(self, t_seat_cam: np.ndarray) -> "CameraModel":
+        """같은 intrinsics, 다른 자세의 카메라 (손목 카메라: 촬영할 때마다 FK로 구한 자세를 넣는다)."""
+        return CameraModel(self.intrinsics, t_seat_cam)
+
     @property
     def position(self) -> np.ndarray:
         """crate_seat 기준 카메라 위치."""

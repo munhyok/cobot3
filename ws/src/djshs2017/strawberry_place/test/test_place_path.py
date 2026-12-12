@@ -1,0 +1,142 @@
+"""place_path 단독 테스트.  python3 test/test_place_path.py"""
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import numpy as np  # noqa: E402
+
+from _common import ARM, CRATE_POSE, DEPTH, INNER_X, INNER_Y, Z_HOVER, Z_LOW, harvest_q, run_all  # noqa: E402
+from strawberry_place.core.arm_kinematics import invert_pose  # noqa: E402
+from strawberry_place.core.collision_world import CollisionWorld, crate_boxes  # noqa: E402
+from strawberry_place.core.error_codes import ARM_IK_FAILED, PATH_BLOCKED  # noqa: E402
+from strawberry_place.core.place_path import (  # noqa: E402
+    ASCEND, DESCEND_FAST, DESCEND_SLOW, GRIP_OPEN, GRIP_RELEASE, OPEN_FULL, RELEASE, RETREAT, SETTLE, SHOOT_SETTLE,
+    TO_SHOOT, TRANSFER, PlaceParams, PlanError, plan_approach, plan_place)
+from strawberry_place.core.reachability import ShootParams  # noqa: E402
+
+WORLD = CollisionWorld(ARM, crate_boxes(CRATE_POSE, INNER_X, INNER_Y, DEPTH))
+Q0 = harvest_q()
+YAW = math.pi / 2
+P = PlaceParams()
+APPROACH = plan_approach(ARM, CRATE_POSE, Q0, world=WORLD)
+QS = APPROACH.q_shoot  # 촬영 자세 (2단계 시작점)
+
+
+def _in_crate(q):
+    return (invert_pose(CRATE_POSE) @ ARM.fk(q))[:3, 3]
+
+
+def test_approach_goes_to_shoot_pose():
+    assert [s.name for s in APPROACH.segments] == [RETREAT, TO_SHOOT, SHOOT_SETTLE]
+    assert APPROACH.segment(SHOOT_SETTLE).duration == P.shoot_settle
+    shoot = ShootParams()
+    cam = invert_pose(CRATE_POSE) @ ARM.fk(QS) @ shoot.t_grasp_cam  # 촬영 자세에서 FK로 구한 카메라 자세
+    assert np.allclose(cam, APPROACH.t_crate_cam, atol=1e-3)
+    assert np.allclose(cam[:3, 3], shoot.eyes[APPROACH.info["candidate"] // len(shoot.rolls)], atol=1e-3)
+    to_center = -cam[:3, 3] / np.linalg.norm(cam[:3, 3])
+    assert cam[:3, 2] @ to_center > 0.9999  # 카메라가 상자 바닥 중심을 본다
+    assert 1.0 < APPROACH.duration < 10.0, APPROACH.duration
+
+
+def test_retreat_is_straight_along_tool_axis():
+    start = ARM.fk(Q0)
+    end = ARM.fk(APPROACH.segment(RETREAT).q_end)
+    assert np.allclose(end[:3, 3], start[:3, 3] - 0.12 * start[:3, 2], atol=3e-4)
+    for q in APPROACH.segment(RETREAT).q_path:  # 중간 점도 직선 위, 자세는 그대로
+        t = ARM.fk(q)
+        d = t[:3, 3] - start[:3, 3]
+        assert np.linalg.norm(d - (d @ start[:3, 2]) * start[:3, 2]) < 3e-4
+        assert np.allclose(t[:3, :3], start[:3, :3], atol=2e-3)
+
+
+def test_unreachable_shoot_pose_is_reported():
+    far = ShootParams(eyes=((0.0, -1.5, 0.5),))  # 팔에서 2 m 떨어진 촬영 위치
+    try:
+        plan_approach(ARM, CRATE_POSE, Q0, far)
+    except PlanError as e:
+        assert e.code == ARM_IK_FAILED
+    else:
+        raise AssertionError("닿지 않는 촬영 자세를 계획함")
+    # 첫 후보가 안 되면 다음 후보를 쓴다
+    ok = plan_approach(ARM, CRATE_POSE, Q0, ShootParams(eyes=((0.0, -1.5, 0.5), (0.0, 0.30, 0.50))))
+    assert ok.info["candidate"] >= len(ShootParams().rolls)
+
+
+def test_place_segment_order_and_heights():
+    h = 0.012 + 0.042  # 구역 최고 높이 12 mm → 파지 높이
+    plan = plan_place(ARM, CRATE_POSE, (0.0, 0.09), h, QS, YAW, world=WORLD)
+    assert [s.name for s in plan.segments] == [TRANSFER, SETTLE, DESCEND_FAST, DESCEND_SLOW, RELEASE, ASCEND, OPEN_FULL]
+    assert abs(plan.z_hover - Z_HOVER) < 1e-12 and abs(plan.z_release - h) < 1e-12
+    assert np.allclose(_in_crate(plan.segment(TRANSFER).q_end), (0.0, 0.09, Z_HOVER), atol=3e-4)
+    assert np.allclose(_in_crate(plan.segment(DESCEND_FAST).q_end), (0.0, 0.09, h + P.slow_zone), atol=3e-4)
+    assert np.allclose(_in_crate(plan.segment(DESCEND_SLOW).q_end), (0.0, 0.09, h), atol=3e-4)
+    assert np.allclose(_in_crate(plan.segment(ASCEND).q_end), (0.0, 0.09, Z_HOVER), atol=3e-4)
+    rel, full = plan.segment(RELEASE), plan.segment(OPEN_FULL)
+    assert rel.gripper == GRIP_RELEASE and rel.finger_joint == 0.99  # 놓을 때는 약 10°만 벌린다
+    assert full.gripper == GRIP_OPEN and full.finger_joint is None  # 완전 개방은 상자 위로 올라온 뒤
+
+
+def test_descent_is_vertical_and_tool_stays_down():
+    plan = plan_place(ARM, CRATE_POSE, (-0.18, -0.09), Z_LOW, QS, YAW, world=WORLD)  # 먼 모서리 구역, 빈 칸
+    for name in (DESCEND_FAST, DESCEND_SLOW, ASCEND):
+        for q in plan.segment(name).q_path:
+            t = ARM.fk(q)
+            assert np.allclose(_in_crate(q)[:2], (-0.18, -0.09), atol=3e-4) and t[2, 2] < -0.9999
+    assert abs(_in_crate(plan.segment(DESCEND_SLOW).q_end)[2] - Z_LOW) < 3e-4
+
+
+def test_speed_and_timing_limits():
+    plan = plan_place(ARM, CRATE_POSE, (0.0, 0.0), Z_LOW, QS, YAW)
+    tr = plan.segment(TRANSFER)
+    assert np.all(np.abs(tr.q_end - QS) / tr.duration <= P.joint_speed_scale * ARM.velocity + 1e-9)
+    assert max(np.max(np.abs(b - a)) for a, b in zip([QS, *tr.q_path], tr.q_path)) <= P.joint_step + 1e-9
+    slow = plan.segment(DESCEND_SLOW)
+    assert slow.tcp_speed == P.slow_speed and slow.duration >= P.slow_zone / P.slow_speed
+    assert plan.segment(SETTLE).duration == P.settle and plan.segment(RELEASE).duration == P.release_wait
+    total = APPROACH.duration + plan.duration
+    assert 5.0 < total < 20.0, total
+
+
+def test_unreachable_zone_and_bad_heights():
+    far = CRATE_POSE.copy()
+    far[0, 3] += 0.30
+    try:
+        plan_place(ARM, far, (0.0, -0.09), Z_LOW, QS, YAW)
+    except PlanError as e:
+        assert e.code == ARM_IK_FAILED
+    else:
+        raise AssertionError("닿지 않는 구역을 계획함")
+    try:  # 벽 가까이에서는 벌린 손가락이 벽에 닿는다
+        plan_place(ARM, CRATE_POSE, (0.0, INNER_Y / 2 - 0.030), Z_LOW, QS, YAW, world=WORLD, yaw=YAW)
+    except PlanError as e:
+        assert e.code == PATH_BLOCKED and ("RELEASE" in e.message or "ASCEND" in e.message), e
+    else:
+        raise AssertionError("벽에 닿는 놓기를 계획함")
+    for bad in (0.0, Z_HOVER, 0.30):  # 파지 높이가 범위 밖
+        try:
+            plan_place(ARM, CRATE_POSE, (0.0, 0.0), bad, QS, YAW)
+        except PlanError as e:
+            assert e.code == PATH_BLOCKED
+        else:
+            raise AssertionError(f"파지 높이 {bad}를 받아들임")
+
+
+def test_fixed_yaw_and_params_validation():
+    a = plan_place(ARM, CRATE_POSE, (0.0, 0.0), Z_LOW, QS, YAW, yaw=YAW)
+    b = plan_place(ARM, CRATE_POSE, (0.0, 0.0), Z_LOW, QS, YAW, yaw=YAW + math.pi)
+    assert a.yaw == YAW and b.yaw == YAW + math.pi
+    best = plan_place(ARM, CRATE_POSE, (0.0, 0.0), Z_LOW, QS, YAW)
+    assert best.info["transfer_angle"] == min(a.info["transfer_angle"], b.info["transfer_angle"])
+    assert abs(PlaceParams().z_hover - Z_HOVER) < 1e-12
+    try:
+        PlaceParams(slow_speed=0.0)
+    except ValueError:
+        return
+    raise AssertionError("잘못된 파라미터를 받아들임")
+
+
+if __name__ == "__main__":
+    sys.exit(run_all(globals()))

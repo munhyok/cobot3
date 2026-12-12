@@ -1,7 +1,29 @@
 # strawberry_crate
 
-상자 내부 깊이 카메라 높이맵으로 딸기를 놓을 구역을 고르고 적재를 확인하는 패키지.
-설계: [`docs/flowchart/crate_height_map_camera_design.md`](../../../../docs/flowchart/crate_height_map_camera_design.md)
+깊이 카메라 높이맵으로 딸기를 놓을 구역을 고르고 적재를 확인하는 패키지.
+설계: [`docs/flowchart/crate_height_map_camera_design.md`](../../../../docs/flowchart/crate_height_map_camera_design.md) (외부 상자 카메라 기준으로 쓴 문서 — 아래 변경 사항이 우선)
+
+## 2026-12-12 변경: 손목 카메라 · 채움 비율 방식
+
+핵심 모듈(`core/`)과 설정(`config/`)만 바꿨다. 통신(노드·메시지·launch)과 Isaac 장면은 아직 예전 방식 그대로다.
+
+| 항목 | 예전 | 지금 |
+|---|---|---|
+| 카메라 | 상자 옆 마스트의 전용 카메라 (고정) | M0609 손목 D455. 딸기를 든 채 촬영 자세에 멈춰서 잰다 (프레임마다 FK로 구한 카메라 자세 사용) |
+| 상자 | 600 × 400 예시 (안쪽 570 × 370 × 100) | 화성 멀티박스 525 × 330 × 80 (안쪽 바닥 455 × 280, 깊이 75 가정) → 5 × 3 = 15구역 |
+| 구역 선택 | 최고 높이가 가장 낮은 구역 | **채움 비율**(구역 평균 높이 ÷ 20 mm)이 가장 낮은 구역. 놓는 점은 항상 구역 중심 |
+| 구역 가득 참 | 최고 높이 ≥ 34 mm | 최고 높이 ≥ 40 mm 또는 채움 비율 ≥ 1.0. 모든 구역이 가득 차면 상자 가득 참 |
+| 구역별 개수 | 장부가 셈 (상한 옵션) | 세지 않는다 (딸기가 굴러도 측정값이 따라감). 상자 전체 개수만 센다 |
+| 놓는 높이 | TCP = 놓는 높이 + 90 mm, 완전 개방 | 파지 위치(패드 중심) = 구역 최고 높이 + 42 mm (30 mm와 "니퍼 팁 32 mm + 여유 10 mm" 중 큰 값), 약 10°만 벌림 |
+| 이웃 구역 검사 | 손가락이 이웃 더미에 닿는지 검사 | 없음 (벌린 그리퍼 반폭 35 mm가 9 cm 칸 안에 들어감) |
+| 적재 확인 | 같은 픽셀끼리 비교 + 새 딸기 픽셀 덩어리 | 직전 측정과 5 mm 높이 격자 비교 (늘어난 부피). 다음 딸기를 들고 왔을 때 확인 |
+| 측정을 못 쓸 때 | 예약 거절 | `allow_blind`로 채우는 순서대로 돌아가며 놓기 (구역당 4개까지) |
+| 높이맵 유효 규칙 | MiR 이동·30초 경과 시 무효 | 없음 (매번 새로 잼). 직전 적재보다 이전 측정만 무효 |
+
+아직 맞추지 않은 것 (통신 설계 후):
+- `nodes/crate_height_mapper.py`, `nodes/zone_manager.py`, `strawberry_crate_msgs`: 없어진 값(`collision_height`, `release_height`, `tcp_seat`)을 아직 참조한다 → 지금은 실행되지 않는다.
+- `isaac/crate_scene*.py`: 마스트 카메라·600 × 400 상자 장면 그대로. `test/test_isaac_scene_layout.py`의 6개 항목은 보류(SKIP) 표시.
+- 손목 카메라 장착 위치(`T_tcp_cam`), 촬영할 때의 자기 가림 마스크(`Frame.self_mask`)를 만드는 부분.
 
 ## 기능별 단독 테스트
 
@@ -19,18 +41,18 @@
 | 카메라 모델·역투영 (설계 8.4) | `core/camera_model.py` | `python3 test/test_camera_model.py` | 설정 `config/crate_cam.yaml` | 완료 |
 | 프레임 필터 (설계 8.4 a~b) | `core/depth_filter.py` | `python3 test/test_depth_filter.py` | | 완료 |
 | 바닥 평면·T0 점검 (설계 8.4 T0, 5.1, 9.5) | `core/floor_plane.py` | `python3 test/test_floor_plane.py` | 합성 장면 `test/synthetic_scene.py` | 완료 |
-| 높이맵 (설계 8.4 e~k, b_z) | `core/height_map.py` | `python3 test/test_height_map.py` | 합성 장면에 딸기 타원체·라벨 | 완료 |
+| 높이맵: 구역 최고 높이·평균 높이, 자기 가림 제외 | `core/height_map.py` | `python3 test/test_height_map.py` | 합성 장면에 딸기 타원체·라벨 | 완료 (12-12 변경) |
 | 딸기 마스크 (설계 8.5 ②) | `core/crate_segmenter.py` | `python3 test/test_crate_segmenter.py` | 설정 `config/crate_segmenter.yaml`, 합성 장면 컬러 렌더링 `render_rgb` | 완료 |
-| 구역 선택 (설계 9.4) | `core/zone_selector.py` | `python3 test/test_zone_selector.py` | | 완료 |
-| 적재 이중 확인 (설계 8.5 ③) | `core/placement_verifier.py` | `python3 test/test_placement_verifier.py` | T1·T2 합성 장면, 쌓임·옆자리(I3) 예외 포함 | 완료 |
+| 구역 선택: 채움 비율, 가득 참, 측정 없이 놓기 | `core/zone_selector.py` | `python3 test/test_zone_selector.py` | 설정 `config/zone_selector.yaml` | 완료 (12-12 변경) |
+| 적재 확인: 높이 격자 비교 | `core/placement_verifier.py` | `python3 test/test_placement_verifier.py` | 놓기 전·후 합성 장면, 쌓임·옆자리·다른 촬영 자세 포함 | 완료 (12-12 변경) |
 | D435 노이즈 모델 (설계 8.6) | `core/noise_model.py` | `python3 test/test_noise_model.py` | 높이맵 통합 확인 포함 (k = 3, ±5 mm) | 완료 |
-| 측정 흐름 (설계 5.1, 5.2, 5.4, 6.1) | `core/crate_measurement.py` | `python3 test/test_crate_measurement.py` (약 30 s) | 설정 `config/crate_measurement.yaml`, 가짜 시계·합성 프레임 공급기 `World` | 완료 |
+| 측정 흐름: 손목 카메라 자세, 직전 적재 확인 | `core/crate_measurement.py` | `python3 test/test_crate_measurement.py` (약 30 s) | 설정 `config/crate_measurement.yaml`, 가짜 시계·합성 프레임 공급기 `World` | 완료 |
 | 설정 읽기 | `crate_setup.py` | `python3 test/test_crate_setup.py` | `config/` 전체 → 카메라·격자·분할기·측정 파라미터 | 완료 |
 | ROS 영상 변환·짝 맞추기 | `frame_io.py` | `python3 test/test_frame_io.py` | rclpy 없이 | 완료 |
 | 팔 기준 상자 위치 (설계 4.4) | `core/crate_pose.py` | `python3 test/test_crate_pose.py` | 설정 `config/crate_pose.yaml` (고정 변환은 예시값 ⚠) | 완료 |
-| 구역 예약 장부 (v3 slot_manager 대신, 설계 9.4) | `core/zone_book.py` | `python3 test/test_zone_book.py` | 설정 `config/zone_manager.yaml` | 완료 |
+| 구역 예약 장부: 닿지 않는 구역 제외, 측정 없이 예약 | `core/zone_book.py` | `python3 test/test_zone_book.py` | 설정 `config/zone_manager.yaml` | 완료 (12-12 변경) |
 | launch 인자별 띄울 것 | `launch/crate_robot.launch.py` | `python3 test/test_launch_plan.py` | ROS launch 패키지 필요 | 완료 |
-| Isaac 장면 치수·자세 (설계 7.3) | `isaac/crate_scene_layout.py` | `python3 test/test_isaac_scene_layout.py` | Isaac 장면 `isaac/crate_scene.py` (아래) | 완료 |
+| Isaac 장면 치수·자세 (설계 7.3) | `isaac/crate_scene_layout.py` | `python3 test/test_isaac_scene_layout.py` | Isaac 장면 `isaac/crate_scene.py` (아래) | 예전 장면 기준 — 6개 항목 보류 |
 | Isaac ROS 발행 순수 함수 (설계 4.3, I2) | `isaac/crate_ros_bridge.py` | `python3 test/test_isaac_ros_logic.py` | `python3 test/ros_smoke_isaac_topics.py` (Isaac 필요) | 완료 |
 | Isaac 실행 중 딸기 놓기 제어 (I3) | `isaac/crate_test_control.py` | `python3 test/test_isaac_test_control.py` | `python3 test/ros_smoke_isaac_place.py`, `ros_smoke_isaac_measure.py` (Isaac 필요) | 완료 |
 
@@ -133,8 +155,21 @@ cd ~/cobot3/ws/src/djshs2017/strawberry_crate
 ~/isaacsim/python.sh isaac/crate_scene.py                                         # GUI
 ~/isaacsim/python.sh isaac/crate_scene.py --check --headless                      # 완료 기준 확인 → 마지막 줄 n/m 통과
 ~/isaacsim/python.sh isaac/crate_scene.py --check --headless --robots robot_a --berries 2,12,7,7   # 딸기 (같은 번호 = 쌓기)
+~/isaacsim/python.sh isaac/crate_scene.py --prefill floor100 --settle-sec 5 --view-robot robot_a      # 미리 채운 상자 샘플
 ~/isaacsim/python.sh isaac/crate_scene.py --check --headless --cam-yaml /tmp/cam_0p7.yaml          # 다른 마스트 높이
 ```
+
+**미리 채운 상자 샘플 (`--prefill`, Isaac 실행은 아직 확인 전 ⚠):** 시작할 때 `--berry-robot` 상자에 딸기를 채워 둔다. `--seed`가 같으면 같은 배치. `--ros`에서는 `--berry-pool` 딸기를 여기에 더해 만들므로 그 위에 `place` 명령으로 더 놓을 수 있다.
+
+| 이름 | 내용 | 딸기 수 (seed 0) |
+|---|---|---|
+| `floor70` | 바닥의 약 70 %가 가려짐 | 95 |
+| `floor100` | 바닥이 다 가려진 한 층 | 145 |
+| `layer1_half2` | 한 층 + 2층 절반 | 221 |
+| `slope` | −X 쪽은 2층, +X 쪽은 바닥이 보임 | 160 |
+
+위치는 `crate_scene_layout.prefill_points`가 정한다 (36 mm 육각 격자 + 반경 5 mm 흔들기, 겹치지 않게 높이 단계를 나눠 떨어뜨림). 결과는 로그의 구역별 개수·최고점과 `<robot>_berries_gt.json`으로 확인한다. 딸기가 튀어 나가거나 바닥이 덜 가려지면 `pitch`·`margin`을 조정한다.
+
 
 - 결과: `isaac/out/check/` (컬러·깊이·semantic PNG, 모서리 겹친 그림, `check_summary.json`, 딸기 정답 `<r>_berries_gt.json`). `isaac/out/`은 git에서 제외.
 - `--mast-height`·`--mast-side`가 YAML과 다르면 장면을 만들지 않는다 (측정 노드가 YAML 장착값으로 역투영하므로). 충돌만 볼 때는 `--allow-yaml-mismatch`.
@@ -181,7 +216,7 @@ python3 test/ros_smoke_isaac_measure.py --phase pose,t0 --masks gt_semantic --ks
 - 단계: `pose`(팔 기준 상자 위치 = Isaac 정답), `t0`(빈 상자, k = 0·3·5, 노이즈 주입 확인), `t1`(배치 4가지 × 3번, 명확 구역 ±5 mm), `hsv`(HSV IoU 보고), `t2`(놓기 → POST_PLACE 판정), `fill`(RESERVE → 놓기 → COMMIT을 `CRATE_FULL`까지).
 - 실행 중 딸기 제어는 `/sim/crate_test/cmd`에 JSON: `{"seq":1,"op":"place","robot":"robot_a","zone":7}`, `"on_top":true`(쌓기), `"offset":[dx,dy]`, `{"op":"clear"}`, `{"op":"query","robot":"robot_a"}`. 딸기가 멈추면 `/sim/crate_test/result`에 정답(구역별 높이·딸기 위치)이 온다. Isaac을 `--ros --berry-pool N`으로 띄워야 한다.
 - 결과 (2026-12-11): `ros_smoke_isaac_place.py` 12/12, `ros_smoke_isaac_measure.py` 33/33. `gt_semantic` 노이즈 k ≤ 5에서 명확 딸기 구역 최대 오차 4.17 mm.
-- 같은 구역 둘째 딸기는 옆자리 예외로 `OCCUPIED` (새 딸기 자리 높이 증가로 확인, 이전에는 `QUARANTINED`). 가득 참은 높이 34 mm 기준에 더해 **구역당 개수 상한** (`config/zone_manager.yaml`의 `max_berries_per_zone: 2`, 15구역 × 2 = 약 30개)으로 판단 — Isaac 채우기 32개에서 `CRATE_FULL`, 틀린 판정 0. COMMIT할 때 `ROLLED`면 `requested_slot_index`에 실제 구역(`detected_zone_index`)을 넣는다 (−1 = 예약 구역). HSV는 Isaac 실행마다 딸기 색이 달라 결과가 바뀜 — 코드 요약 8.7 ⑰·⑱. semantic 딸기 id는 Isaac 실행마다 바뀔 수 있음(3 또는 2) — 노드를 손으로 띄울 때는 `semantic_labels`로 확인 (8.7 ⑮).
+- 같은 구역 둘째 딸기는 옆자리 예외로 `OCCUPIED` (새 딸기 자리 높이 증가로 확인, 이전에는 `QUARANTINED`). **구역당 개수 상한은 폐지 (사용자 결정 2026-12-11, `max_berries_per_zone: 0`)** — 가득 참은 높이 34 mm 기준만 쓴다 (딸기가 서로를 잘 가리지 않아 쌓아도 된다고 판단, Isaac 채우기 다시 확인 필요 ⚠, 시험 기본값 `--fill-max 300 --pool 300`). 아래는 상한 2였을 때 기록: 가득 참은 높이 34 mm 기준에 더해 구역당 개수 상한 (`config/zone_manager.yaml`의 `max_berries_per_zone: 2`, 15구역 × 2 = 약 30개)으로 판단 — Isaac 채우기 32개에서 `CRATE_FULL`, 틀린 판정 0. COMMIT할 때 `ROLLED`면 `requested_slot_index`에 실제 구역(`detected_zone_index`)을 넣는다 (−1 = 예약 구역). HSV는 Isaac 실행마다 딸기 색이 달라 결과가 바뀜 — 코드 요약 8.7 ⑰·⑱. semantic 딸기 id는 Isaac 실행마다 바뀔 수 있음(3 또는 2) — 노드를 손으로 띄울 때는 `semantic_labels`로 확인 (8.7 ⑮).
 - `crate_pose.yaml`의 `base_to_crate_seat`는 Isaac 장면 값 (−0.004485, 0, 0.51) m (이전 예시값 0.55, 2026-12-11 변경). 상판 높이는 미정이라 실기에서 다시 잰다.
 
 ## 구역 격자 만들기

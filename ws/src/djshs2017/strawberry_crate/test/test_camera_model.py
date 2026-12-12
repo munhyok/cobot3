@@ -148,7 +148,8 @@ def test_config_file_builds_both_robots():
     cfg = yaml.safe_load((PKG_ROOT / "config" / "crate_cam.yaml").read_text(encoding="utf-8"))
     for robot in ("robot_a", "robot_b"):
         cam = camera_from_config(cfg, robot)
-        assert cam.intrinsics == D435_COLOR
+        assert cam.intrinsics == Intrinsics.from_fov(848, 480, 87.0, 58.0)  # 손목 D455 (깊이 화각)
+        assert abs(np.linalg.norm(cam.position) - np.hypot(0.30, 0.50)) < 1e-9  # 공칭 촬영 자세: 중심까지 0.58 m
         u, v, _ = cam.project(np.array([0.0, 0.0, 0.0]))
         assert abs(u - 423.5) < 1e-9 and abs(v - 239.5) < 1e-9
     other = Intrinsics.from_fov(640, 480, 69.4, 42.5)
