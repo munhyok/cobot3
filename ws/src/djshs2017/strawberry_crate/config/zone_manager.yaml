@@ -3,8 +3,6 @@ service_name: /farm/reserve_slot   # v3 이름 그대로 (v3 slot_manager가 생
 robots: [robot_a, robot_b]
 default_lease_sec: 30.0       # requested_lease_sec = 0이면
 max_lease_sec: 120.0
-map_max_age_sec: 30.0         # crate_measurement.yaml max_age와 같은 값
-max_berries_per_zone: 0       # 구역당 COMMIT OCCUPIED 딸기 상한. 0 = 상한 없음(높이 기준만, 사용자 결정 2026-12-11: 상한 2 폐지). 2면 15구역 × 2 = 30개에서 CRATE_FULL
-                              #   높이 기준만이면 구역마다 딸기가 얹혀 34 mm를 넘을 때 FULL (추정 상자당 170개 이상, Isaac 재확인 필요)
+map_max_age_sec: 0.0          # 높이맵 나이 제한. 0 = 끔 (손목 카메라로 딸기를 들고 올 때마다 새로 잼)
 request_cache_size: 256       # request_id 멱등 처리 기억 개수
 status_rate_hz: 1.0           # /<r>/crate_status 주기 발행 (바뀔 때도 바로 발행)

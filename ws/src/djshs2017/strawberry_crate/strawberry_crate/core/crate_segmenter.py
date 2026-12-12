@@ -172,7 +172,7 @@ def crate_opening_mask(camera: CameraModel, crate: CrateGeometry) -> np.ndarray:
 # 분할기
 # ---------------------------------------------------------------------------
 class CrateSegmenter:
-    """한 카메라·상자 종류에 대한 딸기 분할기. 상자 입구 마스크는 처음 한 번만 계산한다."""
+    """한 카메라·상자 종류에 대한 딸기 분할기. 상자 입구 마스크는 카메라 자세마다 계산한다 (set_camera)."""
 
     def __init__(self, source: str, camera: CameraModel, crate: CrateGeometry,
                  hsv: HsvParams | None = None, berry_ids: tuple[int, ...] = (),
@@ -183,7 +183,12 @@ class CrateSegmenter:
         self.hsv = hsv or HsvParams()
         self.berry_ids = tuple(int(i) for i in berry_ids)
         self.model = model
+        self.crate = crate
         self.opening = crate_opening_mask(camera, crate)
+
+    def set_camera(self, camera: CameraModel) -> None:
+        """카메라 자세가 바뀌면(손목 카메라) 상자 입구 마스크를 다시 계산한다."""
+        self.opening = crate_opening_mask(camera, self.crate)
 
     def register_model(self, model: SegmentModel) -> None:
         self.model = model

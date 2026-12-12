@@ -1,16 +1,23 @@
-"""구역 선택 (설계 문서 9.4).
+"""구역 선택 (설계 문서 9.4). 2026-12-12 사용자 결정으로 규칙 변경: 구역별 개수 대신 측정한 채움 비율을 쓴다.
 
-    ZoneSelector.select : 구역 높이·충돌 창 높이 → 놓을 구역 (SELECTED / FULL / UNCERTAIN)
+    ZoneSelector.select       : 구역 최고 높이·평균 높이 → 놓을 구역 (SELECTED / FULL / UNCERTAIN)
+    ZoneSelector.select_blind : 측정이 없을 때 채우는 순서대로 돌아가며 놓기
+
+용어
+    채움 비율 = 구역 평균 높이 ÷ fill_ref_height (0 = 빈 칸, 1 = 가득). 딸기가 굴러 옆 칸으로 가도 측정값이 따라간다.
+    파지 높이 = 놓을 때 패드 중심(줄기를 잡은 곳)의 바닥 기준 높이
+              = 구역 최고 높이 + max(grasp_clearance, tool_below_grasp + tool_min_clearance)
+              (사용자 결정 30 mm. 니퍼 팁처럼 패드보다 아래로 나온 부분이 있으면 그 끝이 최고 높이보다
+               tool_min_clearance 이상 위에 있도록 올린다)
 
 규칙
-    1. 제외: 격리, 예약 중, UNKNOWN(높이 또는 충돌 창 높이 없음), 가득 참(높이 ≥ h_full − 딸기 최대 높이),
-       이웃 더미가 너무 높음(충돌 창 최댓값 − 구역 높이 > 허용 초과량)
-    2. 남은 후보 중 최저 높이 h_min. h_min + 동률 폭 안의 구역 중 채우는 순서가 가장 빠른 구역
-    3. 후보가 없을 때
-       - UNKNOWN 또는 예약 중 구역이 있으면 UNCERTAIN (T1 재측정 후 다시 선택)
-       - 그 밖에는 FULL (v3 LP25 상자 교환)
-
-허용 초과량 = 매달린 딸기 + 놓는 여유 − 손가락 끝 위치 − 손가락 안전 여유 = 0.060 + 0.030 − 0.0115 − 0.010 = 0.0685 m
+    1. 제외: 격리, 예약 중, UNKNOWN(높이 없음), 가득 참(최고 높이 ≥ zone_full_height 또는 채움 비율 ≥ fill_full_ratio)
+    2. 남은 후보 중 채움 비율이 가장 낮은 구역. 차이가 tie_delta_ratio 안이면 채우는 순서가 빠른 구역
+    3. 놓는 점은 항상 구역 중심 (딸기가 구르는 것은 허용)
+    4. 후보가 없을 때
+       - UNKNOWN 또는 예약 중 구역이 있으면 UNCERTAIN (다시 재거나, 계속 안 되면 select_blind)
+       - 그 밖에는 FULL = 모든 구역이 가득 참 → 상자 교환
+    그리퍼는 놓을 때 약 10°만 벌리므로(gripper_rg2.yaml) 9 cm 칸 밖으로 나가지 않는다 → 이웃 구역 높이는 보지 않는다.
 """
 
 from __future__ import annotations
@@ -29,93 +36,93 @@ UNCERTAIN = "UNCERTAIN"
 
 # 제외 이유 (한 구역에 하나, 위에서부터 먼저 걸리는 것)
 QUARANTINED = "QUARANTINED"
-ZONE_COUNT_FULL = "ZONE_COUNT_FULL"  # 구역당 딸기 개수 상한 (장부가 센 값, I3)
 RESERVED = "RESERVED"
 UNKNOWN = "UNKNOWN"
-FULL_HEIGHT = "FULL_HEIGHT"
-NEIGHBOR_TOO_HIGH = "NEIGHBOR_TOO_HIGH"
+FULL_HEIGHT = "FULL_HEIGHT"  # 최고 높이 기준
+FULL_FILL = "FULL_FILL"  # 채움 비율 기준
 
 _EPS = 1e-9
 
 
 @dataclass(frozen=True)
 class SelectorParams:
-    """구역 선택 파라미터 (설계 9.4, 9.5).
+    """구역 선택 파라미터 (config/zone_selector.yaml)."""
 
-    h_full: 허용 적재 높이 (확정 0.070 = 2층)
-    berry_max_height: 딸기 최대 높이 (strawberry_mesh.random_shape 지름 최대 36 mm)
-    tie_delta: 동률 폭
-    berry_hang: TCP 아래로 매달린 딸기 바닥까지 (harvest_utils 0.06)
-    release_clearance: 놓을 때 딸기 바닥과 구역 높이 사이 여유 (harvest_utils place_height 0.03)
-    fingertip_below_tcp: 최대 개방 손가락 끝이 TCP보다 낮은 양 (URDF 계산)
-    finger_safety: 손가락 끝과 이웃 더미 사이 안전 여유
-    depth_clearance: h_full과 상자 깊이 사이 최소 여유
-    """
-
-    h_full: float = 0.070
-    berry_max_height: float = 0.036
-    tie_delta: float = 0.005
-    berry_hang: float = 0.060
-    release_clearance: float = 0.030
-    fingertip_below_tcp: float = 0.0115
-    finger_safety: float = 0.010
+    zone_full_height: float = 0.040
+    fill_ref_height: float = 0.020
+    fill_full_ratio: float = 1.0
+    tie_delta_ratio: float = 0.05
+    grasp_clearance: float = 0.030
+    tool_below_grasp: float = 0.032
+    tool_min_clearance: float = 0.010
     depth_clearance: float = 0.010
+    blind_per_zone: int = 4
+    berries_per_zone: int = 6
 
     def __post_init__(self) -> None:
         for name, value in vars(self).items():
             if value < 0:
                 raise ValueError(f"{name}는 0 이상이어야 함: {value}")
-        if self.h_full <= self.berry_max_height:
-            raise ValueError(f"h_full({self.h_full})은 딸기 최대 높이({self.berry_max_height})보다 커야 함")
+        for name in ("zone_full_height", "fill_ref_height", "fill_full_ratio"):
+            if not getattr(self, name) > 0:
+                raise ValueError(f"{name}는 양수: {getattr(self, name)}")
+        if self.blind_per_zone < 1 or self.berries_per_zone < 1:
+            raise ValueError("blind_per_zone, berries_per_zone은 1 이상")
 
     @property
-    def full_threshold(self) -> float:
-        """이 높이 이상인 구역은 가득 참 (딸기 하나를 더 올리면 h_full을 넘을 수 있음)."""
-        return self.h_full - self.berry_max_height
+    def grasp_offset(self) -> float:
+        """파지 높이 − 구역 최고 높이."""
+        return max(self.grasp_clearance, self.tool_below_grasp + self.tool_min_clearance)
 
-    @property
-    def tcp_offset(self) -> float:
-        """놓을 때 TCP 높이 = 구역 높이 + tcp_offset."""
-        return self.berry_hang + self.release_clearance
+    def grasp_height(self, zone_height: float) -> float:
+        """놓을 때 패드 중심의 바닥 기준 높이. 높이를 모르면(NaN) 가득 찬 구역으로 보고 가장 높게."""
+        h = self.zone_full_height if math.isnan(zone_height) else max(float(zone_height), 0.0)
+        return h + self.grasp_offset
 
-    @property
-    def max_neighbor_excess(self) -> float:
-        """충돌 창 최댓값 − 구역 높이가 이 값 이하일 때만 고른다."""
-        return self.tcp_offset - self.fingertip_below_tcp - self.finger_safety
+    def fill_ratio(self, mean_height: float) -> float:
+        return float("nan") if math.isnan(mean_height) else max(float(mean_height), 0.0) / self.fill_ref_height
 
 
 def params_from_config(cfg: dict[str, Any] | None) -> SelectorParams:
     """config/zone_selector.yaml 내용 → SelectorParams. 없는 키는 기본값."""
     cfg = cfg or {}
     keys = {
-        "h_full": "h_full_m",
-        "berry_max_height": "berry_max_height_m",
-        "tie_delta": "tie_delta_m",
-        "berry_hang": "berry_hang_m",
-        "release_clearance": "release_clearance_m",
-        "fingertip_below_tcp": "fingertip_below_tcp_m",
-        "finger_safety": "finger_safety_m",
+        "zone_full_height": "zone_full_height_m",
+        "fill_ref_height": "fill_ref_height_m",
+        "fill_full_ratio": "fill_full_ratio",
+        "tie_delta_ratio": "tie_delta_ratio",
+        "grasp_clearance": "grasp_clearance_m",
+        "tool_below_grasp": "tool_below_grasp_m",
+        "tool_min_clearance": "tool_min_clearance_m",
         "depth_clearance": "depth_clearance_m",
     }
-    return SelectorParams(**{attr: float(cfg[key]) for attr, key in keys.items() if key in cfg})
+    kw: dict[str, Any] = {attr: float(cfg[key]) for attr, key in keys.items() if key in cfg}
+    for name in ("blind_per_zone", "berries_per_zone"):
+        if name in cfg:
+            kw[name] = int(cfg[name])
+    return SelectorParams(**kw)
 
 
 @dataclass(frozen=True)
 class SelectionResult:
     """선택 결과. 좌표는 crate_seat (m).
 
-    place_point: (구역 중심 x, y, 구역 높이). ReserveSlot.slot_pose로 넘긴다 (z는 0 미만이면 0).
-    tcp_height: 참고값. 팔 쪽에서 구역 높이 + tcp_offset으로 계산한다.
+    place_point: (구역 중심 x, y, 구역 최고 높이). ReserveSlot.slot_pose로 넘긴다 (z는 0 미만이면 0).
+    grasp_height: 놓을 때 패드 중심 높이 (바닥 기준)
+    fill_ratio: 고른 구역의 채움 비율 (blind면 NaN)
+    blind: 측정 없이 고른 경우 True
     reasons: 제외된 구역 id → 제외 이유
     candidates: 후보 구역 id (채우는 순서)
-    tie_set: 최저 높이 동률 구역 id (채우는 순서)
+    tie_set: 채움 비율 동률 구역 id (채우는 순서)
     """
 
     status: str
     zone_id: int | None = None
     place_point: tuple[float, float, float] | None = None
     open_axis: str = "x"
-    tcp_height: float | None = None
+    grasp_height: float | None = None
+    fill_ratio: float = float("nan")
+    blind: bool = False
     reasons: dict[int, str] = field(default_factory=dict)
     candidates: tuple[int, ...] = ()
     tie_set: tuple[int, ...] = ()
@@ -130,10 +137,10 @@ class ZoneSelector:
         ids = [z.id for z in grid.zones]
         if sorted(order) != sorted(ids):
             raise ValueError(f"order는 구역 id {ids}의 순열이어야 함: {list(order)}")
-        if self.params.h_full > grid.crate.depth - self.params.depth_clearance + _EPS:
+        if self.params.zone_full_height > grid.crate.depth - self.params.depth_clearance + _EPS:
             raise ValueError(
-                f"h_full {self.params.h_full:.3f} m > 상자 깊이 {grid.crate.depth:.3f} − "
-                f"{self.params.depth_clearance:.3f} m (설계 9.5)"
+                f"zone_full_height {self.params.zone_full_height:.3f} m > 상자 깊이 {grid.crate.depth:.3f} − "
+                f"{self.params.depth_clearance:.3f} m"
             )
         self.order = tuple(order)
         self._rank = {zid: i for i, zid in enumerate(self.order)}
@@ -141,8 +148,12 @@ class ZoneSelector:
     @classmethod
     def for_robot(cls, grid: ZoneGrid, camera_side: int, arm_side: int,
                   params: SelectorParams | None = None) -> ZoneSelector:
-        """camera_side: 카메라 Y 방향 (+1/−1), arm_side: 팔 X 방향 (A = −1, B = +1)."""
+        """camera_side: 촬영할 때 카메라가 있는 Y 방향 (+1/−1), arm_side: 팔 X 방향 (A = −1, B = +1)."""
         return cls(grid, fill_order(grid, camera_side, arm_side), params)
+
+    @property
+    def capacity(self) -> int:
+        return len(self.order) * self.params.berries_per_zone
 
     def _check_ids(self, name: str, ids: Iterable[int]) -> set[int]:
         out = set(ids)
@@ -151,59 +162,79 @@ class ZoneSelector:
             raise ValueError(f"{name}에 없는 구역 id: {sorted(bad)}")
         return out
 
-    def select(self, zone_heights: Sequence[float], collision_heights: Sequence[float],
-               reserved: Iterable[int] = (), quarantined: Iterable[int] = (),
-               capped: Iterable[int] = ()) -> SelectionResult:
-        """zone_heights[i], collision_heights[i]: 구역 id i의 높이·충돌 창 최댓값 (m, 모르면 NaN).
+    def _selected(self, zid: int, h: float, ratio: float, blind: bool, reasons: dict[int, str],
+                  candidates: Sequence[int], tie_set: Sequence[int]) -> SelectionResult:
+        x, y = self.grid.zones[zid].center
+        z = 0.0 if math.isnan(h) else max(h, 0.0)
+        return SelectionResult(SELECTED, zid, (x, y, z), self.grid.open_axis, self.params.grasp_height(h), ratio,
+                               blind, reasons, tuple(candidates), tuple(tie_set))
 
-        capped: 딸기 개수 상한에 닿은 구역 (장부가 넘김). 높이와 관계없이 제외하고, 다시 재도 풀리지 않으므로
-        UNKNOWN·예약 중과 달리 "기다리면 생길 후보"로 보지 않는다.
-        """
+    def crate_fill(self, mean_heights: Sequence[float]) -> float:
+        """상자 채움 비율 = 구역 채움 비율(0~1로 자름)의 평균. 모르는 구역은 뺀다. 전부 모르면 NaN."""
+        r = [min(self.params.fill_ratio(float(m)), 1.0) for m in mean_heights if not math.isnan(float(m))]
+        return sum(r) / len(r) if r else float("nan")
+
+    def select(self, zone_heights: Sequence[float], mean_heights: Sequence[float],
+               reserved: Iterable[int] = (), quarantined: Iterable[int] = ()) -> SelectionResult:
+        """zone_heights[i], mean_heights[i]: 구역 id i의 최고 높이·평균 높이 (m, 모르면 NaN)."""
         n = len(self.grid.zones)
-        if len(zone_heights) != n or len(collision_heights) != n:
-            raise ValueError(f"높이 배열 길이는 구역 수 {n}과 같아야 함: {len(zone_heights)}, {len(collision_heights)}")
+        if len(zone_heights) != n or len(mean_heights) != n:
+            raise ValueError(f"높이 배열 길이는 구역 수 {n}과 같아야 함: {len(zone_heights)}, {len(mean_heights)}")
         reserved = self._check_ids("reserved", reserved)
         quarantined = self._check_ids("quarantined", quarantined)
-        capped = self._check_ids("capped", capped)
         p = self.params
 
         reasons: dict[int, str] = {}
         candidates: list[int] = []
+        ratio: dict[int, float] = {}
         for zid in self.order:
             h = float(zone_heights[zid])
-            c = float(collision_heights[zid])
+            r = p.fill_ratio(float(mean_heights[zid]))
             if zid in quarantined:
                 reasons[zid] = QUARANTINED
-            elif zid in capped:
-                reasons[zid] = ZONE_COUNT_FULL
             elif zid in reserved:
                 reasons[zid] = RESERVED
-            elif math.isnan(h) or math.isnan(c):
+            elif math.isnan(h) or math.isnan(r):
                 reasons[zid] = UNKNOWN
-            elif h >= p.full_threshold - _EPS:
+            elif h >= p.zone_full_height - _EPS:
                 reasons[zid] = FULL_HEIGHT
-            elif c - h > p.max_neighbor_excess + _EPS:
-                reasons[zid] = NEIGHBOR_TOO_HIGH
+            elif r >= p.fill_full_ratio - _EPS:
+                reasons[zid] = FULL_FILL
             else:
                 candidates.append(zid)
+                ratio[zid] = r
 
-        open_axis = self.grid.open_axis
         if not candidates:
             pending = any(r in (UNKNOWN, RESERVED) for r in reasons.values())
-            return SelectionResult(UNCERTAIN if pending else FULL, open_axis=open_axis, reasons=reasons)
+            return SelectionResult(UNCERTAIN if pending else FULL, open_axis=self.grid.open_axis, reasons=reasons)
 
-        h_min = min(float(zone_heights[z]) for z in candidates)
-        tie_set = tuple(z for z in candidates if float(zone_heights[z]) <= h_min + p.tie_delta + _EPS)
+        r_min = min(ratio.values())
+        tie_set = [z for z in candidates if ratio[z] <= r_min + p.tie_delta_ratio + _EPS]
         chosen = tie_set[0]  # candidates가 채우는 순서이므로 첫 번째가 가장 빠름
-        h = float(zone_heights[chosen])
-        x, y = self.grid.zones[chosen].center
-        return SelectionResult(
-            status=SELECTED,
-            zone_id=chosen,
-            place_point=(x, y, max(h, 0.0)),
-            open_axis=open_axis,
-            tcp_height=max(h, 0.0) + p.tcp_offset,
-            reasons=reasons,
-            candidates=tuple(candidates),
-            tie_set=tie_set,
-        )
+        return self._selected(chosen, float(zone_heights[chosen]), ratio[chosen], False, reasons, candidates, tie_set)
+
+    def select_blind(self, loaded: int, reserved: Iterable[int] = (),
+                     quarantined: Iterable[int] = ()) -> SelectionResult:
+        """측정을 쓸 수 없을 때: 지금까지 놓은 개수(loaded)로 채우는 순서를 돌아가며 고른다.
+
+        높이를 모르므로 파지 높이는 가득 찬 구역 기준(가장 높게)으로 잡는다.
+        상자 전체에 구역 수 × blind_per_zone 개를 넘기면 FULL (측정 없이 더 쌓지 않는다).
+        """
+        if loaded < 0:
+            raise ValueError(f"loaded는 0 이상: {loaded}")
+        reserved = self._check_ids("reserved", reserved)
+        quarantined = self._check_ids("quarantined", quarantined)
+        reasons = {z: QUARANTINED for z in quarantined}
+        reasons.update({z: RESERVED for z in reserved - quarantined})
+        n = len(self.order)
+        if loaded >= n * self.params.blind_per_zone:
+            return SelectionResult(FULL, open_axis=self.grid.open_axis, reasons=reasons)
+        candidates = [z for z in self.order if z not in reasons]
+        if not candidates:
+            status = UNCERTAIN if reserved - quarantined else FULL
+            return SelectionResult(status, open_axis=self.grid.open_axis, reasons=reasons)
+        for k in range(n):
+            zid = self.order[(loaded + k) % n]
+            if zid not in reasons:
+                return self._selected(zid, float("nan"), float("nan"), True, reasons, candidates, (zid,))
+        raise AssertionError("도달 불가")

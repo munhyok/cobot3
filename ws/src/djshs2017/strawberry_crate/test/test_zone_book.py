@@ -54,13 +54,12 @@ class Clock:
         return self.t
 
 
-def _collision(h):
-    return [max(h[o.id] for o in GRID.zones if z.collision.overlaps(o.cell)) for z in GRID.zones]
-
-
-def _map(clock, heights, reason="PRE_SELECT", crate=CRATE, valid=True, uncertain=False, unknown=(), dt=0.0):
+def _map(clock, heights, reason="PRE_SELECT", crate=CRATE, valid=True, uncertain=False, unknown=(), dt=0.0,
+         means=None):
+    """means(구역 평균 높이)를 안 주면 최고 높이의 1/5로 둔다 (딸기 하나 = 최고 20 mm, 평균 4 mm 근사)."""
     state = [1 if i in unknown else 0 for i in range(N)]
-    return map_view(clock() + dt, crate, reason, valid, uncertain, heights, _collision(heights), state, GRID.grid_hash)
+    means = [v / 5 for v in heights] if means is None else means
+    return map_view(clock() + dt, crate, reason, valid, uncertain, heights, means, state, GRID.grid_hash)
 
 
 def _book(clock=None, **kw):
@@ -91,7 +90,7 @@ def test_reserve_lowest_zone_and_pose():
 
 
 def test_fill_crate_until_full():
-    """예약 → (딸기가 놓여 높이 증가) → POST_PLACE 높이맵 → COMMIT 반복. 2층(34 mm 이상 가득 참)까지 채워 CRATE_FULL."""
+    """예약 → (딸기가 놓여 높이 증가) → 새 높이맵 → COMMIT 반복. 모든 구역이 가득 찰 때까지 채워 CRATE_FULL."""
     book, clock = _book()
     h = [0.0] * N
     count = 0
@@ -100,7 +99,7 @@ def test_fill_crate_until_full():
         r = book.reserve(CRATE, f"t{count}")
         if not r.success:
             break
-        h[r.zone_id] += 0.020  # 딸기 하나 = 20 mm 높이 증가 (근사)
+        h[r.zone_id] += 0.020  # 딸기 하나 = 최고 높이 20 mm 증가 (근사) → 두 개째에 40 mm = 가득 참
         _tick(clock)
         book.update_map(_map(clock, h, reason="POST_PLACE"))
         c = book.commit(r.token, OCCUPIED, "DAMAGED" if count % 5 == 0 else "OK")
@@ -110,7 +109,79 @@ def test_fill_crate_until_full():
     assert r.error_code == CRATE_FULL and book.status().status == FULL
     st = book.status()
     assert count == 2 * N and st.loaded_count == 2 * N and st.damaged_count == 6 and st.eligible_zones == 0
-    assert st.reserved_count == 0
+    assert st.reserved_count == 0 and st.capacity == N * 6
+    assert abs(st.fill_ratio - 0.4) < 1e-9  # 구역 평균 높이 8 mm ÷ 20 mm
+
+
+def test_reply_carries_grasp_height():
+    book, clock = _book()
+    h = [0.0] * N
+    first = book.selector.order[0]
+    h[first] = 0.025
+    means = [0.0] * N  # 최고 높이는 높아도 평균이 같으면 채우는 순서 첫 구역
+    book.update_map(_map(clock, h, means=means))
+    r = book.reserve(CRATE)
+    assert r.success and r.zone_id == first and not r.blind
+    assert abs(r.place_point[2] - 0.025) < 1e-12 and abs(r.grasp_height - (0.025 + 0.042)) < 1e-12
+
+
+def test_lowest_fill_ratio_zone_is_reserved():
+    book, clock = _book()
+    means = [0.010] * N
+    means[9] = 0.002
+    book.update_map(_map(clock, [0.030] * N, means=means))
+    assert book.reserve(CRATE).zone_id == 9
+
+
+def test_blind_reserve_when_map_unusable():
+    """높이맵을 쓸 수 없으면 allow_blind로 채우는 순서대로 돌아가며 예약한다."""
+    book, clock = _book()
+    order = book.selector.order
+    _tick(clock)
+    book.mark_stale()
+    assert book.reserve(CRATE).error_code == HEIGHTMAP_STALE  # 기본은 거절
+    zones = []
+    for k in range(N + 2):
+        r = book.reserve(CRATE, allow_blind=True)
+        assert r.success and r.blind and r.place_point[2] == 0.0
+        assert abs(r.grasp_height - (0.040 + 0.042)) < 1e-12  # 높이를 모르므로 가장 높게
+        assert book.commit(r.token, OCCUPIED).success
+        zones.append(r.zone_id)
+    assert zones == list(order) + list(order[:2])
+    book.loaded = N * 4  # 구역당 4개까지
+    assert book.reserve(CRATE, allow_blind=True).error_code == CRATE_FULL
+
+
+def test_unreachable_zone_is_excluded_until_cleared():
+    """경로 계획에 실패한 구역은 release(unreachable=True)로 후보에서 빠진다. 전부 빠지면 CRATE_FULL."""
+    book, clock = _book()
+    order = book.selector.order
+    r = book.reserve(CRATE)
+    assert r.zone_id == order[0] and book.release(r.token, unreachable=True).success
+    r2 = book.reserve(CRATE)
+    assert r2.zone_id == order[1] and book.status().eligible_zones == N - 2
+    assert book.release(r2.token).success  # 그냥 풀면 다시 후보
+    assert book.reserve(CRATE).zone_id == order[1]
+    book.clear_unreachable()  # 정차 위치가 바뀜
+    assert order[0] not in book.unreachable and book.status().eligible_zones == N - 1
+    b2, clock2 = _book()
+    for _k in range(N):
+        x = b2.reserve(CRATE)
+        b2.release(x.token, unreachable=True)
+    assert b2.reserve(CRATE).error_code == CRATE_FULL
+    b2.update_map(_map(clock2, [0.0] * N, reason="BASELINE", crate="crate-002"))  # 상자 교환 → 풀림
+    assert not b2.unreachable and b2.reserve("crate-002").success
+
+
+def test_report_missing_decrements_loaded():
+    book, clock = _book()
+    h = [0.0] * N
+    _, c = _place(book, clock, h, rise=0.02)
+    assert c.success and book.status().loaded_count == 1
+    book.report_missing()
+    assert book.status().loaded_count == 0
+    book.report_missing()
+    assert book.status().loaded_count == 0  # 0 아래로 내려가지 않음
 
 
 def _place(book, clock, h, rise=0.0, actual=-1, state=OCCUPIED):
@@ -125,70 +196,6 @@ def _place(book, clock, h, rise=0.0, actual=-1, state=OCCUPIED):
     return r, book.commit(r.token, state, "OK", actual)
 
 
-def test_zone_count_cap_fills_to_two_per_zone():
-    """구역당 2개 상한 (I3): 누운 딸기 한 층은 높이가 34 mm를 안 넘어도 구역마다 2개면 CRATE_FULL."""
-    book, clock = _book(max_per_zone=2)
-    assert book.status().capacity == 2 * N
-    h = [0.0] * N
-    zones = []
-    while True:
-        r, c = _place(book, clock, h)
-        if c is None:
-            break
-        assert c.success, c
-        h[r.zone_id] = 0.025  # 첫째는 +25 mm, 둘째는 옆자리라 구역 최고 높이가 그대로 (Isaac 채우기에서 본 상황)
-        zones.append(r.zone_id)
-        assert len(zones) < 100
-    assert r.error_code == CRATE_FULL and book.status().status == FULL
-    assert len(zones) == 2 * N and book.zone_counts == [2] * N and book.status().loaded_count == 2 * N
-    assert max(h) < 0.034  # 높이 기준으로는 가득 차지 않은 상태
-    assert book.status().eligible_zones == 0
-    # 상한에 닿은 구역은 지정 예약도 안 됨
-    _tick(clock)
-    book.update_map(_map(clock, h))
-    assert book.reserve(CRATE, "x", requested_zone=3).error_code == ZONE_NOT_ELIGIBLE
-    # 상한 0 = 높이 기준만: 같은 높이맵에서 계속 예약됨
-    free, clock2 = _book()
-    assert free.status().capacity == N
-    for _ in range(3 * N):
-        r, c = _place(free, clock2, [0.025] * N)
-        assert c is not None and c.success
-    assert free.status().status != FULL
-
-
-def test_zone_count_uses_actual_zone():
-    """ROLLED: COMMIT의 actual_zone(실제 들어간 구역)으로 센다. −1이면 예약 구역. 격리·해제는 세지 않는다."""
-    book, clock = _book(max_per_zone=2)
-    h = [0.0] * N
-    r, c = _place(book, clock, h, 0.025, actual=7)  # 예약 구역에서 구역 7로 굴러감
-    target = r.zone_id
-    assert c.success and target != 7 and book.zone_counts[7] == 1 and book.zone_counts[target] == 0
-    assert c.zone_id == target  # 응답의 구역은 예약 구역 그대로
-    again = book.commit(r.token, OCCUPIED, "OK", 7)  # 같은 토큰 반복: 다시 세지 않음
-    assert again.success and book.zone_counts[7] == 1 and book.status().loaded_count == 1
-    r, c = _place(book, clock, h, 0.0, actual=7)
-    r, c = _place(book, clock, h, 0.0, actual=7)  # 이미 2개인 구역으로 또 굴러감 → 3개 (막지 않고 셈만)
-    assert book.zone_counts[7] == 3 and 7 in book.capped()
-    r, c = _place(book, clock, h, 0.025)  # −1 → 예약 구역
-    assert book.zone_counts[r.zone_id] == 1
-    r, c = _place(book, clock, h, 0.025, state=QUARANTINED)
-    assert c.success and book.zone_counts[r.zone_id] == 0 and r.zone_id in book.quarantined
-    _tick(clock)
-    r = book.reserve(CRATE, "rel")
-    before = list(book.zone_counts)
-    assert book.release(r.token).success and book.zone_counts == before
-    # 없는 구역은 거부하고 예약은 그대로 남는다
-    _tick(clock)
-    r = book.reserve(CRATE, "bad")
-    for bad in (N, -2):
-        assert book.commit(r.token, OCCUPIED, "OK", bad).error_code == ZONE_NOT_ELIGIBLE
-    assert r.token in book.reservations and book.commit(r.token, OCCUPIED, "OK").success
-    # 새 상자 → 개수 초기화
-    _tick(clock)
-    book.update_map(_map(clock, [0.0] * N, reason="BASELINE", crate="crate-002"))
-    assert book.crate_id == "crate-002" and book.zone_counts == [0] * N and not book.capped()
-
-
 def test_stale_map_rules():
     book, clock = _book()
     _tick(clock)
@@ -200,15 +207,18 @@ def test_stale_map_rules():
     assert again.error_code == HEIGHTMAP_STALE and "이전" in again.message
     book.update_map(_map(clock, [0.0] * N))  # 새 PRE_SELECT
     assert book.reserve(CRATE).success
-    # MiR 이동 / 외부 적재
+    # 외부 적재
     book2, clock2 = _book()
     _tick(clock2)
     book2.mark_stale()
     assert book2.reserve(CRATE).error_code == HEIGHTMAP_STALE
-    # 오래됨
+    # 나이 제한: 기본은 끔, map_max_age를 주면 켜짐
     book3, clock3 = _book()
-    _tick(clock3, 31.0)
-    r = book3.reserve(CRATE)
+    _tick(clock3, 3600.0)
+    assert book3.reserve(CRATE).success
+    book4, clock4 = _book(map_max_age=30.0)
+    _tick(clock4, 31.0)
+    r = book4.reserve(CRATE)
     assert r.error_code == HEIGHTMAP_STALE and "오래됨" in r.message
     # 무효·불확실 지도가 최신이면 STALE (옛 유효 지도로 돌아가지 않음)
     for bad in (dict(valid=False), dict(uncertain=True)):
@@ -321,16 +331,15 @@ def test_map_shape_checks_and_request_cache():
 
 def test_config():
     cfg = yaml.safe_load((PKG_ROOT / "config" / "zone_manager.yaml").read_text(encoding="utf-8"))
-    assert book_params_from_config(cfg) == BookParams(max_per_zone=0)  # 구역당 상한 폐지 (사용자 결정 2026-12-11)
-    assert book_params_from_config({**cfg, "max_berries_per_zone": 2}).max_per_zone == 2  # 값을 주면 다시 켜짐
-    assert book_params_from_config({}) == BookParams() and BookParams().max_per_zone == 0
-    for bad in ({"default_lease_sec": 200.0}, {"lease": 1.0}, {"map_max_age_sec": 0}, {"max_berries_per_zone": -1}):
+    assert book_params_from_config(cfg) == BookParams()
+    assert book_params_from_config({}) == BookParams() and BookParams().map_max_age == 0.0
+    assert book_params_from_config({"map_max_age_sec": 30.0}).map_max_age == 30.0
+    for bad in ({"default_lease_sec": 200.0}, {"lease": 1.0}, {"map_max_age_sec": -1}, {"max_berries_per_zone": 2}):
         try:
             book_params_from_config(bad)
         except ValueError:
             continue
         raise AssertionError(f"잘못된 설정을 받아들임: {bad}")
-    assert math.isclose(BookParams().map_max_age, 30.0)
 
 
 def _run_all() -> int:
