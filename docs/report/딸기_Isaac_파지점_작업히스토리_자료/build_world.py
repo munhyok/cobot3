@@ -10,7 +10,7 @@ COBOT3_WS = Path(os.environ.get("COBOT3_WS", Path.home() / "cobot3_ws")).expandu
 SRC_SCENE = str(COBOT3_WS / "isaacpjt/M0609/scenes/pick_place_cube_ros.usd")
 SRC_WRAP = str(COBOT3_WS / "isaacpjt/M0609/robot/m0609_rg2_d455.usd")
 SRC_D455 = str(COBOT3_WS / "isaacpjt/M0609/robot/rsd455.usd")
-SRC_FARM = str(COBOT3 / "ws/src/djshs2017/strawberry_sim/out/house_dev_1m_02.usd")
+SRC_FARM = str(COBOT3 / "world/house/out/house_dev_1m_02.usd")
 OUT = COBOT3 / "ros_ws/src/Hoteasik/isaac/world"
 ROBOT_REL = "../../../../../isaac_ws/isaacpjt/M0609/robot/m0609_rg2/m0609_rg2.usd"
 assert (OUT / ROBOT_REL).resolve().exists(), (OUT / ROBOT_REL).resolve()
