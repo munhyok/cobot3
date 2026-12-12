@@ -1,0 +1,15 @@
+# config/nav_waypoints.yaml
+# Nav2 NavigateThroughPoses 용 통로 주행 Waypoint 목록 (frame_id: map, SI 단위 m/deg)
+
+patrol_waypoints:
+  frame_id: 'map'
+  waypoints:
+    - x: 0.20
+      y: -2.60
+      yaw_deg: 0.0
+    - x: 1.00
+      y: -2.60
+      yaw_deg: 0.0
+    - x: 2.00
+      y: -2.60
+      yaw_deg: 0.0

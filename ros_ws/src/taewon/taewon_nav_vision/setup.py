@@ -14,6 +14,7 @@ setup(
         ('share/' + PACKAGE_NAME, ['package.xml']),
         (os.path.join('share', PACKAGE_NAME, 'config'), glob('config/*.yaml')),
         (os.path.join('share', PACKAGE_NAME, 'launch'), glob('launch/*.launch.py')),
+        (os.path.join('share', PACKAGE_NAME, 'maps'), glob('maps/*')),
     ],
     install_requires=['setuptools', 'PyYAML'],
     zip_safe=True,

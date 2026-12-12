@@ -183,3 +183,40 @@ def test_one_meter_patrol_detect_stop_and_resume() -> None:
             executor.remove_node(node)
             node.destroy_node()
         rclpy.shutdown()
+
+
+def test_nav2_waypoints_and_speed_limit_mode() -> None:
+    """use_nav2_action=True 시 nav_waypoints.yaml을 로드하고 /speed_limit을 발행한다."""
+    from nav2_msgs.msg import SpeedLimit
+    from std_msgs.msg import Float32
+
+    wp_yaml = PKG_ROOT / 'config' / 'nav_waypoints.yaml'
+    rclpy.init(
+        args=[
+            '--ros-args',
+            '-p', 'use_nav2_action:=true',
+            '-p', f'waypoints_yaml:={wp_yaml}',
+        ]
+    )
+    patrol = Nav2PatrolNode()
+    harness = Node('test_nav2_harness')
+    limits = []
+    limit_pub = harness.create_publisher(Float32, 'zone/speed_limit', 10)
+    harness.create_subscription(SpeedLimit, 'speed_limit', lambda m: limits.append(m), 10)
+
+    executor = SingleThreadedExecutor()
+    executor.add_node(patrol)
+    executor.add_node(harness)
+
+    try:
+        assert len(patrol._waypoints) == 3
+        assert patrol._waypoints[0].header.frame_id == 'map'
+        for _ in range(5):
+            limit_pub.publish(Float32(data=0.25))
+            _spin_for(executor, 0.05)
+        assert any(abs(m.speed_limit - 0.25) < 1e-3 and m.percentage is False for m in limits)
+    finally:
+        for node in (harness, patrol):
+            executor.remove_node(node)
+            node.destroy_node()
+        rclpy.shutdown()
