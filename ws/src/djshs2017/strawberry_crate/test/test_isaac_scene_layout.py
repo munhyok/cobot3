@@ -184,3 +184,41 @@ if __name__ == "__main__":
             print(f"FAIL {name}: {type(e).__name__}: {e}")
     print(f"{len(tests) - failed}/{len(tests)} 통과")
     sys.exit(1 if failed else 0)
+
+
+def test_prefill_points():
+    """미리 채운 상자 샘플: 재현성, 상자 안, 같은 높이끼리 안 겹침, preset별 개수·분포."""
+    inner = (0.570, 0.370)
+    pts = {k: np.array(L.prefill_points(inner, k, seed=3)) for k in L.PREFILL_PRESETS}
+    assert np.array_equal(pts["floor100"], np.array(L.prefill_points(inner, "floor100", seed=3)))
+    assert not np.array_equal(pts["floor100"], np.array(L.prefill_points(inner, "floor100", seed=4)))
+    for name, p in pts.items():
+        # 벽에서 딸기 최대 반 길이(26 mm) 이상 안쪽, 아래부터 정렬
+        assert np.all(np.abs(p[:, 0]) <= inner[0] / 2 - 0.025) and np.all(np.abs(p[:, 1]) <= inner[1] / 2 - 0.025), name
+        assert np.all(np.diff(p[:, 2]) >= 0) and p[0, 2] > 0.018, name
+        # 같은 높이의 딸기끼리는 딸기 최대 길이(52 mm) 이상 떨어져 있다 → 시작할 때 겹치지 않음
+        for z in np.unique(p[:, 2]):
+            q = p[p[:, 2] == z][:, :2]
+            d = np.linalg.norm(q[:, None] - q[None], axis=-1) + np.eye(len(q))
+            assert d.min() >= 0.052 - 1e-9, (name, z, d.min())
+        # 높이 단계 간격은 누운 딸기 세로 크기(52 mm)보다 크다
+        assert np.diff(np.unique(p[:, 2])).min() >= 0.052, name
+    n = {k: len(v) for k, v in pts.items()}
+    assert 120 <= n["floor100"] <= 190, n  # 한 층: 자리당 면적 약 11 cm² (딸기 평균 약 8 cm²)
+    assert 0.6 * n["floor100"] <= n["floor70"] <= 0.8 * n["floor100"], n
+    assert 1.35 * n["floor100"] <= n["layer1_half2"] <= 1.65 * n["floor100"], n
+    assert len(np.unique(pts["floor100"][:, 2])) == 3 and len(np.unique(pts["layer1_half2"][:, 2])) == 6
+    s = pts["slope"]
+    lower, upper = s[s[:, 2] < 0.19], s[s[:, 2] >= 0.19]
+    assert lower[:, 0].max() < 0.57 * 0.25 + 0.006 and upper[:, 0].max() < -0.57 * 0.10 + 0.006  # +X 쪽은 비어 있음
+    assert len(upper) > 30 and len(lower) > len(upper)
+    try:
+        L.prefill_points(inner, "nope")
+    except L.LayoutError:
+        pass
+    else:
+        raise AssertionError("모르는 preset은 거부")
+    grid = load_zone_grid(L.CONFIG_DIR / "zones_crate_600x400_example.yaml")
+    centers = {z.id: z.center for z in grid.zones}
+    for z in grid.zones:
+        assert L.nearest_zone(centers, z.center[0] + 0.01, z.center[1] - 0.01) == z.id

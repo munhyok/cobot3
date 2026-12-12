@@ -295,6 +295,65 @@ def berry_spawn_points(zone_centers: dict[int, tuple[float, float]], berries: li
     return out
 
 
+# ---------------------------------------------------------------------------
+# 미리 채운 상자 샘플 (--prefill)
+# ---------------------------------------------------------------------------
+# 이름 → 층 목록. 층 = (그 층 자리 중 채우는 비율, 채우는 X 범위 [u0, u1], u = 0은 −X 벽·1은 +X 벽)
+PREFILL_PRESETS: dict[str, tuple[tuple[float, tuple[float, float]], ...]] = {
+    "floor70": ((0.70, (0.0, 1.0)),),  # 바닥의 약 70 %가 가려짐
+    "floor100": ((1.00, (0.0, 1.0)),),  # 바닥이 다 가려진 한 층
+    "layer1_half2": ((1.00, (0.0, 1.0)), (0.50, (0.0, 1.0))),  # 한 층 + 2층 절반
+    "slope": ((1.00, (0.0, 0.75)), (1.00, (0.0, 0.40))),  # −X 쪽은 2층, +X 쪽은 바닥이 보임
+}
+PREFILL_LEVELS = 3  # 한 층을 3번에 나눠 떨어뜨린다 (육각 격자 3색 = 같은 높이끼리는 서로 안 닿음)
+
+
+def prefill_points(inner_xy: tuple[float, float], preset: str, seed: int = 0, pitch: float = 0.036,
+                   jitter: float = 0.005, margin: float = 0.030, base_z: float = 0.030,
+                   level_dz: float = 0.055) -> list[np.ndarray]:
+    """미리 채울 딸기 중심 위치 (seat 기준, 아래 층부터). 같은 preset·seed면 같은 결과.
+
+    한 층 = 간격 pitch 육각 격자 (벽에서 margin 안쪽) + 칸마다 반경 jitter 안에서 흔듦. 위층은 아래층의 골 위로 반 칸 옮긴다.
+    시작할 때 딸기끼리 겹치면 물리가 튀므로, 육각 격자를 3색으로 나눠 색마다 level_dz씩 높이를 달리한다.
+    같은 높이의 딸기는 pitch·√3 − 2·jitter 이상 떨어져 있어 (기본 52 mm = 딸기 최대 길이) 서로 닿지 않고,
+    level_dz(55 mm)는 누운 딸기의 최대 세로 크기(약 52 mm)보다 크다. 물리를 돌리면 아래부터 차례로 내려앉는다.
+    """
+    if preset not in PREFILL_PRESETS:
+        raise LayoutError(f"--prefill은 {sorted(PREFILL_PRESETS)} 중 하나: {preset!r}")
+    if not (pitch > 0 and jitter >= 0 and margin >= 0 and level_dz > 0):
+        raise LayoutError("pitch·level_dz는 양수, jitter·margin은 0 이상")
+    hx, hy = inner_xy[0] / 2 - margin, inner_xy[1] / 2 - margin
+    if hx <= 0 or hy <= 0:
+        raise LayoutError(f"margin {margin}이 상자 안쪽 {inner_xy}보다 큼")
+    rng = np.random.default_rng(seed)
+    row_dy = pitch * math.sqrt(3) / 2
+    n_rows = int(2 * hy / row_dy) + 1
+    n_cols = int(2 * hx / pitch) + 1
+    x0, y0 = -(n_cols - 1) * pitch / 2, -(n_rows - 1) * row_dy / 2
+    out: list[np.ndarray] = []
+    for layer, (fraction, (u0, u1)) in enumerate(PREFILL_PRESETS[preset]):
+        sx, sy = (pitch / 2, row_dy / 3) if layer % 2 else (0.0, 0.0)  # 위층은 아래층의 골 위
+        for row in range(n_rows):
+            for col in range(n_cols):
+                x = x0 + col * pitch + (pitch / 2 if row % 2 else 0.0) + sx  # 홀수 줄은 반 칸 옆
+                y = y0 + row * row_dy + sy
+                q = col - (row - (row & 1)) // 2  # 육각 격자 축 좌표 → (q − row) % 3 = 이웃끼리 다른 3색
+                level = PREFILL_LEVELS * layer + (q - row) % 3
+                jr, ja = jitter * math.sqrt(rng.random()), rng.uniform(0, 2 * math.pi)  # 반경 jitter 원 안
+                dx, dy = jr * math.cos(ja), jr * math.sin(ja)
+                keep = rng.random() < fraction  # 난수는 자리마다 같은 수만큼 뽑는다 (preset끼리 자리 일치)
+                u = (x + inner_xy[0] / 2) / inner_xy[0]
+                if keep and u0 <= u <= u1 and abs(x) <= hx + 1e-9 and abs(y) <= hy + 1e-9:
+                    out.append(np.array([x + dx, y + dy, base_z + level_dz * level]))
+    out.sort(key=lambda v: v[2])
+    return out
+
+
+def nearest_zone(zone_centers: dict[int, tuple[float, float]], x: float, y: float) -> int:
+    """(x, y)에 가장 가까운 구역 중심의 번호 (떨어뜨린 구역 기록용)."""
+    return min(zone_centers, key=lambda k: (zone_centers[k][0] - x) ** 2 + (zone_centers[k][1] - y) ** 2)
+
+
 def zone_of_point(zone_cells: dict[int, tuple[float, float, float, float]], x: float, y: float) -> int:
     """점 (x, y)가 들어 있는 구역. zone_cells = {id: 측정 창 [xmin, xmax, ymin, ymax]} (Rect.as_list). 없으면 −1."""
     for zid, (x0, x1, y0, y1) in zone_cells.items():

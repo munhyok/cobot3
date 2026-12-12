@@ -3,6 +3,7 @@
     ~/isaacsim/python.sh isaac/crate_scene.py                              # GUI로 장면 열기
     ~/isaacsim/python.sh isaac/crate_scene.py --check --headless           # 완료 기준 자동 확인 (PASS/FAIL, n/m)
     ~/isaacsim/python.sh isaac/crate_scene.py --check --headless --berries 2,12,7,7
+    ~/isaacsim/python.sh isaac/crate_scene.py --prefill floor100 --settle-sec 5 --view-robot robot_a   # 미리 채운 상자
     ~/isaacsim/python.sh isaac/crate_scene.py --cam-yaml /tmp/cam_0p7.yaml --check --headless   # 마스트 0.7 m
     isaac/run_crate_scene.sh --ros [--headless]                              # ROS 2 발행 (I2, 환경 변수는 래퍼가 맞춤)
 
@@ -81,7 +82,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--allow-yaml-mismatch", action="store_true",
                     help="--mast-height/--mast-side가 YAML과 달라도 장면을 만든다 (충돌 검사용, 측정 노드와 불일치)")
     ap.add_argument("--berries", default="", help="딸기를 떨어뜨릴 구역 번호 (예: 2,12,7,7 — 같은 번호 반복 = 쌓기)")
-    ap.add_argument("--berry-robot", default="robot_a", help="딸기를 넣을 로봇")
+    ap.add_argument("--prefill", default="", choices=("",) + tuple(L.PREFILL_PRESETS),
+                    help="미리 채운 상자 샘플: floor70(바닥 70 %%), floor100(한 층), layer1_half2(한 층 + 2층 절반), "
+                         "slope(−X 쪽 2층, +X 쪽 바닥). --seed로 배치가 정해진다. --berry-pool은 여기에 더해 만든다")
+    ap.add_argument("--berry-robot", default="robot_a", help="딸기를 넣을 로봇 (--berries, --prefill)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--settle-sec", type=float, default=3.0, help="물리 안정 시간 [s]")
     ap.add_argument("--headless", action="store_true")
@@ -355,8 +359,10 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
     berries_gt = []  # 처음 넣은 딸기 (정답 JSON·--check)
     pool: list[dict] = []  # 모든 딸기 (명령 제어)
     berry_list = L.parse_berries(args.berries, len(grid.zones))
-    n_pool = max(len(berry_list), args.berry_pool if args.ros else 0)
-    if berry_list and args.berry_robot not in robots:
+    prefill = L.prefill_points(inner[:2], args.prefill, seed=args.seed) if args.prefill else []
+    n_init = len(berry_list) + len(prefill)  # 처음부터 상자에 넣는 딸기
+    n_pool = len(prefill) + max(len(berry_list), args.berry_pool if args.ros else 0)
+    if n_init and args.berry_robot not in robots:
         log(f"FAIL --berry-robot {args.berry_robot}가 --robots에 없음")
         return 2
     if n_pool:
@@ -368,10 +374,11 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
         calyx_mat = material("calyx_green", tuple(sm.CALYX_GREEN), roughness=0.7)
         cache = UsdGeom.XformCache()
         t_world_seat = None
-        if berry_list:
+        if n_init:
             t_world_seat = np_matrix(cache.GetLocalToWorldTransform(stage.GetPrimAtPath(robots[args.berry_robot]["seat"])))
         centers = {z.id: z.center for z in grid.zones}
         spawns = L.berry_spawn_points(centers, berry_list) if berry_list else []
+        spawns += [(L.nearest_zone(centers, float(q[0]), float(q[1])), q) for q in prefill]  # 아래 단계부터
         UsdGeom.Xform.Define(stage, "/World/berries")
         for n in range(n_pool):
             shape = sm.random_shape(rng)
@@ -421,9 +428,12 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
             if n < len(spawns):
                 berries_gt.append(b)
         if berry_list:
-            log(f"딸기 {len(berries_gt)}개 → {args.berry_robot} 구역 {berry_list}")
-        if n_pool > len(berry_list):
-            log(f"딸기 풀 {n_pool - len(berry_list)}개 (주차 구역, 명령으로 놓음)")
+            log(f"딸기 {len(berry_list)}개 → {args.berry_robot} 구역 {berry_list}")
+        if prefill:
+            log(f"미리 채우기 {args.prefill} (seed {args.seed}): 딸기 {len(prefill)}개 → {args.berry_robot}, "
+                f"높이 단계 {len({round(float(q[2]), 4) for q in prefill})}개 (--settle-sec {args.settle_sec})")
+        if n_pool > n_init:
+            log(f"딸기 풀 {n_pool - n_init}개 (주차 구역, 명령으로 놓음)")
 
     # ---- 카메라 렌더 (확인용 주석기) ---------------------------------------
     annot = {}
@@ -518,13 +528,18 @@ def _run(app, args, cam_cfg) -> int:  # noqa: C901 (장면 구성 + 확인을 �
         for g in gt_out:
             if g["zone"] >= 0:
                 zone_top[g["zone"]] = max(zone_top.get(g["zone"], 0.0), g["top_z_m"])
-        for g in gt_out:
+        n_out = sum(g["zone"] < 0 for g in gt_out)
+        n_up = sum(g["min_z_m"] > 0.010 for g in gt_out)
+        log(f"상자 안 딸기 {len(gt_out) - n_out}개 (밖으로 나감 {n_out}개, 다른 딸기 위 {n_up}개), 구역별 개수 "
+            f"{[sum(g['zone'] == z.id for g in gt_out) for z in grid.zones]}, 구역 최고점 mm "
+            f"{[round(zone_top.get(z.id, 0.0) * 1000) for z in grid.zones]}")
+        for g in gt_out[:20 if len(gt_out) > 30 else None]:
             log(f"  {g['path'].split('/')[-1]}: 떨어뜨린 구역 {g['spawn_zone']} → 구역 {g['zone']}, "
                 f"최고점 z {g['top_z_m'] * 1000:.1f} mm, 최저점 z {g['min_z_m'] * 1000:.1f} mm")
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         gt_path = out_dir / f"{args.berry_robot}_berries_gt.json"
-        gt_path.write_text(json.dumps({"robot": args.berry_robot, "frame": f"{args.berry_robot}/crate_seat",
+        gt_path.write_text(json.dumps({"robot": args.berry_robot, "prefill": args.prefill, "seed": args.seed, "frame": f"{args.berry_robot}/crate_seat",
                                        "berries": gt_out, "zone_top_z_m": {str(k): v for k, v in sorted(zone_top.items())}},
                                       ensure_ascii=False, indent=2), encoding="utf-8")
         log(f"딸기 정답: {gt_path}")
