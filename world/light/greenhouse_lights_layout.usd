@@ -1,0 +1,78 @@
+#usda 1.0
+(
+    defaultPrim = "Lights"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "Lights"
+{
+    def DomeLight "Dome"
+    {
+        float inputs:intensity = 250.0
+    }
+
+    def DistantLight "Sun"
+    {
+        float inputs:angle = 1
+        float inputs:intensity = 900.0
+        float3 xformOp:rotateXYZ = (35, 15, 0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def Xform "Fixtures"
+    {
+        def Xform "LED_00" (
+            prepend references = @./greenhouse_led_light.usd@
+        )
+        {
+            double3 xformOp:translate = (1.0, -0.9, 2.4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            over "Emitter"
+            {
+                float inputs:intensity = 120.0
+            }
+        }
+
+        def Xform "LED_01" (
+            prepend references = @./greenhouse_led_light.usd@
+        )
+        {
+            double3 xformOp:translate = (3.0, -0.9, 2.4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            over "Emitter"
+            {
+                float inputs:intensity = 120.0
+            }
+        }
+
+        def Xform "LED_02" (
+            prepend references = @./greenhouse_led_light.usd@
+        )
+        {
+            double3 xformOp:translate = (1.0, 0.9, 2.4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            over "Emitter"
+            {
+                float inputs:intensity = 120.0
+            }
+        }
+
+        def Xform "LED_03" (
+            prepend references = @./greenhouse_led_light.usd@
+        )
+        {
+            double3 xformOp:translate = (3.0, 0.9, 2.4)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            over "Emitter"
+            {
+                float inputs:intensity = 120.0
+            }
+        }
+
+    }
+}

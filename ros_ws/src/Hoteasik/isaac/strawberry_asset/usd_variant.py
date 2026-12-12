@@ -13,10 +13,13 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, Vt
 
 from pedicel import pedicel_mesh
 from placement_math import VariantPlan
-from plant_slots import BERRIES, _to_root, read_source_parts, stub_far_end
+from plant_slots import BERRIES, _to_root, read_source_parts, stems_points, stub_far_end
 
 PLANT = "/Strawberry/Plant"
 VARIANT = "/Strawberry/Plant/Variant"
+# 원래 자리 꼭지 끝이 줄기(Stems)에서 이보다 멀면 떨어진 것으로 보고 과경을 새로 붙인다.
+# 붙어 있는 자리는 꼭지 반지름(1.3 mm)만큼 떨어져 있다 (원본 측정: Berry_00014 만 22.6 mm).
+DETACHED_GAP = 0.003
 
 
 def _gf(M: np.ndarray) -> Gf.Matrix4d:
@@ -44,6 +47,18 @@ def _apply(M, pts):
     return pts @ M[:3, :3].T + M[:3, 3]
 
 
+def _define_pedicel(stage, path: str, start, end, end_dir, radius: float, inv_plant, material: str):
+    pts, counts, idx, nrm = pedicel_mesh(start, end, end_dir, radius=radius)
+    ped = UsdGeom.Mesh.Define(stage, path)
+    ped.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(_apply(inv_plant, pts).astype(np.float32)))
+    ped.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(counts))
+    ped.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(idx))
+    ped.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy((np.asarray(nrm, float) @ inv_plant[:3, :3].T).astype(np.float32)))
+    ped.SetNormalsInterpolation(UsdGeom.Tokens.vertex)
+    ped.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
+    _bind(stage, ped.GetPrim(), material)
+
+
 def write_variant_usd(plan: VariantPlan, stage_plant, slots_by_name: dict, plant_rel: str, berries_dir_rel: str,
                       out_path: Path) -> None:
     out_path = Path(out_path)
@@ -62,6 +77,7 @@ def write_variant_usd(plan: VariantPlan, stage_plant, slots_by_name: dict, plant
 
     inv_plant = np.linalg.inv(_to_root(stage_plant, stage_plant.GetPrimAtPath(PLANT)))
     UsdGeom.Scope.Define(stage, VARIANT)
+    stems = stems_points(stage_plant)
     for p in plan.placed:
         xf = UsdGeom.Xform.Define(stage, f"{VARIANT}/{p.slot_name}")
         _set_matrix(xf.GetPrim(), inv_plant @ p.frame)
@@ -69,6 +85,14 @@ def write_variant_usd(plan: VariantPlan, stage_plant, slots_by_name: dict, plant
         berry.GetPrim().GetReferences().AddReference(f"{berries_dir_rel}/{p.berry}")
         berry.AddScaleOp().Set(Gf.Vec3f(float(p.scale)))
         if not p.new_slot:
+            # 원본 모종에서 꼭지가 줄기에 닿지 않는 자리: 가장 가까운 줄기 점 → 꼭지 끝 과경을 새로 붙인다
+            src = slots_by_name[p.slot_name]
+            fe = stub_far_end(stage_plant, src)
+            dist = np.linalg.norm(stems - fe, axis=1)
+            if dist.min() > DETACHED_GAP:
+                parts = read_source_parts(stage_plant, src)
+                _define_pedicel(stage, f"{VARIANT}/{p.slot_name}_Pedicel", stems[np.argmin(dist)], fe, src.axis,
+                                parts["stub_radius"], inv_plant, parts["stub_material"])
             continue
 
         src = slots_by_name[p.source_slot]
@@ -92,14 +116,7 @@ def write_variant_usd(plan: VariantPlan, stage_plant, slots_by_name: dict, plant
 
         # 과경: 줄기 끝 → 새 꼭지의 먼 끝 (/Strawberry 좌표에서 계산 후 Plant 좌표로)
         end = _apply(p.frame @ np.linalg.inv(src.frame), stub_far_end(stage_plant, src))[0]
-        pts, counts, idx, nrm = pedicel_mesh(p.pedicel_start, end, p.frame[:3, 2], radius=parts["stub_radius"])
-        ped = UsdGeom.Mesh.Define(stage, f"{VARIANT}/{p.slot_name}_Pedicel")
-        ped.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(_apply(inv_plant, pts).astype(np.float32)))
-        ped.CreateFaceVertexCountsAttr(Vt.IntArray.FromNumpy(counts))
-        ped.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(idx))
-        ped.CreateNormalsAttr(Vt.Vec3fArray.FromNumpy((np.asarray(nrm, float) @ inv_plant[:3, :3].T).astype(np.float32)))
-        ped.SetNormalsInterpolation(UsdGeom.Tokens.vertex)
-        ped.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
-        _bind(stage, ped.GetPrim(), parts["stub_material"])
+        _define_pedicel(stage, f"{VARIANT}/{p.slot_name}_Pedicel", p.pedicel_start, end, p.frame[:3, 2],
+                        parts["stub_radius"], inv_plant, parts["stub_material"])
 
     stage.GetRootLayer().Save()
