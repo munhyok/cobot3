@@ -1,12 +1,15 @@
-"""Generate left & right asymmetric half-cone nipper guide tip STLs for RG2 cutter fingers.
+"""Generate left & right 2-stage asymmetric nipper jaw STLs for RG2 cutter fingers (Option A).
 
-Geometry (in tip local frame, mounted at finger front tip):
-  - Z in [0, length]      : +Z points forward (approach direction)
-  - Inner face (x = 0)    : flat, vertical, parallel to gripper center plane -> zero left/right
-                            tip collision at full blade closure (q = 1.18 rad) & clean funneling
-  - Outer surface (+X on left, -X on right):
-                            smooth half-cone tapering from elliptical base (rx, ry) to a gently
-                            rounded nose (r_tip) at z = length -> parts tangled stems outward!
+Geometry (in jaw local frame, mounted at finger front tip: xyz = (±0.0190, 0.0050, 0.052)):
+  - Z in [0, length_work]          : 26 mm tapered working section (finger Z = 52..78 mm)
+                                     hosts slim Prismatic sponge pad on inner face (Z = 56..78 mm)
+                                     and upper right-triangle blade right above top shoulder
+  - Z in [length_work, length_tot] : 14 mm sharp half-cone wedge nose (finger Z = 78..92 mm)
+                                     parts tangled stems cleanly outward before working section enters
+  - Inner face (x = 0)             : flat, vertical, parallel to gripper center plane -> zero left/right
+                                     jaw collision at full closure (q = 1.18 rad)
+  - Outer surface (+X left, -X right): strictly convex 3-ring elliptical ogive/wedge so PhysX
+                                       convexHull collider is 100% exact
 """
 
 import math
@@ -15,65 +18,86 @@ import struct
 import numpy as np
 
 
-def generate_half_cone_mesh(
-    rx: float = 0.011,      # outward half-width at base (m)
-    ry: float = 0.0085,     # half-height in Y at base (m)
-    length: float = 0.022,  # forward protrusion length (m)
-    r_tip: float = 0.0015,  # gentle nose radius at tip to prevent tunneling/bruising (m)
-    n_arc: int = 16,        # angular resolution of outer semicircle
-    flip_x: bool = False,   # False: left finger (+X outward), True: right finger (-X outward)
+def generate_nipper_jaw_mesh(
+    rx_base: float = 0.0095,    # outward half-width at finger mount (z = 0, finger Z = 52mm)
+    ry_base: float = 0.0055,    # half-height in Y at base (Y = 5.0 ± 5.5 -> [-0.5, +10.5] mm)
+    rx_mid: float = 0.0074,     # outward half-width at working-section front (z = 26mm, finger Z = 78mm)
+    ry_mid: float = 0.0050,     # half-height in Y at working-section front (Y = 5.0 ± 5.0 -> [0.0, +10.0] mm)
+    length_work: float = 0.026, # rear working section length (m)
+    length_nose: float = 0.014, # front half-cone wedge nose length (m) -> total length = 40 mm
+    r_tip: float = 0.0012,      # sleek rounded needle-nose radius at tip (m)
+    p_body: float = 0.45,       # superellipse fullness on working section -> encloses compressed sponge with 0 poke-through
+    n_arc: int = 20,            # angular resolution of outer profile
+    flip_x: bool = False,       # False: left finger (+X outward), True: right finger (-X outward)
 ):
     sx = -1.0 if flip_x else 1.0
-    # Angles from -pi/2 to +pi/2: cos(a) >= 0 (outward X), sin(a) in [-1, 1] (Y)
+    length_tot = length_work + length_nose
     angles = np.linspace(-math.pi * 0.5, math.pi * 0.5, n_arc + 1)
+    n_ring = n_arc + 1
+
+    # Verify strict convexity along Z so convexHull matches exact mesh
+    assert (rx_base - rx_mid) / length_work < (rx_mid - r_tip) / length_nose, "X profile must be convex"
+    assert (ry_base - ry_mid) / length_work < (ry_mid - r_tip) / length_nose, "Y profile must be convex"
+
+    # (z, rx, ry, superellipse_exponent): rounded-D body (p_body=0.45) smoothly tapering to circular nose (p=1.0)
+    rings = [
+        (0.0, rx_base, ry_base, p_body),
+        (length_work, rx_mid, ry_mid, p_body),
+        (length_tot, r_tip, r_tip, 1.0),
+    ]
 
     verts = []
-    # Ring 0: base (z = 0), n_arc + 1 points along semicircle
-    for a in angles:
-        verts.append([sx * rx * math.cos(a), ry * math.sin(a), 0.0])
-    # Ring 1: tip nose (z = length), tiny rounded semicircle (r_tip) so watertight & non-degenerate
-    tip_rx = r_tip
-    tip_ry = r_tip
-    for a in angles:
-        verts.append([sx * tip_rx * math.cos(a), tip_ry * math.sin(a), length])
+    for z, rx, ry, p in rings:
+        for a in angles:
+            ca = max(0.0, math.cos(a))
+            sa = math.sin(a)
+            x_val = sx * rx * (ca ** p)
+            y_val = ry * math.copysign(abs(sa) ** p, sa)
+            verts.append([x_val, y_val, z])
 
     # Center vertices for base cap and tip cap on the flat inner line (x = 0, y = 0)
     base_center_idx = len(verts)
     verts.append([0.0, 0.0, 0.0])
     tip_center_idx = len(verts)
-    verts.append([0.0, 0.0, length])
+    verts.append([0.0, 0.0, length_tot])
 
     verts = np.array(verts, dtype=np.float32)
-    n_ring = n_arc + 1
     faces = []
 
-    # Outer conical surface (quads split into 2 tris)
-    for i in range(n_arc):
-        b0 = i
-        b1 = i + 1
-        t0 = n_ring + i
-        t1 = n_ring + i + 1
-        faces.append((b0, b1, t1))
-        faces.append((b0, t1, t0))
+    # Outer lofted surface across consecutive rings (ring 0->1 working section, ring 1->2 nose)
+    for r in range(len(rings) - 1):
+        off0 = r * n_ring
+        off1 = (r + 1) * n_ring
+        for i in range(n_arc):
+            b0 = off0 + i
+            b1 = off0 + i + 1
+            t0 = off1 + i
+            t1 = off1 + i + 1
+            faces.append((b0, b1, t1))
+            faces.append((b0, t1, t0))
 
-    # Flat inner face (x = 0): connects angle[n_arc] (+Y) down to angle[0] (-Y)
-    # Corners: b_top = n_arc, b_bot = 0, t_top = n_ring + n_arc, t_bot = n_ring + 0
-    faces.append((n_arc, 0, n_ring + 0))
-    faces.append((n_arc, n_ring + 0, n_ring + n_arc))
+        # Flat inner face (x = 0) for this segment: connects top (+Y, index n_arc) down to bottom (-Y, index 0)
+        faces.append((off0 + n_arc, off0 + 0, off1 + 0))
+        faces.append((off0 + n_arc, off1 + 0, off1 + n_arc))
 
     # Base cap (z = 0, normal -Z)
     for i in range(n_arc):
         faces.append((base_center_idx, i + 1, i))
 
-    # Tip cap (z = length, normal +Z)
+    # Tip cap (z = length_tot, normal +Z)
+    top_off = (len(rings) - 1) * n_ring
     for i in range(n_arc):
-        faces.append((tip_center_idx, n_ring + i, n_ring + i + 1))
+        faces.append((tip_center_idx, top_off + i, top_off + i + 1))
 
     if flip_x:
         # Mirroring X flips winding order -> invert triangles so all normals point outward
         faces = [(a, c, b) for (a, b, c) in faces]
 
     return verts, faces
+
+
+# Backward-compatible alias
+generate_half_cone_mesh = generate_nipper_jaw_mesh
 
 
 def save_stl(filename: str, verts: np.ndarray, faces):
@@ -96,11 +120,11 @@ def save_stl(filename: str, verts: np.ndarray, faces):
 
 if __name__ == "__main__":
     base_dir = "/home/ubuntu/cobot3_ws/isaacpjt/M0609/robot/rg2/meshes/visual"
-    lv, lf = generate_half_cone_mesh(flip_x=False)
-    rv, rf = generate_half_cone_mesh(flip_x=True)
+    lv, lf = generate_nipper_jaw_mesh(flip_x=False)
+    rv, rf = generate_nipper_jaw_mesh(flip_x=True)
     l_path = os.path.join(base_dir, "left_nipper_tip.stl")
     r_path = os.path.join(base_dir, "right_nipper_tip.stl")
     save_stl(l_path, lv, lf)
     save_stl(r_path, rv, rf)
-    print(f"Saved {l_path} ({len(lv)} verts, {len(lf)} tris)")
-    print(f"Saved {r_path} ({len(rv)} verts, {len(rf)} tris)")
+    print(f"Saved {l_path} ({len(lv)} verts, {len(lf)} tris, bbox={lv.min(0).round(5)}..{lv.max(0).round(5)})")
+    print(f"Saved {r_path} ({len(rv)} verts, {len(rf)} tris, bbox={rv.min(0).round(5)}..{rv.max(0).round(5)})")
