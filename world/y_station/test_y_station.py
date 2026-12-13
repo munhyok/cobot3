@@ -114,7 +114,7 @@ def test_crate_matches_team_box_model():
     assert abs(L.max_bridge - c.crate_floor[0] / 3) < 1e-9  # 벨트에 닿는 바닥 길이 기준
     assert L.s_b0 - c.pivot_len / 2 <= L.max_bridge and L.P[0] - L.stem_x1 - c.pivot_len / 2 <= L.max_bridge
     assert L.a_capacity == 2 and L.b_capacity == 3
-    box_json = Path(__file__).resolve().parents[4] / "world" / "box" / "box.json"
+    box_json = __import__("crate_asset").DEFAULT_BOX_DIR / "box.json"
     if not box_json.exists():
         print("  (world/box/box.json 없음 → 모델 대조 건너뜀)")
         return

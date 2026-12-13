@@ -22,7 +22,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parents[3]  # cobot3/
+# cobot3/ : 이 폴더가 어디로 옮겨져도 world/box 가 있는 상위 폴더를 찾는다
+REPO_ROOT = next((p for p in HERE.parents if (p / "world" / "box").is_dir()), HERE.parents[1])
 DEFAULT_BOX_DIR = REPO_ROOT / "world" / "box"
 EMPTY_USD = "harvest_box_empty.usd"
 FULL_USD = "harvest_box_050_00.usd"  # 찬 상자 모양 (림 안으로 정리된 50 % 상자, 딸기 89개)

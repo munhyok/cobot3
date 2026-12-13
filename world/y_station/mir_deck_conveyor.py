@@ -24,7 +24,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SIM_DIR = HERE.parent / "strawberry_sim"  # mir250_asset.py (팀 MiR250 URDF → USD)
+# mir250_asset.py (팀 MiR250 URDF → USD). 이 폴더가 옮겨져도 상위에서 찾는다
+_SIM_REL = Path("ws") / "src" / "djshs2017" / "strawberry_sim"
+SIM_DIR = next((p / _SIM_REL for p in HERE.parents if (p / _SIM_REL).is_dir()), HERE.parent / "strawberry_sim")
 
 
 @dataclass(frozen=True)
