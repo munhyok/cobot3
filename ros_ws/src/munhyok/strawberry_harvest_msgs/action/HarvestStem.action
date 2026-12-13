@@ -1,0 +1,17 @@
+# Goal
+string berry_id
+geometry_msgs/PoseStamped target_pose_base
+float64[] backup_joints
+uint8 max_reapproach_retries
+uint8 max_shake_retries
+---
+# Result
+bool success
+string fail_reason
+uint8 reapproach_count
+uint8 shake_retry_count
+float32 elapsed_sec
+---
+# Feedback
+string current_stage
+float32 bbox_offset_error
