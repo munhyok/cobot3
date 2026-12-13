@@ -2,6 +2,8 @@
 
     Box                       : 방향이 있는 상자 (팔 베이스 기준)
     crate_boxes(...)          : 적재 상자의 벽 4개 + 바닥 → Box 목록
+    zone_pile_boxes(...)      : 놓는 구역 말고 다른 구역에 쌓인 딸기 더미 → Box 목록 (기울여 놓을 때 이웃 구역 여유 검사)
+    ToolShape                 : 손가락·니퍼 팁·칼날·딸기 + 손목 카메라(D455) 충돌 구
     CollisionWorld.check(q)   : 한 관절각에서 부딪히는 것 목록 (없으면 빈 목록)
     CollisionWorld.path_free  : 관절각 열 전체가 비어 있는지
 
@@ -57,6 +59,25 @@ def crate_boxes(t_arm_crate: np.ndarray, inner_x: float, inner_y: float, depth: 
     ]
 
 
+def zone_pile_boxes(t_arm_crate: np.ndarray, zone_centers: Sequence[Sequence[float]], pitch: Sequence[float],
+                    heights: float | Sequence[float], skip: int | None = None, prefix: str = "pile") -> list[Box]:
+    """구역마다 바닥에서 heights까지 찬 더미 상자 (상자 좌표). skip = 지금 놓으려는 구역 id (비워 둔다).
+
+    pitch: 구역 간격 (x, y). heights: 모든 구역에 같은 높이 하나, 또는 구역별 높이 (0 이하·NaN이면 그 구역은 뺀다).
+    """
+    px, py = float(pitch[0]) / 2, float(pitch[1]) / 2
+    hs = [float(heights)] * len(zone_centers) if np.isscalar(heights) else [float(h) for h in heights]
+    if len(hs) != len(zone_centers):
+        raise ValueError("heights 개수가 구역 수와 다름")
+    return [box_in_frame(f"{prefix}_{i}", t_arm_crate, (c[0], c[1], h / 2), (px, py, h / 2))
+            for i, (c, h) in enumerate(zip(zone_centers, hs)) if i != skip and h > 0]
+
+
+# 손목 카메라(D455) 몸체 중심: 파지 좌표(원점 = 패드 중심, z = 손끝 방향, x = 손가락 벌어지는 방향).
+# ⚠ 가정값 — 패드 중심에서 뒤로 0.15 m, 손가락 폭 방향(−y)으로 0.06 m. 실제 값은 m0609_rg2_cutter_d455.usd에서 읽어 넣는다.
+CAMERA_OFFSET = (0.0, -0.06, -0.15)
+
+
 @dataclass(frozen=True)
 class ToolShape:
     """파지 좌표(원점 = 패드 중심, z = 손끝 방향, x = 손가락 벌어지는 방향)의 추가 충돌 구 — 커터 개조 RG2.
@@ -68,6 +89,10 @@ class ToolShape:
     tip_below: 파지 위치보다 손끝 쪽으로 나온 가장 낮은 점 (니퍼 팁 끝 32 mm)
     blade_y: 칼날이 손가락 폭 방향으로 벗어난 거리 (⚠ 칼날 메시가 없어 관절 위치만 반영)
     berry_top / berry_bottom: 줄기를 쥐었을 때 딸기가 매달린 범위 (파지 위치 아래 15 ~ 65 mm), berry_radius: 딸기 반지름
+    camera_center: 손목 카메라 몸체 중심 (⚠ 가정값, CAMERA_OFFSET). None이면 카메라 구를 넣지 않는다
+    camera_half_width: 카메라 몸체 반폭 (D455 124 × 29 × 26 mm, 긴 변이 손가락 벌어지는 방향이라고 둠)
+    camera_radius: 카메라 구 반지름 (몸체 단면 29 × 26 mm의 대각 반 + 여유)
+    bracket: 카메라와 그리퍼 몸통 사이 브래킷 구를 넣을지 (⚠ 브래킷 모양은 모름 — 카메라 중심과 공구 축의 가운데에 구 1개)
     """
 
     half_closed: float = 0.0252
@@ -81,6 +106,10 @@ class ToolShape:
     berry_top: float = 0.015
     berry_bottom: float = 0.065
     berry_radius: float = 0.018
+    camera_center: tuple[float, float, float] | None = CAMERA_OFFSET
+    camera_half_width: float = 0.062
+    camera_radius: float = 0.020
+    bracket: bool = True
 
     def spheres(self, with_berry: bool, released: bool = False) -> tuple[np.ndarray, np.ndarray, tuple[str, ...]]:
         """released = True면 놓으려고 벌린 상태의 손가락 폭."""
@@ -102,6 +131,18 @@ class ToolShape:
             pts.append((sx, self.blade_y, -0.011))
             rad.append(self.blade_radius)
             names.append("blade")
+        if self.camera_center is not None:
+            cx, cy, cz = self.camera_center
+            reach = max(self.camera_half_width - self.camera_radius, 0.0)
+            k = max(2, int(np.ceil(2 * reach / (1.5 * self.camera_radius))) + 1)
+            for dx in np.linspace(-reach, reach, k):
+                pts.append((cx + float(dx), cy, cz))
+                rad.append(self.camera_radius)
+                names.append("camera")
+            if self.bracket:
+                pts.append((cx, cy / 2, cz))
+                rad.append(self.camera_radius)
+                names.append("camera")
         if with_berry:
             span = self.berry_bottom - self.berry_top
             m = max(2, int(np.ceil(span / (1.5 * self.berry_radius))))
@@ -119,7 +160,7 @@ class ToolShape:
 
 @dataclass(frozen=True)
 class Hit:
-    part: str  # 링크 이름, "finger", "fingertip", "blade", "berry"
+    part: str  # 링크 이름, "finger", "fingertip", "blade", "camera", "berry"
     box: str
     penetration: float  # 여유를 포함해 파고든 깊이 (m)
 

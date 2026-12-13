@@ -21,6 +21,10 @@
 높이는 모두 "파지 위치(패드 중심)의 상자 바닥 기준 높이"다 (팔 설정의 TCP = 파지 위치).
     대기 z_hover = 상자 깊이 + 매달린 딸기 길이(berry_bottom) + hover_clearance
     놓기 z_rel   = 예약 응답의 grasp_height = 구역 최고 높이 + max(30 mm, 니퍼 팁 32 mm + 여유 10 mm)
+
+2026-12-13 기울여 놓기 (상자를 세로로 실어 먼 열이 수직 자세로 닿지 않을 때)
+    손끝을 팔에서 먼 쪽으로, 손가락 축 둘레로만 기울인다. 대기 자세에서 놓을 때까지 기울기는 그대로, 하강은 수직.
+    파지점은 berry_bottom × berry_follow × sin(기울기) 만큼 팔 쪽으로 당긴다 (딸기 끝이 먼 벽 쪽으로 치우치는 것 보정).
 """
 
 from __future__ import annotations
@@ -34,7 +38,8 @@ import numpy as np
 from .arm_kinematics import ArmModel, ik_path, interpolate_line, solve_ik
 from .collision_world import CollisionWorld
 from .error_codes import ARM_IK_FAILED, PATH_BLOCKED
-from .reachability import ShootParams, default_seeds, shoot_grasp_poses, tool_down_pose
+from .reachability import (BERRY_FOLLOW, TILT_OPTIONS, ShootParams, camera_height, default_seeds, shoot_grasp_poses,
+                           tilt_direction, tool_tilt_pose)
 
 RETREAT, TO_SHOOT, SHOOT_SETTLE = "RETREAT", "TO_SHOOT", "SHOOT_SETTLE"
 TRANSFER, SETTLE = "TRANSFER", "SETTLE"
@@ -51,7 +56,7 @@ class PlanError(Exception):
 
 @dataclass(frozen=True)
 class PlaceParams:
-    crate_depth: float = 0.075
+    crate_depth: float = 0.077  # 림 윗면 높이 (strawberry_crate/config/crate_type.yaml과 같은 값)
     berry_bottom: float = 0.065  # 파지 위치 아래로 매달린 딸기 끝까지 (꼭지까지 15~20 + 딸기 길이 30~45 mm)
     hover_clearance: float = 0.030  # 대기 높이에서 딸기 끝과 상자 윗면 사이
     retreat: float = 0.120
@@ -70,11 +75,22 @@ class PlaceParams:
     joint_step: float = math.radians(3.0)  # 관절 이동 충돌 검사 간격
     release_finger_joint: float = 0.99  # 놓는 각도 (rad). strawberry_crate/config/gripper_rg2.yaml과 같은 값
     yaw_options: tuple[float, ...] = (0.0, math.pi)
+    tilt_options: tuple[float, ...] = TILT_OPTIONS  # 시도할 기울기 (rad, 작은 각부터). (0.0,)이면 수직만
+    berry_follow: float = BERRY_FOLLOW  # 기울였을 때 딸기가 공구 축을 따라가는 비율 0 ~ 1 (⚠ 가정값. 0 = 보정 없음)
 
     def __post_init__(self) -> None:
         for name, value in vars(self).items():
-            if name != "yaw_options" and not value > 0:
+            if name not in ("yaw_options", "tilt_options", "berry_follow") and not value > 0:
                 raise ValueError(f"{name}는 양수: {value}")
+        if not self.yaw_options or not self.tilt_options or any(not 0 <= t < math.pi / 2 for t in self.tilt_options):
+            raise ValueError("yaw_options, tilt_options는 하나 이상이고 기울기는 0 이상 90° 미만")
+        if not 0 <= self.berry_follow <= 1:
+            raise ValueError(f"berry_follow는 0 ~ 1: {self.berry_follow}")
+
+    @property
+    def tilt_shift(self) -> float:
+        """기울였을 때 파지점을 팔 쪽으로 당기는 기준 길이 (× sin 기울기) — 딸기 끝이 구역 중심 쪽에 오도록."""
+        return self.berry_bottom * self.berry_follow
 
     @property
     def z_hover(self) -> float:
@@ -118,6 +134,7 @@ class PlacePlan:
     z_hover: float
     z_release: float
     info: dict = field(default_factory=dict)
+    tilt: float = 0.0  # 손끝을 팔에서 먼 쪽으로 기울인 각 (rad). 0 = 수직
 
     def segment(self, name: str) -> Segment:
         return next(s for s in self.segments if s.name == name)
@@ -201,10 +218,13 @@ def plan_approach(arm: ArmModel, t_arm_crate: np.ndarray, q_start: Sequence[floa
 
 def plan_place(arm: ArmModel, t_arm_crate: np.ndarray, xy: Sequence[float], grasp_height: float,
                q_start: Sequence[float], open_axis_yaw: float = 0.0, params: PlaceParams | None = None,
-               world: CollisionWorld | None = None, yaw: float | None = None) -> PlacePlan:
+               world: CollisionWorld | None = None, yaw: float | None = None,
+               tilt: float | None = None) -> PlacePlan:
     """xy: 상자 좌표의 구역 중심. grasp_height: 놓을 때 파지 위치 높이 (예약 응답). q_start: 촬영 자세 관절각.
 
-    open_axis_yaw: 손가락이 벌어지는 상자 축 방향 (x축 = 0, y축 = π/2). yaw를 주면 그 방향만 쓴다(도달 표 결과).
+    open_axis_yaw: 손가락이 벌어지는 상자 축 방향 (x축 = 0, y축 = π/2). yaw·tilt를 주면 그 값만 쓴다(도달 표 결과).
+    기울기는 작은 각부터 시도해 처음 계획되는 각을 쓴다. 같은 기울기에서 두 yaw가 다 되면
+        수직(0°): 촬영 자세에서 덜 움직이는 쪽,  기울였을 때: 손목 카메라가 위로 가는 쪽.
     world를 주면 모든 구간을 충돌 검사한다. 실패하면 PlanError(ARM_IK_FAILED / PATH_BLOCKED).
     """
     p = params or PlaceParams()
@@ -214,25 +234,38 @@ def plan_place(arm: ArmModel, t_arm_crate: np.ndarray, xy: Sequence[float], gras
     if not 0 < z_rel < p.z_hover:
         raise PlanError(PATH_BLOCKED, f"파지 높이 {z_rel:.3f} m가 범위(0 ~ 대기 높이 {p.z_hover:.3f} m) 밖")
     yaws = [yaw] if yaw is not None else [open_axis_yaw + e for e in p.yaw_options]
+    tilts = [tilt] if tilt is not None else sorted(p.tilt_options)
+    away = tilt_direction(t_arm_crate, open_axis_yaw)
 
     last: PlanError | None = None
-    best: PlacePlan | None = None
-    for yw in yaws:
-        try:
-            plan = _plan_yaw(arm, t_arm_crate, (x, y), z_rel, yw, q0, p, world)
-        except PlanError as e:
-            last = e
-            continue
-        if best is None or plan.info["transfer_angle"] < best.info["transfer_angle"]:
-            best = plan
-    if best is None:
-        raise last or PlanError(ARM_IK_FAILED, "놓기 자세를 찾지 못함")
-    return best
+    for tl in tilts:
+        if tl > 0 and away is None:
+            last = last or PlanError(ARM_IK_FAILED, "이 배치에서는 기울일 수 없음 (팔이 손가락 축 방향에 있음)")
+            break
+        best: PlacePlan | None = None
+        for yw in yaws:
+            try:
+                plan = _plan_yaw(arm, t_arm_crate, (x, y), z_rel, yw, tl, away, q0, p, world)
+            except PlanError as e:
+                last = e
+                continue
+            if best is None or _better(plan, best):
+                best = plan
+        if best is not None:
+            return best
+    raise last or PlanError(ARM_IK_FAILED, "놓기 자세를 찾지 못함")
+
+
+def _better(a: PlacePlan, b: PlacePlan) -> bool:
+    if a.tilt > 0 and abs(a.info["camera_up"] - b.info["camera_up"]) > 1e-3:
+        return a.info["camera_up"] > b.info["camera_up"]
+    return a.info["transfer_angle"] < b.info["transfer_angle"]
 
 
 def _plan_yaw(arm: ArmModel, t_arm_crate: np.ndarray, xy: tuple[float, float], z_rel: float, yaw: float,
-              q0: np.ndarray, p: PlaceParams, world: CollisionWorld | None) -> PlacePlan:
-    hover = tool_down_pose(t_arm_crate, xy, p.z_hover, yaw)
+              tilt: float, away: np.ndarray | None, q0: np.ndarray, p: PlaceParams,
+              world: CollisionWorld | None) -> PlacePlan:
+    hover = tool_tilt_pose(t_arm_crate, xy, p.z_hover, yaw, tilt, away, p.tilt_shift)
     r = solve_ik(arm, hover, [q0, *default_seeds(hover)])
     if not r.success:
         raise PlanError(ARM_IK_FAILED, f"대기 자세 IK 실패 (위치 오차 {r.position_error * 1000:.0f} mm)")
@@ -243,7 +276,7 @@ def _plan_yaw(arm: ArmModel, t_arm_crate: np.ndarray, xy: tuple[float, float], z
 
     # 하강 (빠르게 → 마지막은 천천히). 딸기는 일부러 바닥·더미에 먼저 닿게 하므로 딸기 구는 빼고 검사한다.
     up = t_arm_crate[:3, 2]
-    p_rel = tool_down_pose(t_arm_crate, xy, z_rel, yaw)[:3, 3]
+    p_rel = tool_tilt_pose(t_arm_crate, xy, z_rel, yaw, tilt, away, p.tilt_shift)[:3, 3]
     p_slow = p_rel + up * min(p.slow_zone, p.z_hover - z_rel)
     seg_fast = _linear(arm, DESCEND_FAST, hover, q_hover, p_slow, p.descend_speed, p)
     mid = hover.copy()
@@ -265,4 +298,6 @@ def _plan_yaw(arm: ArmModel, t_arm_crate: np.ndarray, xy: tuple[float, float], z
                         finger_joint=p.release_finger_joint),
                 seg_up, Segment(OPEN_FULL, GRIPPER, duration=p.open_wait, gripper=GRIP_OPEN))
     dq = np.abs(q_hover - q0)
-    return PlacePlan(segments, yaw, p.z_hover, z_rel, {"transfer_angle": float(np.max(dq)), "q_hover": q_hover})
+    info = {"transfer_angle": float(np.max(dq)), "q_hover": q_hover,
+            "camera_up": camera_height(t_arm_crate, hover), "pull": p.tilt_shift * math.sin(tilt)}
+    return PlacePlan(segments, yaw, p.z_hover, z_rel, info, tilt)

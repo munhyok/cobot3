@@ -4,12 +4,12 @@ schema_version: 1
 algorithm_version: 1
 crate_type: hs_multibox_525x330
 frame_id: crate_seat
-grid_hash: c70898a41a9c345c
+grid_hash: 3178627ef57aa4e1
 inputs:
   crate:
     inner_x_m: 0.455
     inner_y_m: 0.28
-    depth_m: 0.075
+    depth_m: 0.077
   gripper:
     half_open_m: 0.035
     half_across_m: 0.03

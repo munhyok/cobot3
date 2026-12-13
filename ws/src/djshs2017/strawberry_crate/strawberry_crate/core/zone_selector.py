@@ -11,12 +11,16 @@
                tool_min_clearance 이상 위에 있도록 올린다)
 
 규칙
+    0. 림 초과: 어느 구역이든 최고 높이가 상자 깊이(림 윗면) + over_rim_tolerance를 넘으면 상자 가득 참(FULL)
+       → 더 놓지 않고 상자 교환 (겹쳐 쌓을 때 눌리지 않게). 격리·예약 구역도 본다
     1. 제외: 격리, 예약 중, UNKNOWN(높이 없음), 가득 참(최고 높이 ≥ zone_full_height 또는 채움 비율 ≥ fill_full_ratio)
     2. 남은 후보 중 채움 비율이 가장 낮은 구역. 차이가 tie_delta_ratio 안이면 채우는 순서가 빠른 구역
     3. 놓는 점은 항상 구역 중심 (딸기가 구르는 것은 허용)
     4. 후보가 없을 때
        - UNKNOWN 또는 예약 중 구역이 있으면 UNCERTAIN (다시 재거나, 계속 안 되면 select_blind)
        - 그 밖에는 FULL = 모든 구역이 가득 참 → 상자 교환
+    기준값 (2026-12-13 사용자 결정, 두 층까지): 상자 모델(world/box, 림 77 mm)의 50 % 채움 상자가
+    평균 높이 36 mm·최고 77 mm·딸기 약 90개 → fill_ref_height 36 mm, zone_full_height 65 mm.
     그리퍼는 놓을 때 약 10°만 벌리므로(gripper_rg2.yaml) 9 cm 칸 밖으로 나가지 않는다 → 이웃 구역 높이는 보지 않는다.
 """
 
@@ -40,6 +44,7 @@ RESERVED = "RESERVED"
 UNKNOWN = "UNKNOWN"
 FULL_HEIGHT = "FULL_HEIGHT"  # 최고 높이 기준
 FULL_FILL = "FULL_FILL"  # 채움 비율 기준
+OVER_RIM = "OVER_RIM"  # 최고 높이가 림 윗면을 넘음 → 상자 전체가 가득 참
 
 _EPS = 1e-9
 
@@ -48,14 +53,16 @@ _EPS = 1e-9
 class SelectorParams:
     """구역 선택 파라미터 (config/zone_selector.yaml)."""
 
-    zone_full_height: float = 0.040
-    fill_ref_height: float = 0.020
+    zone_full_height: float = 0.065
+    fill_ref_height: float = 0.036
     fill_full_ratio: float = 1.0
     tie_delta_ratio: float = 0.05
     grasp_clearance: float = 0.030
     tool_below_grasp: float = 0.032
     tool_min_clearance: float = 0.010
     depth_clearance: float = 0.010
+    over_rim_tolerance: float = 0.0
+    blind_zone_height: float = 0.040
     blind_per_zone: int = 4
     berries_per_zone: int = 6
 
@@ -75,8 +82,8 @@ class SelectorParams:
         return max(self.grasp_clearance, self.tool_below_grasp + self.tool_min_clearance)
 
     def grasp_height(self, zone_height: float) -> float:
-        """놓을 때 패드 중심의 바닥 기준 높이. 높이를 모르면(NaN) 가득 찬 구역으로 보고 가장 높게."""
-        h = self.zone_full_height if math.isnan(zone_height) else max(float(zone_height), 0.0)
+        """놓을 때 패드 중심의 바닥 기준 높이. 높이를 모르면(NaN) 측정 없이 쌓는 한 층 높이(blind_zone_height)로 본다."""
+        h = self.blind_zone_height if math.isnan(zone_height) else max(float(zone_height), 0.0)
         return h + self.grasp_offset
 
     def fill_ratio(self, mean_height: float) -> float:
@@ -95,6 +102,8 @@ def params_from_config(cfg: dict[str, Any] | None) -> SelectorParams:
         "tool_below_grasp": "tool_below_grasp_m",
         "tool_min_clearance": "tool_min_clearance_m",
         "depth_clearance": "depth_clearance_m",
+        "over_rim_tolerance": "over_rim_tolerance_m",
+        "blind_zone_height": "blind_zone_height_m",
     }
     kw: dict[str, Any] = {attr: float(cfg[key]) for attr, key in keys.items() if key in cfg}
     for name in ("blind_per_zone", "berries_per_zone"):
@@ -147,9 +156,12 @@ class ZoneSelector:
 
     @classmethod
     def for_robot(cls, grid: ZoneGrid, camera_side: int, arm_side: int,
-                  params: SelectorParams | None = None) -> ZoneSelector:
-        """camera_side: 촬영할 때 카메라가 있는 Y 방향 (+1/−1), arm_side: 팔 X 방향 (A = −1, B = +1)."""
-        return cls(grid, fill_order(grid, camera_side, arm_side), params)
+                  params: SelectorParams | None = None, far_column_first: bool = False) -> ZoneSelector:
+        """camera_side: 촬영할 때 카메라가 있는 Y 방향 (+1/−1), arm_side: 팔 X 방향 (A = −1, B = +1).
+
+        far_column_first: 상자를 세로로 실었을 때 — 팔에서 먼 열부터 채운다 (zone_grid.fill_order).
+        """
+        return cls(grid, fill_order(grid, camera_side, arm_side, far_column_first), params)
 
     @property
     def capacity(self) -> int:
@@ -184,6 +196,12 @@ class ZoneSelector:
         quarantined = self._check_ids("quarantined", quarantined)
         p = self.params
 
+        rim = self.grid.crate.depth + p.over_rim_tolerance
+        over = {zid: OVER_RIM for zid in self.order
+                if not math.isnan(float(zone_heights[zid])) and float(zone_heights[zid]) > rim + _EPS}
+        if over:
+            return SelectionResult(FULL, open_axis=self.grid.open_axis, reasons=over)
+
         reasons: dict[int, str] = {}
         candidates: list[int] = []
         ratio: dict[int, float] = {}
@@ -217,7 +235,7 @@ class ZoneSelector:
                      quarantined: Iterable[int] = ()) -> SelectionResult:
         """측정을 쓸 수 없을 때: 지금까지 놓은 개수(loaded)로 채우는 순서를 돌아가며 고른다.
 
-        높이를 모르므로 파지 높이는 가득 찬 구역 기준(가장 높게)으로 잡는다.
+        높이를 모르므로 파지 높이는 한 층이 찬 높이(blind_zone_height) 기준으로 잡는다.
         상자 전체에 구역 수 × blind_per_zone 개를 넘기면 FULL (측정 없이 더 쌓지 않는다).
         """
         if loaded < 0:

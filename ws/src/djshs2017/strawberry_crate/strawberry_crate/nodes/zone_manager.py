@@ -81,7 +81,8 @@ class ZoneManager(Node):
             if side is None:
                 raise ValueError(f"zone_selector.yaml에 {r} 없음")
             selector = ZoneSelector.for_robot(setup.grid, int(side["camera_side"]), int(side["arm_side"]),
-                                              params_from_config(sel_cfg))
+                                              params_from_config(sel_cfg),
+                                              bool(sel_cfg.get("far_column_first", False)))
             self.books[r] = ZoneBook(r, selector, self._now, params)
             self.create_subscription(CrateHeightMap, f"/{r}/crate_height_map", lambda m, k=r: self._on_map(k, m), latched)
             for topic in ("mir_moved", "crate_external_placement"):
