@@ -1,0 +1,11 @@
+# 딸기 탐지 (scan_grasp). 서버: scan_grasp/detect_objects.py, 클라이언트: scan_grasp/grasp_point_server.py
+# Request
+sensor_msgs/Image rgb           # 추론할 컬러 이미지 한 장
+---
+# Response
+bool success                    # 추론 성공 여부 (탐지 0건도 true)
+string message                  # "OK" | "DETECT_FAILED: <사유>"
+int32[] class_ids               # 0 ripe, 1 unripe
+float32[] confidences
+float32[] boxes_xyxy            # 4 × N, px
+float32[] keypoints_xy          # 3 × 2 × N, px. 순서: 0 줄기 점, 1 꼭지, 2 끝점. 없는 키포인트는 NaN
