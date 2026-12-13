@@ -278,7 +278,7 @@ def test_crate_full_ratio_ignores_unknown_zones():
 
 def test_config_crate_full_ratio():
     cfg = yaml.safe_load((PKG_ROOT / "config" / "zone_selector.yaml").read_text(encoding="utf-8"))
-    assert params_from_config(cfg).crate_full_ratio == 0.80
+    assert params_from_config(cfg).crate_full_ratio == 0.95
 
 
 def test_default_criteria_fill_two_layers():

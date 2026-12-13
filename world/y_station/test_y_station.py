@@ -545,6 +545,88 @@ def test_usd_scene_if_pxr_available():
         assert abs(bb.GetMax()[2] - L.cfg.lane_z) < 1e-6
 
 
+def test_usd_into_team_world_if_pxr_available():
+    """--into: 팀 월드(1m_test_v2.usd) 위에 올린 파일. 원본은 그대로이고, 교환대는 바닥판 위·온실 밖에 있다."""
+    try:
+        from pxr import Usd, UsdGeom, UsdPhysics, UsdShade
+    except ImportError:
+        print("  (pxr 없음 → 월드 합치기 테스트 건너뜀. ~/isaacsim/python.sh test_y_station.py --isaac 로 실행)")
+        return
+    import hashlib
+
+    import y_station_usd as yu
+
+    world = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "1m_test_v2.usd")
+    if not os.path.exists(world):
+        print(f"  (팀 월드 없음 → 건너뜀: {world})")
+        return
+    digest = lambda: hashlib.sha256(open(world, "rb").read()).hexdigest()  # noqa: E731
+    before = digest()
+    dock, yaw, pad = (-4.8, 1.5, 0.0), -90.0, (-6.5, -3.5, -3.0, 3.5)
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "w.usd")
+        info = yu.main(["--into", world, "--out", out, "--dock", *map(str, dock), "--dock-yaw", str(yaw), "--pad", *map(str, pad)])
+        assert digest() == before, "원본 월드 파일이 바뀌었다"
+        st = Usd.Stage.Open(out)
+        subs = list(st.GetRootLayer().subLayerPaths)
+        assert subs == [info["world"]] and not os.path.isabs(subs[0]) and subs[0].endswith("1m_test_v2.usd"), subs
+        assert str(st.GetDefaultPrim().GetPath()) == "/World" and UsdGeom.GetStageUpAxis(st) == "Z"
+        # 월드 것은 그대로 있고, 물리 씬은 하나뿐이다. 조명·바닥을 새로 만들지 않았다
+        for path in ("/World/House/Floor", "/World/Farm/Row_00", "/World/NovaCarter", "/World/M0609", "/World/Ground"):
+            assert st.GetPrimAtPath(path).IsValid(), path
+        assert [str(x.GetPath()) for x in st.Traverse() if x.IsA(UsdPhysics.Scene)] == ["/World/physicsScene"]
+        root = st.GetRootLayer()
+        for path in ("/World/physicsScene", "/World/Lights", "/World/Ground", "/World/Looks", "/World/House", "/World/Farm"):
+            assert root.GetPrimAtPath(path) is None, f"새 레이어가 월드의 {path} 를 건드렸다"
+        # 교환대·로봇·상자·잠금
+        belts = info["station"]["belts"]
+        for b in belts.values():
+            assert st.GetPrimAtPath(b["prim"]).GetAttribute("physics:kinematicEnabled").Get() is True
+        assert len(info["crates"]) == 4 and all(st.GetPrimAtPath(c).HasAPI(UsdPhysics.RigidBodyAPI) for c in info["crates"].values())
+        lock = UsdPhysics.FixedJoint(st.GetPrimAtPath(info["robot"]["lock"]))
+        assert [str(t) for t in lock.GetBody1Rel().GetTargets()] == [info["crates"]["full_0"]]
+        # 재질은 월드의 /World/Looks 와 따로 둔다. 모듈 전역값은 원래대로 돌아와 있다
+        mat = UsdShade.MaterialBindingAPI(st.GetPrimAtPath(belts["stem"]["prim"] + "/Surface")).ComputeBoundMaterial()[0]
+        assert str(mat.GetPath()) == yu.WORLD_LOOKS_ROOT + "/belt" and not st.GetPrimAtPath("/World/Looks/belt").IsValid()
+        assert yu.LOOKS_ROOT == "/World/Looks"
+        # 참조(상자·MiR)는 상대경로이고 실제로 풀린다 (모양이 있다)
+        cache = UsdGeom.BBoxCache(0, ["default", "render"])
+        rng = lambda path: cache.ComputeWorldBound(st.GetPrimAtPath(path)).ComputeAlignedRange()  # noqa: E731
+        assert info["robot"]["mir"] == "urdf" and not rng(info["robot"]["mir_prim"]).IsEmpty()
+        assert not rng(info["crates"]["empty_0"] + "/Model").IsEmpty() and not os.path.isabs(info["crate_models"]["empty_0"])
+        # 도킹 자세: 로봇 위 상자 = 도킹 지점에서 교환대 −X (= 월드 +Y, yaw −90°) 로 rest_x
+        L = YStationLayout()
+        full = UsdGeom.Xformable(st.GetPrimAtPath(info["crates"]["full_0"])).ComputeLocalToWorldTransform(0).ExtractTranslation()
+        assert np.allclose([full[0], full[1]], [dock[0], dock[1] - L.rest_x], atol=1e-6), full
+        # 바닥판: 윗면 z = 0 (온실 바닥과 같은 높이), 밑면은 Ground 윗면에 닿는다. 충돌체
+        pr = rng(yu.PAD_PATH)
+        assert info["pad"]["prim"] == yu.PAD_PATH and st.GetPrimAtPath(yu.PAD_PATH).HasAPI(UsdPhysics.CollisionAPI)
+        assert np.allclose([*pr.GetMin()], [pad[0], pad[1], -yu.PAD_T], atol=1e-6) and np.allclose([*pr.GetMax()], [pad[2], pad[3], 0.0], atol=1e-6)
+        assert abs(rng("/World/Ground").GetMax()[2] - pr.GetMin()[2]) < 1e-4 and abs(rng("/World/House/Floor").GetMax()[2] - pr.GetMax()[2]) < 1e-4
+        # 교환대·로봇·상자는 모두 바닥판 안(가장자리 여유 0.2 m)에 있고, 다리·바퀴 밑면이 바닥판 윗면이다
+        lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
+        for path in ("/World/YStation", "/World/Robot", "/World/Crates"):
+            r = rng(path)
+            lo, hi = np.minimum(lo, [*r.GetMin()]), np.maximum(hi, [*r.GetMax()])
+        assert lo[0] >= pad[0] + 0.2 and lo[1] >= pad[1] + 0.2 and hi[0] <= pad[2] - 0.2 and hi[1] <= pad[3] - 0.2, (lo, hi)
+        assert abs(rng("/World/YStation").GetMin()[2]) < 1e-6 and abs(rng(info["robot"]["mir_prim"]).GetMin()[2]) < 5e-3
+        # 온실 바닥·이랑·수확 로봇과 겹치지 않는다 (위에서 본 범위)
+        for path in ("/World/House/Floor", "/World/Farm", "/World/M0609", "/World/NovaCarter"):
+            r = rng(path)
+            if r.IsEmpty():  # NovaCarter 는 원격 참조라 오프라인이면 범위가 없다
+                continue
+            apart = hi[0] < r.GetMin()[0] or lo[0] > r.GetMax()[0] or hi[1] < r.GetMin()[1] or lo[1] > r.GetMax()[1]
+            assert apart, f"{path} 와 겹친다: 교환대 {lo[:2]} ~ {hi[:2]}"
+        del st
+        # 원본을 덮어쓰려 하면 거부한다
+        try:
+            yu.build_into_world(world, world)
+            raise RuntimeError("원본 월드를 덮어쓰는 호출이 통과했다")
+        except AssertionError:
+            pass
+        assert digest() == before
+
+
 if __name__ == "__main__":
     app = None
     if "--isaac" in sys.argv:  # pxr 는 Isaac Sim 앱이 켜진 뒤에만 import 된다

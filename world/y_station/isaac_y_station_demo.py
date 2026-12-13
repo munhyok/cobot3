@@ -30,6 +30,7 @@ ap.add_argument("--cycles", type=int, default=1, help="교환 횟수 (2회째부
 ap.add_argument("--headless", action="store_true")
 ap.add_argument("--build", action="store_true", help="씬(USD)을 다시 만든 뒤 실행. 씬이 없으면 자동으로 만든다")
 args = ap.parse_args()
+args.usd = os.path.abspath(args.usd)  # 상대경로로 열면 Isaac 이 하위 레이어·참조의 상대경로를 엉뚱한 곳에서 찾는다
 info_path = os.path.splitext(args.usd)[0] + "_info.json"
 
 from isaacsim import SimulationApp  # noqa: E402

@@ -42,6 +42,29 @@ python3 test_y_station.py test_interlock            # 이름에 이 글자가 �
 python3 y_station_usd.py --out out/y_station.usd                  # --dock X Y Z --dock-yaw DEG --angle 30 --n-empty 3
 ```
 
+## 팀 월드에 올리기
+
+`world/1m_test_v2_ystation.usd` = `1m_test_v2.usd`(하위 레이어, 원본 그대로) + 교환대. 온실 서쪽 입구 바깥에 바닥판을 깔고 그 위에 놓았다.
+
+```bash
+cd world/y_station
+# 다시 만들기 (pxr 필요). 원본 월드는 읽기만 한다
+python3 y_station_usd.py --into ../1m_test_v2.usd --out ../1m_test_v2_ystation.usd \
+    --dock -4.8 1.5 0 --dock-yaw -90 --pad -6.5 -3.5 -3.0 3.5
+# 그 월드에서 교환 구동
+~/isaacsim/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd
+```
+
+| 항목 | 값 (월드 좌표) |
+|---|---|
+| 바닥판 `/World/YStationPad` | x −6.5 ~ −3.0, y −3.5 ~ 3.5, 윗면 z = 0 (온실 바닥과 같은 높이, 두께 20 mm) |
+| 도킹 지점 | (−4.8, 1.5, 0), yaw −90° → 적재 로봇은 북쪽에서 남쪽(−Y)을 보고 들어온다 |
+| 교환대 범위 | x −5.80 ~ −3.46, y −1.61 ~ 1.5. 가지 A(찬 상자)가 바깥쪽(−X), 가지 B(빈 상자)가 온실 쪽 |
+
+- 물리 씬·조명·바닥은 월드 것을 쓴다. 재질은 `/World/YStationLooks`, MiR250 USD 는 `assets/mir250.usd` (git 에 올린다. `out/` 은 안 올라간다).
+- `1m_test_v2_ystation_info.json` 이 같이 나온다 (데모가 읽는다). 옮길 때는 `1m_test_v2.usd`, `box/`, `y_station/assets/` 와의 상대 위치를 유지한다.
+- 다른 월드(`1m_test.usd` 등)는 이랑 배치가 달라 `--dock`·`--pad` 를 다시 잡아야 한다. Nav2 지도에는 아직 교환대가 없다.
+
 ## 파일
 
 | 파일 | 역할 | 검증 |
@@ -52,7 +75,7 @@ python3 y_station_usd.py --out out/y_station.usd                  # --dock X Y Z
 | `isaac_y_station_demo.py` | Isaac Sim 구동 스크립트 | ✅ Isaac Sim 5.1 headless: surface 2회 연속, scripted 1회 완료 |
 | `crate_asset.py` | 팀 수확상자 감싸기: 치수(`box.json`), 충돌 조각, 강체·질량, 모양 참조 | ✅ 테스트 (USD 는 pxr 로 확인, Isaac 물리는 확인 전) |
 | `mir_deck_conveyor.py` | MiR250 위 덱 컨베이어 모듈: 차체 맞춤 확인, 프레임 조각, 로봇 USD, 잠금 기준점 | ✅ 테스트 (위와 같음) |
-| `test_y_station.py` | 검증 18개 (형상 3, 상자·모듈·도킹 4, 순서 6, 고장 3, 다른 치수 1, USD 1) | 18/18 통과 (USD 1개는 pxr 필요) |
+| `test_y_station.py` | 검증 20개 (형상 3, 상자·모듈·도킹 4, 순서 6, 고장 3, 다른 치수 1, 제어 주기 1, USD 2: 단독 씬·팀 월드 합치기) | 20/20 통과 (USD 2개는 pxr 필요) |
 | `plot_y_station.py` | `docs_img` 의 그림·GIF 생성 | 실행 확인 |
 
 ## flowchart 와의 대응

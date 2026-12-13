@@ -108,11 +108,12 @@ def ensure_mir_usd(out_dir: Path | str) -> Path | None:
 
 
 def build_robot(stage, root: str, layout, dock_pos=(0, 0, 0), dock_yaw_deg=0.0, mats=None, mir: str = "auto",
-                layer_dir: str | None = None, spec: DeckModuleSpec = DeckModuleSpec()) -> dict:
+                layer_dir: str | None = None, spec: DeckModuleSpec = DeckModuleSpec(), asset_dir: str | None = None) -> dict:
     """도킹한 적재 로봇: MiR250 차체 + 덱 컨베이어 모듈.
 
     mir = "urdf" (팀 MiR250 USD 참조) / "box" (차체 치수의 상자) / "auto" (USD 를 만들 수 있으면 urdf).
     prim: <root>/MiR250, Module/<조각>, Belts/deck, Visual/deck, Walls/<deck_guide_*, deck_flare_*, stopper>
+    MiR250 USD 는 asset_dir (없으면 layer_dir) 에 만들고, layer_dir 기준 상대경로로 참조한다.
     """
     from pxr import Gf, UsdGeom
 
@@ -126,7 +127,7 @@ def build_robot(stage, root: str, layout, dock_pos=(0, 0, 0), dock_yaw_deg=0.0, 
 
     mir_usd = None
     if mir in ("auto", "urdf") and layer_dir is not None:
-        mir_usd = ensure_mir_usd(Path(layer_dir))
+        mir_usd = ensure_mir_usd(Path(asset_dir or layer_dir))
     if mir == "urdf" and mir_usd is None:
         raise RuntimeError("--mir urdf: MiR250 USD 를 만들 수 없다")
     mir_path = f"{root}/MiR250"
