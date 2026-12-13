@@ -43,14 +43,17 @@ BRIDGE_RATIO = 1 / 3  # 벨트와 벨트 사이(데드플레이트 구간)를 �
 @dataclass
 class YStationConfig:
     # --- 상자 (농장 공통: 화성 멀티박스 525 × 330 × 80, world/box/box.json 과 같은 바깥 치수) ---
-    # 벽이 바깥으로 기운 모양은 무시하고 윗테두리 바깥 치수의 직육면체로 다룬다 (바닥은 455 × 280).
+    # crate = 가장 바깥 치수 (손잡이 막대 끝 525, 경첩 클립 끝 330, 높이 80). 가이드·스토퍼가 잡는 치수다.
+    # 실제 모양(위로 벌어진 벽, 테두리, 손잡이)과 충돌체는 crate_asset.py 가 만든다.
     crate: tuple = (0.525, 0.33, 0.08)  # (진행 방향, 폭, 높이)
-    crate_mass: float = 1.5  # [kg] 빈 상자
+    crate_floor: tuple = (0.455, 0.28)  # 벨트에 닿는 바닥 (진행 방향, 폭)
+    crate_mass: float = 0.9  # [kg] 빈 상자 ⚠ 가정값 (실측 전)
+    full_extra_mass: float = 2.5  # [kg] 찬 상자에 더하는 딸기 무게 ⚠ 가정값 (약 90개 × 25 ~ 30 g)
     # --- 공통 ---
     lane_z: float = 0.50  # 벨트 윗면 높이 = 적재 로봇 덱 높이 (MiR250 0.30 + 모듈 0.20)
     lane_width: float = 0.37  # 가이드 사이 폭 (상자 330 + 양쪽 20). 줄기·피벗·가지·덱 모두 같다
     belt_speed: float = 0.25  # [m/s]
-    wall_h: float = 0.05
+    wall_h: float = 0.085  # 가이드·스토퍼 높이. 상자 윗테두리(80 mm)까지 덮어 클립·손잡이를 잡는다 (테두리 + 5 mm)
     wall_t: float = 0.008
     flare: float = 0.015  # 입구 깔때기: 한쪽으로 벌어지는 양
     flare_len: float = 0.08  # 깔때기 길이
@@ -128,7 +131,8 @@ class YStationLayout:
         # 가지 벨트 시작 (P 에서 거리). 각도가 작으면 두 가지의 안쪽 가이드가 겹치지 않는 곳까지 물린다
         self.s_b0 = max(self.swing_r + c.plate_min, (hw + 1.5 * t + c.flare + 0.002) / np.tan(self.theta))
         bridge = self.s_b0 - c.pivot_len / 2
-        self.max_bridge = c.crate[0] * BRIDGE_RATIO
+        self.max_bridge = c.crate_floor[0] * BRIDGE_RATIO  # 벨트에 닿는 것은 바닥이다
+        assert c.wall_h >= c.crate[2], "가이드가 상자 윗테두리보다 낮다 (테두리를 잡지 못한다)"
         assert bridge <= self.max_bridge, (
             f"피벗~가지 사이 {bridge:.3f} m 를 상자가 건너야 한다 (허용 {self.max_bridge:.3f} m): 가지 각도가 작거나 레인이 넓다")
         self.pitch = c.crate[0] + c.crate_gap  # 가지 위 상자 중심 간격
@@ -288,6 +292,22 @@ class YStationLayout:
             along, across = d @ self.branch_dir(br), d @ self._branch_normal(br)
             ok |= (along >= -tol) & (along <= s_end + tol) & (np.abs(across) <= hw + tol)
         return ok
+
+    def dock_entry_margin(self, dy: float = 0.003, yaw_deg: float = 0.5, slack: float | None = None) -> float:
+        """로봇이 (dy, yaw) 만큼 어긋나게 도킹했을 때, 로봇 위 상자가 줄기 깔때기 입구 안에 들어오는 여유 [m].
+
+        상자는 덱 가이드 안에서 한쪽으로 slack(기본 = 가이드 여유)만큼 치우쳐 있다고 본다 (가장 나쁜 경우).
+        음수면 상자 모서리가 깔때기 밖에 걸린다.
+        """
+        c = self.cfg
+        slack = (c.lane_width - c.crate[1]) / 2 if slack is None else slack
+        a = np.deg2rad(yaw_deg)
+        R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+        worst = 0.0
+        for sg in (-1.0, 1.0):  # 어긋남과 치우침이 같은 쪽으로 겹칠 때
+            corners = self.crate_corners((self.rest_x, sg * slack)) @ R.T + np.array([0.0, sg * abs(dy)])
+            worst = max(worst, float(np.abs(corners[:, 1]).max()))
+        return c.lane_width / 2 + c.flare - worst
 
     def crate_corners(self, pos, yaw_deg: float = 0.0) -> np.ndarray:
         cx, cy, _ = self.cfg.crate

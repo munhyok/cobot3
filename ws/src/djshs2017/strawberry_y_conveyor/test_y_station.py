@@ -111,7 +111,8 @@ def test_crate_matches_team_box_model():
     assert abs(c.lane_width - (c.crate[1] + 0.04)) < 1e-9  # 양쪽 20 mm
     assert abs(c.pivot_len - (c.crate[0] + 0.10)) < 1e-9  # 앞뒤 50 mm
     L = YStationLayout(c)
-    assert abs(L.max_bridge - c.crate[0] / 3) < 1e-9
+    assert abs(L.max_bridge - c.crate_floor[0] / 3) < 1e-9  # 벨트에 닿는 바닥 길이 기준
+    assert L.s_b0 - c.pivot_len / 2 <= L.max_bridge and L.P[0] - L.stem_x1 - c.pivot_len / 2 <= L.max_bridge
     assert L.a_capacity == 2 and L.b_capacity == 3
     box_json = Path(__file__).resolve().parents[4] / "world" / "box" / "box.json"
     if not box_json.exists():
@@ -119,6 +120,91 @@ def test_crate_matches_team_box_model():
         return
     d = json.loads(box_json.read_text(encoding="utf-8"))["dims_mm"]
     assert (d["length"], d["width"], d["height"]) == tuple(round(v * 1000) for v in c.crate)
+
+
+def test_crate_asset_collision_matches_box():
+    """상자 충돌 조각이 팀 상자 치수와 맞고, 가이드·스토퍼가 테두리 높이에서 가장 바깥 치수(525 × 330)를 잡는다."""
+    import crate_asset as ca
+
+    d = ca.load_dims()
+    c = YStationConfig()
+    assert (d.length, d.width, d.height) == c.crate and (d.floor_x, d.floor_y) == c.crate_floor
+    slabs = {s.name: s for s in ca.collision_slabs(d)}
+    assert len(slabs) == 15
+    assert slabs["Floor"].size[:2] == (d.floor_x, d.floor_y)
+    rx, ry = d.rim_outer
+    assert abs(rx - 0.514) < 1e-9 and abs(ry - 0.324) < 1e-9
+    # 기운 벽: 위로 갈수록 바깥으로. 윗끝이 벽 윗단(492 × 302) 바깥면에 온다
+    w = slabs["Wall_PosY"]
+    a = np.deg2rad(w.rot_deg[0])
+    top_y = w.center[1] + (-np.sin(a)) * w.size[2] / 2 + np.cos(a) * w.size[1] / 2
+    assert w.rot_deg[0] < 0 and abs(top_y - (d.top_y / 2 - d.wall_t + ca.SLAB_T)) < 1.5e-3, top_y
+    w = slabs["Wall_NegX"]
+    assert w.rot_deg[1] < 0 and w.center[0] < 0
+    # 조각은 모두 상자 바깥 치수 안, 바닥 아래로 나가지 않는다
+    for s in slabs.values():
+        if s.rot_deg == (0.0, 0.0, 0.0):
+            assert abs(s.center[0]) + s.size[0] / 2 <= d.length / 2 + 1e-9, s.name
+            assert abs(s.center[1]) + s.size[1] / 2 <= d.width / 2 + 1e-9, s.name
+            assert s.center[2] - s.size[2] / 2 >= -1e-9 and s.center[2] + s.size[2] / 2 <= d.height + 1e-9, s.name
+    # 가이드 높이(85 mm)까지 올리면 손잡이 끝·클립 끝을 잡는다 → 레이아웃의 상자 치수 그대로
+    ex, ey = ca.contact_extent(d, 0.0, c.wall_h)
+    assert abs(ex - c.crate[0]) < 1e-9 and abs(ey - c.crate[1]) < 1e-9
+    # 예전 높이(50 mm)였다면 기운 벽에 닿아 한쪽 여유가 20 mm 가 아니라 약 38 mm 였다
+    ex50, ey50 = ca.contact_extent(d, 0.0, 0.05)
+    assert 0.47 < ex50 < 0.49 and 0.29 < ey50 < 0.30
+    assert abs((c.lane_width - ey50) / 2 - 0.0376) < 1e-3
+    assert abs((c.lane_width - ey) / 2 - 0.02) < 1e-9
+    assert c.crate_mass > 0 and c.full_extra_mass > 0
+
+
+def test_deck_module_fits_mir250():
+    """덱 모듈이 MiR250 위에 들어가고, 교환대와 높이·폭이 같고, 상자가 덱 가운데에 선다."""
+    import mir_deck_conveyor as md
+
+    L = YStationLayout()
+    c = L.cfg
+    spec = md.DeckModuleSpec()
+    fit = md.check_fit(L, spec)
+    assert abs(fit["module_h"] - 0.20) < 1e-9  # MiR 윗면 0.30 + 모듈 0.20 = 벨트 윗면 0.50
+    assert fit["side_margin"] > 0.05 and fit["behind_stopper"] > 0.1 and fit["front_of_crate"] > 0.1
+    # 덱 벨트 = 교환대 벨트와 같은 폭·높이, 차체 길이
+    deck, stem = L.belts["deck"], L.belts["stem"]
+    assert deck.width == stem.width and deck.length == spec.body_len and deck.center == (-spec.body_len / 2, 0.0)
+    assert abs(L.rest_x + spec.body_len / 2) < 1e-9  # 상자 자리 = 덱 가운데
+    assert abs(L.stopper_x - (L.rest_x - c.crate[0] / 2)) < 1e-9  # 스토퍼가 손잡이 끝을 받는다
+    assert c.wall_h >= c.crate[2] + 0.005 - 1e-9
+    # 프레임 조각은 차체 윗면과 벨트 프레임 사이, 차체 발자국 안
+    for p in md.frame_parts(L, spec):
+        assert p.center[2] - p.size[2] / 2 >= spec.top_z - 1e-9 and p.center[2] + p.size[2] / 2 <= c.lane_z - spec.belt_frame_drop + 1e-9, p.name
+        assert -spec.body_len <= p.center[0] - p.size[0] / 2 and p.center[0] + p.size[0] / 2 <= 0.0, p.name
+        assert abs(p.center[1]) + p.size[1] / 2 <= spec.body_wid / 2 + 1e-9, p.name
+    bx, _ = md.mir_base_xy(spec)
+    assert abs(bx + spec.body_center_x + spec.body_len / 2) < 1e-9
+    assert np.allclose(md.lock_local_pos(L), [0.0, 0.0, c.lane_z + 0.003])
+    # 치수가 팀 MiR250 값과 같다 (strawberry_sim/mir250_asset)
+    sys.path.insert(0, str(md.SIM_DIR))
+    try:
+        from mir250_asset import MIR250
+    except ImportError:
+        print("  (mir250_asset 없음 → MiR250 치수 대조 건너뜀)")
+        return
+    assert (spec.body_len, spec.body_wid, spec.top_z, spec.body_center_x) == (MIR250.body_len, MIR250.body_wid, MIR250.top_z, MIR250.body_center_x)
+    # 모듈이 다른 높이의 벨트에는 맞지 않는다
+    try:
+        md.check_fit(YStationLayout(YStationConfig(lane_z=0.38)), spec)
+        raise RuntimeError("벨트 높이 0.38 m 는 막혀야 한다")
+    except AssertionError:
+        pass
+
+
+def test_dock_misalignment_stays_in_funnel():
+    """MiR 도킹 오차(±3 mm, ±0.5°)에서도 로봇 위 상자가 줄기 깔때기 입구 안에 있다."""
+    L = YStationLayout()
+    assert abs(L.dock_entry_margin(0.0, 0.0, slack=0.0) - (L.cfg.lane_width - L.cfg.crate[1]) / 2 - L.cfg.flare) < 1e-9
+    assert L.dock_entry_margin(0.003, 0.5) > 0.005  # 가이드 안에서 한쪽으로 20 mm 치우친 가장 나쁜 경우
+    assert L.dock_entry_margin(0.003, -0.5) > 0.005
+    assert L.dock_entry_margin(0.010, 1.5) < 0.0  # 이 정도면 걸린다
 
 
 def test_pivot_carries_crate():
@@ -341,6 +427,7 @@ def test_usd_scene_if_pxr_available():
     except ImportError:
         print("  (pxr 없음 → USD 테스트 건너뜀. ~/isaacsim/python.sh test_y_station.py --isaac 로 실행)")
         return
+    import crate_asset as ca
     from y_station_usd import SV_LOCAL, SV_VELOCITY, main
 
     with tempfile.TemporaryDirectory() as d:
@@ -371,8 +458,11 @@ def test_usd_scene_if_pxr_available():
             plate = st.GetPrimAtPath(f"{pv['prim']}/Plate_{name}")
             assert plate.IsA(UsdGeom.Mesh) and plate.GetAttribute("physics:approximation").Get() == "convexHull"
         # 고정 가이드는 피벗 회전 원 밖 (교환대 좌표). 삼각형 메시 충돌체는 하나도 없다
+        # (꺼 둔 팀 상자 원본 충돌체와, 참조한 MiR250 차체는 빼고 본다)
         for x in st.Traverse():
             if x.IsA(UsdGeom.Mesh) and x.HasAPI(UsdPhysics.CollisionAPI):
+                if x.GetAttribute("physics:collisionEnabled").Get() is False or str(x.GetPath()).startswith(info["robot"]["mir_prim"]):
+                    continue
                 assert x.GetAttribute("physics:approximation").Get() == "convexHull", x.GetPath()
         # 겉보기 재질이 벨트 면에 묶여 있다
         mat = UsdShade.MaterialBindingAPI(st.GetPrimAtPath(belts["stem"]["prim"] + "/Surface")).ComputeBoundMaterial()[0]
@@ -394,6 +484,32 @@ def test_usd_scene_if_pxr_available():
         assert len(info["crates"]) == 1 + L.cfg.n_empty
         lock = UsdPhysics.FixedJoint(st.GetPrimAtPath(info["robot"]["lock"]))
         assert [str(t) for t in lock.GetBody1Rel().GetTargets()] == [info["crates"]["full_0"]]
+        assert [str(t) for t in lock.GetBody0Rel().GetTargets()] == [belts["deck"]["prim"]]  # 덱 벨트에 묶는다
+        # 상자: 강체 + 질량, 충돌 조각 15개, 팀 상자 USD 는 모양만 (원본 충돌체는 꺼짐)
+        cache = UsdGeom.BBoxCache(0, ["default", "render"])
+        for cid, path in info["crates"].items():
+            cp = st.GetPrimAtPath(path)
+            full_c = cid.startswith("full")
+            assert cp.HasAPI(UsdPhysics.RigidBodyAPI) and cp.GetAttribute("physics:kinematicEnabled").Get() is False
+            want = L.cfg.crate_mass + (L.cfg.full_extra_mass if full_c else 0.0)
+            assert abs(cp.GetAttribute("physics:mass").Get() - want) < 1e-6
+            on = [x for x in Usd.PrimRange(cp) if x.HasAPI(UsdPhysics.CollisionAPI) and x.GetAttribute("physics:collisionEnabled").Get() is not False]
+            assert len(on) == 15 and all(str(x.GetPath()).startswith(path + "/Collision/") for x in on), cid
+            if ca.find_box_usd(full_c) is None:
+                assert info["crate_models"][cid] is None
+                continue
+            model = st.GetPrimAtPath(path + "/Model")
+            assert info["crate_models"][cid] and not os.path.isabs(info["crate_models"][cid])  # 상대경로 참조
+            off = [x for x in Usd.PrimRange(model) if x.HasAPI(UsdPhysics.CollisionAPI)]
+            assert len(off) >= 5 and all(x.GetAttribute("physics:collisionEnabled").Get() is False for x in off), cid
+            size = cache.ComputeLocalBound(model).ComputeAlignedRange().GetSize()
+            assert abs(size[0] - L.cfg.crate[0]) < 2e-3 and abs(size[1] - L.cfg.crate[1]) < 2e-3, (cid, size)  # 모양 = 525 × 330
+        # 로봇: MiR250 차체 + 모듈 조각 + 덱 가이드·스토퍼 (높이 = 가이드 높이)
+        rb = info["robot"]
+        assert rb["mir"] in ("urdf", "box") and st.GetPrimAtPath(rb["mir_prim"]).IsValid()
+        assert st.GetPrimAtPath(rb["root"] + "/Module/MountPlate").IsValid()
+        r = cache.ComputeWorldBound(st.GetPrimAtPath(rb["root"] + "/Walls")).ComputeAlignedRange()
+        assert abs(r.GetMin()[2] - L.cfg.lane_z) < 1e-6 and abs(r.GetMax()[2] - (L.cfg.lane_z + L.cfg.wall_h)) < 1e-6
         # 벨트 윗면 높이 = lane_z (줄기·피벗). 피벗은 가이드 높이만큼 더 올라온다
         bb = UsdGeom.BBoxCache(0, ["default"]).ComputeWorldBound(st.GetPrimAtPath(belts["stem"]["prim"])).ComputeAlignedRange()
         assert abs(bb.GetMax()[2] - L.cfg.lane_z) < 1e-6
