@@ -153,7 +153,17 @@ def build_robot(stage, root: str, layout, dock_pos=(0, 0, 0), dock_yaw_deg=0.0, 
             "module": {k: float(v) for k, v in fit.items()}}
 
 
-def lock_local_pos(layout, z_offset: float = 0.003) -> np.ndarray:
+# 잠긴 상자 바닥이 벨트 윗면에서 뜨는 높이. 0.003 이면 잠글 때 상자가 2 ~ 3 mm 들리고 PhysX 가
+# "disjointed body transforms" 경고를 낸다 (Isaac 5.1, 12-13 실측: 풀린 상자는 벨트 위 0 ~ 0.75 mm 에 앉는다).
+# ⚠ 0.003 보다 낮게 쓰려면 잠금 관절의 충돌이 켜져 있어야 한다 (LOCK_COLLISION_ENABLED).
+LOCK_Z_OFFSET = 0.001
+# 잠금 관절(덱 벨트 ↔ 상자)에 묶인 두 강체 사이의 충돌을 켜 둔다. USD 기본값(False)이면 관절이 그 쌍의 충돌을 끄는데,
+# 상자가 벨트에 1 ~ 2 mm 로 붙은 채 잠겨 있으면 관절을 꺼도 충돌이 되살아나지 않아 상자가 덱 벨트를 뚫고
+# MiR 윗면까지 떨어진다 (12-13 실측, CONVEYOR_JAM @ OUT_TO_PIVOT).
+LOCK_COLLISION_ENABLED = True
+
+
+def lock_local_pos(layout, z_offset: float = LOCK_Z_OFFSET) -> np.ndarray:
     """잠금 관절의 덱 벨트 쪽 기준점 (덱 벨트 강체 로컬). 상자 원점(바닥 아랫면 중심)이 여기에 묶인다."""
     cx, cy = layout.belts["deck"].center
     return np.array([layout.rest_x - cx, 0.0 - cy, layout.cfg.lane_z + z_offset])

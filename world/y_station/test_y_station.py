@@ -181,7 +181,10 @@ def test_deck_module_fits_mir250():
         assert abs(p.center[1]) + p.size[1] / 2 <= spec.body_wid / 2 + 1e-9, p.name
     bx, _ = md.mir_base_xy(spec)
     assert abs(bx + spec.body_center_x + spec.body_len / 2) < 1e-9
-    assert np.allclose(md.lock_local_pos(L), [0.0, 0.0, c.lane_z + 0.003])
+    assert np.allclose(md.lock_local_pos(L), [0.0, 0.0, c.lane_z + md.LOCK_Z_OFFSET])
+    # 잠글 때 상자를 들어 올리지 않는다 (0.003 이면 2 ~ 3 mm 들린다). 낮게 쓰려면 관절 충돌이 켜져 있어야 한다:
+    # 꺼져 있으면 잠금을 풀 때 상자가 덱 벨트를 뚫고 떨어진다 (Isaac 12-13 실측)
+    assert 0.0 <= md.LOCK_Z_OFFSET <= 0.001 and md.LOCK_COLLISION_ENABLED is True
     # 치수가 팀 MiR250 값과 같다 (strawberry_sim/mir250_asset)
     sys.path.insert(0, str(md.SIM_DIR))
     try:
@@ -418,6 +421,24 @@ def test_other_angles_and_rest_position():
     assert r["ok"] and abs(sim.crates[ctrl.on_robot][0] + 0.31) <= L.cfg.seat_tol_xy
 
 
+def test_control_dt_matches_isaac_step():
+    """world.step 한 번의 시간: headless 는 물리 한 칸, GUI 는 렌더 주기(물리 2칸)."""
+    from y_station_sim import control_dt
+
+    assert abs(control_dt(1 / 120, 1 / 60, render=False) - 1 / 120) < 1e-12
+    assert abs(control_dt(1 / 120, 1 / 60, render=True) - 1 / 60) < 1e-12
+    assert abs(control_dt(1 / 120, 1 / 120, render=True) - 1 / 120) < 1e-12
+    assert abs(control_dt(1 / 120, 1 / 240, render=True) - 1 / 120) < 1e-12  # 렌더가 더 빨라도 물리 한 칸은 돈다
+    # 같은 교환을 두 주기로 돌려도 걸리는 시간이 같다 (제어기가 dt 에 맞춰 돈다)
+    times = []
+    for dt in (1 / 120, 1 / 60):
+        L, sim, ctrl = _setup()
+        r = run_exchange(L, ctrl, sim, "full_0", dt=dt)
+        assert r["ok"]
+        times.append(r["time_s"])
+    assert abs(times[0] - times[1]) < 0.5, times
+
+
 # ============================================================
 # 5. USD (pxr 가 있을 때만)
 # ============================================================
@@ -458,10 +479,10 @@ def test_usd_scene_if_pxr_available():
             plate = st.GetPrimAtPath(f"{pv['prim']}/Plate_{name}")
             assert plate.IsA(UsdGeom.Mesh) and plate.GetAttribute("physics:approximation").Get() == "convexHull"
         # 고정 가이드는 피벗 회전 원 밖 (교환대 좌표). 삼각형 메시 충돌체는 하나도 없다
-        # (꺼 둔 팀 상자 원본 충돌체와, 참조한 MiR250 차체는 빼고 본다)
+        # (참조한 MiR250 차체는 빼고 본다. 꺼 둔 팀 상자 원본 충돌체도 convexHull 이어야 PhysX 오류가 없다)
         for x in st.Traverse():
             if x.IsA(UsdGeom.Mesh) and x.HasAPI(UsdPhysics.CollisionAPI):
-                if x.GetAttribute("physics:collisionEnabled").Get() is False or str(x.GetPath()).startswith(info["robot"]["mir_prim"]):
+                if str(x.GetPath()).startswith(info["robot"]["mir_prim"]):
                     continue
                 assert x.GetAttribute("physics:approximation").Get() == "convexHull", x.GetPath()
         # 겉보기 재질이 벨트 면에 묶여 있다
@@ -485,6 +506,13 @@ def test_usd_scene_if_pxr_available():
         lock = UsdPhysics.FixedJoint(st.GetPrimAtPath(info["robot"]["lock"]))
         assert [str(t) for t in lock.GetBody1Rel().GetTargets()] == [info["crates"]["full_0"]]
         assert [str(t) for t in lock.GetBody0Rel().GetTargets()] == [belts["deck"]["prim"]]  # 덱 벨트에 묶는다
+        assert lock.GetCollisionEnabledAttr().Get() is True  # 덱 벨트 ↔ 상자 충돌은 잠긴 동안에도 켜 둔다
+        import mir_deck_conveyor as md
+
+        assert abs(lock.GetLocalPos0Attr().Get()[2] - (L.cfg.lane_z + md.LOCK_Z_OFFSET)) < 1e-6
+        zc = UsdGeom.Xformable(st.GetPrimAtPath(info["crates"]["full_0"])).ComputeLocalToWorldTransform(0).ExtractTranslation()[2]
+        assert abs(zc - (L.cfg.lane_z + md.LOCK_Z_OFFSET)) < 1e-6  # 처음 잠긴 상자는 기준점 높이에 놓인다
+
         # 상자: 강체 + 질량, 충돌 조각 15개, 팀 상자 USD 는 모양만 (원본 충돌체는 꺼짐)
         cache = UsdGeom.BBoxCache(0, ["default", "render"])
         for cid, path in info["crates"].items():

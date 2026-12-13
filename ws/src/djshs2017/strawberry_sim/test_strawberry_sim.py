@@ -180,6 +180,27 @@ def test_robot_scene_composition_loads_only_selected_beds():
         assert not st.GetPrimAtPath("/World/Farm/Row_02/Gutter").IsValid()
 
 
+def test_mature_fruit_mode_mix():
+    """기본(mature): 꽃·봉오리·수확 자리 없이 다 자란 과실 + 비교용 살짝 덜 자란 과실이 섞임."""
+    from farm_layout import generate_bed
+
+    cfg = FarmConfig(n_rows=1, row_length=4.0, seed=4)
+    assert cfg.fruit_mode == "mature"
+    plants = generate_bed(cfg, 0)
+    assert all(p.flowers is None and p.counts["bud"] == p.counts["flower"] == p.counts["harvested"] == 0 for p in plants)
+    B = [b for p in plants for b in p.berries]
+    ripe = np.array([b.ripeness >= cfg.ripe_ripeness[0] for b in B])
+    assert 0.55 < ripe.mean() < 0.85  # unripe_fraction 0.3 근처
+    d = np.array([b.shape.radius for b in B])
+    assert d[ripe].mean() > d[~ripe].mean()  # 덜 자란 과실이 더 작음
+    r = np.array([b.ripeness for b in B])
+    assert r.min() >= cfg.unripe_ripeness[0] - 1e-9 and r.max() <= cfg.ripe_ripeness[1] + 1e-9
+    # growth 모드는 예전처럼 봉오리·꽃·녹색과가 섞임
+    g = generate_bed(FarmConfig(n_rows=1, row_length=4.0, seed=4, fruit_mode="growth"), 0)
+    assert sum(p.counts["bud"] + p.counts["flower"] for p in g) > 0
+    assert min(b.ripeness for p in g for b in p.berries) < 0.25
+
+
 def test_growth_literature_relations():
     """문헌 관계식이 코드에 그대로 들어갔는지."""
     from growth_model import GrowthConfig, fruit_weight_g, ripeness_from_progress, thyrse_paths, volume_fraction

@@ -551,6 +551,17 @@ class BeltFieldSim:
 _MISSION_SEQ = itertools.count()
 
 
+def control_dt(physics_dt: float, rendering_dt: float, render: bool) -> float:
+    """Isaac 의 world.step 한 번에 물리가 실제로 나아가는 시간 [s].
+
+    render=False 면 물리 한 칸, render=True 면 렌더 주기만큼(물리 여러 칸) 나아간다. 제어기·피벗·시계에 이 값을 써야
+    GUI 와 headless 의 타이밍이 같아진다.
+    """
+    if not render:
+        return float(physics_dt)
+    return float(physics_dt) * max(1, int(round(rendering_dt / physics_dt)))
+
+
 def run_exchange(layout: YStationLayout, ctrl: ExchangeController, sim: BeltFieldSim, full_id, dt: float = 0.01,
                  max_s: float = 120.0, on_step=None, sensor=None, mission_id: str | None = None) -> dict:
     """교환 1회(UNLOAD_FULL → LOAD_EMPTY → REFILL)를 끝까지 돌린다.

@@ -52,7 +52,6 @@ class FarmConfig:
     detail: str = "low"  # 잎 mesh 해상도: low (하우스 전체용) / high (근접 촬영용)
     # --- 생육 (growth_model) ---
     day: float = 75.0  # 정식 후 일수: 1화방 수확기 + 2화방 개화기
-<<<<<<< HEAD:ws/src/djshs2017/strawberry_sim/farm_layout.py
     # 과실 상태
     #   mature : 다 자란 과실로 통일 (기본). 열매가 맺힌 화방만 남기고, 그 화방의 꽃 자리는 전부 과실.
     #            대부분은 다 익은 과실, unripe_fraction 만큼은 비교용으로 살짝 덜 자란(작고 덜 착색된) 과실
@@ -64,8 +63,6 @@ class FarmConfig:
     unripe_size: tuple = (0.85, 0.95)  # 덜 자란 과실의 크기 (다 자란 과실 대비 선형 크기)
     shape_source: str = "d4"  # D4 윤곽 형상 / procedural: 기존 무작위 형상
     fruit_density: float = 950.0  # kg/m³, 최종 중량과 실제 형상 부피로 크기를 맞춤
-=======
->>>>>>> f0b06622babfee6e6830357adc8518b93be6c698:ros_ws/src/djshs2017/strawberry_sim/farm_layout.py
     growth: GrowthConfig = field(default_factory=GrowthConfig)  # 기온, 적산온도, 화방·꽃 규칙
     # --- 잎 형상 (잎 수·나이는 growth 가 정함) ---
     petiole_len: tuple = (0.10, 0.22)  # 잎자루 [m]

@@ -4,7 +4,8 @@
     ~/isaacsim/python.sh y_station_usd.py --out out/y_station.usd --dock 0 0 0
 
 출력
-    <out>.usd        : 교환대 + 도킹한 적재 로봇 자리표시자 + 상자들 (찬 상자 1, 빈 상자 n)
+    <out>.usd        : 교환대 + 도킹한 적재 로봇(MiR250 + 덱 컨베이어 모듈) + 상자들 (찬 상자 1, 빈 상자 n)
+                       상자는 팀 수확상자(world/box)를 참조한다. 옮길 때는 world/box 와의 상대 위치를 유지한다
     <out>_info.json  : 치수·대기 위치·prim 경로·움직이는 표시(가로줄, 분류 휠) 정보
 
 prim 구조 (/World/YStation 아래는 모두 교환대 좌표계)
@@ -19,10 +20,12 @@ prim 구조 (/World/YStation 아래는 모두 교환대 좌표계)
       Visual/plates/<stem|A|B>         고정 데드플레이트 (시각용. 틈이 좁아 상자는 판 없이도 건넌다)
       Walls/<이름>                     고정 가이드 (충돌체)
       Markers/<P|A_park_k|B_queue_k|Rest>     기준 위치 표시 (Xform)
-    /World/Robot                       적재 로봇 자리표시자 (교환대와 같은 도킹 자세)
-      Body, Belts/deck, Visual/deck, Walls/<deck_guide, deck_flare, stopper>
-      Lock                             FixedJoint world ↔ 로봇 위 상자 (주행 중 잠금, 교환 때 해제)
-    /World/Crates/<full_0|empty_k>     동적 강체 상자 (위가 열린 5면). 놓인 벨트 방향과 나란하다
+    /World/Robot                       적재 로봇 (교환대와 같은 도킹 자세) → mir_deck_conveyor.py
+      MiR250, Module/<조각>, Belts/deck, Visual/deck, Walls/<deck_guide, deck_flare, stopper>
+      Lock                             FixedJoint 덱 벨트 ↔ 로봇 위 상자 (주행 중 잠금, 교환 때 해제)
+    /World/Crates/<full_0|empty_k>     동적 강체 상자 → crate_asset.py. 놓인 벨트 방향과 나란하다
+      Model                            팀 상자 USD 참조 (모양만, 원본 충돌체는 끔)
+      Collision/<조각>                 바닥·기운 벽·테두리·손잡이·클립 (보이지 않는 충돌체)
 
 표면 속도는 **강체 로컬 좌표** 기준이고 로컬 +X 가 벨트 방향이다. 선속도만 쓴다.
 (surfaceAngularVelocity 는 쓰지 않는다. 단위가 deg/s 라서 예전 분기 패드가 rad/s 값을 넣고 직진했던 속성이다)
@@ -42,6 +45,8 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade, Vt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import crate_asset  # noqa: E402
+import mir_deck_conveyor  # noqa: E402
 from y_station_layout import Belt, YStationConfig, YStationLayout  # noqa: E402
 from y_station_sim import initial_crates  # noqa: E402
 
@@ -190,7 +195,7 @@ def _wall(stage, path, p0, p1, z0, h, t, look, phys):
 
 
 def build_crate(stage, path, pos_xyz, cfg: YStationConfig, look, mass, yaw_deg=0.0, phys=None, wall=0.006):
-    """동적 강체 상자 (위가 열린 5면 + 윗테두리). pos = 바닥 아랫면 중심, 긴 변 = 로컬 X."""
+    """단순 직육면체 상자 (예전 방식, 지금 장면은 crate_asset.add_crate 를 쓴다). pos = 바닥 아랫면 중심, 긴 변 = 로컬 X."""
     sx, sy, sz = cfg.crate
     x = UsdGeom.Xform.Define(stage, path)
     x.AddTranslateOp().Set(Gf.Vec3d(*map(float, pos_xyz)))
@@ -300,7 +305,7 @@ def build_station(stage, root: str, layout: YStationLayout, dock_pos=(0, 0, 0), 
 
 
 def build_robot_placeholder(stage, root: str, layout: YStationLayout, dock_pos=(0, 0, 0), dock_yaw_deg=0.0, mats=None) -> dict:
-    """도킹한 적재 로봇 자리표시자. 실제 MiR250 을 붙일 때는 Body 를 빼고 Belts/Visual/Walls 를 로봇 모듈 아래로 옮긴다."""
+    """예전 자리표시자 로봇 (노란 상자 + 덱 벨트). 지금 장면은 mir_deck_conveyor.build_robot 을 쓴다."""
     cfg = layout.cfg
     x = UsdGeom.Xform.Define(stage, root)
     x.AddTranslateOp().Set(Gf.Vec3d(*map(float, dock_pos)))
@@ -316,10 +321,12 @@ def build_robot_placeholder(stage, root: str, layout: YStationLayout, dock_pos=(
     return {"root": root, "deck": deck}
 
 
-def build_demo_stage(out_path: str, cfg: YStationConfig | None = None, dock_pos=(0, 0, 0), dock_yaw_deg=0.0) -> dict:
+def build_demo_stage(out_path: str, cfg: YStationConfig | None = None, dock_pos=(0, 0, 0), dock_yaw_deg=0.0,
+                     mir: str = "auto", box_dir: str | None = None) -> dict:
     layout = YStationLayout(cfg or YStationConfig())
     cfg = layout.cfg
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    layer_dir = os.path.dirname(os.path.abspath(out_path))
+    os.makedirs(layer_dir, exist_ok=True)
     stage = Usd.Stage.CreateNew(out_path)
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
@@ -341,34 +348,39 @@ def build_demo_stage(out_path: str, cfg: YStationConfig | None = None, dock_pos=
         "crate": _physics_material(stage, "/World/PhysMat/Crate", 0.6, 0.5),
     }
     station = build_station(stage, "/World/YStation", layout, dock_pos, dock_yaw_deg, mats)
-    robot = build_robot_placeholder(stage, "/World/Robot", layout, dock_pos, dock_yaw_deg, mats)
+    robot = mir_deck_conveyor.build_robot(stage, "/World/Robot", layout, dock_pos, dock_yaw_deg, mats, mir=mir, layer_dir=layer_dir)
 
     crates_state, b_queue = initial_crates(layout)
-    crates = {}
+    crates, crate_models = {}, {}
     for cid, (cx, cy, cyaw) in crates_state.items():
         full = cid.startswith("full")
-        pos = _to_world(dock_pos, dock_yaw_deg, (cx, cy), cfg.lane_z + 0.003)
+        # 로봇 위 상자는 처음부터 잠겨 있으므로 잠금 기준점과 같은 높이에 놓는다
+        pos = _to_world(dock_pos, dock_yaw_deg, (cx, cy), cfg.lane_z + mir_deck_conveyor.LOCK_Z_OFFSET)
         path = f"/World/Crates/{cid}"
-        build_crate(stage, path, pos, cfg, "full" if full else "empty", cfg.crate_mass + (5.0 if full else 0.0),
-                    yaw_deg=dock_yaw_deg + float(np.rad2deg(cyaw)), phys=mats["crate"])
+        made = crate_asset.add_crate(stage, path, pos, dock_yaw_deg + float(np.rad2deg(cyaw)),
+                                     cfg.crate_mass + (cfg.full_extra_mass if full else 0.0), full, layer_dir,
+                                     box_dir=box_dir, phys=mats["crate"], fallback_color=LOOKS["full" if full else "empty"][0])
         crates[cid] = path
+        crate_models[cid] = made["model"]
+    if not all(crate_models.values()):
+        print("[y_station_usd] ⚠ 팀 상자 USD(world/box)를 찾지 못해 단순 상자로 만들었다")
 
-    # 로봇 위 상자 잠금 (world ↔ 상자). 자리표시자 로봇이 고정이라 world 에 건다
-    rest_w = _to_world(dock_pos, dock_yaw_deg, (layout.rest_x, 0.0), cfg.lane_z + 0.003)
-    half = np.deg2rad(dock_yaw_deg) / 2
+    # 로봇 위 상자 잠금 (덱 벨트 ↔ 상자). 기준점은 덱 벨트 강체 로컬 좌표라 도킹 자세와 무관하다
     lock = UsdPhysics.FixedJoint.Define(stage, "/World/Robot/Lock")
+    lock.CreateBody0Rel().SetTargets([robot["deck"]["prim"]])
     lock.CreateBody1Rel().SetTargets([crates["full_0"]])
-    lock.CreateLocalPos0Attr(Gf.Vec3f(*map(float, rest_w)))
-    lock.CreateLocalRot0Attr(Gf.Quatf(float(np.cos(half)), 0.0, 0.0, float(np.sin(half))))
+    lock.CreateLocalPos0Attr(Gf.Vec3f(*map(float, mir_deck_conveyor.lock_local_pos(layout))))
+    lock.CreateLocalRot0Attr(Gf.Quatf(1, 0, 0, 0))
     lock.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
     lock.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
     lock.CreateJointEnabledAttr(True)
+    lock.CreateCollisionEnabledAttr(mir_deck_conveyor.LOCK_COLLISION_ENABLED)  # 끄면 풀린 상자가 벨트를 뚫는다
     robot["lock"] = "/World/Robot/Lock"
 
     stage.GetRootLayer().Save()
     station["belts"]["deck"] = robot["deck"]
     return {"usd": os.path.basename(out_path), "station": station, "robot": robot, "crates": crates, "b_queue": b_queue,
-            "full_on_robot": "full_0", "layout": layout.to_dict()}
+            "crate_models": crate_models, "full_on_robot": "full_0", "layout": layout.to_dict()}
 
 
 def main(argv=None):
@@ -378,6 +390,8 @@ def main(argv=None):
     ap.add_argument("--dock-yaw", type=float, default=0.0, help="도킹 방향 [deg] (교환대 +X 의 월드 방향)")
     ap.add_argument("--angle", type=float, default=None, help="가지 각도 [deg] (기본 30)")
     ap.add_argument("--n-empty", type=int, default=None, help="처음 빈 상자 수 (기본 3)")
+    ap.add_argument("--mir", choices=("auto", "urdf", "box"), default="auto", help="차체: 팀 MiR250 USD / 치수만 맞춘 상자")
+    ap.add_argument("--box-dir", default=None, help="팀 수확상자 폴더 (기본 <저장소>/world/box)")
     a = ap.parse_args(argv)
     out = a.out if os.path.isabs(a.out) else os.path.join(HERE, a.out)
     cfg = YStationConfig()
@@ -385,7 +399,7 @@ def main(argv=None):
         cfg.branch_angle_deg = a.angle
     if a.n_empty is not None:
         cfg.n_empty = a.n_empty
-    info = build_demo_stage(out, cfg, tuple(a.dock), a.dock_yaw)
+    info = build_demo_stage(out, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir)
     info_path = os.path.splitext(out)[0] + "_info.json"
     with open(info_path, "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
@@ -393,6 +407,7 @@ def main(argv=None):
     print(f"[y_station_usd] {out}")
     print(f"  교환대 크기: 깊이 {fp['depth_m']:.2f} m × 폭 {fp['width_m']:.2f} m, 벨트 높이 {cfg.lane_z:.2f} m")
     print(f"  찬 상자 자리 {info['layout']['a_capacity']}개, 빈 상자 자리 {info['layout']['b_capacity']}개 → {info_path}")
+    print(f"  로봇 차체: {info['robot']['mir']}, 상자 모델: {info['crate_models']['full_0'] or '단순 상자'}")
     return info
 
 

@@ -175,6 +175,8 @@ def add_crate(stage, path: str, pos_xyz, yaw_deg: float, mass: float, full: bool
         for prim in Usd.PrimRange(model.GetPrim()):  # 원본의 정적 충돌체(벽·바닥·딸기 윗면)는 끈다
             if prim.HasAPI(UsdPhysics.CollisionAPI):
                 UsdPhysics.CollisionAPI(prim).CreateCollisionEnabledAttr(False)
+                if prim.IsA(UsdGeom.Mesh):  # 꺼 둔 삼각형 메시(찬 상자의 딸기 윗면)도 동적 강체 아래에서는 PhysX 가 오류를 낸다
+                    UsdPhysics.MeshCollisionAPI.Apply(prim).CreateApproximationAttr(UsdPhysics.Tokens.convexHull)
                 disabled += 1
 
     UsdGeom.Scope.Define(stage, f"{path}/Collision")
