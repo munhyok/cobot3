@@ -16,16 +16,30 @@ from strawberry_place.core.arm_kinematics import ArmModel, solve_ik  # noqa: E40
 ARM = ArmModel.load(PKG_ROOT / "config" / "arm_m0609_rg2_cutter.yaml")  # TCP = 파지 위치(패드 중심)
 HOME = np.radians([0.0, 0.0, 90.0, 0.0, 90.0, 0.0])
 
-# 시험 배치 (가정값): 실제 상자(안쪽 바닥 455 × 280, 깊이 75 mm)를 가로로 놓음 — 상자 긴 변(X)이 팔의 y 방향,
+# 시험 배치 (가정값): 실제 상자(안쪽 바닥 455 × 280, 깊이 77 mm)를 가로로 놓음 — 상자 긴 변(X)이 팔의 y 방향,
 # 팔은 상자 +Y 쪽. 상자 바닥은 팔 베이스보다 0.044 m 아래. 팔 베이스 → 상자 중심 0.5775 m
 # (Nova Carter 앞 끝 0.3625 + 간격 0.05 + 상자 바깥 폭의 절반 0.165).
-INNER_X, INNER_Y, DEPTH = 0.455, 0.280, 0.075
+INNER_X, INNER_Y, DEPTH = 0.455, 0.280, 0.077
 CRATE_POSE = np.eye(4)
 CRATE_POSE[:3, :3] = [[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]
 CRATE_POSE[:3, 3] = (0.5775, 0.0, -0.044)
 ZONE_CENTERS = [(x, y) for y in (-0.09, 0.0, 0.09) for x in (-0.18, -0.09, 0.0, 0.09, 0.18)]  # 5 × 3 = 15구역
 OPEN_AXIS = "y"
-Z_HOVER, Z_LOW = 0.170, 0.042  # 대기 파지 높이, 빈 구역 파지 높이
+Z_HOVER, Z_LOW = DEPTH + 0.065 + 0.030, 0.042  # 대기 파지 높이, 빈 구역 파지 높이
+ZONE_PITCH = (0.09, 0.09)
+
+
+def crate_pose_long(gap: float = 0.05) -> np.ndarray:
+    """세로 배치 (가정값): 상자 긴 변(X)이 팔의 앞(x) 방향, 팔은 상자 −X 끝 쪽. 구역 id 4·9·14가 팔에서 가장 먼 열.
+
+    팔 베이스 → 상자 중심 = 앞 끝 0.3625 + 간격 gap + 상자 바깥 길이의 절반 0.2625. 높이는 가로 배치와 같은 가정.
+    """
+    pose = np.eye(4)
+    pose[:3, 3] = (0.3625 + gap + 0.2625, 0.0, -0.044)
+    return pose
+
+
+LONG_SHOOT_EYES = ((-0.30, 0.0, 0.50), (-0.34, 0.0, 0.46), (-0.26, 0.0, 0.54))  # 세로 배치 촬영 위치 후보 (팔 쪽에서 내려다봄)
 
 
 def harvest_q() -> np.ndarray:

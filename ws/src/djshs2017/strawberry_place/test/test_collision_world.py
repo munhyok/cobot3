@@ -9,7 +9,8 @@ import numpy as np  # noqa: E402
 
 from _common import ARM, CRATE_POSE, DEPTH, INNER_X, INNER_Y, Z_HOVER, Z_LOW, run_all  # noqa: E402
 from strawberry_place.core.arm_kinematics import solve_ik  # noqa: E402
-from strawberry_place.core.collision_world import Box, CollisionWorld, ToolShape, crate_boxes  # noqa: E402
+from strawberry_place.core.collision_world import (  # noqa: E402
+    CAMERA_OFFSET, Box, CollisionWorld, ToolShape, crate_boxes, zone_pile_boxes)
 from strawberry_place.core.reachability import default_seeds, tool_down_pose  # noqa: E402
 
 WORLD = CollisionWorld(ARM, crate_boxes(CRATE_POSE, INNER_X, INNER_Y, DEPTH))
@@ -21,6 +22,42 @@ def _q(xy, z, yaw=ALONG_Y):
     r = solve_ik(ARM, pose, default_seeds(pose))
     assert r.success, (xy, z)
     return r.q
+
+
+def test_camera_spheres_cover_the_d455_body():
+    pts, rad, names = ToolShape().spheres(with_berry=False)
+    cam = pts[[n == "camera" for n in names]]
+    r = rad[[n == "camera" for n in names]]
+    assert len(cam) >= 4 and np.allclose(cam[:, 2], CAMERA_OFFSET[2])  # 패드 중심에서 뒤로 0.15 m (가정값)
+    body = cam[np.isclose(cam[:, 1], CAMERA_OFFSET[1])]
+    assert abs((body[:, 0] + r[0]).max() - 0.062) < 1e-9 and abs((body[:, 0] - r[0]).min() + 0.062) < 1e-9  # 폭 124 mm
+    assert np.max(np.diff(np.sort(body[:, 0]))) <= 2 * r[0]  # 구 사이에 빈틈 없음
+    assert len(cam) == len(body) + 1  # 브래킷 구 1개
+    none = ToolShape(camera_center=None).spheres(with_berry=False)[2]
+    assert "camera" not in none
+
+
+def test_camera_hit_is_reported():
+    q = _q((0.0, 0.0), Z_LOW)
+    cam = ARM.fk(q) @ np.array([*CAMERA_OFFSET, 1.0])
+    world = CollisionWorld(ARM, [Box("shelf", cam[:3], np.array([0.01, 0.01, 0.01]))])
+    assert any(h.part == "camera" and h.box == "shelf" for h in world.check(q, with_berry=False))
+    bare = CollisionWorld(ARM, world.boxes, ToolShape(camera_center=None))
+    assert not any(h.part == "camera" for h in bare.check(q, with_berry=False))
+
+
+def test_zone_pile_boxes():
+    centers = [(-0.09, 0.0), (0.0, 0.0), (0.09, 0.0)]
+    boxes = zone_pile_boxes(np.eye(4), centers, (0.09, 0.09), 0.04, skip=1)
+    assert [b.name for b in boxes] == ["pile_0", "pile_2"]
+    assert np.allclose(boxes[0].center, (-0.09, 0.0, 0.02)) and np.allclose(boxes[0].half, (0.045, 0.045, 0.02))
+    varied = zone_pile_boxes(np.eye(4), centers, (0.09, 0.09), [0.0, 0.03, float("nan")])
+    assert [b.name for b in varied] == ["pile_1"]  # 빈 구역·측정 없는 구역은 뺀다
+    try:
+        zone_pile_boxes(np.eye(4), centers, (0.09, 0.09), [0.01])
+    except ValueError:
+        return
+    raise AssertionError("높이 개수가 다른데 받아들임")
 
 
 def test_box_distance():
