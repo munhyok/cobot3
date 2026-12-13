@@ -57,27 +57,29 @@ def _launch_setup(context, *_args, **_kwargs):
         }.items(),
     )
 
+    use_sim_time_bool = (use_sim_time.lower() == 'true')
+
     # 2. 8~10단계: munhyok 제어 노드 (충돌 방지를 위해 단독 런치의 m0609_base->base_link TF 제외)
     robot_adapter = Node(
         package='strawberry_harvest',
         executable='robot_control_adapter',
         name='robot_control_adapter',
         output='screen',
-        parameters=[harvest_params],
+        parameters=[harvest_params, {'use_sim_time': use_sim_time_bool}],
     )
     gripper_ctrl = Node(
         package='strawberry_harvest',
         executable='gripper_cutter_ctrl',
         name='gripper_cutter_ctrl',
         output='screen',
-        parameters=[harvest_params],
+        parameters=[harvest_params, {'use_sim_time': use_sim_time_bool}],
     )
     motion_node = Node(
         package='strawberry_harvest',
         executable='strawberry_motion_node',
         name='strawberry_motion_node',
         output='screen',
-        parameters=[harvest_params],
+        parameters=[harvest_params, {'use_sim_time': use_sim_time_bool}],
     )
 
     # 3. 통합 오케스트레이터 (1-B 다중 순차 수확 + 2-A 절단 후 주행 재개)
@@ -86,7 +88,7 @@ def _launch_setup(context, *_args, **_kwargs):
         executable='harvest_coordinator',
         name='harvest_coordinator_node',
         output='screen',
-        parameters=[{'min_ripeness': min_ripeness}],
+        parameters=[{'min_ripeness': min_ripeness, 'use_sim_time': use_sim_time_bool}],
     )
 
     actions = [nav_patrol, robot_adapter, gripper_ctrl, motion_node, coordinator]
@@ -123,6 +125,6 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('rgb_topic', default_value='/camera/color/image_raw'),
         DeclareLaunchArgument('depth_topic', default_value='/camera/depth/image_raw'),
         DeclareLaunchArgument('camera_info_topic', default_value='/camera/color/camera_info'),
-        DeclareLaunchArgument('min_ripeness', default_value='0.8'),
+        DeclareLaunchArgument('min_ripeness', default_value='0.5'),
         OpaqueFunction(function=_launch_setup),
     ])
