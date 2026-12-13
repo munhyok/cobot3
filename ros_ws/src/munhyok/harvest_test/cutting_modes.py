@@ -226,7 +226,7 @@ class MultiDynamicSplitCutter(BaseCutter):
 
 class PlantVariantCutter(BaseCutter):
     """Applies D6 flexible hanging physics + real Stalk mesh dynamic_split directly onto
-    Hoteasik v2 world/variants USDs (`Variant/Truss_{t}/Fruit_{j}` + `Variant/Truss_{t}/Stalk`).
+    Hoteasik v2 world/variants/v1 USDs (`Variant/Truss_{t}/Fruit_{j}` + `Variant/Truss_{t}/Stalk`).
 
     Original variant visuals, curved stalks, calyxes, and berries are preserved; no synthetic stems are spawned.
     """

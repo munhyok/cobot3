@@ -1,4 +1,4 @@
-"""딸기 모종 3개 순회 월드: world/variants 에서 모종 3개를 무작위로 골라 옆으로 세우고, M0609 를 한 모종 앞으로
+"""딸기 모종 3개 순회 월드: world/variants/v2 에서 모종 3개를 무작위로 골라 옆으로 세우고, M0609 를 한 모종 앞으로
 순간이동시킨 뒤 arm/scan_pose_reached (std_msgs/Bool true) 를 발행한다. Enter 를 누르면 다음 모종 앞으로 간다.
 
 - 월드: isaac/world/strawberry_view_world.usd. 원래 모종(/World/Strawberry)은 끄고, /World/Plants/Plant_{i} 에 변형을 참조한다.
@@ -62,7 +62,7 @@ HOTEASIK_DIR = Path(__file__).resolve().parents[1]                     # ros_ws/
 COBOT3_DIR = HOTEASIK_DIR.parents[2]                                   # cobot3
 M0609_DIR = COBOT3_DIR / "isaac_ws" / "isaacpjt" / "M0609"
 WORLD_USD = HOTEASIK_DIR / "isaac" / "world" / "strawberry_view_world.usd"
-VARIANTS_DIR = COBOT3_DIR / "world" / "variants"
+VARIANTS_DIR = COBOT3_DIR / "world" / "variants" / "v2"
 URDF_PATH = M0609_DIR / "robot" / "m0609_rg2.urdf"                     # FK 용
 DESCRIPTION_PATH = M0609_DIR / "descriptor" / "m0609_robot_description.yaml"
 

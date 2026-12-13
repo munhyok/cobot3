@@ -92,7 +92,7 @@ def parse_args():
         "--plant-variant",
         type=str,
         default="",
-        help="Load a clustered strawberry plant USD from world/variants/ (e.g. strawberry_plant_s11_cluster_00.usd)",
+        help="Load a strawberry plant USD, path relative to world/variants/ (e.g. v1/strawberry_plant_s11_t2_00.usd)",
     )
     p.add_argument(
         "--enable-camera",
