@@ -42,7 +42,14 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SCENE_USD = REPO_ROOT / "world" / "1m_test.usd"
 ARTICULATION_PRIM = "/World/NovaCarter/chassis_link"
 M0609_JOINT_NAMES = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
-HOME_POSE_RAD = [0.0, 0.0, float(np.pi / 2.0), 0.0, float(np.pi / 2.0), 0.0]  # rad (M0609 초기 홈 포즈)
+HOME_POSE_RAD = [
+    0.0,
+    float(np.radians(-25.0)),
+    float(np.radians(95.0)),
+    0.0,
+    float(np.radians(-5.0)),
+    float(np.pi / 2.0),
+]  # rad (전방 진입 홈 포즈, 카메라 상향)
 STABILIZE_STEPS = 60  # 약 1~2초 안정화 대기 스텝
 READY_QOS = QoSProfile(
     depth=1,
