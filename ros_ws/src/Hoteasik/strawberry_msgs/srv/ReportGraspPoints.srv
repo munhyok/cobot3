@@ -1,0 +1,10 @@
+# 파지점 전송 (scan_grasp). 서버: 받는 쪽 (⚠ 합의 필요), 클라이언트: scan_grasp/grasp_point_server.py
+# Request
+geometry_msgs/PointStamped[] grasp_points   # m0609_base, m, confidence 내림차순
+float32[] ripeness_scores                   # 각 개체의 숙도 점수
+string[] berry_ids                          # 각 개체의 berry_id
+float32[] confidences                       # 탐지 신뢰도 0~1
+---
+# Response
+bool accepted                               # 받는 쪽이 받아들였는지
+string message
