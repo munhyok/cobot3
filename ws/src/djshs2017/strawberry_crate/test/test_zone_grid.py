@@ -136,6 +136,16 @@ def test_fill_order_matches_table_9_3():
     assert fill_order(g, camera_side=-1, arm_side=-1)[:5] == [14, 13, 12, 11, 10]
 
 
+def test_fill_order_far_column_first():
+    """세로 배치: 팔에서 먼 열부터, 같은 열에서는 카메라에서 먼 칸부터."""
+    g = generate_zone_grid(CRATE, RG2)
+    order_a = fill_order(g, camera_side=1, arm_side=-1, far_column_first=True)  # 팔 −X → +X 열부터
+    assert order_a == [4, 9, 14, 3, 8, 13, 2, 7, 12, 1, 6, 11, 0, 5, 10]
+    order_b = fill_order(g, camera_side=1, arm_side=1, far_column_first=True)  # 팔 +X → −X 열부터
+    assert order_b == [0, 5, 10, 1, 6, 11, 2, 7, 12, 3, 8, 13, 4, 9, 14]
+    assert fill_order(g, camera_side=-1, arm_side=-1, far_column_first=True)[:3] == [14, 9, 4]
+
+
 def test_fill_order_rejects_bad_side():
     g = generate_zone_grid(CRATE, RG2)
     for bad in (0, 2):

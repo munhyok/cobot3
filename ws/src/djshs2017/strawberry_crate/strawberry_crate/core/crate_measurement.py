@@ -1,22 +1,29 @@
-"""측정 흐름 (설계 문서 5.1, 5.2, 5.4, 6.1) — crate_height_mapper 노드의 판단 부분.
+"""측정 흐름 (설계 문서 5.1, 5.2, 5.4, 6.1) — 측정 노드의 판단 부분. 2026-12-12: 손목 카메라 방식.
 
 ROS 없이 돌도록 프레임·시계·로봇 상태를 함수로 받는다. 노드는 토픽·서비스를 이 함수들에 연결만 한다.
 
+카메라가 팔 손목(D455)에 있으므로 팔이 딸기를 든 채 촬영 자세에 멈춘 뒤에 잰다.
+    - 프레임마다 그 순간의 카메라 자세(Frame.t_seat_cam = crate_seat ← 카메라, 팔 관절각 FK로 계산)를 함께 받는다.
+      없으면 설정의 공칭 촬영 자세를 쓴다. 한 묶음 안에서 자세가 달라지면(팔이 움직임) CAMERA_INVALID
+    - Frame.self_mask(그리퍼·쥔 딸기 픽셀)는 높이맵에서 뺀다
+    - "1회 촬영" = 계속 들어오는 영상에서 팔이 멈춰 있는 동안의 5프레임 묶음을 골라 쓰는 것
+
     CrateMeasurementSession.measure(reason, target_zone)
-        1. 사전 조건 대기 (timeout_sec): 팔 시야 밖, MiR 정지, 상자 잠금
+        1. 사전 조건 대기 (timeout_sec): 팔이 촬영 자세에 정지, MiR 정지, 상자 잠금
            → 시간 초과 시 ARM_CLEARANCE_FAILED / MOTION_LOCKED
         2. 5프레임 묶음마다: 시간 중앙값 → 3×3 중앙값 → 역투영 → 품질 점검 → 마스크 → 구역 높이
            품질: 묶음에 프레임 3장 이상, 프레임 나이 ≤ max_frame_age, 상자 입구 안 유효 깊이 ≥ min_valid_ratio
            → 아니면 CAMERA_INVALID
         3. 안정화: 연속 두 묶음의 구역 높이 차가 모든 구역에서 stable_delta(3 mm) 미만이면 안정.
-           stable_window(1 s) 안에 안정되지 않으면 마지막 묶음으로 판정, uncertain + HEIGHTMAP_UNCERTAIN
-           (다음 PRE_SELECT에서 T1 강제). 팔이 영상에 보이는 묶음은 쓰지 않고, 끝까지 보이면 ARM_CLEARANCE_FAILED
+           stable_window(1 s) 안에 안정되지 않으면 마지막 묶음으로 판정, uncertain + HEIGHTMAP_UNCERTAIN.
+           그리퍼·쥔 딸기가 상자를 너무 많이 가린 묶음은 쓰지 않고, 끝까지 그러면 ARM_CLEARANCE_FAILED
         4. 종류별 처리
            BASELINE (T0)  : 빈 상자 점검(floor_plane) + 구역 편향 b_z → READY. 실패 시 CRATE_POSE_INVALID / CAMERA_INVALID
-           PRE_SELECT (T1): 저장된 높이맵이 유효하면 다시 찍지 않고 돌려줌
-           POST_PLACE (T2): PlacementVerifier. UNCERTAIN이면 한 번 더 측정해 resolve (그래도면 QUARANTINED)
-        성공한 측정은 저장해 다음 비교 기준으로 쓴다.
-    저장된 높이맵 무효: MiR 이동, 다른 적재, max_age 경과, uncertain. 상자 교환은 T0까지 지움.
+                            (촬영 자세에서 본 바닥 평면을 기준으로 삼으므로 카메라 장착 오차가 여기서 상쇄된다)
+           PRE_SELECT (T1): 딸기를 들고 왔을 때. 항상 새로 잰다. target_zone(직전에 놓은 구역)을 주면
+                            직전 측정과 비교해 그 딸기의 적재 확인(PlacementVerifier)도 함께 한다
+           POST_PLACE (T2): 놓은 직후 확인만 따로 할 때 (상자 교환 전 마지막 딸기 등). target_zone 필수
+        성공한 측정은 저장해 다음 비교 기준으로 쓴다. 상자 교환은 T0까지 지운다.
 """
 
 from __future__ import annotations
@@ -38,7 +45,7 @@ from .error_codes import (
 )
 from .floor_plane import FloorCheckParams, FloorPlane, FloorPlaneError, check_empty_crate, fit_floor_plane
 from .height_map import HeightMap, HeightMapper
-from .placement_verifier import UNCERTAIN, Observation, PlacementVerifier, VerifyResult, resolve
+from .placement_verifier import UNCERTAIN, Observation, PlacementVerifier, VerifyResult
 from .types import ZoneGrid
 
 BASELINE = "BASELINE"
@@ -59,37 +66,44 @@ class MeasureParams:
     stable_window: float = 1.0
     max_frame_age: float = 0.5
     min_valid_ratio: float = 0.5  # 상자 입구 안 유효 깊이 비율
-    max_age: float = 30.0  # 저장된 높이맵 유효 시간
-    arm_clear_margin: float = 0.10  # TCP가 상자 영역 밖으로 이만큼 떨어지면 시야 밖
+    pose_tol_m: float = 0.002  # 한 묶음 안 카메라 위치 차이 허용 (넘으면 팔이 움직인 것)
+    pose_tol_deg: float = 0.5  # 한 묶음 안 카메라 방향 차이 허용
 
     def __post_init__(self) -> None:
         if self.group_frames < self.min_valid_frames or self.min_valid_frames < 1:
             raise ValueError("1 ≤ min_valid_frames ≤ group_frames")
-        for name in ("timeout_sec", "poll_period", "stable_delta", "stable_window", "max_frame_age", "max_age"):
+        for name in ("timeout_sec", "poll_period", "stable_delta", "stable_window", "max_frame_age", "pose_tol_m",
+                     "pose_tol_deg"):
             if not getattr(self, name) > 0:
                 raise ValueError(f"{name}는 양수: {getattr(self, name)}")
-        if not 0 < self.min_valid_ratio <= 1 or self.arm_clear_margin < 0:
-            raise ValueError("min_valid_ratio는 (0, 1], arm_clear_margin은 0 이상")
+        if not 0 < self.min_valid_ratio <= 1:
+            raise ValueError("min_valid_ratio는 (0, 1]")
 
 
 @dataclass(frozen=True)
 class Frame:
-    """카메라 한 프레임. depth: (H, W) m (정렬된 깊이, NaN·0 = 실패). rgb: (H, W, 3). Isaac이면 semantic/instance."""
+    """카메라 한 프레임. depth: (H, W) m (정렬된 깊이, NaN·0 = 실패). rgb: (H, W, 3). Isaac이면 semantic/instance.
+
+    t_seat_cam: 이 프레임을 찍은 순간의 카메라 자세 (4×4, crate_seat ← 카메라 광학 프레임). None이면 공칭 촬영 자세
+    self_mask: (H, W) 그리퍼·쥔 딸기 픽셀 (True = 높이맵에서 뺌). None이면 높이 기준으로만 뺀다
+    """
 
     stamp: float
     depth: np.ndarray
     rgb: np.ndarray | None = None
     semantic: np.ndarray | None = None
     instance: np.ndarray | None = None
+    t_seat_cam: np.ndarray | None = None
+    self_mask: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
 class RobotState:
-    """mir_stopped·crate_locked: RobotStatus·ConveyorStatus. tcp_seat: crate_seat 기준 TCP 위치 (팔이 이 상자에 없으면 None)."""
+    """mir_stopped·crate_locked: RobotStatus·ConveyorStatus. arm_stopped: 팔이 촬영 자세에 멈춰 있음."""
 
     mir_stopped: bool
     crate_locked: bool
-    tcp_seat: tuple[float, float, float] | None = None
+    arm_stopped: bool = True
 
 
 @dataclass(frozen=True)
@@ -106,8 +120,7 @@ class MeasureResult:
     zone_height: np.ndarray | None = None
     zone_valid_ratio: np.ndarray | None = None
     zone_state: np.ndarray | None = None  # 0 = VALID, 1 = UNKNOWN
-    collision_height: np.ndarray | None = None  # zone_selector 입력 (CrateHeightMap.msg에 추가 제안 ⚠)
-    release_height: np.ndarray | None = None  # 놓는 높이 (구역 중심 원 안의 최고 높이)
+    zone_mean_height: np.ndarray | None = None  # 구역 평균 높이 (zone_selector 채움 비율의 재료)
     berry_instance_count: int = 0
     mask_source: str = ""
     valid: bool = False
@@ -115,9 +128,13 @@ class MeasureResult:
     reused: bool = False
     placement_result: str = ""
     detected_zone_index: int = -1
-    depth_zone_index: int = -1
-    instance_zone_index: int = -1
+    rise_volume: float = float("nan")  # 적재 확인: 직전 측정보다 늘어난 부피 (m³)
     verify: VerifyResult | None = None
+
+
+def observation_of(hm: HeightMap) -> Observation:
+    """적재 확인에 쓰는 측정. 그림자 채우기로 채운 칸은 촬영 자세에 따라 달라지므로 실제로 잰 칸만 남긴다."""
+    return Observation(hm.zone_height, np.where(hm.measured, hm.grid, np.nan), hm.origin, hm.bin_size)
 
 
 @dataclass
@@ -127,6 +144,9 @@ class _Group:
     n_instances: int
     stamp: float
     plane: FloorPlane | None = None
+    points: np.ndarray | None = None
+    mask: np.ndarray | None = None
+    self_mask: np.ndarray | None = None
 
 
 @dataclass
@@ -153,7 +173,7 @@ class _Baseline:
 
 @dataclass
 class CrateMeasurementSession:
-    """로봇 한 대의 상자 카메라 측정 상태 (T0 기준 + 최신 높이맵)."""
+    """로봇 한 대의 상자 측정 상태 (T0 기준 + 최신 높이맵). camera = 공칭 촬영 자세의 카메라."""
 
     camera: CameraModel
     grid: ZoneGrid
@@ -172,7 +192,7 @@ class CrateMeasurementSession:
         self.verifier = self.verifier or PlacementVerifier(self.grid)
         self.baseline: _Baseline | None = None
         self.latest: _Stored | None = None
-        self._cam_pos = self.camera.position
+        self._cam = self.camera  # 가장 최근 묶음을 찍은 카메라 (자세 포함)
 
     # ------------------------------------------------------------------ 상태
     @property
@@ -181,8 +201,7 @@ class CrateMeasurementSession:
 
     def latest_valid(self) -> bool:
         s = self.latest
-        return (s is not None and not s.invalid and not s.result.uncertain
-                and self.clock() - s.stamp <= self.params.max_age)
+        return s is not None and not s.invalid and not s.result.uncertain
 
     def notify_mir_moved(self) -> None:
         self._invalidate("MiR 이동")
@@ -200,26 +219,40 @@ class CrateMeasurementSession:
             self.latest.invalid, self.latest.why = True, why
 
     # ------------------------------------------------------------------ 측정 단계
-    def arm_clear(self, state: RobotState) -> bool:
-        if state.tcp_seat is None:
-            return True
-        x, y, z = (float(v) for v in state.tcp_seat)
-        c = self.grid.crate
-        m = self.params.arm_clear_margin
-        return z > float(self._cam_pos[2]) or abs(x) > c.inner_x / 2 + m or abs(y) > c.inner_y / 2 + m
-
     def _wait_preconditions(self, timeout: float) -> None:
         deadline = self.clock() + timeout
         while True:
             s = self.get_state()
-            arm_ok, motion_ok = self.arm_clear(s), s.mir_stopped and s.crate_locked
+            arm_ok, motion_ok = s.arm_stopped, s.mir_stopped and s.crate_locked
             if arm_ok and motion_ok:
                 return
             if self.clock() >= deadline:
                 if not arm_ok:
-                    raise _Fail(ARM_CLEARANCE_FAILED, f"{timeout:.1f} s 안에 팔이 카메라 시야를 벗어나지 않음")
+                    raise _Fail(ARM_CLEARANCE_FAILED, f"{timeout:.1f} s 안에 팔이 촬영 자세에 멈추지 않음")
                 raise _Fail(MOTION_LOCKED, f"{timeout:.1f} s 안에 MiR 정지·상자 잠금이 확인되지 않음")
             self.sleep(self.params.poll_period)
+
+    def _camera_for(self, frames: list[Frame]) -> CameraModel:
+        """묶음을 찍은 카메라. 프레임에 자세가 있으면 그 자세(묶음 안에서 같아야 함), 없으면 공칭 촬영 자세."""
+        poses = [np.asarray(f.t_seat_cam, dtype=np.float64) for f in frames if f.t_seat_cam is not None]
+        if not poses:
+            cam = self.camera
+        else:
+            if len(poses) != len(frames):
+                raise _Fail(CAMERA_INVALID, "카메라 자세가 없는 프레임이 섞여 있음")
+            ref = poses[-1]
+            p = self.params
+            for t in poses[:-1]:
+                dpos = float(np.linalg.norm(t[:3, 3] - ref[:3, 3]))
+                c = (np.trace(t[:3, :3].T @ ref[:3, :3]) - 1.0) / 2.0
+                dang = float(np.degrees(np.arccos(np.clip(c, -1.0, 1.0))))
+                if dpos > p.pose_tol_m or dang > p.pose_tol_deg:
+                    raise _Fail(CAMERA_INVALID, f"촬영 중 카메라가 움직임 ({dpos * 1000:.1f} mm, {dang:.2f}°)")
+            cam = self._cam if np.array_equal(self._cam.t_seat_cam, ref) else self.camera.with_pose(ref)
+        if cam is not self._cam:
+            self.segmenter.set_camera(cam)
+            self._cam = cam
+        return cam
 
     def _capture(self, plane: FloorPlane | None) -> _Group:
         """5프레임 묶음 하나 → 구역 높이. plane이 None이면(T0) 묶음마다 바닥 평면을 맞춘다."""
@@ -229,11 +262,12 @@ class CrateMeasurementSession:
         fresh = [f for f in frames if now - f.stamp <= p.max_frame_age]
         if len(fresh) < p.min_valid_frames:
             raise _Fail(CAMERA_INVALID, f"최신 프레임 {len(fresh)}장 < {p.min_valid_frames} (끊김 또는 지연)")
+        cam = self._camera_for(fresh)
         depth = spatial_median3(temporal_median([f.depth for f in fresh], p.min_valid_frames))
         ratio = float(np.isfinite(depth[self.segmenter.opening]).mean())
         if ratio < p.min_valid_ratio:
             raise _Fail(CAMERA_INVALID, f"상자 입구 안 유효 깊이 {ratio:.0%} < {p.min_valid_ratio:.0%}")
-        points = self.camera.backproject(depth)
+        points = cam.backproject(depth)
         last = fresh[-1]
         seg = self.segmenter.segment(rgb=last.rgb, semantic=last.semantic, instance=last.instance)
         if plane is None:
@@ -242,8 +276,12 @@ class CrateMeasurementSession:
             except FloorPlaneError as e:
                 raise _Fail(e.code, str(e)) from e
         bias = None if self.baseline is None else self.baseline.bias
-        hm = self.mapper.compute(points, plane, self._cam_pos, seg.mask, bias)
-        return _Group(hm, Observation(hm.zone_height, seg.mask, points), seg.n_instances, last.stamp, plane)
+        hm = self.mapper.compute(points, plane, cam.position, seg.mask, bias, last.self_mask)
+        return _Group(hm, self._obs(hm), seg.n_instances, last.stamp, plane, points, seg.mask, last.self_mask)
+
+    @staticmethod
+    def _obs(hm: HeightMap) -> Observation:
+        return observation_of(hm)
 
     @staticmethod
     def _same(a: HeightMap, b: HeightMap, delta: float) -> bool:
@@ -261,7 +299,7 @@ class CrateMeasurementSession:
         last_clean: _Group | None = None
         while True:
             g = self._capture(plane)
-            if not g.hm.valid:  # 팔이 영상에 보임
+            if not g.hm.valid:  # 그리퍼·쥔 딸기가 상자를 너무 많이 가림
                 prev = None
             else:
                 if prev is not None and self._same(prev.hm, g.hm, p.stable_delta):
@@ -269,7 +307,7 @@ class CrateMeasurementSession:
                 prev = last_clean = g
             if self.clock() - start >= p.stable_window:
                 if last_clean is None:
-                    raise _Fail(ARM_CLEARANCE_FAILED, "안정화 시간 내내 팔이 영상에 보임")
+                    raise _Fail(ARM_CLEARANCE_FAILED, "안정화 시간 내내 그리퍼·쥔 딸기가 상자를 가림")
                 return last_clean, False
 
     def _result(self, reason: str, g: _Group, stable: bool, request_id: str, crate_id: str,
@@ -280,8 +318,7 @@ class CrateMeasurementSession:
             message="ok" if stable else f"{self.params.stable_window:.1f} s 안에 안정되지 않음 → 마지막 묶음으로 판정",
             stamp=g.stamp, request_id=request_id, crate_id=crate_id,
             zone_height=hm.zone_height.copy(), zone_valid_ratio=hm.zone_coverage.copy(),
-            zone_state=hm.unknown.astype(np.uint8), collision_height=hm.collision_height.copy(),
-            release_height=hm.release_height.copy(),
+            zone_state=hm.unknown.astype(np.uint8), zone_mean_height=hm.zone_mean_height.copy(),
             berry_instance_count=g.n_instances, mask_source=self.segmenter.source,
             valid=True, uncertain=not stable)
         fields.update(extra)
@@ -300,21 +337,11 @@ class CrateMeasurementSession:
         if reason != BASELINE and not self.ready:
             return MeasureResult(False, reason, CRATE_POSE_INVALID, "T0 기준 측정(BASELINE) 전 → READY 아님",
                                  request_id=request_id, crate_id=crate_id)
-        if reason == PRE_SELECT and self.latest_valid():
-            return MeasureResult(**{**self.latest.result.__dict__, "reason": PRE_SELECT, "reused": True,
-                                    "request_id": request_id, "error_code": "", "message": "저장된 높이맵 재사용",
-                                    "placement_result": "", "detected_zone_index": -1, "depth_zone_index": -1,
-                                    "instance_zone_index": -1, "verify": None})
         try:
             self._wait_preconditions(self.params.timeout_sec if timeout_sec is None else timeout_sec)
             if reason == BASELINE:
                 return self._baseline(request_id, crate_id)
-            if reason == PRE_SELECT:
-                g, stable = self._stable_group(self.baseline.plane)
-                r = self._result(PRE_SELECT, g, stable, request_id, crate_id)
-                self._store(r, g.obs)
-                return r
-            return self._post_place(target_zone, request_id, crate_id)
+            return self._measure(reason, target_zone, request_id, crate_id)
         except _Fail as e:
             if reason == POST_PLACE:  # 적재는 이미 일어났으므로 저장된 높이맵은 더 이상 맞지 않음
                 self._invalidate("적재 후 측정 실패")
@@ -325,39 +352,37 @@ class CrateMeasurementSession:
         self.baseline = None
         self.latest = None
         g, stable = self._stable_group(None)
-        check = check_empty_crate(g.obs.points, self.grid.crate, self.floor_params, self._cam_pos)
+        cam_pos = self._cam.position
+        check = check_empty_crate(g.points, self.grid.crate, self.floor_params, cam_pos)
         if not check.ok:
             raise _Fail(check.error_code, f"T0 빈 상자 점검 실패: {check.message}")
-        bias = self.mapper.zone_bias(g.obs.points, check.plane, self._cam_pos, g.obs.mask)
+        bias = self.mapper.zone_bias(g.points, check.plane, cam_pos, g.mask)
         if np.isnan(bias).any():
             raise _Fail(CAMERA_INVALID, f"T0 구역 커버리지 부족: 구역 {np.flatnonzero(np.isnan(bias)).tolist()}")
         self.baseline = _Baseline(check.plane, bias, g.stamp)
-        hm = self.mapper.compute(g.obs.points, check.plane, self._cam_pos, g.obs.mask, bias)
-        g = _Group(hm, Observation(hm.zone_height, g.obs.mask, g.obs.points), g.n_instances, g.stamp, check.plane)
+        hm = self.mapper.compute(g.points, check.plane, cam_pos, g.mask, bias, g.self_mask)
+        g = _Group(hm, self._obs(hm), g.n_instances, g.stamp, check.plane)
         r = self._result(BASELINE, g, stable, request_id, crate_id)
         self._store(r, g.obs)
         return r
 
-    def _post_place(self, target: int, request_id: str, crate_id: str) -> MeasureResult:
+    def _measure(self, reason: str, target: int, request_id: str, crate_id: str) -> MeasureResult:
+        """새로 재고, target ≥ 0이면 직전 측정과 비교해 그 사이에 놓은 딸기를 확인한다."""
         before = self.latest.obs if self.latest_valid() else None
-        why = "" if before is not None else (self.latest.why if self.latest and self.latest.why else "만료 또는 없음")
+        why = "" if before is not None else (self.latest.why if self.latest and self.latest.why else "없음")
         g, stable = self._stable_group(self.baseline.plane)
-        if before is None:
-            r = self._result(POST_PLACE, g, stable, request_id, crate_id, placement_result=UNCERTAIN,
-                             message=f"비교 기준(T1) 무효({why}) → 적재 판정 불가")
-            self._store(r, g.obs)
-            return r
-        v = self.verifier.verify(before, g.obs, target)
-        if v.status == UNCERTAIN:
-            g2, stable = self._stable_group(self.baseline.plane)
-            v = resolve(v, self.verifier.verify(before, g2.obs, target))
-            g = g2
-        r = self._result(POST_PLACE, g, stable, request_id, crate_id, placement_result=v.status,
-                         detected_zone_index=-1 if v.zone_id is None else v.zone_id,
-                         depth_zone_index=-1 if v.depth_zone is None else v.depth_zone,
-                         instance_zone_index=-1 if v.instance_zone is None else v.instance_zone, verify=v)
-        if v.error_code and stable:
-            r = MeasureResult(**{**r.__dict__, "error_code": v.error_code, "message": v.reason})
+        if target < 0:
+            r = self._result(reason, g, stable, request_id, crate_id)
+        elif before is None:
+            r = self._result(reason, g, stable, request_id, crate_id, placement_result=UNCERTAIN,
+                             message=f"비교 기준(직전 측정) 무효({why}) → 적재 판정 불가")
+        else:
+            v = self.verifier.verify(before, g.obs, target)
+            r = self._result(reason, g, stable, request_id, crate_id, placement_result=v.status,
+                             detected_zone_index=-1 if v.zone_id is None else v.zone_id,
+                             rise_volume=v.rise_volume, verify=v)
+            if v.error_code and stable:
+                r = MeasureResult(**{**r.__dict__, "error_code": v.error_code, "message": v.reason})
         self._store(r, g.obs)
         return r
 

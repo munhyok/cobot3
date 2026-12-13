@@ -7,7 +7,7 @@
 규칙
     - 격자는 상자 중심 기준, 간격 pitch (확정 0.09 m).
     - 구역은 '중심점'이 충돌 띠 밖일 때만 만든다.
-      충돌 띠 폭 = 그리퍼 최대 개방 반폭 + 안전 여유 + 위치 오차 (570 × 370 상자에서 84 / 53 mm).
+      충돌 띠 폭 = 놓을 때 벌린 그리퍼 반폭 + 안전 여유 + 위치 오차 (455 × 280 상자에서 40 / 45 mm).
     - 그리퍼 개방 방향(X/Y) 2가지 × 중심 배치(홀수형/짝수형) 2가지 중 구역 수가 가장 많은 조합을 쓴다.
       동률이면 바깥 여유가 큰 쪽, 그래도 같으면 홀수형, 개방 방향 X.
 """
@@ -155,17 +155,23 @@ def generate_zone_grid(crate: CrateGeometry, gripper: GripperFootprint,
     )
 
 
-def fill_order(grid: ZoneGrid, camera_side: int, arm_side: int) -> list[int]:
+def fill_order(grid: ZoneGrid, camera_side: int, arm_side: int, far_column_first: bool = False) -> list[int]:
     """동률일 때 채우는 구역 id 순서 (설계 9.3).
 
-    camera_side: 카메라 마스트가 있는 Y 방향 (+1 = +Y, −1 = −Y)
+    camera_side: 촬영할 때 카메라가 있는 Y 방향 (+1 = +Y, −1 = −Y)
     arm_side: 팔이 들어오는 X 방향 (로봇 A = −1, 로봇 B = +1)
-    순서: ① 카메라에서 먼 줄부터 ② 같은 줄에서는 팔에서 먼 칸부터
+    순서 (기본): ① 카메라에서 먼 줄부터 ② 같은 줄에서는 팔에서 먼 칸부터
+    far_column_first = True (상자를 세로로 실어 팔이 X 끝에 있을 때): ① 팔에서 먼 열부터 ② 같은 열에서는 카메라에서 먼 칸부터
+        → 크게 기울여야 하는 먼 열을 먼저 놓는다.
     """
     for name, side in (("camera_side", camera_side), ("arm_side", arm_side)):
         if side not in (1, -1):
             raise ValueError(f"{name}는 +1 또는 -1: {side}")
-    ordered = sorted(grid.zones, key=lambda z: (camera_side * z.center[1], arm_side * z.center[0]))
+    if far_column_first:
+        key = lambda z: (arm_side * z.center[0], camera_side * z.center[1])  # noqa: E731
+    else:
+        key = lambda z: (camera_side * z.center[1], arm_side * z.center[0])  # noqa: E731
+    ordered = sorted(grid.zones, key=key)
     return [z.id for z in ordered]
 
 

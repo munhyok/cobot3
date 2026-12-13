@@ -34,7 +34,7 @@ def test_camera_info_matches_lens():
     f = B.camera_info_fields(intr)
     assert (f["width"], f["height"]) == (848, 480)
     k = f["k"]
-    assert abs(k[0] - 612.3337640816779) < 1e-6 and k[0] == k[4]  # 수평 69.4°, 정사각 픽셀
+    assert abs(k[0] - 446.80277311912806) < 1e-6 and k[0] == k[4]  # 수평 87° (손목 D455), 정사각 픽셀
     assert (k[2], k[5]) == (423.5, 239.5)  # (W−1)/2, (H−1)/2 — Isaac helper의 424, 240이 아님
     assert f["p"][0] == k[0] and f["p"][2] == k[2] and f["p"][5] == k[4] and f["p"][6] == k[5]
     assert f["p"][3] == 0.0 and f["d"] == [0.0] * 5 and f["distortion_model"] == "plumb_bob"

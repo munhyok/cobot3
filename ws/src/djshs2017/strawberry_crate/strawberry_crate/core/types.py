@@ -33,7 +33,7 @@ class CrateGeometry:
 
 @dataclass(frozen=True)
 class GripperFootprint:
-    """RG2 최대 개방 시 평면 반폭 (URDF FK, finger_joint = 0).
+    """딸기를 놓을 때 벌린 그리퍼(커터 RG2, finger_joint ≈ 0.99 rad)의 평면 반폭 — 상자 안으로 들어가는 부분.
 
     half_open: 손가락이 벌어지는 방향의 반폭
     half_across: 그와 수직 방향의 반폭
@@ -125,7 +125,7 @@ class Zone:
         ReserveSlot.slot_index로 쓴다. 채우는 순서는 zone_grid.fill_order로 로봇별로 계산한다.
     center: 놓는 점 (x, y)
     cell: 측정 창 (격자 칸을 상자 안쪽 − 벽 제외 폭으로 자름)
-    collision: 충돌 창 (구역 중심에 놓인 최대 개방 그리퍼 + 안전 여유)
+    collision: 그리퍼 창 (구역 중심에서 놓을 때 벌린 그리퍼 + 안전 여유). 9 cm 칸 안에 들어간다 (참고용)
     """
 
     id: int
