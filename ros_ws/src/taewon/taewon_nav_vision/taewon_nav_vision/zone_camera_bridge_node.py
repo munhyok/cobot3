@@ -186,7 +186,10 @@ class ZoneCameraBridgeNode(Node):
         for z in self._zone_manager.zones.values():
             if z.status == 'DONE':
                 continue
-            if (z.x1 - margin) <= x_m <= (z.x2 + margin) and (z.y1 - margin) <= y_m <= (z.y2 + margin):
+            if (
+                (z.x1 - margin) <= x_m <= (z.x2 + margin)
+                and (z.y1 - margin) <= y_m <= (z.y2 + margin)
+            ):
                 return True
         return False
 
