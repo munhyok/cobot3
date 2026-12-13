@@ -33,8 +33,9 @@ from tf2_ros import Buffer, TransformException, TransformListener
 DEFAULT_CHECK_RATE_HZ = 15.0  # Hz
 DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
 M0609_JOINT_NAMES = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']
-DEFAULT_SCAN_POSE_DEG = [60.0, -25.0, 95.0, 0.0, -5.0, 90.0]  # deg (전방 30도 대각선 + 카메라 상향)
+DEFAULT_SCAN_POSE_DEG = [60.0, -25.0, 95.0, 0.0, 50.0, 90.0]  # deg (전방 30도 대각선 + 하향 30도 딸기 조준)
 DEFAULT_HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg
+DEFAULT_ARM_PRE_SCAN_MARGIN_M = 0.8  # m (구역 진입 전 미리 Scan Pose 전환 여유 거리)
 SENSOR_QOS = QoSProfile(
     reliability=ReliabilityPolicy.BEST_EFFORT,
     history=HistoryPolicy.KEEP_LAST,
@@ -63,6 +64,7 @@ class ZoneCameraBridgeNode(Node):
         self.declare_parameter('check_rate_hz', DEFAULT_CHECK_RATE_HZ)
         self.declare_parameter('use_arm_scan_pose', False)
         self.declare_parameter('arm_control_mode', 'joint_state')
+        self.declare_parameter('arm_pre_scan_margin_m', DEFAULT_ARM_PRE_SCAN_MARGIN_M)
         self.declare_parameter('scan_pose_deg', DEFAULT_SCAN_POSE_DEG)
         self.declare_parameter('home_pose_deg', DEFAULT_HOME_POSE_DEG)
 
@@ -76,6 +78,9 @@ class ZoneCameraBridgeNode(Node):
         )
         self._arm_control_mode = (
             self.get_parameter('arm_control_mode').get_parameter_value().string_value
+        )
+        self._arm_pre_scan_margin_m = (
+            self.get_parameter('arm_pre_scan_margin_m').get_parameter_value().double_value
         )
         self._scan_pose_deg = list(
             self.get_parameter('scan_pose_deg').get_parameter_value().double_array_value
@@ -101,6 +106,7 @@ class ZoneCameraBridgeNode(Node):
 
         self._latest_pose: Optional[tuple] = None
         self._last_active_state: Optional[bool] = None
+        self._arm_in_scan_pose: Optional[bool] = None
 
         self._active_pub = self.create_publisher(Bool, 'zone/active', 10)
         self._speed_pub = self.create_publisher(Float32, 'zone/speed_limit', 10)
@@ -170,6 +176,20 @@ class ZoneCameraBridgeNode(Node):
         except TransformException:
             return self._latest_pose
 
+    def _should_arm_scan(self, x_m: float, y_m: float, is_active: bool) -> bool:
+        """구역 활성 중이거나 진입 전 여유 거리 이내일 때 Scan Pose 유지를 요청한다."""
+        if is_active:
+            return True
+        margin = self._arm_pre_scan_margin_m
+        if margin <= 0.0:
+            return False
+        for z in self._zone_manager.zones.values():
+            if z.status == 'DONE':
+                continue
+            if (z.x1 - margin) <= x_m <= (z.x2 + margin) and (z.y1 - margin) <= y_m <= (z.y2 + margin):
+                return True
+        return False
+
     def _on_timer(self) -> None:
         """주기적으로 구역 진입 여부를 판정하고 저속 전환 및 E3 드롭을 확인한다."""
         pose_2d = self._get_robot_pose_2d()
@@ -190,13 +210,21 @@ class ZoneCameraBridgeNode(Node):
                 self.get_logger().info(
                     f'구역 진입({active_zone.zone_id}): 저속 전환 {speed_limit:.2f} m/s'
                 )
-                self._send_arm_pose(self._scan_pose_deg)
             else:
                 self.get_logger().info(
                     f'구역 이탈: 일반 주행 {speed_limit:.2f} m/s 복귀'
                 )
-                self._send_arm_pose(self._home_pose_deg)
             self._last_active_state = is_active
+
+        want_scan = self._should_arm_scan(x_m, y_m, is_active)
+        if want_scan != self._arm_in_scan_pose:
+            if want_scan:
+                self.get_logger().info(f'Scan Pose 전환: {self._scan_pose_deg}')
+                self._send_arm_pose(self._scan_pose_deg)
+            else:
+                self.get_logger().info('Home Pose 복귀')
+                self._send_arm_pose(self._home_pose_deg)
+            self._arm_in_scan_pose = want_scan
 
         health = self._exception_handler.check_health(self._now_sec(), in_active_zone=is_active)
         if health.error_code == ERR_CAMERA_FRAME_DROP:

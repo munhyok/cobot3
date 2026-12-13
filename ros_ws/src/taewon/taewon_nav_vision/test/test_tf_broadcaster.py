@@ -85,7 +85,8 @@ def test_zone_bridge_uses_tf_without_odom() -> None:
         tf_msg = TransformStamped()
         tf_msg.header.frame_id = 'odom'
         tf_msg.child_frame_id = 'base_link'
-        tf_msg.transform.translation.x = 1.35  # 1.0 ~ 2.0 m 구역 내부
+        tf_msg.transform.translation.x = 0.55  # 0.0 ~ 1.2 m 구역 내부
+        tf_msg.transform.translation.y = -2.60
         tf_msg.transform.rotation.w = 1.0
 
         deadline = time.monotonic() + 2.0
