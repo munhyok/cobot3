@@ -42,7 +42,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SCENE_USD = REPO_ROOT / "world" / "1m_test.usd"
 ARTICULATION_PRIM = "/World/NovaCarter/chassis_link"
 M0609_JOINT_NAMES = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
-HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg (M0609 초기 홈 포즈)
+HOME_POSE_RAD = [0.0, 0.0, float(np.pi / 2.0), 0.0, float(np.pi / 2.0), 0.0]  # rad (M0609 초기 홈 포즈)
 STABILIZE_STEPS = 60  # 약 1~2초 안정화 대기 스텝
 READY_QOS = QoSProfile(
     depth=1,
@@ -73,7 +73,7 @@ class SimBridgeNode(Node):
 # ============================================================
 def _apply_home_pose(art: Articulation, joint_indices: list) -> None:
     """M0609 관절을 초기 홈 포즈(rad)로 유지한다."""
-    home_rad = np.radians(np.array(HOME_POSE_DEG, dtype=np.float32)).reshape(1, -1)
+    home_rad = np.array(HOME_POSE_RAD, dtype=np.float32).reshape(1, -1)
     art.set_joint_position_targets(home_rad, joint_indices=joint_indices)
 
 
