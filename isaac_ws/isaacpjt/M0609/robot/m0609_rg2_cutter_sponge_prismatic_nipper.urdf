@@ -717,27 +717,27 @@
     <child link="gripper_center"/>
   </joint>
 
-  <!-- ================= 파지용 스펀지 패드 (Type 1: Prismatic 스프링-댐퍼 압축형, 최대 10mm 압축) ================= -->
+  <!-- ================= 파지용 슬림 스펀지 패드 (안 A: 2단 니퍼 죠 내측 통합, 최대 8mm 압축) ================= -->
   <!-- 참고: 표준 URDF에는 스프링 강성(stiffness)과 PhysX 고마찰 재질 태그가 없으므로,
-       Isaac Sim USD(m0609_rg2_cutter_d455_sponge_prismatic.usd)에서
+       Isaac Sim USD(m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd)에서
        linear drive(stiffness=500 N/m, damping=15 N*s/m, targetPosition=0) 및 고마찰 재질(mu=1.8)을 적용합니다. -->
   <link name="left_grip_pad">
     <inertial>
-      <mass value="0.01"/>
+      <mass value="0.006"/>
       <origin xyz="0 0 0"/>
       <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <box size="0.014 0.014 0.022"/>
+        <box size="0.0067 0.008 0.020"/>
       </geometry>
       <material name="sponge_yellow"/>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <box size="0.014 0.014 0.022"/>
+        <box size="0.0067 0.008 0.020"/>
       </geometry>
     </collision>
   </link>
@@ -745,30 +745,30 @@
   <joint name="left_grip_pad_joint" type="prismatic">
     <parent link="left_inner_finger"/>
     <child link="left_grip_pad"/>
-    <!-- 핑거 부착면(-12.5mm) 기준 내측(+5mm) 돌출, 줄기 접촉 시 +X(외측) 방향으로 최대 10mm 압축 -->
-    <origin rpy="0 0 0" xyz="-0.0195 0.005 0.042"/>
+    <!-- 슬림 2단 니퍼 죠 작업구간(Z=56..76mm, 중심 66mm) 내측 배치: 무부하 내측면 -24.0mm, 최대 6.5mm 압축 시에도 죠 내부 완전 수납 -->
+    <origin rpy="0 0 0" xyz="-0.02065 0.0050 0.0660"/>
     <axis xyz="1 0 0"/>
-    <limit effort="20.0" lower="0.0" upper="0.010" velocity="0.5"/>
+    <limit effort="20.0" lower="0.0" upper="0.0065" velocity="0.5"/>
     <dynamics damping="15.0" friction="0.0"/>
   </joint>
 
   <link name="right_grip_pad">
     <inertial>
-      <mass value="0.01"/>
+      <mass value="0.006"/>
       <origin xyz="0 0 0"/>
       <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <box size="0.014 0.014 0.022"/>
+        <box size="0.0067 0.008 0.020"/>
       </geometry>
       <material name="sponge_yellow"/>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="0 0 0"/>
       <geometry>
-        <box size="0.014 0.014 0.022"/>
+        <box size="0.0067 0.008 0.020"/>
       </geometry>
     </collision>
   </link>
@@ -776,14 +776,14 @@
   <joint name="right_grip_pad_joint" type="prismatic">
     <parent link="right_inner_finger"/>
     <child link="right_grip_pad"/>
-    <!-- 핑거 부착면(+12.5mm) 기준 내측(+5mm) 돌출, 줄기 접촉 시 -X(외측) 방향으로 최대 10mm 압축 -->
-    <origin rpy="0 0 0" xyz="0.0195 0.005 0.042"/>
+    <!-- 슬림 2단 니퍼 죠 작업구간(Z=56..76mm, 중심 66mm) 내측 배치: 무부하 내측면 +24.0mm, 최대 6.5mm 압축 시에도 죠 내부 완전 수납 -->
+    <origin rpy="0 0 0" xyz="0.02065 0.0050 0.0660"/>
     <axis xyz="1 0 0"/>
-    <limit effort="20.0" lower="-0.010" upper="0.0" velocity="0.5"/>
+    <limit effort="20.0" lower="-0.0065" upper="0.0" velocity="0.5"/>
     <dynamics damping="15.0" friction="0.0"/>
   </joint>
 
-  <!-- ================= 왼쪽 직각삼각형 칼날 (패드 선파지 후 q≈1.124rad 접촉 -> 1.154rad 교차 전단) ================= -->
+  <!-- ================= 왼쪽 직각삼각형 칼날 (니퍼 죠 상단 통합: Z=56..78mm, 패드-칼날 수직간격 ΔY=9.2mm) ================= -->
   <link name="left_triangle_blade">
     <inertial>
       <mass value="0.005"/>
@@ -808,8 +808,8 @@
   <joint name="left_triangle_blade_joint" type="fixed">
     <parent link="left_inner_finger"/>
     <child link="left_triangle_blade"/>
-    <!-- Z=0.042 중앙에서 빗변 local X = -0.0208m (핑거 반대편 +Y 외곽 림 밖으로 대칭 배치, 100% 폐쇄 시 2.9mm 오버랩) -->
-    <origin rpy="0 0 0" xyz="-0.0138 0.02105 0.031"/>
+    <!-- 슬림 니퍼 죠 상단(Y=12.10..12.85mm, Z=56..78mm) 배치, Z=67mm 중앙에서 빗변 local X = -20.8mm -->
+    <origin rpy="0 0 0" xyz="-0.0138 0.01210 0.0560"/>
   </joint>
 
   <!-- ================= 오른쪽 직각삼각형 칼날 (점대칭 배치, ΔY = 0.85mm 수직 단차) ================= -->
@@ -837,16 +837,16 @@
   <joint name="right_triangle_blade_joint" type="fixed">
     <parent link="right_inner_finger"/>
     <child link="right_triangle_blade"/>
-    <!-- Z=0.042 중앙에서 빗변 local X = +0.0208m, +Y 반대편 배치 & Y 단차 0.85mm (두께 0.75mm -> 간극 0.10mm) -->
-    <origin rpy="0 0 0" xyz="0.0138 0.02190 0.031"/>
+    <!-- 슬림 니퍼 죠 상단(Y=12.95..13.70mm, Z=56..78mm) 배치, Y 단차 0.85mm (두께 0.75mm -> 간극 0.10mm) -->
+    <origin rpy="0 0 0" xyz="0.0138 0.01295 0.0560"/>
   </joint>
 
-  <!-- ================= 니퍼형 반원뿔 가이드 팁 (외측 저마찰 쐐기로 다중 줄기 헤쳐내기, 내측 평탄) ================= -->
+  <!-- ================= 2단 통합 니퍼 죠 (후단 26mm 작업구간 + 전단 14mm 저마찰 반원뿔 쐐기 노즈, 총 40mm) ================= -->
   <link name="left_nipper_tip">
     <inertial>
-      <mass value="0.004"/>
-      <origin xyz="0.004 0 0.008"/>
-      <inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/>
+      <mass value="0.008"/>
+      <origin xyz="0.005 0 0.016"/>
+      <inertia ixx="2e-7" ixy="0" ixz="0" iyy="2e-7" iyz="0" izz="2e-7"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -866,14 +866,14 @@
   <joint name="left_nipper_tip_joint" type="fixed">
     <parent link="left_inner_finger"/>
     <child link="left_nipper_tip"/>
-    <origin rpy="0 0 0" xyz="-0.0195 0.0065 0.052"/>
+    <origin rpy="0 0 0" xyz="-0.0175 0.0050 0.0520"/>
   </joint>
 
   <link name="right_nipper_tip">
     <inertial>
-      <mass value="0.004"/>
-      <origin xyz="-0.004 0 0.008"/>
-      <inertia ixx="1e-7" ixy="0" ixz="0" iyy="1e-7" iyz="0" izz="1e-7"/>
+      <mass value="0.008"/>
+      <origin xyz="-0.005 0 0.016"/>
+      <inertia ixx="2e-7" ixy="0" ixz="0" iyy="2e-7" iyz="0" izz="2e-7"/>
     </inertial>
     <visual>
       <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -893,6 +893,6 @@
   <joint name="right_nipper_tip_joint" type="fixed">
     <parent link="right_inner_finger"/>
     <child link="right_nipper_tip"/>
-    <origin rpy="0 0 0" xyz="0.0195 0.0065 0.052"/>
+    <origin rpy="0 0 0" xyz="0.0175 0.0050 0.0520"/>
   </joint>
 </robot>

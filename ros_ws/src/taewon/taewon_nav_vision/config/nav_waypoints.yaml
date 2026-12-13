@@ -4,12 +4,15 @@
 patrol_waypoints:
   frame_id: 'map'
   waypoints:
+    - x: -1.50
+      y: -2.60
+      yaw_deg: 0.0
     - x: 0.20
       y: -2.60
       yaw_deg: 0.0
     - x: 1.00
       y: -2.60
       yaw_deg: 0.0
-    - x: 2.00
+    - x: 1.60
       y: -2.60
       yaw_deg: 0.0

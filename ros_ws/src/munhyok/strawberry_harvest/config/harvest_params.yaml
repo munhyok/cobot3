@@ -1,0 +1,52 @@
+# Parameters tuned from harvest_test (prismatic_nipper + dynamic_split)
+/**:
+  ros__parameters:
+    use_sim_time: true
+
+robot_control_adapter:
+  ros__parameters:
+    control_hz: 60.0
+    joint_states_topic: "/joint_states"
+    joint_command_topic: "/joint_command"
+    cut_angle_threshold_rad: 1.130
+    pad_compression_threshold_m: 0.0005
+
+gripper_cutter_ctrl:
+  ros__parameters:
+    control_hz: 60.0
+    approach_finger_rad: 0.90     # Half-cone nipper tip cluster-parting aperture (0.0 for wide open)
+    pregrasp_finger_rad: 1.06     # Stage 1 pre-grasp to damp stem sway
+    pregrasp_duration_sec: 0.75
+    pregrasp_settle_sec: 0.20
+    cut_finger_rad: 1.165         # Stage 2 shear closure (compresses prismatic pad & triggers dynamic_split >= 1.130)
+    cut_duration_sec: 0.75
+    cut_hold_sec: 0.30
+    release_finger_rad: 0.0
+    shake_amp_rad: 0.04           # Wrist oscillation amplitude for MODE_SHAKE_ONLY
+    shake_cycle_sec: 0.35
+
+strawberry_motion_node:
+  ros__parameters:
+    control_hz: 60.0
+    approach_finger_rad: 0.90
+    pre_approach_dist_m: 0.10     # Straight-line lead-in distance before grasp target
+    retreat_dist_m: 0.08          # Straight-line horizontal retreat after cut
+    grasp_z_offset_m: 0.025       # Lift sponge center +25 mm above AI grasp_point (calyx/top) squarely onto green stem
+    cartesian_steps: 10           # 1 cm steps along 10 cm straight line
+    move_to_pre_duration_sec: 1.5
+    approach_duration_sec: 1.25
+    retreat_duration_sec: 1.0
+    # Default harvest_test unit-test target (m0609_base frame, m)
+    unit_test_target_xyz: [0.46, 0.00, 0.36]
+    unit_test_carry_xyz: [0.36, -0.22, 0.44]
+    unit_test_include_carry_release: false
+
+mock_grasp_point_server:
+  ros__parameters:
+    frame_id: "m0609_base"
+    # Flattened list [x1, y1, z1, x2, y2, z2, ...] matching harvest_test default stem position
+    dummy_points_xyz: [0.46, 0.00, 0.36]
+    dummy_berry_ids: ["berry_dummy_01"]
+    dummy_ripeness_scores: [0.95]
+    dummy_confidences: [0.92]
+    dummy_sigma_mm: [1.2]

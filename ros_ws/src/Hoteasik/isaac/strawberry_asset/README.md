@@ -9,8 +9,10 @@
 strawberry_asset/isaac_py.sh strawberry_asset/make_berries.py
 #    옵션: --count 20 --ripe-fraction 0.7 --seed 0 --tex-size 1024 --out <폴더>
 
-# 2) 모종 변형 32개 → ~/Desktop/cobot3/world/variants (딸기 수에 맞는 화방 줄기를 변형마다 새로 만듦)
-strawberry_asset/isaac_py.sh strawberry_asset/place_berries.py
+# 2) 모종 변형 32개 → ~/Desktop/cobot3/world/variants/v1 (딸기 수에 맞는 화방 줄기를 변형마다 새로 만듦)
+strawberry_asset/isaac_py.sh strawberry_asset/place_berries.py               # v1 → world/variants/v1
+strawberry_asset/isaac_py.sh strawberry_asset/place_berries.py --style v2    # v2 → world/variants/v2
+#    v2 = 이진 화방: 마디마다 두 갈래로만 갈라지고 딸기는 가지 끝에만, 분지 1.5배 길이 (45–90 · 30–70 mm), 화방당 딸기 최대 4개
 #    옵션: --counts 1 2 3 4 5 9 10 11 --per-count 4 --seed 0 --merge --plant <모종.usd> --berries <폴더> --out <폴더>
 #    --merge 없이 실행하면 variants.json 이 그 실행분으로 덮어써진다 (USD 파일은 남음).
 
@@ -25,7 +27,7 @@ cd strawberry_asset && python3 -m pytest tests -q
 ./isaac_py.sh tests/check_make_berries.py /tmp/chk_make
 ./isaac_py.sh tests/check_plant_slots.py
 ./isaac_py.sh tests/check_variants.py /tmp/chk_var                                  # 임시로 만들어 검사
-./isaac_py.sh tests/check_variants.py /tmp/chk_var ~/Desktop/cobot3/world/variants   # 있는 변형만 검사
+./isaac_py.sh tests/check_variants.py /tmp/chk_var ~/Desktop/cobot3/world/variants/v1   # 있는 변형만 검사 (v2 도 같은 방법)
 ```
 
 `isaac_py.sh` 는 Isaac Sim python 에 USD 라이브러리 경로를 **이 프로세스에만** 넣는다 (`~/.bashrc` 수정 없음).
@@ -39,8 +41,10 @@ cobot3/world/
 │   ├── textures/berry_XXX_{albedo,normal,rough}.png
 │   └── berries.json                      # 분류·익음·길이·mean/max 반경·씨 수
 └── variants/
-    ├── strawberry_plant_s{n}_t{k}_{00..03}.usd   # n = 딸기 수 (1–5, 9–11), k = 화방 수
-    └── variants.json                     # 화방별 딸기·차수·꽃받침 원본 자리·seed
+    └── v1/
+        ├── strawberry_plant_s{n}_t{k}_{00..03}.usd   # n = 딸기 수 (1–5, 9–11), k = 화방 수
+        └── variants.json                 # 화방별 딸기·차수·꽃받침 원본 자리·seed
+    └── v2/                               # 이진 화방 (--style v2), 파일 구성은 v1 과 같음
 └── box/
     ├── harvest_box_empty.usd             # /HarvestBox: Body·FloorHoles·Handle_Left/Right + Collision(상자 5개)
     ├── textures/harvest_box_vents.png    # 통기구멍 무늬 (1024×512, 긴 벽·짧은 벽 영역 + 민무늬)
@@ -72,7 +76,7 @@ cobot3/world/
 
 ## 월드에서 쓰기
 
-`strawberry_view_world.usd` 의 `/World/Strawberry` 는 원본 모종을 참조한다. 파일은 고치지 말고, Isaac Sim 에서 연 뒤 `/World/Strawberry` 의 Reference 를 `~/Desktop/cobot3/world/variants/strawberry_plant_s11_t2_00.usd` 등으로 바꿔 본다. 변형 USD 하나만 열어서 볼 수도 있다.
+`strawberry_view_world.usd` 의 `/World/Strawberry` 는 원본 모종을 참조한다. 파일은 고치지 말고, Isaac Sim 에서 연 뒤 `/World/Strawberry` 의 Reference 를 `~/Desktop/cobot3/world/variants/v1/strawberry_plant_s11_t2_00.usd` 등으로 바꿔 본다. 변형 USD 하나만 열어서 볼 수도 있다.
 
 ## 눈으로 맞출 값
 
