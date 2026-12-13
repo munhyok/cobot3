@@ -157,7 +157,7 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription(
         [
             DeclareLaunchArgument("launch_isaac", default_value="true"),
-            DeclareLaunchArgument("plant_variant", default_value="strawberry_plant_s11_t2_00.usd"),
+            DeclareLaunchArgument("plant_variant", default_value="v1/strawberry_plant_s11_t2_00.usd"),
             DeclareLaunchArgument("cluster", default_value="false"),
             DeclareLaunchArgument("launch_detector", default_value="true"),
             DeclareLaunchArgument("detector_python", default_value="python3"),

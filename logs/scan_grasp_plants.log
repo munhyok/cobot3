@@ -1,0 +1,11 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-13-12-20-46-147315-IsaacSim13-17342
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [capture_synced-1]: process started with pid [17346]
+[INFO] [detect_objects-2]: process started with pid [17347]
+[INFO] [grasp_point_server-3]: process started with pid [17348]
+[capture_synced-1] [INFO] [1797132046.557546174] [capture_synced]: 촬영 서비스 perception/capture
+[grasp_point_server-3] [INFO] [1797132046.828800321] [grasp_point_server]: 트리거 arm/scan_pose_reached | 조회 vision/get_grasp_point | 전송 vision/grasp_points (끔)
+[detect_objects-2] [INFO] [1797132047.673922633] [detect_objects]: 모델 /home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt | 서비스 perception/detect | 연속 탐지 끔
+[capture_synced-1] [INFO] [1797132087.502587992] [capture_synced]: 촬영 OK | stamp 1077.766722876 | 640x640 rgb8 / 32FC1
+[grasp_point_server-3] [WARN] [1797132090.544379817] [grasp_point_server]: 결과 | DETECT_FAILED: service timeout 3.0 s | 파지점 0 개 | 3085 ms
+[detect_objects-2] [INFO] [1797132091.026222761] [detect_objects]: 탐지 OK | 딸기 1 개

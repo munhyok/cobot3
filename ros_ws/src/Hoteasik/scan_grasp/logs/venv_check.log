@@ -1,0 +1,2 @@
+cuda True | task pose | names {0: 'ripe', 1: 'unripe'}
+node imports OK

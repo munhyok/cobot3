@@ -57,7 +57,20 @@ A 를 고른 이유: 실제 흐름이 "사진 한 장 → 결과 하나"이고, 
 
 ## 4. 노드별 설계
 
-세 노드 모두 지금 `grasp_point_detector.py` 처럼 `perception/` 폴더의 python3 스크립트로 두고 `strawberry_ml` .venv 에서 실행한다 (내 판단: 지금 실행 방식 유지, ament 패키지로 만들지 않음). 토픽·서비스 이름은 모두 파라미터.
+모든 새 코드는 새 폴더 `ros_ws/src/Hoteasik/scan_grasp/` 하나에 둔다 (사용자 확정). 기존 `perception/` 폴더는 건드리지 않는다. 노드는 지금 `grasp_point_detector.py` 처럼 python3 스크립트로 두고 `strawberry_ml` .venv 에서 실행한다 (내 판단: 지금 실행 방식 유지, ament 패키지로 만들지 않음). 토픽·서비스 이름은 모두 파라미터.
+
+```
+ros_ws/src/Hoteasik/scan_grasp/
+├── capture_synced.py       촬영 노드
+├── detect_objects.py       탐지 노드
+├── grasp_point_server.py   파지점 노드 (순서 담당 + 전송 + 테스트 조회)
+├── ros_image.py            공용 이미지 변환 함수
+├── grasp.py                perception/grasp.py 복사본 (사용자 확정, 원본을 고치면 함께 고친다)
+├── tests/                  pytest 단위 테스트
+└── README.md               실행 방법
+```
+
+예외: 새 서비스 정의 3개는 `strawberry_msgs/srv` 에 둔다 (ROS 인터페이스는 별도 빌드 패키지에서만 생성됨).
 
 ### 4.1 촬영 노드 `perception/capture_synced.py`
 
@@ -77,13 +90,11 @@ A 를 고른 이유: 실제 흐름이 "사진 한 장 → 결과 하나"이고, 
 ### 4.3 파지점 노드 `perception/grasp_point_server.py`
 
 - 구독: 이동 완료 토픽 `trigger_topic` (기본 `arm/scan_pose_reached`, `std_msgs/Bool`, `data=true` 일 때만 시작) — ⚠ 이름·타입은 태원과 합의 필요 (아래 7장).
-- 순서: 촬영 서비스 → 탐지 서비스 → `grasp.py` 로 꼭지·줄기 점 깊이 역투영 → 촬영 stamp 의 tf2 `sim_camera → m0609_base` 변환 → 숙도 필터 (`min_ripeness` 파라미터, 기본 0.8) → confidence 내림차순 → 결과 저장 → 전송.
+- 순서: 촬영 서비스 → 탐지 서비스 → `grasp.py` 로 꼭지·줄기 점 깊이 역투영 → 촬영 stamp 의 tf2 `sim_camera → m0609_base` 변환 → 숙도 필터 (`min_ripeness` 파라미터, 기본 0.8 — 지금 값 유지, 실행 중 `ros2 param set` 으로 바꿀 수 있게, 사용자 확정) → confidence 내림차순 → 결과 저장 → 전송.
 - 처리 중 트리거가 또 오면 무시하고 로그만 남긴다 (내 판단).
 - 결과 형식: 지금 `GetGraspPoint` 응답과 같은 필드 (`success`, `message`, `grasp_points`, `ripeness_scores`, `berry_ids`, `confidences`, `sigma_mm`). `message` 는 `OK` / `NO_TARGET` / `CAPTURE_FAILED: …` / `DETECT_FAILED: …` / `TF_FAILED: …`.
 - 전송: `push_enabled` (기본 false), `push_service` (기본 `vision/grasp_points`), 서비스 타입 `strawberry_msgs/srv/ReportGraspPoints`. 받는 쪽이 없으면 `push_timeout_s` 동안 기다린 뒤 경고 로그만 남기고 결과는 저장해 둔다.
-- 테스트용 조회: 기존 `vision/get_grasp_point` (`GetGraspPoint`) 서버를 이 노드가 맡는다 (내 판단).
-  - `scan_trigger=false` → 마지막 저장 결과를 그대로 돌려준다 (사용자가 말한 "가").
-  - `scan_trigger=true` → 태원 토픽 없이 지금 바로 파이프라인을 한 번 돌리고 그 결과를 돌려준다 (태원 없이 테스트용). 이때 요청의 `min_ripeness` 를 쓴다.
+- 테스트용 조회: 기존 `vision/get_grasp_point` (`GetGraspPoint`) 서버를 이 노드가 맡는다 (내 판단). 마지막 저장 결과만 돌려준다. 파이프라인은 **태원의 이동 완료 토픽으로만** 시작한다 (사용자 확정) — 서비스 요청으로는 촬영을 시작하지 않으며 `scan_trigger`·`min_ripeness` 요청 필드는 쓰지 않는다.
 - 결과 이미지: 응답한 파지점을 주황 원으로 그려 `grasp_service_image` 발행 (지금 방식 유지).
 - 서비스 호출은 콜백 안에서 블로킹하지 않도록 별도 콜백 그룹 + MultiThreadedExecutor (내 판단).
 
@@ -126,9 +137,9 @@ string message
 
 ## 5. 지금 코드와의 관계
 
-- `grasp.py` 는 그대로 재사용한다 (`detections()` 대신 서비스 응답 배열에서 꼭지·줄기 점을 꺼내 `grasp3d()` 호출).
-- `grasp_point_detector.py` 의 `image_to_numpy`, `numpy_to_image`, `ripeness_of`, `project` 는 세 노드가 같이 쓰므로 공용 모듈 `perception/ros_image.py` 로 옮긴다 (내 판단).
-- `grasp_point_detector.py` 는 지우지 않고 남겨 둔다. 정리 여부는 사용자가 정한다.
+- `grasp.py` 는 `scan_grasp/` 에 복사해 쓴다 (`detections()` 대신 서비스 응답 배열에서 꼭지·줄기 점을 꺼내 `grasp3d()` 호출).
+- `grasp_point_detector.py` 의 `image_to_numpy`, `numpy_to_image`, `ripeness_of`, `project` 는 세 노드가 같이 쓰므로 `scan_grasp/ros_image.py` 에 옮겨 적는다 (내 판단). 원래 파일은 고치지 않는다.
+- `perception/` 의 기존 파일은 지우거나 고치지 않는다. 정리 여부는 사용자가 정한다.
 
 ## 6. 흐름도와 다른 점
 
@@ -151,7 +162,7 @@ string message
 - 노드 확인 (Isaac Sim 씬 실행 중):
   - `ros2 service call /perception/capture strawberry_msgs/srv/CaptureRgbd`
   - `ros2 topic pub --once /arm/scan_pose_reached std_msgs/msg/Bool "{data: true}"` → 로그와 `grasp_service_image`
-  - `ros2 service call /vision/get_grasp_point strawberry_msgs/srv/GetGraspPoint "{scan_trigger: false}"` → 저장된 결과
+  - `ros2 service call /vision/get_grasp_point strawberry_msgs/srv/GetGraspPoint "{}"` → 저장된 결과
   - `stream_hz:=2.0` 으로 탐지 노드 실행 → `detect_debug_image`
 
 ## 9. 빌더에게 남기는 것
