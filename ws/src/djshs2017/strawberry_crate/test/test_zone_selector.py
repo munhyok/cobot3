@@ -20,9 +20,11 @@ import yaml  # noqa: E402
 from strawberry_crate.core.types import CrateGeometry, GripperFootprint  # noqa: E402
 from strawberry_crate.core.zone_grid import generate_zone_grid  # noqa: E402
 from strawberry_crate.core.zone_selector import (  # noqa: E402
+    CRATE_FILL,
     FULL,
     FULL_FILL,
     FULL_HEIGHT,
+    OVER_RIM,
     QUARANTINED,
     RESERVED,
     SELECTED,
@@ -34,13 +36,13 @@ from strawberry_crate.core.zone_selector import (  # noqa: E402
 )
 
 NAN = float("nan")
-# 실제 상자(바닥 455 × 280, 깊이 75) + 놓을 때 벌린 커터 그리퍼
-GRID = generate_zone_grid(CrateGeometry(0.455, 0.280, 0.075), GripperFootprint(0.035, 0.030))
+# 실제 상자(바닥 455 × 280, 깊이 77 = 림 윗면) + 놓을 때 벌린 커터 그리퍼
+GRID = generate_zone_grid(CrateGeometry(0.455, 0.280, 0.077), GripperFootprint(0.035, 0.030))
 N = len(GRID.zones)
 
 
 def _robot_a(params=None):
-    """계산하기 쉽게 채움 비율 1.0 = 평균 높이 30 mm로 둔다 (기본값은 20 mm)."""
+    """계산하기 쉽게 채움 비율 1.0 = 평균 높이 30 mm로 둔다 (기본값은 36 mm)."""
     return ZoneSelector.for_robot(GRID, camera_side=1, arm_side=-1,
                                   params=params or SelectorParams(fill_ref_height=0.030))
 
@@ -58,7 +60,7 @@ def test_grasp_height_rule():
     assert abs(p.grasp_offset - 0.042) < 1e-12
     assert abs(p.grasp_height(0.020) - 0.062) < 1e-12
     assert abs(p.grasp_height(-0.003) - 0.042) < 1e-12  # 음수 높이는 0으로
-    assert abs(p.grasp_height(NAN) - (0.040 + 0.042)) < 1e-12  # 모르면 가득 찬 높이 기준
+    assert abs(p.grasp_height(NAN) - (0.040 + 0.042)) < 1e-12  # 모르면 한 층이 찬 높이 기준
     q = SelectorParams(tool_below_grasp=0.013)  # 니퍼 없음: 사용자 결정 30 mm 그대로
     assert abs(q.grasp_offset - 0.030) < 1e-12
 
@@ -66,8 +68,8 @@ def test_grasp_height_rule():
 def test_config_file_loads():
     cfg = yaml.safe_load((PKG_ROOT / "config" / "zone_selector.yaml").read_text(encoding="utf-8"))
     p = params_from_config(cfg)
-    assert p.zone_full_height == 0.040 and p.grasp_clearance == 0.030 and p.blind_per_zone == 4
-    assert p.fill_ref_height == 0.020
+    assert p.zone_full_height == 0.065 and p.grasp_clearance == 0.030 and p.blind_per_zone == 4
+    assert p.fill_ref_height == 0.036 and p.over_rim_tolerance == 0.0 and p.blind_zone_height == 0.040
     assert params_from_config(None) == SelectorParams()
 
 
@@ -104,7 +106,7 @@ def test_tie_uses_fill_order():
 def test_zone_full_by_height_or_fill():
     sel = _robot_a()
     h, m = _flat(0.020), _flat(0.010)
-    h[0] = 0.040  # 최고 높이 기준
+    h[0] = 0.065  # 최고 높이 기준
     m[1] = 0.030  # 채움 비율 1.0
     r = sel.select(h, m)
     assert r.reasons[0] == FULL_HEIGHT and r.reasons[1] == FULL_FILL
@@ -113,7 +115,8 @@ def test_zone_full_by_height_or_fill():
 
 def test_all_zones_full_means_crate_full():
     sel = _robot_a()
-    assert sel.select(_flat(0.041), _flat(0.010)).status == FULL
+    assert sel.select(_flat(0.066), _flat(0.010)).status == FULL
+    assert sel.select(_flat(0.064), _flat(0.010)).status == SELECTED  # 이전 기준(40 mm)을 넘어도 계속 놓는다
     assert sel.select(_flat(0.030), _flat(0.031)).status == FULL
 
 
@@ -126,11 +129,11 @@ def test_excluded_zones_and_uncertain():
     assert r.reasons[sel.order[0]] == RESERVED and r.reasons[sel.order[1]] == QUARANTINED and r.reasons[unk] == UNKNOWN
     assert r.zone_id == sel.order[3]
     # 남은 구역이 전부 가득 찼고 UNKNOWN이 하나 있으면 FULL이 아니라 UNCERTAIN
-    h2 = _flat(0.045)
+    h2 = _flat(0.070)
     h2[3] = NAN
     assert sel.select(h2, m).status == UNCERTAIN
-    assert sel.select(_flat(0.045), m, reserved=[2]).status == UNCERTAIN
-    assert sel.select(_flat(0.045), m, quarantined=[2]).status == FULL
+    assert sel.select(_flat(0.070), m, reserved=[2]).status == UNCERTAIN
+    assert sel.select(_flat(0.070), m, quarantined=[2]).status == FULL
 
 
 def test_rolled_berry_changes_next_choice():
@@ -167,10 +170,10 @@ def test_crate_fill_is_mean_of_clipped_zone_ratios():
 
 def test_full_height_must_fit_crate_depth():
     try:
-        _robot_a(SelectorParams(zone_full_height=0.070))
+        _robot_a(SelectorParams(zone_full_height=0.070))  # 0.077 − 0.010 = 0.067 초과
     except ValueError:
         return
-    raise AssertionError("상자 깊이 0.075 − 0.010보다 높은 zone_full_height가 통과됨")
+    raise AssertionError("상자 깊이 0.077 − 0.010보다 높은 zone_full_height가 통과됨")
 
 
 def test_fill_simulation_ends_with_crate_full():
@@ -189,6 +192,115 @@ def test_fill_simulation_ends_with_crate_full():
         assert placed < 1000
     assert r.status == FULL and placed == N * 5  # 6 mm × 5 = 30 mm = 채움 비율 1.0
     assert max(m) - min(m) < 1e-9  # 고르게 채워짐
+
+
+def test_over_rim_means_crate_full():
+    """어느 구역이든 최고 높이가 림 윗면(상자 깊이 77 mm)을 넘으면, 빈 구역이 남아 있어도 상자 가득 참."""
+    sel = _robot_a()
+    h, m = _flat(0.0), _flat(0.0)
+    h[7] = 0.077  # 림과 같은 높이: 그 구역만 가득 참
+    r = sel.select(h, m)
+    assert r.status == SELECTED and r.reasons[7] == FULL_HEIGHT
+    h[7] = 0.078
+    r = sel.select(h, m)
+    assert r.status == FULL and r.reasons == {7: OVER_RIM} and r.zone_id is None
+    # 격리·예약 구역이 넘어도 같다. 높이를 모르는 구역은 넘은 것으로 보지 않는다
+    assert sel.select(h, m, quarantined=[7]).status == FULL and sel.select(h, m, reserved=[7]).status == FULL
+    h[7] = NAN
+    assert sel.select(h, m).status == SELECTED
+    # 측정 오차만큼 허용하도록 바꿀 수 있다
+    tol = _robot_a(SelectorParams(over_rim_tolerance=0.005))
+    h[7] = 0.080
+    assert tol.select(h, m).status == SELECTED
+    h[7] = 0.083
+    assert tol.select(h, m).status == FULL
+
+
+def _crate_ratio(ratio):
+    return _robot_a(SelectorParams(fill_ref_height=0.030, crate_full_ratio=ratio))
+
+
+def test_crate_full_ratio_below_threshold_keeps_selecting():
+    """상자 채움 비율 0.79 < 0.80 → 계속 놓는다 (구역 평균 23.7 mm ÷ 30 mm)."""
+    sel = _crate_ratio(0.80)
+    means = _flat(0.0237)
+    assert abs(sel.crate_fill(means) - 0.79) < 1e-9
+    r = sel.select(_flat(0.040), means)
+    assert r.status == SELECTED and len(r.candidates) == N
+
+
+def test_crate_full_ratio_reached_means_crate_full():
+    """상자 채움 비율 ≥ 0.80이면 구역이 아직 가득 차지 않았어도 상자 가득 참 (CRATE_FILL)."""
+    sel = _crate_ratio(0.80)
+    r = sel.select(_flat(0.040), _flat(0.024))  # 정확히 0.80, 구역 최고 40 mm < 65 mm
+    assert r.status == FULL and r.zone_id is None
+    assert r.reasons == {z: CRATE_FILL for z in range(N)}
+    # 고르지 않게 찬 경우: 10구역 1.0(잘림) + 5구역 0.4 → 평균 0.80
+    means = [0.045] * 10 + [0.012] * 5
+    assert abs(sel.crate_fill(means) - 0.80) < 1e-9
+    assert sel.select(_flat(0.040), means).status == FULL
+    # 림 초과가 먼저: 이유는 OVER_RIM
+    heights = _flat(0.040)
+    heights[7] = 0.080
+    assert sel.select(heights, _flat(0.024)).reasons == {7: OVER_RIM}
+
+
+def test_crate_full_ratio_zero_is_off():
+    """0(기본값)이면 예전과 같다: 채움 비율 0.95여도 후보가 있으면 고른다."""
+    assert SelectorParams().crate_full_ratio == 0.0
+    heights, means = _flat(0.040), _flat(0.0285)
+    off, on = _crate_ratio(0.0).select(heights, means), _crate_ratio(0.80).select(heights, means)
+    assert off.status == SELECTED and on.status == FULL
+    assert off == _robot_a().select(heights, means)
+    try:
+        SelectorParams(crate_full_ratio=1.2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("crate_full_ratio > 1인데 오류가 없음")
+
+
+def test_crate_full_ratio_ignores_unknown_zones():
+    """모르는 구역(NaN)은 빼고 계산한다. 전부 모르면 가득 참이 아니라 UNCERTAIN."""
+    sel = _crate_ratio(0.80)
+    heights, means = _flat(0.040), _flat(0.027)  # 아는 구역 0.90
+    for z in (0, 1, 2):
+        heights[z] = means[z] = NAN
+    r = sel.select(heights, means)
+    assert r.status == FULL and r.reasons[0] == CRATE_FILL
+    means = _flat(0.012)  # 아는 구역 0.40 → 계속 놓는다
+    for z in (0, 1, 2):
+        means[z] = NAN
+    r = sel.select(heights, means)
+    assert r.status == SELECTED and r.reasons == {0: UNKNOWN, 1: UNKNOWN, 2: UNKNOWN}
+    assert sel.select(_flat(NAN), _flat(NAN)).status == UNCERTAIN
+
+
+def test_config_crate_full_ratio():
+    cfg = yaml.safe_load((PKG_ROOT / "config" / "zone_selector.yaml").read_text(encoding="utf-8"))
+    assert params_from_config(cfg).crate_full_ratio == 0.95
+
+
+def test_default_criteria_fill_two_layers():
+    """기본값(최고 65 mm, 평균 36 mm): 상자 모델의 25 % 상자에는 더 놓고, 50 % 상자에서 가득 참."""
+    sel = ZoneSelector.for_robot(GRID, camera_side=1, arm_side=-1)
+    assert sel.select(_flat(0.050), _flat(0.017)).status == SELECTED  # 25 % 상자: 평균 17, 최고 48~52 mm
+    assert sel.select(_flat(0.064), _flat(0.035)).status == SELECTED
+    assert sel.select(_flat(0.064), _flat(0.036)).status == FULL  # 50 % 상자: 평균 36 mm
+    assert sel.select(_flat(0.065), _flat(0.030)).status == FULL
+    assert sel.capacity == 90
+    # 딸기 하나가 구역 평균 높이를 6 mm 올린다고 보면 구역당 6개 = 90개에서 가득 참
+    h, m = _flat(0.0), _flat(0.0)
+    placed = 0
+    while True:
+        r = sel.select(h, m)
+        if r.status != SELECTED:
+            break
+        m[r.zone_id] += 0.006
+        h[r.zone_id] = min(0.030 + 0.006 * (m[r.zone_id] / 0.006 - 1), 0.064)
+        placed += 1
+        assert placed < 1000
+    assert r.status == FULL and placed == N * 6
 
 
 def _run_all() -> int:

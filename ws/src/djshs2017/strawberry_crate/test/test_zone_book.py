@@ -99,7 +99,7 @@ def test_fill_crate_until_full():
         r = book.reserve(CRATE, f"t{count}")
         if not r.success:
             break
-        h[r.zone_id] += 0.020  # 딸기 하나 = 최고 높이 20 mm 증가 (근사) → 두 개째에 40 mm = 가득 참
+        h[r.zone_id] += 0.035  # 딸기 하나 = 최고 높이 35 mm 증가 (근사) → 두 개째에 70 mm ≥ 65 mm = 가득 참
         _tick(clock)
         book.update_map(_map(clock, h, reason="POST_PLACE"))
         c = book.commit(r.token, OCCUPIED, "DAMAGED" if count % 5 == 0 else "OK")
@@ -110,7 +110,7 @@ def test_fill_crate_until_full():
     st = book.status()
     assert count == 2 * N and st.loaded_count == 2 * N and st.damaged_count == 6 and st.eligible_zones == 0
     assert st.reserved_count == 0 and st.capacity == N * 6
-    assert abs(st.fill_ratio - 0.4) < 1e-9  # 구역 평균 높이 8 mm ÷ 20 mm
+    assert abs(st.fill_ratio - 0.014 / 0.036) < 1e-9  # 구역 평균 높이 14 mm(최고 70 mm의 1/5) ÷ 36 mm
 
 
 def test_reply_carries_grasp_height():
@@ -229,10 +229,10 @@ def test_stale_map_rules():
 
 def test_unknown_zones_and_uncertain():
     book, clock = _book()
-    book.update_map(_map(clock, [0.040] * N, unknown={3, 7}))  # 나머지는 가득 참, 3·7은 UNKNOWN
+    book.update_map(_map(clock, [0.065] * N, unknown={3, 7}))  # 나머지는 가득 참, 3·7은 UNKNOWN
     r = book.reserve(CRATE)
     assert r.error_code == HEIGHTMAP_UNCERTAIN
-    book.update_map(_map(clock, [0.040] * N))
+    book.update_map(_map(clock, [0.065] * N))
     assert book.reserve(CRATE).error_code == CRATE_FULL
 
 

@@ -8,14 +8,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import numpy as np  # noqa: E402
 
-from _common import ARM, CRATE_POSE, DEPTH, INNER_X, INNER_Y, Z_HOVER, Z_LOW, harvest_q, run_all  # noqa: E402
+from _common import (ARM, CRATE_POSE, DEPTH, INNER_X, INNER_Y, LONG_SHOOT_EYES, Z_HOVER, Z_LOW, crate_pose_long,  # noqa: E402
+                     harvest_q, run_all)
 from strawberry_place.core.arm_kinematics import invert_pose  # noqa: E402
 from strawberry_place.core.collision_world import CollisionWorld, crate_boxes  # noqa: E402
 from strawberry_place.core.error_codes import ARM_IK_FAILED, PATH_BLOCKED  # noqa: E402
 from strawberry_place.core.place_path import (  # noqa: E402
     ASCEND, DESCEND_FAST, DESCEND_SLOW, GRIP_OPEN, GRIP_RELEASE, OPEN_FULL, RELEASE, RETREAT, SETTLE, SHOOT_SETTLE,
     TO_SHOOT, TRANSFER, PlaceParams, PlanError, plan_approach, plan_place)
-from strawberry_place.core.reachability import ShootParams  # noqa: E402
+from strawberry_place.core.reachability import ShootParams, camera_height  # noqa: E402
 
 WORLD = CollisionWorld(ARM, crate_boxes(CRATE_POSE, INNER_X, INNER_Y, DEPTH))
 Q0 = harvest_q()
@@ -23,6 +24,16 @@ YAW = math.pi / 2
 P = PlaceParams()
 APPROACH = plan_approach(ARM, CRATE_POSE, Q0, world=WORLD)
 QS = APPROACH.q_shoot  # 촬영 자세 (2단계 시작점)
+
+LONG = crate_pose_long(0.05)  # 세로 배치
+LONG_WORLD = CollisionWorld(ARM, crate_boxes(LONG, INNER_X, INNER_Y, DEPTH))
+LONG_APPROACH = plan_approach(ARM, LONG, Q0, ShootParams(eyes=LONG_SHOOT_EYES), world=LONG_WORLD)
+LQS = LONG_APPROACH.q_shoot
+FAR, NEAR = (0.18, 0.09), (-0.18, 0.09)  # 팔에서 가장 먼 열 / 가장 가까운 열
+
+
+def _in_long(q):
+    return invert_pose(LONG) @ ARM.fk(q)
 
 
 def _in_crate(q):
@@ -88,6 +99,45 @@ def test_descent_is_vertical_and_tool_stays_down():
     assert abs(_in_crate(plan.segment(DESCEND_SLOW).q_end)[2] - Z_LOW) < 3e-4
 
 
+def test_far_column_is_placed_tilted():
+    """세로 배치: 가까운 열은 수직 그대로, 먼 열은 손끝을 팔에서 먼 쪽으로 기울여 놓는다."""
+    near = plan_place(ARM, LONG, NEAR, Z_LOW, LQS, YAW, world=LONG_WORLD)
+    assert near.tilt == 0.0 and near.info["pull"] == 0.0
+    far = plan_place(ARM, LONG, FAR, Z_LOW, LQS, YAW, world=LONG_WORLD)
+    assert [s.name for s in far.segments] == [s.name for s in near.segments]  # 구간 순서는 같다
+    assert 0 < math.degrees(far.tilt) <= 30, math.degrees(far.tilt)
+    pull = P.berry_bottom * P.berry_follow * math.sin(far.tilt)
+    assert abs(far.info["pull"] - pull) < 1e-12 and 0.010 < pull < 0.020
+    for name in (DESCEND_FAST, DESCEND_SLOW, ASCEND):
+        for q in far.segment(name).q_path:
+            t = _in_long(q)
+            assert np.allclose(t[:2, 3], (FAR[0] - pull, FAR[1]), atol=4e-4)  # 하강·상승은 수직, 파지점은 팔 쪽으로 당김
+            assert np.allclose(t[:3, 2], (math.sin(far.tilt), 0, -math.cos(far.tilt)), atol=2e-3)  # 기울기 그대로
+            assert abs(abs(t[1, 0]) - 1) < 1e-4  # 손가락 축 = 상자 짧은 변
+    assert abs(_in_long(far.segment(DESCEND_SLOW).q_end)[2, 3] - Z_LOW) < 3e-4
+    assert far.info["camera_up"] > 0.15  # 손목 카메라가 위쪽
+    hover = ARM.fk(far.info["q_hover"])
+    assert abs(camera_height(LONG, hover) - far.info["camera_up"]) < 1e-3
+
+
+def test_tilt_can_be_fixed_or_switched_off():
+    table_tilt = math.radians(25)
+    fixed = plan_place(ARM, LONG, FAR, Z_LOW, LQS, YAW, world=LONG_WORLD, tilt=table_tilt)
+    assert fixed.tilt == table_tilt  # 도달 표가 정한 기울기를 그대로 쓴다
+    for call in (lambda: plan_place(ARM, LONG, FAR, Z_LOW, LQS, YAW, tilt=0.0),  # 먼 열은 수직으로 닿지 않는다
+                 lambda: plan_place(ARM, LONG, FAR, Z_LOW, LQS, YAW, params=PlaceParams(tilt_options=(0.0,))),
+                 lambda: plan_place(ARM, CRATE_POSE, (0.0, 0.0), Z_LOW, QS, YAW, tilt=table_tilt)):  # 가로는 못 기울임
+        try:
+            call()
+        except PlanError as e:
+            assert e.code == ARM_IK_FAILED, e
+        else:
+            raise AssertionError("계획되면 안 되는 놓기가 계획됨")
+    no_shift = plan_place(ARM, LONG, FAR, Z_LOW, LQS, YAW, params=PlaceParams(berry_follow=0.0))
+    assert no_shift.info["pull"] == 0.0
+    assert np.allclose(_in_long(no_shift.segment(DESCEND_SLOW).q_end)[:2, 3], FAR, atol=4e-4)
+
+
 def test_speed_and_timing_limits():
     plan = plan_place(ARM, CRATE_POSE, (0.0, 0.0), Z_LOW, QS, YAW)
     tr = plan.segment(TRANSFER)
@@ -131,11 +181,13 @@ def test_fixed_yaw_and_params_validation():
     best = plan_place(ARM, CRATE_POSE, (0.0, 0.0), Z_LOW, QS, YAW)
     assert best.info["transfer_angle"] == min(a.info["transfer_angle"], b.info["transfer_angle"])
     assert abs(PlaceParams().z_hover - Z_HOVER) < 1e-12
-    try:
-        PlaceParams(slow_speed=0.0)
-    except ValueError:
-        return
-    raise AssertionError("잘못된 파라미터를 받아들임")
+    for bad in (lambda: PlaceParams(slow_speed=0.0), lambda: PlaceParams(berry_follow=1.5),
+                lambda: PlaceParams(tilt_options=())):
+        try:
+            bad()
+        except ValueError:
+            continue
+        raise AssertionError("잘못된 파라미터를 받아들임")
 
 
 if __name__ == "__main__":
