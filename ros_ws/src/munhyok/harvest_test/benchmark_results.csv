@@ -1,0 +1,10 @@
+sponge,cut_mode,overall_pass,no_premature_cut,cut_success,cut_angle_rad,cut_z_error_mm,max_cut_speed_mps,hold_success,carry_slip_mm,release_success,notes
+prismatic,conditional_joint,True,True,True,1.1357,0.09,0.031,True,0.61,True,
+prismatic,dynamic_split,False,True,True,1.1358,0.00,780.080,False,44304.66,False,
+prismatic,breakable_joint,False,True,False,nan,nan,0.000,False,1.08,False,No cut triggered. 
+compliant,conditional_joint,True,True,True,1.1360,0.01,0.091,True,1.87,True,
+compliant,dynamic_split,False,True,True,1.1357,0.01,783.013,False,452450.67,False,
+compliant,breakable_joint,True,True,True,1.1538,0.30,0.051,True,4.57,True,
+deformable,conditional_joint,False,True,True,1.1351,0.12,2.612,False,248.80,False,
+deformable,dynamic_split,False,True,True,1.1351,0.01,773.829,False,253195.32,False,
+deformable,breakable_joint,False,True,False,nan,nan,0.000,False,1.44,False,No cut triggered. 

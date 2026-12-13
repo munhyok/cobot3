@@ -1,8 +1,13 @@
-# 농장 공통 상자 (설계 9.2). ⚠ 600 × 400 상자 예시값 — 실측 후 교체한다.
-crate_type: crate_600x400_example
-# 그리퍼가 내려가는 높이 범위에서 가장 좁은 안쪽 치수 (벽이 기울어 있으면 바닥 안쪽 치수)
-inner_x_m: 0.570   # MiR 길이 방향 (crate_seat X)
-inner_y_m: 0.370
-# 안쪽 깊이: h_full 0.070 + 0.010 이상이어야 함 (설계 9.5)
-depth_m: 0.100
-color: blue        # 빨강·초록과 대비, 검정 금지 (설계 8.5 ①)
+# 농장 공통 상자: 화성산업 수확상자 멀티박스 (http://www.hspot.kr 제품 525 × 330 × 80, 바닥 455 × 280).
+# 호태식 님 상자 모델이 들어오면 모델에서 잰 값으로 바꾸고 scripts/generate_zone_grid.py를 다시 돌린다.
+crate_type: hs_multibox_525x330
+# 안쪽 바닥 치수. 벽이 바깥으로 기울어 있어 그리퍼가 내려가는 높이에서는 이보다 넓다 (좁은 쪽을 쓰므로 안전한 값).
+inner_x_m: 0.455   # 긴 변 (crate_seat X)
+inner_y_m: 0.280
+# 안쪽 깊이 ⚠ 가정값 (바깥 높이 80 mm − 바닥 두께 약 5 mm, 실측 전). zone_full_height + 0.010 이상이어야 함
+depth_m: 0.075
+color: green
+# 참고값 (코드에서 읽지 않음): 윗면 바깥 치수, 바깥 높이
+rim_x_m: 0.525
+rim_y_m: 0.330
+outer_height_m: 0.080

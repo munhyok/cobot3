@@ -1,0 +1,272 @@
+# 자동 생성 파일 — 직접 고치지 말고 scripts/generate_zone_grid.py로 다시 만든다.
+# 좌표: crate_seat (m). 구역 id는 행(-Y→+Y), 열(-X→+X) 순서.
+schema_version: 1
+algorithm_version: 1
+crate_type: hs_multibox_525x330
+frame_id: crate_seat
+grid_hash: c70898a41a9c345c
+inputs:
+  crate:
+    inner_x_m: 0.455
+    inner_y_m: 0.28
+    depth_m: 0.075
+  gripper:
+    half_open_m: 0.035
+    half_across_m: 0.03
+  params:
+    pitch_m: 0.09
+    safety_margin_m: 0.005
+    positioning_error_m: 0.005
+    wall_exclusion_m: 0.01
+result:
+  open_axis: y
+  layout: odd
+  n_rows: 3
+  n_cols: 5
+  margin_m:
+    x: 0.04
+    y: 0.045
+  slack_m:
+    x: 0.0075
+    y: 0.005
+  zones:
+  - id: 0
+    row: 0
+    col: 0
+    center:
+    - -0.18
+    - -0.09
+    cell:
+    - -0.2175
+    - -0.135
+    - -0.13
+    - -0.045
+    collision:
+    - -0.215
+    - -0.145
+    - -0.13
+    - -0.05
+  - id: 1
+    row: 0
+    col: 1
+    center:
+    - -0.09
+    - -0.09
+    cell:
+    - -0.135
+    - -0.045
+    - -0.13
+    - -0.045
+    collision:
+    - -0.125
+    - -0.055
+    - -0.13
+    - -0.05
+  - id: 2
+    row: 0
+    col: 2
+    center:
+    - 0.0
+    - -0.09
+    cell:
+    - -0.045
+    - 0.045
+    - -0.13
+    - -0.045
+    collision:
+    - -0.035
+    - 0.035
+    - -0.13
+    - -0.05
+  - id: 3
+    row: 0
+    col: 3
+    center:
+    - 0.09
+    - -0.09
+    cell:
+    - 0.045
+    - 0.135
+    - -0.13
+    - -0.045
+    collision:
+    - 0.055
+    - 0.125
+    - -0.13
+    - -0.05
+  - id: 4
+    row: 0
+    col: 4
+    center:
+    - 0.18
+    - -0.09
+    cell:
+    - 0.135
+    - 0.2175
+    - -0.13
+    - -0.045
+    collision:
+    - 0.145
+    - 0.215
+    - -0.13
+    - -0.05
+  - id: 5
+    row: 1
+    col: 0
+    center:
+    - -0.18
+    - 0.0
+    cell:
+    - -0.2175
+    - -0.135
+    - -0.045
+    - 0.045
+    collision:
+    - -0.215
+    - -0.145
+    - -0.04
+    - 0.04
+  - id: 6
+    row: 1
+    col: 1
+    center:
+    - -0.09
+    - 0.0
+    cell:
+    - -0.135
+    - -0.045
+    - -0.045
+    - 0.045
+    collision:
+    - -0.125
+    - -0.055
+    - -0.04
+    - 0.04
+  - id: 7
+    row: 1
+    col: 2
+    center:
+    - 0.0
+    - 0.0
+    cell:
+    - -0.045
+    - 0.045
+    - -0.045
+    - 0.045
+    collision:
+    - -0.035
+    - 0.035
+    - -0.04
+    - 0.04
+  - id: 8
+    row: 1
+    col: 3
+    center:
+    - 0.09
+    - 0.0
+    cell:
+    - 0.045
+    - 0.135
+    - -0.045
+    - 0.045
+    collision:
+    - 0.055
+    - 0.125
+    - -0.04
+    - 0.04
+  - id: 9
+    row: 1
+    col: 4
+    center:
+    - 0.18
+    - 0.0
+    cell:
+    - 0.135
+    - 0.2175
+    - -0.045
+    - 0.045
+    collision:
+    - 0.145
+    - 0.215
+    - -0.04
+    - 0.04
+  - id: 10
+    row: 2
+    col: 0
+    center:
+    - -0.18
+    - 0.09
+    cell:
+    - -0.2175
+    - -0.135
+    - 0.045
+    - 0.13
+    collision:
+    - -0.215
+    - -0.145
+    - 0.05
+    - 0.13
+  - id: 11
+    row: 2
+    col: 1
+    center:
+    - -0.09
+    - 0.09
+    cell:
+    - -0.135
+    - -0.045
+    - 0.045
+    - 0.13
+    collision:
+    - -0.125
+    - -0.055
+    - 0.05
+    - 0.13
+  - id: 12
+    row: 2
+    col: 2
+    center:
+    - 0.0
+    - 0.09
+    cell:
+    - -0.045
+    - 0.045
+    - 0.045
+    - 0.13
+    collision:
+    - -0.035
+    - 0.035
+    - 0.05
+    - 0.13
+  - id: 13
+    row: 2
+    col: 3
+    center:
+    - 0.09
+    - 0.09
+    cell:
+    - 0.045
+    - 0.135
+    - 0.045
+    - 0.13
+    collision:
+    - 0.055
+    - 0.125
+    - 0.05
+    - 0.13
+  - id: 14
+    row: 2
+    col: 4
+    center:
+    - 0.18
+    - 0.09
+    cell:
+    - 0.135
+    - 0.2175
+    - 0.045
+    - 0.13
+    collision:
+    - 0.145
+    - 0.215
+    - 0.05
+    - 0.13

@@ -1,19 +1,22 @@
-# 구역 선택 파라미터 (설계 9.4, 9.5)
-h_full_m: 0.070              # 허용 적재 높이 (확정, 2층)
-berry_max_height_m: 0.036    # 딸기 최대 높이 (strawberry_mesh 지름 최대 36 mm) → 구역 높이 0.034 이상이면 가득 참
-tie_delta_m: 0.005           # 동률 폭
-# 손가락 충돌 조건: 충돌 창 최댓값 − 구역 높이 ≤ 0.060 + 0.030 − 0.0115 − 0.010 = 0.0685
-berry_hang_m: 0.060          # TCP 아래로 매달린 딸기 바닥까지 (harvest_utils)
-release_clearance_m: 0.030   # 놓을 때 딸기 바닥과 구역 높이 사이 (harvest_utils place_height)
-fingertip_below_tcp_m: 0.0115
-finger_safety_m: 0.010
-depth_clearance_m: 0.010     # h_full ≤ 상자 깊이 − 이 값
+# 구역 선택 파라미터 (core/zone_selector.py). 2026-12-12 사용자 결정: 채움 비율이 가장 낮은 구역, 구역 중심에 놓기
+zone_full_height_m: 0.040    # 구역 최고 높이가 이 이상이면 그 구역은 가득 참
+fill_ref_height_m: 0.020     # 채움 비율 1.0에 해당하는 구역 평균 높이 ⚠ 제안값 (Isaac에서 조정)
+                             #   딸기(30 × 40 mm) 하나가 9 cm 칸 평균 높이를 약 3 mm 올린다 → 빽빽한 한 층이 약 16~20 mm
+fill_full_ratio: 1.0         # 채움 비율이 이 이상이면 그 구역은 가득 참
+tie_delta_ratio: 0.05        # 채움 비율 차가 이 안이면 동률 → 채우는 순서
+# 놓는 높이: 파지 위치(패드 중심) = 구역 최고 높이 + max(grasp_clearance, tool_below_grasp + tool_min_clearance)
+grasp_clearance_m: 0.030     # 사용자 결정: 파지 위치는 구역 최고 높이 + 30 mm
+tool_below_grasp_m: 0.032    # gripper_rg2.yaml과 같은 값 (니퍼 팁)
+tool_min_clearance_m: 0.010  # 그리퍼 가장 낮은 점과 구역 최고 높이 사이 최소 여유
+depth_clearance_m: 0.010     # zone_full_height ≤ 상자 깊이 − 이 값
+blind_per_zone: 4            # 측정 없이 돌아가며 놓을 때 구역당 최대 개수 (한 층)
+berries_per_zone: 6          # 용량 표시용 (구역 수 × 이 값)
 
 # 로봇별 채우는 순서 (설계 9.3)
 robots:
   robot_a:
     arm_side: -1     # 팔이 -X 쪽에서 들어옴
-    camera_side: 1   # (가정) 마스트 측면 미정, 설계 7.2
+    camera_side: 1   # 촬영할 때 카메라가 있는 Y 방향 (먼 줄부터 채운다)
   robot_b:
     arm_side: 1
-    camera_side: 1   # (가정)
+    camera_side: 1

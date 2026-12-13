@@ -1,4 +1,12 @@
-# RG2 최대 개방 평면 반폭 (main 브랜치 isaac_ws/isaacpjt/M0609/robot/m0609_rg2.urdf FK, finger_joint = 0, 설계 C3).
-# 커터가 이 크기 밖으로 튀어나오면 값을 키우고 구역 YAML을 다시 만든다 (설계 9.5).
-half_open_m: 0.0736    # 손가락이 벌어지는 방향
-half_across_m: 0.0428  # 그와 수직 방향
+# 커터 개조 RG2 (isaac_ws/isaacpjt/M0609/robot/m0609_rg2_cutter_sponge_prismatic_nipper.urdf에서 계산, 2026-12-12).
+# 딸기를 놓을 때는 최대로 벌리지 않고 finger_joint를 release_finger_joint_rad까지만 연다 (줄기 지름 3.2 mm가 빠지는 폭).
+grasp_finger_joint_rad: 1.165     # 절단·파지 각도 (문혁 그리퍼 개조 문서)
+release_finger_joint_rad: 0.99    # 놓는 각도: 패드 안쪽 면 간격 6.3 mm (파지 각도에서 약 10° 벌림)
+# 놓는 각도에서 상자 안으로 들어가는 부분(끝에서 60 mm)의 평면 반폭. 구역 격자의 벽 여유 계산에 쓴다.
+half_open_m: 0.035     # 손가락이 벌어지는 방향 (메시 계산 34.7 mm)
+half_across_m: 0.030   # 그와 수직 방향 (손가락 15 mm + 칼날 ⚠ 칼날 메시가 저장소에 없어 가정)
+# 파지 위치 = 패드 중심. URDF TCP(link_6에서 0.185)보다 손끝 쪽으로 이만큼 나가 있다 (닫힌 상태)
+grasp_beyond_tcp_m: 0.0348
+# 패드 중심보다 아래로 내려온 가장 낮은 점: 니퍼 팁 끝 (손가락 z 0.052 + 길이 0.022 − 패드 중심 0.042). 니퍼 없으면 0.013
+tool_below_grasp_m: 0.032
+pad_size_m: [0.014, 0.014, 0.022]   # 두께(닫히는 방향), 폭, 길이. 최대 눌림 0.010

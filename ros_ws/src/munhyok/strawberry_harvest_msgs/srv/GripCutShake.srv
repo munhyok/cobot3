@@ -1,0 +1,9 @@
+# Request
+uint8 MODE_GRIP_CUT_SHAKE = 0
+uint8 MODE_SHAKE_ONLY = 1
+uint8 mode
+uint8 shake_count
+---
+# Response
+bool success
+string message

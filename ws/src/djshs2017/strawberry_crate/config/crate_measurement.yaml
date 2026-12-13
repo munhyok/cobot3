@@ -1,5 +1,5 @@
 # 측정 흐름 (설계 문서 5.1, 5.2, 8.7). core/crate_measurement.py MeasureParams. 모두 제안값 ⚠ Isaac 시험 후 조정
-timeout_sec: 3.0        # 팔 시야 밖·MiR 정지·상자 잠금 대기
+timeout_sec: 3.0        # 팔 촬영 자세 정지·MiR 정지·상자 잠금 대기
 poll_period: 0.05
 group_frames: 5         # 묶음 하나 = 5프레임 (30 fps에서 약 0.17 s)
 min_valid_frames: 3
@@ -7,5 +7,5 @@ stable_delta: 0.003     # 연속 두 묶음의 구역 높이 차 < 3 mm면 안�
 stable_window: 1.0      # 이 시간 안에 안정되지 않으면 HEIGHTMAP_UNCERTAIN
 max_frame_age: 0.5      # 이보다 오래된 프레임은 버림
 min_valid_ratio: 0.5    # 상자 입구 안 유효 깊이 비율 하한 → 미만이면 CAMERA_INVALID
-max_age: 30.0           # 저장된 높이맵 유효 시간
-arm_clear_margin: 0.10  # TCP가 상자 영역 밖으로 이만큼 떨어지면 팔이 시야 밖
+pose_tol_m: 0.002       # 한 묶음 안 카메라 위치 차이 허용 (넘으면 팔이 움직인 것 → CAMERA_INVALID)
+pose_tol_deg: 0.5       # 한 묶음 안 카메라 방향 차이 허용
