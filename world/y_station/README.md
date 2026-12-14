@@ -30,6 +30,13 @@
 - 도킹은 `docking.py` 의 `DockingController` 가 한다 (flowchart LE10 ~ LE15): 접근 → 정지 → 오차 판정(±3 mm, ±0.5°) → 벗어나면 0.3 m 물러났다 다시 접근, 3회를 다 쓰면 `DOCKING_FAILED`. 도킹에 실패하면 교환을 시작하지 않는다.
 - 입력은 도킹 오차(교환대 좌표에서 본 로봇 덱 좌표계)와 로봇 속도, 출력은 (v, w) 뿐이다. ROS 로 옮기면 TF · odom · cmd_vel 이 된다.
 - `--drive` 는 교환대 축을 따라 앞뒤로만 한다 (`docking.line_cmd`). 온실 통로 → 교환대 주행은 `--route X Y YAW` 로 한다: `ws/src/djshs2017/strawberry_transport` 가 도로 지도에서 경로를 짜고 접근점까지 온 뒤 같은 도킹 → 교환으로 이어진다 (그 패키지의 README 참고, 12-14 팀 월드에서 통로2 → 교환대 51.1 s + 도킹 + 교환 완료).
+- 교환이 끝나면 통로로 돌아간다 (`--no-return` 으로 끔): 출발 전 확인 → 후진으로 도킹 해제 → 복귀 자리까지 주행. `--harvester X Y [YAW]` 를 주면 수확 로봇 모델(`world/robot/novacarter_m0609_mounted.usd`)을 그 자리에 세우고, 그 로봇의 실제 좌표 옆 자리로 돌아온다. 12-14 실측: 가는 길 50.8 s → 도킹 7.0 s → 교환 29.5 s → 복귀 57.5 s, 복귀 자리 오차 2.7 mm.
+
+  ```bash
+  /media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --route 1.0 -0.06 0 --harvester 0 -0.06
+  ```
+
+  `--route` 를 빼고 `--harvester 0 -0.06` 만 주면 두 로봇이 붙은 대형(차체 사이 틈 `--formation-gap`, 기본 0.10 m)에서 출발해 같은 자리로 돌아온다.
 
 Isaac Sim 5.1 headless 실측 (12-14, 525 × 330 상자):
 

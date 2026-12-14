@@ -45,7 +45,13 @@ ap.add_argument("--hold", type=int, default=0, metavar="N",
 ap.add_argument("--speed", type=float, default=1.5,
                 help="팔 속도 배율 (1.0 = strawberry_place 기본값: 관절 최대 속도의 30 %%, 후퇴 0.10 · 하강·상승 0.15 m/s). "
                      "딸기가 닿는 구간의 느린 하강(0.03 m/s)과 대기 시간은 바꾸지 않는다")
-ap.add_argument("--gap", type=float, default=0.05, help="수확 로봇 앞 끝 ~ 상자 바깥 끝 간격 [m]")
+ap.add_argument("--robots", action="store_true",
+                help="팔만 띄우지 않고 수확 로봇(Nova Carter + M0609)과 적재 로봇(MiR250 + 덱 컨베이어)을 마주 세워 놓고 한다. "
+                     "두 차체는 세워 둔 상태(고정)이고 상자는 덱 위에 잠긴 것으로 본다. Nova Carter는 인터넷에서 받아 온다")
+ap.add_argument("--gap", type=float, default=0.05,
+                help="수확 로봇 앞 끝 ~ 상자 바깥 끝 간격 [m]. --robots 에서는 수확 로봇 앞 끝 ~ 적재 로봇 차체 앞 끝 간격")
+ap.add_argument("--crate-rest", type=float, default=0.40,
+                help="(--robots) 적재 로봇 차체 앞 끝 → 상자 중심 [m]. 0.40 = 덱 가운데, 0.2725 = 상자를 앞 끝까지 당김 (허용 0.2725 ~ 0.5295)")
 ap.add_argument("--crate-drop", type=float, default=0.0513, help="상자 안쪽 바닥이 팔 베이스보다 낮은 정도 [m]")
 ap.add_argument("--stem-flexibility", choices=["rigid", "medium", "soft"], default="medium")
 ap.add_argument("--fruit-mass", type=float, default=0.030)
@@ -82,6 +88,7 @@ REPO = next(p for p in HERE.parents if (p / "isaac_ws").is_dir() and (p / "world
 PLACE_PKG = HERE.parent
 CRATE_PKG = PLACE_PKG.parent / "strawberry_crate"
 HARVEST_TEST = REPO / "ros_ws" / "src" / "munhyok" / "harvest_test"
+MOUNTED_USD = REPO / "world" / "robot" / "novacarter_m0609_mounted.usd"  # Nova Carter + M0609 (받침대 위 장착)
 ROBOT_USD = REPO / "isaac_ws" / "isaacpjt" / "M0609" / "robot" / "m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd"
 Y_STATION = REPO / "world" / "y_station"
 BOX_DIR = REPO / "world" / "box"
@@ -103,20 +110,31 @@ from strawberry_place.core.arm_kinematics import ArmModel, ik_path, solve_ik  # 
 from strawberry_place.core.collision_world import CollisionWorld, crate_boxes  # noqa: E402
 from strawberry_place.core.place_path import GRIP_RELEASE, PlaceParams  # noqa: E402
 from strawberry_place.core.place_sequence import PLACED, Measurement, PlaceSequence, Reservation  # noqa: E402
-from strawberry_place.core.reachability import ShootParams  # noqa: E402
+from strawberry_place.core.reachability import ShootParams, build_reach_table  # noqa: E402
 
 ARM = ArmModel.load(PLACE_PKG / "config" / "arm_m0609_rg2_cutter.yaml")  # TCP = 파지 위치(패드 중심)
 ARM_JOINTS = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
-ROBOT = "/World/m0609_rg2_cutter"
+HARVESTER, LOADER = "/World/Harvester", "/World/Loader"
+CARTER = f"{HARVESTER}/NovaCarter"
+ROBOT = f"{HARVESTER}/M0609" if ARGS.robots else "/World/m0609_rg2_cutter"
 CRATE = "/World/Crate"
 CRATE_ID = "crate-demo-001"
 DT = 1.0 / 120.0
 GRASP_FINGER, PREGRASP_FINGER, APPROACH_FINGER = ARGS.grasp_finger, 1.06, 0.90  # 절단 / 선파지 / 접근할 때 벌린 각 (17 mm 통로)
 FRUIT_RADIUS = 0.015  # 문혁 지그의 딸기 캡슐 반지름
 
-LAYOUT = L.DemoLayout(gap=ARGS.gap, crate_drop=ARGS.crate_drop)
+if ARGS.robots:  # 팔 베이스 = 월드 원점은 그대로 두고, 차체·바닥·적재 로봇을 그에 맞춰 놓는다
+    try:
+        ROBOTS = L.RobotsLayout(robot_gap=ARGS.gap, crate_rest=ARGS.crate_rest)
+    except ValueError as e:
+        ap.error(str(e))
+    LAYOUT = ROBOTS.demo_layout()
+else:
+    ROBOTS = None
+    LAYOUT = L.DemoLayout(gap=ARGS.gap, crate_drop=ARGS.crate_drop)
 # --hold: 자르는 자세와 같은 손 자세(수평, 칼날이 위)로 상자 쪽(+X)을 보고 딸기를 쥔다 → 큰 회전 없이 놓기로 넘어간다
-HOLD_LAYOUT = L.DemoLayout(gap=ARGS.gap, crate_drop=ARGS.crate_drop, approach_yaw=0.0)
+HOLD_LAYOUT = (ROBOTS.demo_layout(approach_yaw=0.0) if ROBOTS else
+               L.DemoLayout(gap=ARGS.gap, crate_drop=ARGS.crate_drop, approach_yaw=0.0))
 HELD_ROOT = "/World/HeldBerries"
 
 
@@ -127,6 +145,10 @@ def build_stage():
     ctx = omni.usd.get_context()
     ctx.new_stage()
     simulation_app.update()
+    if ROBOTS:  # world/y_station은 MiR250을 상대경로로 참조한다 → 장면을 파일로 두어야 그 참조가 풀린다
+        (HERE / "out").mkdir(parents=True, exist_ok=True)
+        ctx.save_as_stage(str(HERE / "out" / "robots_stage.usd"))
+        simulation_app.update()
     stage = ctx.get_stage()
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
     UsdGeom.SetStageMetersPerUnit(stage, 1.0)
@@ -153,7 +175,7 @@ def build_stage():
     ground.CreateSizeAttr().Set(1.0)
     gxf = UsdGeom.Xformable(ground.GetPrim())
     gxf.ClearXformOpOrder()
-    gxf.AddTranslateOp().Set(Gf.Vec3d(0.0, 0.0, -0.575))
+    gxf.AddTranslateOp().Set(Gf.Vec3d(0.0, 0.0, (ROBOTS.ground_z if ROBOTS else -0.55) - 0.025))
     gxf.AddScaleOp().Set(Gf.Vec3f(6.0, 6.0, 0.05))
     ground.CreateDisplayColorAttr([Gf.Vec3f(0.35, 0.35, 0.35)])
     UsdPhysics.CollisionAPI.Apply(ground.GetPrim())
@@ -162,18 +184,20 @@ def build_stage():
     except Exception:  # noqa: BLE001
         pass
 
-    # 로봇 받침 (모양만): 팔 베이스(z = 0) 아래
-    stand = UsdGeom.Cube.Define(stage, "/World/ArmStand")
-    stand.CreateSizeAttr().Set(1.0)
-    sxf = UsdGeom.Xformable(stand.GetPrim())
-    sxf.ClearXformOpOrder()
-    sxf.AddTranslateOp().Set(Gf.Vec3d(0.0, 0.0, -0.275))
-    sxf.AddScaleOp().Set(Gf.Vec3f(0.30, 0.30, 0.55))
-    stand.CreateDisplayColorAttr([Gf.Vec3f(0.55, 0.55, 0.58)])
-
-    robot = stage.DefinePrim(ROBOT, "Xform")
-    robot.GetReferences().AddReference(str(ROBOT_USD))
-    simulation_app.update()
+    if ROBOTS:
+        build_robots(stage)
+    else:
+        # 로봇 받침 (모양만): 팔 베이스(z = 0) 아래
+        stand = UsdGeom.Cube.Define(stage, "/World/ArmStand")
+        stand.CreateSizeAttr().Set(1.0)
+        sxf = UsdGeom.Xformable(stand.GetPrim())
+        sxf.ClearXformOpOrder()
+        sxf.AddTranslateOp().Set(Gf.Vec3d(0.0, 0.0, -0.275))
+        sxf.AddScaleOp().Set(Gf.Vec3f(0.30, 0.30, 0.55))
+        stand.CreateDisplayColorAttr([Gf.Vec3f(0.55, 0.55, 0.58)])
+        robot = stage.DefinePrim(ROBOT, "Xform")
+        robot.GetReferences().AddReference(str(ROBOT_USD))
+        simulation_app.update()
     stiffness = {"joint_1": 1e5, "joint_2": 1e5, "joint_3": 8e4, "joint_4": 4e4, "joint_5": 2e4, "joint_6": 1e4}
     damping = {"joint_1": 3e3, "joint_2": 3e3, "joint_3": 2.5e3, "joint_4": 1.2e3, "joint_5": 6e2, "joint_6": 3e2}
     for name in ARM_JOINTS:  # 문혁 시험과 같은 구동 강성
@@ -287,10 +311,81 @@ class HeldBerry:
         return world_matrix(self.stage, self.path)[:3, 3]
 
 
+def freeze(stage, root: str) -> int:
+    """root 아래의 차체를 세워 둔 상태로 만든다: 관절 묶음(articulation) 루트를 떼고, 관절을 끄고, 강체를 키네마틱으로.
+    충돌체는 그대로 남는다 → 팔이 닿으면 접촉으로 잡힌다. 반환: 키네마틱으로 바꾼 강체 수."""
+    n = 0
+    for prim in Usd.PrimRange(stage.GetPrimAtPath(root)):
+        if prim.HasAPI(UsdPhysics.ArticulationRootAPI):
+            prim.RemoveAPI(UsdPhysics.ArticulationRootAPI)
+            prim.RemoveAPI(PhysxSchema.PhysxArticulationAPI)
+        if prim.IsA(UsdPhysics.Joint):
+            UsdPhysics.Joint(prim).CreateJointEnabledAttr().Set(False)
+        if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+            UsdPhysics.RigidBodyAPI(prim).CreateKinematicEnabledAttr().Set(True)
+            PhysxSchema.PhysxContactReportAPI.Apply(prim).CreateThresholdAttr().Set(0.0)
+            n += 1
+    return n
+
+
+def build_robots(stage) -> None:
+    """수확 로봇(장착 모델 그대로) + 적재 로봇(world/y_station의 MiR250 + 덱 컨베이어). 두 차체는 세워 둔다."""
+    import mir_deck_conveyor  # noqa: PLC0415  (world/y_station)
+    import y_station_usd as yu  # noqa: PLC0415
+    from y_station_layout import YStationConfig, YStationLayout  # noqa: PLC0415
+
+    if not MOUNTED_USD.is_file():
+        raise SystemExit(f"장착 모델이 없다: {MOUNTED_USD}")
+    h = UsdGeom.Xform.Define(stage, HARVESTER)
+    h.GetPrim().GetReferences().AddReference(str(MOUNTED_USD), "/World")
+    h.AddTranslateOp().Set(Gf.Vec3d(*ROBOTS.harvester_xyz))
+    for _ in range(30):
+        simulation_app.update()
+    if not stage.GetPrimAtPath(f"{CARTER}/chassis_link").IsValid():
+        raise SystemExit("Nova Carter를 불러오지 못했다 (인터넷 연결 확인: 장착 모델이 NVIDIA 서버의 nova_carter.usd를 참조한다)")
+    if not stage.GetPrimAtPath(f"{ROBOT}/link_6").IsValid():
+        raise SystemExit(f"M0609를 불러오지 못했다: {MOUNTED_USD}의 참조 경로 확인")
+    n_carter = freeze(stage, CARTER)
+    # 팔: 차체에 묶인 고정 관절을 월드에 묶는다 (팔 베이스 = 원점) → 지금까지 시험한 고정 베이스 팔과 같은 물리.
+    # 차체가 서 있는 1차 범위에서는 같은 것이다. 주행을 붙일 때는 이 부분을 되돌려야 한다.
+    root_joint = UsdPhysics.Joint(stage.GetPrimAtPath(f"{ROBOT}/root_joint"))
+    root_joint.GetBody0Rel().SetTargets([])
+    root_joint.GetLocalPos0Attr().Set(Gf.Vec3f(0.0, 0.0, 0.0))
+    root_joint.GetLocalRot0Attr().Set(Gf.Quatf(1.0, 0.0, 0.0, 0.0))
+    # ⚠ 팔 링크에는 PhysxContactReportAPI를 붙이지 않는다: 붙이면 link_2의 모양이 화면에서 갱신되지 않는다
+    #   (Isaac 5.1, 12-14 실측. 물리는 정상인데 위팔이 한 자세로 굳어 팔이 떠 보인다). 접촉은 차체·덱 강체 쪽에서 보고받는다.
+    base = world_matrix(stage, f"{ROBOT}/base_link")[:3, 3]
+    assert np.allclose(base, 0.0, atol=1e-4), f"팔 베이스가 원점이 아니다: {base}"
+
+    cfg = YStationConfig(crate_rest_x=-ROBOTS.crate_rest)
+    assert abs(cfg.lane_z - ROBOTS.lane_z) < 1e-9 and abs(cfg.robot_len - ROBOTS.loader_len) < 1e-9, "world/y_station 치수가 바뀜"
+    layout = YStationLayout(cfg)
+    mats = {"belt": yu._physics_material(stage, "/World/PhysMat/Belt", 1.0, 0.9),
+            "wall": yu._physics_material(stage, "/World/PhysMat/Wall", 0.1, 0.05)}
+    out_dir = HERE / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    info = mir_deck_conveyor.build_robot(stage, LOADER, layout, ROBOTS.loader_dock_xyz, ROBOTS.loader_yaw_deg, mats,
+                                         mir="auto", layer_dir=str(out_dir), asset_dir=str(out_dir))
+    for _ in range(10):
+        simulation_app.update()
+    n_loader = freeze(stage, LOADER)
+    bc = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render"])
+    cx = bc.ComputeWorldBound(stage.GetPrimAtPath(f"{CARTER}/chassis_link")).ComputeAlignedRange()
+    wx = max(bc.ComputeWorldBound(stage.GetPrimAtPath(f"{CARTER}/{w}")).ComputeAlignedRange().GetMax()[0] for w in ("wheel_left", "wheel_right"))
+    lx = bc.ComputeWorldBound(stage.GetPrimAtPath(info["mir_prim"])).ComputeAlignedRange()
+    mx = bc.ComputeWorldBound(stage.GetPrimAtPath(f"{LOADER}/Module")).ComputeAlignedRange()
+    print(f"장면 확인 (팔 기준 x, m): 수확 로봇 차체 {cx.GetMin()[0]:.3f} ~ {cx.GetMax()[0]:.3f}, 바퀴 앞 끝 {wx:.3f} | "
+          f"적재 로봇 차체 {lx.GetMin()[0]:.3f} ~ {lx.GetMax()[0]:.3f}, 덱 모듈 {mx.GetMin()[0]:.3f} ~ {mx.GetMax()[0]:.3f} "
+          f"(높이 {mx.GetMin()[2] - ROBOTS.ground_z:.3f} ~ {mx.GetMax()[2] - ROBOTS.ground_z:.3f})")
+    print(f"두 로봇: 수확 로봇 차체 강체 {n_carter}개, 적재 로봇({info['mir']}) 강체 {n_loader}개를 세워 둠. "
+          f"로봇 간격 {ROBOTS.robot_gap * 100:.1f} cm + 상자가 덱 안쪽으로 {ROBOTS.crate_inset * 100:.1f} cm "
+          f"= 상자까지 간격 {ROBOTS.crate_gap * 100:.1f} cm")
+
+
 def build_crate(stage) -> None:
     """호태식 빈 상자 + crate_asset 충돌 조각. 덱에 잠긴 상태로 보고 키네마틱으로 둔다."""
     crate_asset.add_crate(stage, CRATE, L.crate_bottom_xyz(LAYOUT), 0.0, mass=0.6, full=False,
-                          layer_dir=str(BOX_DIR), box_dir=BOX_DIR)
+                          layer_dir=str(HERE / "out") if ROBOTS else str(BOX_DIR), box_dir=BOX_DIR)
     root = stage.GetPrimAtPath(CRATE)
     UsdPhysics.RigidBodyAPI(root).GetKinematicEnabledAttr().Set(True)
     usd = crate_asset.find_box_usd(False, BOX_DIR)
@@ -305,6 +400,8 @@ def build_crate(stage) -> None:
                 if prim.IsA(UsdGeom.Mesh):
                     UsdPhysics.MeshCollisionAPI.Apply(prim).CreateApproximationAttr(UsdPhysics.Tokens.convexHull)
     PhysxSchema.PhysxContactReportAPI.Apply(root).CreateThresholdAttr().Set(0.0)
+    if ROBOTS:  # 상자는 적재 로봇 덱 벨트 위에 있다
+        return
     # 상자 받침 (모양만)
     x, y, z = L.crate_bottom_xyz(LAYOUT)
     deck = UsdGeom.Cube.Define(stage, "/World/CrateDeck")
@@ -341,6 +438,7 @@ class Sim:
         self.q = np.zeros(6)
         self.finger = 0.0
         self.crate_contacts: dict[str, dict] = {}
+        self.body_contacts: dict[str, int] = {}  # (--robots) "loader:<팔 부품>" / "carter:<팔 부품>" → 실제로 닿은 횟수
         self._contact_sub = None
         self.contact_ok = False
 
@@ -362,6 +460,14 @@ class Sim:
         from pxr import PhysicsSchemaTools
         for h in headers:
             a, b = str(PhysicsSchemaTools.intToSdfPath(h.actor0)), str(PhysicsSchemaTools.intToSdfPath(h.actor1))
+            if ROBOTS and (a.startswith(ROBOT) != b.startswith(ROBOT)):
+                arm, env = (a, b) if a.startswith(ROBOT) else (b, a)
+                kind = "loader" if env.startswith(LOADER) else "carter" if env.startswith(CARTER) else None
+                part = arm[len(ROBOT) + 1:].split("/")[0]
+                if kind and not (kind == "carter" and part == "base_link"):  # 팔 베이스는 받침대 위에 놓여 있다
+                    if any(float(data[k].separation) <= 0.0 or np.linalg.norm(list(data[k].impulse)) > 0.0
+                           for k in range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data)):
+                        self.body_contacts[f"{kind}:{part}"] = self.body_contacts.get(f"{kind}:{part}", 0) + 1
             other = b if a.startswith(CRATE) else a if b.startswith(CRATE) else None
             if not other or not other.startswith(ROBOT):
                 continue
@@ -721,6 +827,14 @@ def main() -> int:
     services = DemoServices(sim, placed_centers)
     crate = services.crate
     world_factory = lambda pose: CollisionWorld(ARM, crate_boxes(pose, crate.inner_x, crate.inner_y, crate.depth))  # noqa: E731
+    # 이 정차 위치에서 닿지 않는 구역은 처음부터 후보에서 뺀다 (도달 표). 빼지 않으면 먼 열부터 채우는 순서 때문에
+    # 첫 딸기가 닿지 않는 구역만 세 번 예약하다가 ARM_IK_FAILED로 끝난다.
+    pose0 = services.crate_pose()
+    world0 = world_factory(pose0)
+    table = build_reach_table(ARM, pose0, [z.center for z in services.grid.zones], services.grid.open_axis,
+                              is_free=lambda q: not world0.check(q, with_berry=False, tool_margin=0.003, released=True))
+    unreachable = sorted(set(range(len(services.grid.zones))) - set(table.reachable_ids))
+    services.book.unreachable.update(unreachable)
     base = PlaceParams()
     k = ARGS.speed
     # 속도 배율은 이 시험에서만 건다 (코어 기본값은 그대로). 가속은 k² (같은 경로를 1/k 시간에 가도록).
@@ -729,6 +843,9 @@ def main() -> int:
                          ascend_speed=base.ascend_speed * k, tcp_accel=base.tcp_accel * k * k)
     print(f"\n배치: 상자 자리(팔 기준) {np.round(services.crate_pose()[:3, 3], 3)}, 딸기 {len(items)}개, "
           f"구역 {len(services.cells)}개, 채우는 순서 {list(services.book.selector.order)}")
+    tilt = {z.zone_id: round(math.degrees(z.tilt)) for z in table.zones if z.reachable}
+    print(f"도달 표: 닿는 구역 {len(table.reachable_ids)}/{len(services.grid.zones)}, 기울기(°) {tilt}"
+          + (f" | 닿지 않아 뺀 구역 {unreachable}" if unreachable else ""))
     sp = services.book.selector.params
     print(f"속도 배율 {k:g}: 관절 {params.joint_speed_scale * 100:.0f} %, 후퇴 {params.retreat_speed:.2f} · 하강 {params.descend_speed:.2f} · "
           f"느린 하강 {params.slow_speed:.2f} · 상승 {params.ascend_speed:.2f} m/s")
@@ -755,6 +872,7 @@ def main() -> int:
         executor = IsaacExecutor(sim, berry_pos, ARGS.track_tol, services.crate_pose)
         seq = PlaceSequence(ARM, services, executor, params, world_factory, shoot=ShootParams(eyes=L.LONG_SHOOT_EYES))
         sim.crate_contacts.clear()
+        sim.body_contacts.clear()
         if ARGS.trace:
             t0 = sim.time
 
@@ -798,6 +916,7 @@ def main() -> int:
                                            [round((float(p[0]) - target[0]) * 1000, 1),
                                             round((float(p[1]) - target[1]) * 1000, 1)]),
             "robot_crate_contacts": contacts,
+            "robot_body_contacts": dict(sim.body_contacts) if ROBOTS else None,
         })
         entry["zone_peak_before_mm"] = (None if out.zone_id < 0 or not services.last_heights[0] else
                                         round(services.last_heights[0][out.zone_id] * 1000, 1))
@@ -807,7 +926,7 @@ def main() -> int:
             print(f"[{i + 1:3d}] t={sim.time:6.1f}s {'OK ' if out.success and inside else 'NG '} 구역 {out.zone_id:2d} → 놓인 곳 {landed:2d} "
                   f"(구역 높이 {entry['zone_peak_before_mm']} mm, 기울기 {executor.tool_low.get('tilt_deg')}°, 손끝 최저 "
                   f"{min(executor.tool_low.get('lowest_parts_mm', {'-': None}).values())} mm) 중심 차 {off} mm, "
-                  f"상자 접촉 {touch}건, 다시 계획 {out.replans}" + (f" | {out.error_code} {out.message}" if not out.success else ""))
+                  f"상자 접촉 {touch}건, 다시 계획 {out.replans}" + (f", 차체 접촉 {dict(sim.body_contacts)}" if sim.body_contacts else "") + (f" | {out.error_code} {out.message}" if not out.success else ""))
             if not out.success:
                 print(f"        단계: {' → '.join(out.steps)}")
         if not out.success and out.error_code == CRATE_FULL:
@@ -832,6 +951,9 @@ def main() -> int:
     services._publish("PRE_SELECT")
     st = services.book.status()
     summary = {
+        "unreachable_zones": unreachable,
+        "robots": None if not ROBOTS else {"robot_gap": ROBOTS.robot_gap, "crate_rest": ROBOTS.crate_rest,
+                                           "crate_inset": ROBOTS.crate_inset, "crate_gap": ROBOTS.crate_gap},
         "layout": {"gap": LAYOUT.gap, "crate_drop": LAYOUT.crate_drop, "crate_seat_in_arm": [round(float(v), 4) for v in services.crate_pose()[:3, 3]]},
         "berries": results,
         "crate": {"loaded_count": st.loaded_count, "fill_ratio": None if math.isnan(st.fill_ratio) else round(st.fill_ratio, 3),
@@ -855,6 +977,12 @@ def main() -> int:
         print("      구역별 (놓은 수 / 그 구역에 놓인 수): " + ", ".join(f"{z}: {a}/{b}" for z, (a, b) in sorted(by_zone.items())))
         hits = sum(1 for r in results if any(v["touch"] for v in (r.get("robot_crate_contacts") or {}).values()))
         print(f"      로봇 ↔ 상자 접촉이 있었던 놓기: {hits}건")
+    if ROBOTS:
+        body: dict[str, int] = {}
+        for r in results:
+            for k, v in (r.get("robot_body_contacts") or {}).items():
+                body[k] = body.get(k, 0) + v
+        print(f"      팔 ↔ 적재 로봇·자기 차체 접촉 (부품: 횟수): {body or '없음'}")
     out_path = Path(ARGS.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -871,6 +999,9 @@ if __name__ == "__main__":
     code = 1
     try:
         code = main()
+    except Exception:  # noqa: BLE001  (close()가 프로세스를 바로 끝내므로 먼저 찍는다)
+        import traceback
+        traceback.print_exc(file=sys.stdout)
     finally:
         simulation_app.close()
     sys.exit(code)

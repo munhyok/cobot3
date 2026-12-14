@@ -48,10 +48,25 @@ ap.add_argument("--roads", default=os.path.join(HERE, "..", "..", "ws", "src", "
 ap.add_argument("--harvester", type=float, nargs="+", metavar="X",
                 help="--route 와 같이: 수확 로봇(Nova Carter + M0609)을 X Y [YAW_DEG] 에 세운다. 경로 계획은 이 로봇의 실제 좌표를 읽어 쓴다")
 ap.add_argument("--harvester-usd", default=os.path.join(HERE, "..", "robot", "novacarter_m0609_mounted.usd"), help="수확 로봇 모델")
+ap.add_argument("--formation-gap", type=float, default=0.10, metavar="G",
+                help="--harvester 만 주고 --route 를 안 주면: 적재 로봇을 수확 로봇 바로 앞에, 두 차체 사이 틈 G [m] 로 세워서 출발한다")
 ap.add_argument("--no-return", action="store_true", help="--route 와 같이: 교환 뒤 통로로 돌아가지 않는다")
 ap.add_argument("--headless", action="store_true")
 ap.add_argument("--build", action="store_true", help="씬(USD)을 다시 만든 뒤 실행. 씬이 없으면 자동으로 만든다")
 args = ap.parse_args()
+# 수확 로봇 모델(novacarter_m0609_mounted.usd)의 차체 범위: chassis_link 원점에서 앞으로 0.141 m, 뒤로 0.588 m, 폭 ±0.238 m
+# (12-14 Isaac 에서 BBox 로 잰 값. 원점이 앞바퀴 축에 있어서 앞뒤가 다르다)
+HARVESTER_FRONT, HARVESTER_REAR = 0.141, 0.588
+HARVESTER_MID = 0.5 * (HARVESTER_FRONT - HARVESTER_REAR)  # 차체 가운데의 x (원점 기준, 뒤쪽이라 음수)
+HARVESTER_RADIUS = 0.5 * (HARVESTER_FRONT + HARVESTER_REAR) + 0.005  # 차체 가운데에서 앞뒤 끝까지
+LOADER_HALF = 0.42  # 적재 로봇 차체 길이의 절반 (도로 지도 footprint 0.84 m)
+if args.harvester and not args.route:
+    # 대형 출발: 수확 로봇과 같은 방향으로, 그 앞 범퍼에서 틈 formation_gap 만큼 띄워 선다
+    import math as _m
+
+    _hy = _m.radians(args.harvester[2]) if len(args.harvester) > 2 else 0.0
+    _d = HARVESTER_FRONT + args.formation_gap + LOADER_HALF
+    args.route = [args.harvester[0] + _d * _m.cos(_hy), args.harvester[1] + _d * _m.sin(_hy), _m.degrees(_hy)]
 args.usd = os.path.abspath(args.usd)  # 상대경로로 열면 Isaac 이 하위 레이어·참조의 상대경로를 엉뚱한 곳에서 찾는다
 info_path = os.path.splitext(args.usd)[0] + "_info.json"
 
@@ -100,7 +115,7 @@ if args.route:
 HARVESTER_ROOT = "/World/Harvester"
 if args.harvester:
     # 수확 로봇을 새 모델로 세운다 (이 실행에서만, 파일은 그대로). 팀 월드에 원래 있던 수확 로봇과 그 ROS 그래프는 끈다
-    assert args.route and len(args.harvester) in (2, 3), "--harvester X Y [YAW_DEG] 는 --route 와 같이 쓴다"
+    assert len(args.harvester) in (2, 3), "--harvester X Y [YAW_DEG]"
     args.harvester_usd = os.path.abspath(args.harvester_usd)
     assert os.path.exists(args.harvester_usd), f"수확 로봇 모델이 없다: {args.harvester_usd}"
     for _old in ("/World/NovaCarter", "/World/M0609", "/World/ROS2_Bridge"):
@@ -328,7 +343,7 @@ if args.harvester:
     # 좌표는 USD 에서 읽기만 한다. SingleRigidPrim 으로 감싸면 차체 프림에 속성을 써서 visual 이 다시 만들어지고,
     # 그때 물리 뷰(tensor view)가 깨져 그 뒤의 속도 읽기가 전부 오류가 된다 (12-14 실측)
     harvester = stage.GetPrimAtPath(HARVESTER_ROOT + "/NovaCarter/chassis_link")
-    harvest_log = {"start": None, "moved": 0.0, "closest": np.inf}  # 수확 로봇: 처음 자리, 거기서 움직인 최대 거리, 적재 로봇과의 최소 거리
+    harvest_log = {"yaw": 0.0, "start": None, "moved": 0.0, "closest": np.inf}  # 수확 로봇: 처음 자리, 거기서 움직인 최대 거리, 적재 로봇과의 최소 거리
 
 
 def robot_pose() -> tuple:
@@ -340,7 +355,10 @@ def harvester_xy():
     """수확 로봇의 지금 좌표 (시뮬레이션에서 읽는다). 실제 시스템에서는 /harvest/odom + TF 자리."""
     if harvester is None:
         return None
-    p = omni.usd.get_world_transform_matrix(harvester).ExtractTranslation()
+    m = omni.usd.get_world_transform_matrix(harvester)
+    p = m.ExtractTranslation()
+    ax = m.TransformDir(Gf.Vec3d(1, 0, 0))  # 수확 로봇의 앞 방향
+    harvest_log["yaw"] = float(np.arctan2(ax[1], ax[0]))
     xy = np.array([float(p[0]), float(p[1])])
     if harvest_log["start"] is None:
         harvest_log["start"] = xy
@@ -354,7 +372,9 @@ def other_robots() -> dict:
     others = {f"other_{i}": tuple(o) for i, o in enumerate(args.other)}
     h = harvester_xy()
     if h is not None:
-        others["harvest"] = h
+        # 막힘 판정에는 차체 가운데를 중심으로 한 원을 쓴다 (원점은 앞바퀴 축이라 그대로 쓰면 뒤쪽이 원 밖으로 나간다)
+        yaw = harvest_log["yaw"]
+        others["harvest"] = (h[0] + HARVESTER_MID * np.cos(yaw), h[1] + HARVESTER_MID * np.sin(yaw), HARVESTER_RADIUS)
     return others
 
 
@@ -414,7 +434,9 @@ def drive_return(crate_id, start_pose) -> bool:
         hp = graph.project_on(h0, start_slot.edge)
         side = 1 if start_slot.s > hp.s else -1
         rcfg = rt.ReturnConfig(gap=abs(start_slot.s - hp.s))
-        print(f"[return] 복귀 자리 = 수확 로봇 ({h0[0]:+.3f}, {h0[1]:+.3f}) 에서 통로 {'동' if side > 0 else '서'}쪽으로 {rcfg.gap:.3f} m")
+        body_gap = rcfg.gap - LOADER_HALF - (HARVESTER_FRONT if side * np.cos(harvest_log["yaw"]) > 0 else HARVESTER_REAR)
+        print(f"[return] 복귀 자리 = 수확 로봇 ({h0[0]:+.3f}, {h0[1]:+.3f}) 에서 통로 {'동' if side > 0 else '서'}쪽으로 {rcfg.gap:.3f} m"
+              f" (두 차체 사이 틈 {body_gap:.3f} m)")
     else:
         rcfg = rt.ReturnConfig()
         print(f"[return] 수확 로봇 좌표 없음 → 출발했던 자리 ({start_slot.x:+.3f}, {start_slot.y:+.3f}) 로 돌아간다")
@@ -459,7 +481,11 @@ def drive_return(crate_id, start_pose) -> bool:
     else:
         print(f"[return] 실패 {rc.error_code}: {rc.log[-1][2]}")
     if harvester is not None:
-        print(f"[return] 수확 로봇: 처음 자리에서 최대 {1e3 * harvest_log['moved']:.1f} mm 움직임, 적재 로봇 중심과의 최소 거리 {harvest_log['closest']:.3f} m")
+        h = harvester_xy()
+        front = np.cos(harvest_log["yaw"]) * (pose[0] - h[0]) + np.sin(harvest_log["yaw"]) * (pose[1] - h[1])
+        end_gap = (front - HARVESTER_FRONT if front > 0 else -front - HARVESTER_REAR) - LOADER_HALF
+        print(f"[return] 수확 로봇: 처음 자리에서 최대 {1e3 * harvest_log['moved']:.1f} mm 움직임, 적재 로봇 중심과의 최소 거리 {harvest_log['closest']:.3f} m,"
+              f" 도착 뒤 두 차체 사이 틈 {1e3 * end_gap:.0f} mm")
     return rc.arrived
 
 
