@@ -43,7 +43,7 @@ import rclpy  # noqa: E402
 from geometry_msgs.msg import TransformStamped, Twist  # noqa: E402
 from pxr import Gf, Usd, UsdGeom  # noqa: E402
 from rclpy.node import Node  # noqa: E402
-from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy  # noqa: E402
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy  # noqa: E402
 from sensor_msgs.msg import Image, JointState  # noqa: E402
 from std_msgs.msg import Bool, String  # noqa: E402
 from tf2_msgs.msg import TFMessage  # noqa: E402
@@ -103,7 +103,6 @@ class SimBridgeNode(Node):
         self._joint_state_pub = self.create_publisher(JointState, "/joint_states", 10)
         ov_qos = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
-            history=HistoryPolicy.KEEP_LAST,
             depth=1,
         )
         self._overview_pub = self.create_publisher(Image, "/sim/overview/image_raw", ov_qos)
