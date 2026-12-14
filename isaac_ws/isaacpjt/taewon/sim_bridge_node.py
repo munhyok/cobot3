@@ -12,6 +12,12 @@ from pathlib import Path
 _parser = argparse.ArgumentParser(description="Isaac Sim 1단계 ROS 2 브리지 노드")
 _parser.add_argument("--headless", action="store_true", help="헤드리스 모드로 실행")
 _parser.add_argument("--max-steps", type=int, default=0, help="최대 스텝 수 (0이면 무제한)")
+_parser.add_argument(
+    "--scene",
+    type=str,
+    default="world/1m_test_integration1.usd",
+    help="로드할 USD 씬 경로 (저장소 루트 기준 상대 경로 또는 절대 경로)",
+)
 _args, _ = _parser.parse_known_args()
 
 from isaacsim import SimulationApp  # noqa: E402
@@ -43,11 +49,19 @@ from tf2_msgs.msg import TFMessage  # noqa: E402
 # 3. 상수
 # ============================================================
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SCENE_USD = REPO_ROOT / "world" / "1m_test.usd"
+_scene_arg = Path(_args.scene)
+SCENE_USD = _scene_arg if _scene_arg.is_absolute() else (REPO_ROOT / _scene_arg)
 ARTICULATION_PRIM = "/World/NovaCarter/chassis_link"
 M0609_BASE_PRIM = "/World/M0609/base_link"
+LINK6_PRIM = "/World/M0609/link_6"
+RIGHT_TIP_PRIM = "/World/M0609/right_inner_finger/right_nipper_tip"
+LEFT_TIP_PRIM = "/World/M0609/left_inner_finger/left_nipper_tip"
 CAMERA_PRIM = "/World/M0609/angle_bracket/realsense_d455/RSD455/Camera_Pseudo_Depth"
 M0609_JOINT_NAMES = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
+FINGER_JOINT_NAME = "finger_joint"
+CUT_TRIGGER_RAD = 1.130
+RELEASE_THRESHOLD_RAD = 0.95
+CUT_SEARCH_RADIUS_M = 0.12
 HOME_POSE_RAD = [
     0.0,
     float(np.radians(-25.0)),
@@ -120,6 +134,80 @@ def _apply_home_pose(art: Articulation, joint_indices: list) -> None:
     art.set_joint_position_targets(home_rad, joint_indices=joint_indices)
 
 
+class _CutJointController:
+    """그리퍼 절단 각도(>= 1.130 rad) 감지 시 근접 딸기의 CutJoint 해제 및 파지/방출을 처리한다."""
+
+    def __init__(self, stage: "Usd.Stage") -> None:
+        self._stage = stage
+        self._right_tip = stage.GetPrimAtPath(RIGHT_TIP_PRIM)
+        self._left_tip = stage.GetPrimAtPath(LEFT_TIP_PRIM)
+        self._link6 = stage.GetPrimAtPath(LINK6_PRIM)
+        self._berries: list[tuple[str, "Usd.Prim", "Usd.Prim"]] = []
+        for prim in stage.Traverse():
+            if prim.GetName() != "CutJoint":
+                continue
+            parent = prim.GetParent()
+            fruit = parent.GetChild("Fruit") if parent.IsValid() else None
+            if fruit is not None and fruit.IsValid() and prim.HasAttribute("physics:jointEnabled"):
+                self._berries.append((str(prim.GetPath()), prim, fruit))
+
+        self._cut_done: set[str] = set()
+        self._held: tuple[str, "Usd.Prim", np.ndarray] | None = None
+        print(f"[sim_bridge_node] CutJoint 감시 대상 딸기: {len(self._berries)}개", flush=True)
+
+    def _get_tip_world_pos(self, xform_cache: "UsdGeom.XformCache") -> np.ndarray | None:
+        if self._right_tip.IsValid() and self._left_tip.IsValid():
+            p_r = xform_cache.GetLocalToWorldTransform(self._right_tip).ExtractTranslation()
+            p_l = xform_cache.GetLocalToWorldTransform(self._left_tip).ExtractTranslation()
+            return 0.5 * (np.array([p_r[0], p_r[1], p_r[2]]) + np.array([p_l[0], p_l[1], p_l[2]]))
+        if self._link6.IsValid():
+            m = xform_cache.GetLocalToWorldTransform(self._link6)
+            p = m.Transform(Gf.Vec3d(0.0, 0.0, 0.244))
+            return np.array([p[0], p[1], p[2]])
+        return None
+
+    def step(self, finger_rad: float, xform_cache: "UsdGeom.XformCache") -> None:
+        tip_pos = self._get_tip_world_pos(xform_cache)
+        if tip_pos is None:
+            return
+
+        if self._held is not None:
+            berry_path, fruit_prim, offset_world = self._held
+            if finger_rad < RELEASE_THRESHOLD_RAD:
+                fruit_prim.GetAttribute("physics:kinematicEnabled").Set(False)
+                print(f"[sim_bridge_node] 딸기 방출(release): {berry_path}", flush=True)
+                self._held = None
+            else:
+                target_world = tip_pos + offset_world
+                m_parent = xform_cache.GetLocalToWorldTransform(fruit_prim.GetParent())
+                p_local = m_parent.GetInverse().Transform(Gf.Vec3d(*target_world))
+                fruit_prim.GetAttribute("xformOp:translate").Set(p_local)
+            return
+
+        if finger_rad < CUT_TRIGGER_RAD:
+            return
+
+        best: tuple[float, str, "Usd.Prim", "Usd.Prim", np.ndarray] | None = None
+        for path_str, cut_prim, fruit_prim in self._berries:
+            if path_str in self._cut_done:
+                continue
+            if not bool(cut_prim.GetAttribute("physics:jointEnabled").Get()):
+                continue
+            fp = xform_cache.GetLocalToWorldTransform(fruit_prim).ExtractTranslation()
+            fruit_pos = np.array([fp[0], fp[1], fp[2]])
+            dist = float(np.linalg.norm(fruit_pos - tip_pos))
+            if dist <= CUT_SEARCH_RADIUS_M and (best is None or dist < best[0]):
+                best = (dist, path_str, cut_prim, fruit_prim, fruit_pos - tip_pos)
+
+        if best is not None:
+            dist, path_str, cut_prim, fruit_prim, offset_world = best
+            fruit_prim.GetAttribute("physics:kinematicEnabled").Set(True)
+            cut_prim.GetAttribute("physics:jointEnabled").Set(False)
+            self._cut_done.add(path_str)
+            self._held = (path_str, fruit_prim, offset_world)
+            print(f"[sim_bridge_node] 딸기 절단 및 파지: {path_str} (dist={dist*100:.1f} cm)", flush=True)
+
+
 def main() -> None:
     """USD 씬을 열고 물리 스텝과 ROS 2 콜백을 병행 실행한다."""
     if not SCENE_USD.exists():
@@ -134,11 +222,13 @@ def main() -> None:
     art.initialize()
     dof_names = list(art.dof_names)
     m0609_indices = [dof_names.index(name) for name in M0609_JOINT_NAMES if name in dof_names]
-    print(f"[sim_bridge_node] M0609 관절 인덱스: {m0609_indices}", flush=True)
+    finger_idx = dof_names.index(FINGER_JOINT_NAME) if FINGER_JOINT_NAME in dof_names else None
+    print(f"[sim_bridge_node] M0609 관절 인덱스: {m0609_indices}, finger_idx={finger_idx}", flush=True)
 
     rclpy.init()
     node = SimBridgeNode()
     stage = omni.usd.get_context().get_stage()
+    cut_ctrl = _CutJointController(stage)
     m0609_prim = stage.GetPrimAtPath(M0609_BASE_PRIM)
     cam_prim = stage.GetPrimAtPath(CAMERA_PRIM)
     xform_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
@@ -167,6 +257,8 @@ def main() -> None:
             vel = art.get_joint_velocities()
             if pos is not None and vel is not None:
                 node.publish_joint_states(dof_names, pos, vel)
+                if finger_idx is not None:
+                    cut_ctrl.step(float(pos.reshape(-1)[finger_idx]), xform_cache)
 
             if not ready_sent and step_count >= STABILIZE_STEPS:
                 node.publish_ready(True)
