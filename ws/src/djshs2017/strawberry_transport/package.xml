@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>strawberry_transport</name>
+  <version>0.1.0</version>
+  <description>적재 로봇이 정해진 도로(그래프)를 따라 통로에서 교환대까지 간다 (경로 계획·구간 예약·길 따라가기).</description>
+  <maintainer email="todo@example.com">djshs2017</maintainer>
+  <license>TODO</license>
+
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

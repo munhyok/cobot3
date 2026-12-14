@@ -201,7 +201,10 @@ def plan_approach(arm: ArmModel, t_arm_crate: np.ndarray, q_start: Sequence[floa
 
     last = PlanError(ARM_IK_FAILED, "촬영 자세 후보가 없음")
     for k, (grasp_pose, cam) in enumerate(shoot_grasp_poses(t_arm_crate, shoot)):
-        r = solve_ik(arm, grasp_pose, [q_ret, *default_seeds(grasp_pose)])
+        # 씨앗 순서: 상자 쪽을 보는 팔꿈치-위 자세가 먼저, 자른 직후 관절각(q_ret)은 마지막.
+        # q_ret을 먼저 쓰면 옆을 보고 수평으로 뻗은 자세에서 출발해 팔이 뒤로 꺾인 해(J1 ≈ 180°)로 수렴하고,
+        # 그 자세에서는 이어지는 놓기(TRANSFER)가 팔 쪽 벽에 걸린다 (2026-12-14, test_isaac_place_logic).
+        r = solve_ik(arm, grasp_pose, [*default_seeds(grasp_pose), q_ret])
         if not r.success:
             last = PlanError(ARM_IK_FAILED, f"촬영 자세 IK 실패 (위치 오차 {r.position_error * 1000:.0f} mm)")
             continue

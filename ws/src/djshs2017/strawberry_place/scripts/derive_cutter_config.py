@@ -4,7 +4,7 @@
     python3 scripts/derive_cutter_config.py
 
 바꾸는 것
-    - TCP를 파지 위치(패드 중심)로 옮긴다: link_6에서 z = 0.185 + 0.0348 (닫힌 상태, 커터 URDF로 계산)
+    - TCP를 파지 위치(패드 중심)로 옮긴다: link_6에서 z = 0.185 + 0.059 = 0.244 (닫힌 패드 중심, 문혁 m0609_kinematics.py와 같은 기준, Isaac 실측 0.2438)
       → 놓기 높이를 "파지 위치 높이"로 바로 쓸 수 있다
     - link_6에 붙은 손가락·너클 충돌 구(최대 개방 상태, z ≥ 0.13)를 뺀다
       → 손가락은 닫힌/조금 벌린 상태로 collision_world.ToolShape가 따로 넣는다 (최대 개방 구를 두면 상자 벽에 걸림)
@@ -18,7 +18,7 @@ from pathlib import Path
 import yaml
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
-GRASP_BEYOND_TCP = 0.0348  # strawberry_crate/config/gripper_rg2.yaml grasp_beyond_tcp_m
+GRASP_BEYOND_TCP = 0.059  # strawberry_crate/config/gripper_rg2.yaml grasp_beyond_tcp_m
 FINGER_Z_MIN = 0.13  # link_6 좌표에서 이보다 손끝 쪽에 있는 구 = 손가락·너클
 
 

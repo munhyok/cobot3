@@ -4,6 +4,9 @@
     ~/isaacsim/python.sh isaac_y_station_demo.py --mode surface          # 벨트 표면 속도(물리)로 이송
     ~/isaacsim/python.sh isaac_y_station_demo.py --mode scripted         # 상자를 직접 옮김 (항상 동작, 흐름 확인용)
     ~/isaacsim/python.sh isaac_y_station_demo.py --cycles 2 --headless
+    ~/isaacsim/python.sh isaac_y_station_demo.py --drive 1.0             # 적재 로봇이 1 m 물러났다가 도킹한 뒤 교환, 끝나면 다시 물러남
+    ~/isaacsim/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --route 0.9 -0.06 0 --other 0 -0.06
+                                                                         # 통로2 에서 출발해 도로를 따라 교환대까지 와서 도킹·교환
 
 모드
     surface  : 벨트(키네마틱 강체)의 PhysX 표면 속도(선속도)로 상자를 굴리고, 피벗 벨트는 강체를 직접 돌린다.
@@ -13,6 +16,13 @@
 
 순서는 docs/flowchart 4.4 의 LE16 그대로다: TransferCoordinator(상위 조정기)가 ControlConveyor 의
 UNLOAD_FULL 을 보내고, 찬 상자 수신 확인(FULL_RECEIVED) 뒤에 LOAD_EMPTY 를 보낸다.
+--drive D: MiR250 을 바퀴로 움직인다 (덱 모듈·덱 벨트·잠긴 상자는 고정 관절로 차체에 붙어 같이 간다).
+    교환 전마다 D [m] 후진 → docking.DockingController 로 도킹(±3 mm, ±0.5°, 재도킹 최대 3회) → 교환, 마지막에 다시 후진.
+    도킹에 실패하면 교환을 시작하지 않는다 (flowchart LE11 ~ LE15).
+--route X Y YAW: 적재 로봇(찬 상자를 실은 채)을 map 좌표 (X, Y), 방향 YAW [deg] 에 놓고 시작한다 (팀 월드 장면 전용).
+    strawberry_transport 의 TransportController 가 도로 지도에서 경로를 짜고(A*), 구간을 예약하고, 길을 따라 도킹 접근점까지 간다.
+    --other X Y 는 다른 로봇의 좌표다 (여러 번 쓸 수 있다. 좌표만 넣는 것이고 장면에 물체가 생기지는 않는다).
+    접근점에 서면 --drive 와 같은 도킹 → 교환으로 이어진다. 센서는 쓰지 않고 base_link 자세만 읽는다 (실제로는 TF 자리).
 두 모드 모두 벨트 가로줄이 벨트 속도로 흘러 벨트가 도는 것이 보인다. --headless 는 화면을 그리지 않고 물리만 돌린다.
 """
 
@@ -27,6 +37,18 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--usd", default=os.path.join(HERE, "out", "y_station.usd"))
 ap.add_argument("--mode", choices=["surface", "scripted"], default="surface")
 ap.add_argument("--cycles", type=int, default=1, help="교환 횟수 (2회째부터는 로봇 위 빈 상자를 '찬 상자'로 보고 다시 교환)")
+ap.add_argument("--drive", type=float, default=0.0, metavar="D",
+                help="교환 전에 적재 로봇을 D [m] 후진시켰다가 도킹한다 (0 = 도킹한 채 시작, MiR250 차체 장면 전용)")
+ap.add_argument("--route", type=float, nargs=3, metavar=("X", "Y", "YAW_DEG"),
+                help="적재 로봇을 이 자세(map 좌표, base_link)에 놓고 도로를 따라 교환대까지 오게 한다")
+ap.add_argument("--other", type=float, nargs=2, action="append", default=[], metavar=("X", "Y"),
+                help="다른 로봇의 좌표 (경로 계획이 피한다. 여러 번 쓸 수 있다)")
+ap.add_argument("--roads", default=os.path.join(HERE, "..", "..", "ws", "src", "djshs2017", "strawberry_transport", "config",
+                                                "roads_1m_test_v2.yaml"), help="도로 지도 설정")
+ap.add_argument("--harvester", type=float, nargs="+", metavar="X",
+                help="--route 와 같이: 수확 로봇(Nova Carter + M0609)을 X Y [YAW_DEG] 에 세운다. 경로 계획은 이 로봇의 실제 좌표를 읽어 쓴다")
+ap.add_argument("--harvester-usd", default=os.path.join(HERE, "..", "robot", "novacarter_m0609_mounted.usd"), help="수확 로봇 모델")
+ap.add_argument("--no-return", action="store_true", help="--route 와 같이: 교환 뒤 통로로 돌아가지 않는다")
 ap.add_argument("--headless", action="store_true")
 ap.add_argument("--build", action="store_true", help="씬(USD)을 다시 만든 뒤 실행. 씬이 없으면 자동으로 만든다")
 args = ap.parse_args()
@@ -41,7 +63,7 @@ import numpy as np  # noqa: E402
 import omni.usd  # noqa: E402
 from isaacsim.core.api import World  # noqa: E402
 from isaacsim.core.prims import SingleRigidPrim  # noqa: E402
-from pxr import Gf  # noqa: E402
+from pxr import Gf, UsdGeom  # noqa: E402
 
 sys.path.insert(0, HERE)
 if args.build or not (os.path.exists(args.usd) and os.path.exists(info_path)):
@@ -62,6 +84,42 @@ omni.usd.get_context().open_stage(args.usd)
 for _ in range(20):
     app.update()
 stage = omni.usd.get_context().get_stage()
+if args.route:
+    # 물리를 시작하기 전에 로봇 전체(/World/Robot)와 실린 상자를 출발 자세로 옮긴다 (이 실행에서만, 파일은 그대로)
+    assert args.drive == 0 and args.cycles == 1 and args.mode == "surface", "--route 는 --drive 없이, 1회, surface 모드로 쓴다"
+    assert INFO["robot"].get("mounted"), "--route 는 MiR250 차체 장면에서만 쓴다"
+    _bx, _by, _byaw = INFO["robot"]["base_docked"]
+    _d = np.deg2rad(args.route[2]) - _byaw
+    _Rd = np.array([[np.cos(_d), -np.sin(_d)], [np.sin(_d), np.cos(_d)]])
+    for _path in (INFO["robot"]["root"], INFO["crates"][INFO["full_on_robot"]]):
+        _prim = stage.GetPrimAtPath(_path)
+        _t = _prim.GetAttribute("xformOp:translate").Get()
+        _xy = np.array(args.route[:2]) + _Rd @ (np.array([_t[0], _t[1]]) - np.array([_bx, _by]))
+        _prim.GetAttribute("xformOp:translate").Set(Gf.Vec3d(float(_xy[0]), float(_xy[1]), _t[2]))
+        _prim.GetAttribute("xformOp:rotateZ").Set(float(_prim.GetAttribute("xformOp:rotateZ").Get() + np.rad2deg(_d)))
+HARVESTER_ROOT = "/World/Harvester"
+if args.harvester:
+    # 수확 로봇을 새 모델로 세운다 (이 실행에서만, 파일은 그대로). 팀 월드에 원래 있던 수확 로봇과 그 ROS 그래프는 끈다
+    assert args.route and len(args.harvester) in (2, 3), "--harvester X Y [YAW_DEG] 는 --route 와 같이 쓴다"
+    args.harvester_usd = os.path.abspath(args.harvester_usd)
+    assert os.path.exists(args.harvester_usd), f"수확 로봇 모델이 없다: {args.harvester_usd}"
+    for _old in ("/World/NovaCarter", "/World/M0609", "/World/ROS2_Bridge"):
+        if stage.GetPrimAtPath(_old).IsValid():
+            stage.GetPrimAtPath(_old).SetActive(False)
+    _h = UsdGeom.Xform.Define(stage, HARVESTER_ROOT)
+    _h.GetPrim().GetReferences().AddReference(args.harvester_usd)
+    _h.AddTranslateOp().Set(Gf.Vec3d(args.harvester[0], args.harvester[1], 0.0))
+    _h.AddRotateZOp().Set(float(args.harvester[2]) if len(args.harvester) > 2 else 0.0)
+    # 원격 참조(Nova Carter 차체)가 다 올라올 때까지 기다린다. 물리를 시작한 뒤에 프림이 바뀌면 물리 뷰가 깨진다
+    for _i in range(3000):
+        app.update()
+        _, _loading, _left = omni.usd.get_context().get_stage_loading_status()
+        if _i > 120 and _loading == 0 and _left == 0:
+            break
+    for _ in range(120):
+        app.update()
+    assert stage.GetPrimAtPath(HARVESTER_ROOT + "/NovaCarter/chassis_link").IsValid(), "Nova Carter 차체를 불러오지 못했다 (인터넷 연결 확인)"
+    assert stage.GetPrimAtPath(HARVESTER_ROOT + "/M0609/base_link").IsValid(), "M0609 를 불러오지 못했다 (모델 안의 참조 경로 확인)"
 # 렌더 주기를 물리 주기와 같게 둔다. 1/60 으로 두면 world.step(render=True) 한 번에 물리가 2칸 돌아
 # GUI 에서만 시간이 절반으로 찍히고, 피벗(키네마틱)을 2칸에 한 번만 옮기게 되어 상자가 미끄러진다 (가지 A yaw −26.5°, 12-13 실측)
 PHYS_DT = 1 / 120
@@ -99,7 +157,8 @@ def set_belts(cmd_belts: dict):
         _belt_v[name] = v
         prim = stage.GetPrimAtPath(b["prim"])
         prim.GetAttribute(SV_ENABLED).Set(v != 0.0)
-        prim.GetAttribute(SV_VELOCITY).Set(Gf.Vec3f(v, 0.0, 0.0))
+        # sv_sign: 로봇 덱 벨트(articulation 링크)는 표면 속도가 반대로 걸린다 (mir_deck_conveyor.DECK_SV_SIGN)
+        prim.GetAttribute(SV_VELOCITY).Set(Gf.Vec3f(v * float(b.get("sv_sign", 1.0)), 0.0, 0.0))
 
 
 def set_pivot(yaw_deg: float):
@@ -172,6 +231,244 @@ for _ in range(int(1.0 / DT)):  # 상자가 벨트 위에 내려앉을 때까지
 full_id = INFO["full_on_robot"]
 ctrl = ExchangeController(L, on_robot=full_id, b_queue=list(INFO["b_queue"]))
 _lock_state[0] = full_id  # USD 의 잠금 관절은 처음에 찬 상자에 걸려 있다
+
+# ----- 적재 로봇 주행 (--drive) -----
+ROBOT = INFO["robot"]
+DRIVE = args.drive > 0 or bool(args.route)
+if DRIVE:
+    assert ROBOT.get("mounted"), "--drive 는 MiR250 차체 장면에서만 쓴다 (--mir box 장면의 덱은 도킹 자세에 고정돼 있다)"
+    assert args.mode == "surface", "--drive 는 --mode surface 에서만 쓴다"
+    from isaacsim.core.prims import SingleArticulation  # noqa: E402
+    from isaacsim.core.utils.types import ArticulationAction  # noqa: E402
+
+    import docking as dk  # noqa: E402
+    import mir_deck_conveyor as md  # noqa: E402
+
+    sys.path.insert(0, str(md.SIM_DIR))
+    from mir250_asset import LEFT_WHEEL_JOINT, MIR250, RIGHT_WHEEL_JOINT  # noqa: E402
+
+    mir = SingleArticulation(ROBOT["mir_prim"])
+    mir.initialize()
+    WHEELS = np.array([mir.get_dof_index(LEFT_WHEEL_JOINT), mir.get_dof_index(RIGHT_WHEEL_JOINT)])
+    base = SingleRigidPrim(ROBOT["base_link"])
+    module = SingleRigidPrim(ROBOT["module_prim"])
+    DOCK_YAW_DEG = INFO["station"]["dock_yaw_deg"]
+    drive_log = {"crate": 0.0, "module": 0.0}  # 주행 중 최대 어긋남 [m]: 상자 ↔ 덱 자리, 모듈 ↔ 차체
+
+
+def _yaw(q) -> float:
+    return float(np.arctan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] ** 2 + q[3] ** 2)))
+
+
+def robot_error() -> np.ndarray:
+    """도킹 오차 (ex, ey, eyaw[rad]). 실제 시스템에서는 TF (교환대 ← 로봇) 자리."""
+    p, q = base.get_world_pose()
+    return dk.dock_error((p[0], p[1], _yaw(q)), dock, DOCK_YAW_DEG)
+
+
+def set_wheels(v: float, w: float):
+    wl, wr = dk.wheel_speeds(v, w, MIR250.wheel_radius, MIR250.wheel_base)
+    mir.apply_action(ArticulationAction(joint_velocities=np.array([wl, wr]), joint_indices=WHEELS))
+
+
+def watch_carried(crate_id):
+    """주행 중 확인: 잠긴 상자가 덱 자리에, 모듈이 차체에 붙어 있는가 (최대 어긋남을 기록)."""
+    e = robot_error()
+    c, s_ = np.cos(e[2]), np.sin(e[2])
+    mp, _ = module.get_world_pose()
+    m_st = R.T @ (np.asarray(mp[:2]) - dock[:2])  # 모듈 원점 = 덱 좌표계 원점
+    drive_log["module"] = max(drive_log["module"], float(np.hypot(*(m_st - e[:2]))))
+    if crate_id is not None:
+        x, y, _ = read_poses()[crate_id]
+        dx, dy = x - e[0], y - e[1]
+        in_deck = np.array([c * dx + s_ * dy, -s_ * dx + c * dy])  # 덱 좌표계에서 본 상자
+        drive_log["crate"] = max(drive_log["crate"], float(np.hypot(in_deck[0] - L.rest_x, in_deck[1])))
+
+
+def drive_line(x_goal: float, crate_id, max_s: float = 60.0) -> np.ndarray:
+    """교환대 축을 따라 도킹 오차 ex = x_goal 인 곳까지 간 뒤 멈춘다."""
+    cfg_d, t, still = dk.DockConfig(), 0.0, 0.0
+    while app.is_running() and t < max_s:
+        e = robot_error()
+        arrived = abs(e[0] - x_goal) < 0.01
+        v, w = (0.0, 0.0) if arrived else dk.line_cmd(e[0], e[1], e[2], x_goal, cfg_d, align=False)
+        set_wheels(v, w)
+        watch_carried(crate_id)
+        step_world()
+        t += DT
+        still = still + DT if arrived and float(np.linalg.norm(base.get_linear_velocity()[:2])) < cfg_d.stop_speed else 0.0
+        if still >= cfg_d.settle_s:
+            break
+    return robot_error()
+
+
+def drive_dock(crate_id) -> bool:
+    """도킹: 접근 → 정지 → 오차 판정 → (재도킹). 성공하면 True."""
+    dc = dk.DockingController()
+    dc.start()
+    t, last = 0.0, None
+    while app.is_running() and not dc.done:
+        e = robot_error()
+        v, w = dc.step(e, float(np.linalg.norm(base.get_linear_velocity()[:2])), DT)
+        if dc.state != last:
+            print(f"[docking]   t={t:6.2f}s  {dc.state.value:9s} 재시도 {dc.retry_count}  오차 x {1e3 * e[0]:+8.1f} mm  y {1e3 * e[1]:+6.1f} mm"
+                  f"  yaw {np.rad2deg(e[2]):+5.2f}°")
+            last = dc.state
+        set_wheels(v, w)
+        watch_carried(crate_id)
+        step_world()
+        t += DT
+    set_wheels(0.0, 0.0)
+    return dc.docked
+
+
+ROADS = {}  # 도로 지도·예약 관리자 (가는 길과 돌아오는 길이 같이 쓴다)
+harvester = None
+if args.harvester:
+    # 좌표는 USD 에서 읽기만 한다. SingleRigidPrim 으로 감싸면 차체 프림에 속성을 써서 visual 이 다시 만들어지고,
+    # 그때 물리 뷰(tensor view)가 깨져 그 뒤의 속도 읽기가 전부 오류가 된다 (12-14 실측)
+    harvester = stage.GetPrimAtPath(HARVESTER_ROOT + "/NovaCarter/chassis_link")
+    harvest_log = {"start": None, "moved": 0.0, "closest": np.inf}  # 수확 로봇: 처음 자리, 거기서 움직인 최대 거리, 적재 로봇과의 최소 거리
+
+
+def robot_pose() -> tuple:
+    p, q = base.get_world_pose()
+    return float(p[0]), float(p[1]), _yaw(q)
+
+
+def harvester_xy():
+    """수확 로봇의 지금 좌표 (시뮬레이션에서 읽는다). 실제 시스템에서는 /harvest/odom + TF 자리."""
+    if harvester is None:
+        return None
+    p = omni.usd.get_world_transform_matrix(harvester).ExtractTranslation()
+    xy = np.array([float(p[0]), float(p[1])])
+    if harvest_log["start"] is None:
+        harvest_log["start"] = xy
+    harvest_log["moved"] = max(harvest_log["moved"], float(np.linalg.norm(xy - harvest_log["start"])))
+    b = robot_pose()
+    harvest_log["closest"] = min(harvest_log["closest"], float(np.hypot(b[0] - xy[0], b[1] - xy[1])))
+    return float(xy[0]), float(xy[1])
+
+
+def other_robots() -> dict:
+    others = {f"other_{i}": tuple(o) for i, o in enumerate(args.other)}
+    h = harvester_xy()
+    if h is not None:
+        others["harvest"] = h
+    return others
+
+
+def load_roads():
+    if not ROADS:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(args.roads)))))
+        from strawberry_transport.core.road_graph import RoadGraph
+        from strawberry_transport.core.traffic import TrafficManager
+
+        graph = RoadGraph.load(args.roads)
+        d = graph.nodes["D"]
+        assert np.hypot(d.x - ROBOT["base_docked"][0], d.y - ROBOT["base_docked"][1]) < 0.01, "도로 지도의 D 가 이 장면의 도킹 자리와 다르다"
+        ROADS.update(graph=graph, traffic=TrafficManager.for_graph(graph))
+    return ROADS["graph"], ROADS["traffic"]
+
+
+def drive_route(crate_id) -> bool:
+    """도로 지도를 따라 도킹 접근점(S)까지 간다. 도착하면 True."""
+    graph, traffic = load_roads()
+    from strawberry_transport.core.transport import TransportController
+
+    tc = TransportController("loader_A", graph, traffic)
+    tc.start("S", float(ROBOT["base_docked"][2]))
+    n_log, pose = 0, None
+    while app.is_running() and not tc.done:
+        p, q = base.get_world_pose()
+        pose = (float(p[0]), float(p[1]), _yaw(q))
+        speed = float(np.linalg.norm(base.get_linear_velocity()[:2]))
+        v, w = tc.step(pose, speed, float(base.get_angular_velocity()[2]), other_robots(), DT)
+        for t, state, note in tc.log[n_log:]:
+            print(f"[route]   t={t:6.2f}s  {state:9s} {note}  | 로봇 x {pose[0]:+.3f} y {pose[1]:+.3f} yaw {np.rad2deg(pose[2]):+7.2f}°")
+            if state == "DRIVING" and tc.route is not None and tc.leg_index == 0:
+                print(f"[route]   경로 (예상 {tc.route.cost:.1f} s, 회전 {tc.route.turns}회): {' → '.join(tc.route.edges)}"
+                      f"  | 막힌 구간 {sorted(tc.route.blocked_edges)} 교차점 {sorted(tc.route.blocked_nodes)}")
+        n_log = len(tc.log)
+        set_wheels(v, w)
+        watch_carried(crate_id)
+        step_world()
+    set_wheels(0.0, 0.0)
+    s_node = graph.nodes["S"]
+    print(f"[route] {'도착' if tc.arrived else '실패 ' + tc.error_code}: {tc.t:.1f} s, 접근점 오차 x {1e3 * (pose[0] - s_node.x):+.1f} mm"
+          f" y {1e3 * (pose[1] - s_node.y):+.1f} mm yaw {np.rad2deg(pose[2] - ROBOT['base_docked'][2]):+.2f}°,"
+          f" 중심선에서 최대 {1e3 * tc.max_lateral_seen:.1f} mm (통로 옆 여유 {1e3 * min(graph.min_clearance(e) for e in graph.edges):.0f} mm)"
+          f" | 주행 중 최대 어긋남: 상자 ↔ 덱 {1e3 * drive_log['crate']:.2f} mm, 모듈 ↔ 차체 {1e3 * drive_log['module']:.2f} mm")
+    return tc.arrived
+
+
+def drive_return(crate_id, start_pose) -> bool:
+    """교환 뒤: 도킹 해제 → 통로의 복귀 자리 (flowchart LE20 ~ LE25). 도착하면 True."""
+    graph, traffic = load_roads()
+    from strawberry_transport.core import return_trip as rt
+
+    start_slot = rt.slot_at(graph, start_pose[:2])
+    assert start_slot is not None, "출발 자리가 통로 위가 아니라서 복귀 자리를 정할 수 없다"
+    h0 = harvester_xy()
+    if h0 is not None:  # 수확 로봇이 있으면 그 옆 자리: 출발할 때와 같은 쪽, 같은 간격
+        hp = graph.project_on(h0, start_slot.edge)
+        side = 1 if start_slot.s > hp.s else -1
+        rcfg = rt.ReturnConfig(gap=abs(start_slot.s - hp.s))
+        print(f"[return] 복귀 자리 = 수확 로봇 ({h0[0]:+.3f}, {h0[1]:+.3f}) 에서 통로 {'동' if side > 0 else '서'}쪽으로 {rcfg.gap:.3f} m")
+    else:
+        rcfg = rt.ReturnConfig()
+        print(f"[return] 수확 로봇 좌표 없음 → 출발했던 자리 ({start_slot.x:+.3f}, {start_slot.y:+.3f}) 로 돌아간다")
+    rc = rt.ReturnController("loader_A", graph, traffic, cfg=rcfg)
+    # 출발 전 확인 (LE20): 빈 상자가 덱 자리에 있다 · 잠금이 걸려 있다 · 벨트가 멈췄다
+    p = read_poses().get(crate_id) if crate_id else None
+    on_deck = p is not None and abs(p[0] - L.rest_x) < 0.02 and abs(p[1]) < 0.02
+    locked = crate_id is not None and _lock_state[0] == crate_id
+    stopped = all(v == 0.0 for v in _belt_v.values())
+    print(f"[undock] 출발 전 확인: 빈 상자 {crate_id} 덱 자리 {'OK' if on_deck else 'NG'}, 잠금 {'OK' if locked else 'NG'}, 벨트 정지 {'OK' if stopped else 'NG'}")
+    drive_log["crate"] = drive_log["module"] = 0.0
+    rc.start(float(start_pose[2]), on_deck, locked, stopped)
+    n_log, pose, t_undock = 0, robot_pose(), None
+    assert world.physics_sim_view.is_valid, "물리 뷰가 깨졌다 (속도를 읽을 수 없다)"
+    while app.is_running() and not rc.done:
+        pose = robot_pose()
+        speed = float(np.linalg.norm(base.get_linear_velocity()[:2]))
+        h = harvester_xy()
+        slot = rt.formation_slot(graph, h, side, rcfg) if h is not None else start_slot
+        v, w = rc.step(pose, speed, float(base.get_angular_velocity()[2]), other_robots(), slot, DT, crate_ok=drive_log["crate"] < 0.02)
+        for t, state, note in rc.log[n_log:]:
+            tag = "undock" if state == "UNDOCKING" else "return"
+            print(f"[{tag}]   t={t:6.2f}s  {state:9s} {note}  | 로봇 x {pose[0]:+.3f} y {pose[1]:+.3f} yaw {np.rad2deg(pose[2]):+7.2f}°")
+            if state == "RETURNING" and t_undock is None:
+                t_undock = t
+            if "DRIVING" in note and rc.transport.route is not None and rc.transport.leg_index == 0:
+                r = rc.transport.route
+                print(f"[return]   경로 (예상 {r.cost:.1f} s, 회전 {r.turns}회): {' → '.join(r.edges)}"
+                      f"  | 막힌 구간 {sorted(r.blocked_edges)} 교차점 {sorted(r.blocked_nodes)}")
+        n_log = len(rc.log)
+        set_wheels(v, w)
+        watch_carried(crate_id)
+        step_world()
+    set_wheels(0.0, 0.0)
+    pose = robot_pose()
+    if rc.slot is not None:
+        print(f"[return] {'도착' if rc.arrived else '실패 ' + rc.error_code}: 전체 {rc.t:.1f} s (도킹 해제 {t_undock or 0.0:.1f} s),"
+              f" 복귀 자리 오차 x {1e3 * (pose[0] - rc.slot.x):+.1f} mm y {1e3 * (pose[1] - rc.slot.y):+.1f} mm"
+              f" yaw {np.rad2deg(pose[2] - start_pose[2]):+.2f}°, 재계획 {rc.retries}회, 자리 갱신 {rc.retargets}회,"
+              f" 중심선에서 최대 {1e3 * max(rc.max_lateral_seen, rc.undock_max_lateral):.1f} mm"
+              f" | 주행 중 최대 어긋남: 상자 ↔ 덱 {1e3 * drive_log['crate']:.2f} mm, 모듈 ↔ 차체 {1e3 * drive_log['module']:.2f} mm")
+    else:
+        print(f"[return] 실패 {rc.error_code}: {rc.log[-1][2]}")
+    if harvester is not None:
+        print(f"[return] 수확 로봇: 처음 자리에서 최대 {1e3 * harvest_log['moved']:.1f} mm 움직임, 적재 로봇 중심과의 최소 거리 {harvest_log['closest']:.3f} m")
+    return rc.arrived
+
+
+def drive_out(crate_id, label: str):
+    e = drive_line(-args.drive, crate_id)
+    print(f"[docking] {label}: 후진 {args.drive:.2f} m → 로봇 x {e[0]:+.3f} m  y {1e3 * e[1]:+.1f} mm  yaw {np.rad2deg(e[2]):+.2f}°"
+          f" | 주행 중 최대 어긋남: 상자 ↔ 덱 {1e3 * drive_log['crate']:.2f} mm, 모듈 ↔ 차체 {1e3 * drive_log['module']:.2f} mm")
+
+
 sim = None
 if args.mode == "scripted":
     for path in INFO["crates"].values():
@@ -181,7 +478,19 @@ if args.mode == "scripted":
 
 pivot_yaw = 0.0  # 피벗 실제 각도 [deg]. 실제 장치에서는 엔코더 값
 exit_code = 0
+route_start = robot_pose() if args.route else None  # 출발 자세 (돌아올 자리·방향)
 for cycle in range(args.cycles):
+    if args.route and not drive_route(full_id):
+        print("[route] 접근점에 가지 못했다 → 도킹·교환을 시작하지 않는다")
+        exit_code = 1
+        break
+    if DRIVE:
+        if args.drive > 0:
+            drive_out(full_id, f"교환 {cycle + 1} 전")
+        if not drive_dock(full_id):
+            print(f"[docking] 교환 {cycle + 1} 도킹 실패 → 교환을 시작하지 않는다")
+            exit_code = 1
+            break
     coord = TransferCoordinator(ctrl, f"demo_{cycle}")
     if not coord.start(full_id):
         print(f"[y_station] 교환 {cycle + 1} 시작 불가: {coord.error}")
@@ -224,6 +533,14 @@ for cycle in range(args.cycles):
         exit_code = 1
         break
     full_id = ctrl.on_robot  # 다음 회차: 방금 받은 상자를 채워 온 것으로 본다
+
+if args.route and not args.no_return and exit_code == 0:
+    if not drive_return(ctrl.on_robot, route_start):
+        exit_code = 1
+
+if args.drive > 0 and exit_code == 0:
+    drive_out(ctrl.on_robot, "교환 뒤")
+    set_wheels(0.0, 0.0)
 
 while app.is_running() and not args.headless:
     world.step(render=True)
