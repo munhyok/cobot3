@@ -240,3 +240,111 @@ python3 test/ros_smoke_isaac_measure.py --phase pose,t0 --masks gt_semantic --ks
 1. `config/crate_type.yaml`에 실측한 상자 안쪽 치수를 넣는다 (지금은 600 × 400 상자 예시값).
 2. `python3 scripts/generate_zone_grid.py`를 실행하면 `config/zones_<crate_type>.yaml`이 만들어진다.
 3. 이 YAML은 직접 고치지 않는다. 불러올 때 입력값으로 다시 계산해 값이 다르면 거부한다.
+
+## 폴더·파일별 설명
+
+판단(계산)은 모두 `strawberry_crate/core/`에 있고 ROS를 쓰지 않는다. `nodes/`는 토픽·서비스를 `core`에 연결만 한다.
+
+### `strawberry_crate/core/` — 판단 부분 (numpy, PyYAML만)
+
+| 파일 | 하는 일 |
+|---|---|
+| `types.py` | 공용 데이터 클래스. 길이는 m, 좌표는 `<r>/crate_seat`(상자 안쪽 바닥면 중심) 기준 |
+| `error_codes.py` | 오류 코드 문자열 모음 (v3의 기존 코드와 이 설계에서 새로 제안한 코드를 구분) |
+| `euler.py` | 회전 행렬 ↔ 오일러 각(RPY) ↔ 쿼터니언 변환 |
+| `camera_model.py` | 핀홀 카메라 내부 파라미터와 장착 자세, 깊이 영상 → 상자 좌표 점으로 역투영 |
+| `depth_filter.py` | 깊이 영상 필터: 여러 프레임의 픽셀별 중앙값 등 |
+| `floor_plane.py` | 빈 상자(T0)의 바닥 평면 맞춤, 상자 자세·벽 점검 |
+| `zone_grid.py` | 상자 치수·그리퍼 크기 → 고정 구역 격자 생성, YAML 저장·불러오기(값이 다르면 거부) |
+| `height_map.py` | 역투영한 점 + T0 바닥 평면 → 구역별 최고 높이·평균 높이·커버리지 |
+| `crate_segmenter.py` | 딸기 마스크·인스턴스 (`gt_semantic` / `hsv` / `model` 중 선택) |
+| `zone_selector.py` | 구역 높이 → 놓을 구역 선택 (채움 비율이 가장 낮은 구역, 가득 참·불확실 판정) |
+| `placement_verifier.py` | 놓기 전·후 높이 격자를 비교해 딸기가 상자에 들어갔는지, 어느 구역인지 판정 |
+| `noise_model.py` | D435 깊이 노이즈 모델 (Isaac 깊이에 노이즈를 넣을 때와 테스트에서 사용) |
+| `crate_measurement.py` | 측정 흐름 전체(사전 조건 대기 → 프레임 묶음 → 안정 판정 → 높이맵 → 직전 적재 확인) |
+| `crate_pose.py` | 정답 위치들로 팔 기준 상자 위치 계산, 정지 판정, `TF_INVALID` 처리 |
+| `zone_book.py` | 구역 예약 장부: 예약·갱신·확정·해제, 구역당 개수 상한, 닿지 않는 구역 제외 |
+
+### `strawberry_crate/` (패키지 루트)
+
+| 파일 | 하는 일 |
+|---|---|
+| `crate_setup.py` | `config/` 폴더를 읽어 카메라·격자·분할기·측정 파라미터 객체를 만든다 (노드와 테스트가 같이 씀) |
+| `frame_io.py` | ROS 영상 메시지 → numpy, 컬러·깊이 시각 짝 맞추기, 프레임 버퍼 (rclpy 없이 테스트 가능) |
+
+### `strawberry_crate/nodes/` — ROS 2 노드
+
+| 파일 | 실행 이름 | 하는 일 |
+|---|---|---|
+| `crate_height_mapper.py` | `crate_height_mapper` | 상자 높이맵 측정 노드. 로봇마다 하나 (`/robot_a`, `/robot_b`). 서비스 `measure_crate` |
+| `depth_noise_injector.py` | `depth_noise_injector` | Isaac 전용. 노이즈 없는 깊이(`image_raw_clean`)에 D435 수준 노이즈를 넣어 `image_raw`로 다시 발행 |
+| `crate_pose_provider.py` | `crate_pose_provider` | 팔 기준 상자 위치 발행. 수확 로봇 쪽에 하나만 띄우고 A·B를 함께 계산 |
+| `zone_manager.py` | `zone_manager` | 구역 예약 장부 노드 (`/farm/reserve_slot`). v3 `slot_manager`의 임시 대체 |
+
+### `launch/`
+
+| 파일 | 하는 일 |
+|---|---|
+| `crate_robot.launch.py` | 로봇 하나(A 또는 B)의 노드들. `sim`·`fake_camera` 인자에 따라 띄울 것이 달라진다 |
+| `crate_system.launch.py` | 전체: A·B 각각 `crate_robot.launch.py` + `crate_pose_provider` 하나 + `zone_manager` 하나 |
+
+### `config/`
+
+| 파일 | 내용 |
+|---|---|
+| `crate_type.yaml` | 상자 종류와 안쪽 치수 (화성산업 멀티박스 525 × 330 × 80) |
+| `gripper_rg2.yaml` | 커터 개조 RG2의 파지·놓기 각도, 상자 안에 들어가는 부분의 폭 |
+| `zone_grid.yaml` | 구역 격자 파라미터 (간격 0.09 m, 여유, 위치 오차, 벽 제외 폭) |
+| `zones_hs_multibox_525x330.yaml` | 자동 생성된 구역 격자 (`scripts/generate_zone_grid.py`가 만듦. 직접 고치지 않는다) |
+| `crate_cam.yaml` | 손목 카메라 D455의 내부 파라미터 공칭값과 장착값 |
+| `crate_segmenter.yaml` | 딸기 마스크 방식과 그 파라미터 |
+| `crate_measurement.yaml` | 측정 흐름 파라미터 (대기 시간, 프레임 묶음 크기, 안정 기준) |
+| `zone_selector.yaml` | 구역 선택 기준 (가득 참 높이 0.065 m, 채움 비율 기준 높이 등) |
+| `crate_pose.yaml` | 팔 기준 상자 위치: 위치 출처, 고정 변환, 유효 조건 |
+| `zone_manager.yaml` | 구역 예약 장부: 서비스 이름, 예약 유지 시간, 상태 발행 주기 |
+| `fastdds_large_images.xml` | 큰 영상을 프로세스 사이에 넘기기 위한 Fast DDS 프로필 |
+
+### `scripts/`
+
+| 파일 | 하는 일 |
+|---|---|
+| `generate_zone_grid.py` | 상자 실측 치수 → 구역 YAML과 확인용 그림 생성 |
+| `fake_crate_camera.py` | 가짜 상자 카메라 노드. 합성 장면을 실제 토픽 이름으로 발행해 Isaac 없이 측정 노드를 시험 |
+
+### `isaac/` — Isaac Sim에서 도는 부분
+
+| 파일 | 하는 일 |
+|---|---|
+| `crate_scene_layout.py` | 장면의 치수·자세 계산 (numpy만, Isaac 없이 시험 가능) |
+| `crate_scene.py` | 상자 측정 장면: MiR250 A·B + 상판 + 상자 + 마스트 + 상자 카메라 + 딸기. `--check`로 완료 기준 자동 확인 |
+| `crate_ros_bridge.py` | 장면 → ROS 2 발행 (영상, `camera_info`, 정답 위치, 정지·잠금 상태, `/clock`) |
+| `crate_test_control.py` | 실행 중 딸기 놓기 제어 (`/sim/crate_test/cmd`로 놓기·쌓기·치우기·조회) |
+| `fill_sim.py` | Isaac 물리로 딸기를 하나씩 떨어뜨려 상자를 채우는 시험. `zone_selector`가 고른 구역에 놓고 가득 참까지 기록 |
+| `run_crate_scene.sh` | `crate_scene.py`를 ROS 2 발행 환경(Isaac 내장 Jazzy, Fast DDS 프로필)으로 띄우는 래퍼 |
+| `.gitignore` | `isaac/out/`(생성된 MiR USD, 확인 영상·요약)을 git에서 제외 |
+
+### `test/`
+
+단위 테스트 `test_<기능>.py`는 위 "기능별 단독 테스트" 표의 기능과 하나씩 짝을 이룬다 (`test_euler.py`는 `core/euler.py`). 그 밖의 파일:
+
+| 파일 | 하는 일 |
+|---|---|
+| `synthetic_scene.py` | 테스트용 합성 깊이·컬러 영상 (상자·딸기를 광선과 교차시켜 만든다) |
+| `isaac_crate_client.py` | Isaac 시험 도우미: Isaac을 하위 프로세스로 띄우고 끄기, 명령 보내기 |
+| `ros_smoke_crate_height_mapper.py` | 가짜 카메라 + 측정 노드 + 서비스 호출을 한 프로세스에서 시험 (Isaac 없이) |
+| `ros_smoke_depth_noise_injector.py` | 노이즈 주입 노드만 시험: 입력·출력을 같은 시각끼리 비교 |
+| `ros_smoke_crate_pose_provider.py` | 가짜 정답 위치로 상자 위치 노드 시험 |
+| `ros_smoke_zone_manager.py` | 가짜 카메라 + 측정 노드 + 구역 장부 노드 시험 |
+| `ros_smoke_crate_launch.py` | launch 파일 시험 (`fake_camera:=true`) |
+| `ros_smoke_isaac_topics.py` | Isaac 장면의 ROS 2 발행 확인 (Isaac 필요) |
+| `ros_smoke_isaac_place.py` | Isaac 딸기 놓기 명령 확인 (Isaac 필요, 측정 노드 없이) |
+| `ros_smoke_isaac_measure.py` | Isaac 장면 + 측정 노드 전체 시험 (Isaac 필요) |
+
+`ros_smoke_*.py`는 ROS가 필요해서 pytest가 모으지 않도록 이름이 `test_`로 시작하지 않는다.
+
+### 그 밖
+
+| 파일 | 내용 |
+|---|---|
+| `package.xml`, `setup.py`, `setup.cfg`, `resource/strawberry_crate` | ROS 2 파이썬 패키지 정의. 실행 이름 4개는 `setup.py`에 있다 |
+| `docs_img/zone_grid_robot_a.png` | 구역 격자 그림 |

@@ -124,7 +124,10 @@ def test_neighbour_piles_one_layer_higher_do_not_block():
             t = build_reach_table(ARM, pose, ZONE_CENTERS, OPEN_AXIS, ReachParams(z_low=h + 0.042),
                                   is_free_zone=lambda i, q: i not in worlds or free(i, q))
             assert t.reachable_ids == tuple(range(15)), (h, t.unreachable_ids)
-            assert [z.tilt for z in t.zones] == [z.tilt for z in table.zones]  # 필요한 기울기도 그대로
+            # 필요한 기울기는 한 단계(5°) 안에서 같다. 간격 10 cm의 구역 4는 빈 상자에서 35°(30°는 팔 링크가
+            # 가까운 벽에 걸림), 40 mm 찬 높이에서는 손이 덜 내려가 30°로 된다.
+            for z, z0 in zip(t.zones, table.zones):
+                assert abs(z.tilt - z0.tilt) <= math.radians(5.0) + 1e-9, (h, z.zone_id, z.tilt, z0.tilt)
 
 
 def test_neighbour_piles_to_the_rim_block_the_far_column():
@@ -146,9 +149,13 @@ def test_all_15_zones_reachable_at_5cm_gap():
 
 
 def test_far_row_lost_when_gap_grows():
-    """간격이 10 cm 더 벌어지면 팔에서 먼 줄(상자 y = −0.09)부터 닿지 않는다."""
+    """간격이 6 cm 더 벌어지면 팔에서 먼 줄(상자 y = −0.09)부터 닿지 않는다.
+
+    파지점을 link_6 + 0.244로 맞춘 뒤(2026-12-14) 손목이 24 mm 더 높이 있어야 해서 닿는 범위가 줄었다.
+    10 cm에서는 먼 줄 5개에 가운데 줄 2개(5, 9)까지 닿지 않는다.
+    """
     far = CRATE_POSE.copy()
-    far[0, 3] += 0.10
+    far[0, 3] += 0.06
     t = build_reach_table(ARM, far, ZONE_CENTERS, OPEN_AXIS)
     lost = set(t.unreachable_ids)
     assert lost and lost <= {0, 1, 2, 3, 4}, lost  # 먼 줄 구역만

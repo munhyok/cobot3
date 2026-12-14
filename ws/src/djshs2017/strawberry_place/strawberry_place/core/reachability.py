@@ -26,7 +26,7 @@ from typing import Callable, Sequence
 import numpy as np
 
 from .arm_kinematics import ArmModel, ik_path, interpolate_line, pose_matrix, solve_ik
-from .collision_world import CAMERA_OFFSET
+from .collision_world import CAMERA_OFFSET, CAMERA_OPTICAL_ROT, CAMERA_OPTICAL_XYZ
 
 TILT_OPTIONS = tuple(math.radians(d) for d in range(0, 40, 5))  # 0 ~ 35°
 BERRY_BOTTOM, BERRY_FOLLOW = 0.065, 0.5  # 매달린 딸기 끝까지, 기울였을 때 딸기가 공구 축을 따라가는 비율 (⚠ 가정값)
@@ -111,8 +111,7 @@ class ShootParams:
     target: 바라보는 점 (상자 안쪽 바닥 중심)
     rolls: 시선 축 둘레 회전 후보 (영상이 돌아가도 측정에는 상관없다 — 프레임마다 FK로 구한 자세를 쓴다)
     t_grasp_cam: 파지 좌표(패드 중심, z = 손끝 방향) → 카메라 광학 프레임
-        ⚠ 가정값: 카메라가 손끝 방향을 보고, 패드 중심에서 뒤로 0.15 m, 손가락 폭 방향으로 0.06 m 떨어져 있다고 둠.
-          실제 값은 m0609_rg2_cutter_d455.usd의 D455 장착 위치를 읽어 넣어야 한다.
+        기본값 = collision_world.CAMERA_OPTICAL_XYZ / CAMERA_OPTICAL_ROT (USD의 컬러 렌즈 위치·방향, 2026-12-14).
     """
 
     eyes: tuple[tuple[float, float, float], ...] = ((0.0, 0.30, 0.50), (0.0, 0.34, 0.46), (0.0, 0.26, 0.54),
@@ -123,7 +122,7 @@ class ShootParams:
 
     def __post_init__(self) -> None:
         if self.t_grasp_cam is None:
-            object.__setattr__(self, "t_grasp_cam", pose_matrix(np.eye(3), (0.0, -0.06, -0.15)))
+            object.__setattr__(self, "t_grasp_cam", pose_matrix(np.array(CAMERA_OPTICAL_ROT), CAMERA_OPTICAL_XYZ))
         if not self.eyes or not self.rolls:
             raise ValueError("eyes, rolls는 하나 이상")
 
@@ -150,7 +149,7 @@ def default_seeds(target: np.ndarray) -> list[np.ndarray]:
 @dataclass(frozen=True)
 class ReachParams:
     z_hover: float = 0.172  # 상자 바닥 기준 대기 파지 높이 = 상자 깊이 0.077 + 매달린 딸기 0.065 + 여유 0.03
-    z_low: float = 0.042  # 가장 낮은 파지 높이 = 빈 구역(0) + 니퍼 팁 0.032 + 여유 0.010
+    z_low: float = 0.042  # 가장 낮은 파지 높이 = 빈 구역(0) + 니퍼 팁 0.032 (실측 0.026 + 기울임 몫) + 여유 0.010
     yaw_options: tuple[float, ...] = (0.0, math.pi)  # 손가락 축 기준 추가 회전
     line_step: float = 0.02  # 수직 직선 검사 간격
     limit_margin: float = math.radians(5.0)  # 관절 한계에서 이만큼은 떨어져야 함
