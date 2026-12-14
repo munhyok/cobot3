@@ -1,469 +1,486 @@
-[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-13-17-58-43-979232-IsaacSim13-67640
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-14-10-59-49-322013-IsaacSim13-37065
 [INFO] [launch]: Default logging verbosity is set to INFO
-[INFO] [map_server-1]: process started with pid [67647]
-[INFO] [controller_server-2]: process started with pid [67648]
-[INFO] [planner_server-3]: process started with pid [67649]
-[INFO] [behavior_server-4]: process started with pid [67650]
-[INFO] [bt_navigator-5]: process started with pid [67651]
-[INFO] [lifecycle_manager-6]: process started with pid [67652]
-[INFO] [tf_broadcaster-7]: process started with pid [67653]
-[INFO] [zone_patrol-8]: process started with pid [67654]
-[INFO] [harvest_coordinator_v2-9]: process started with pid [67655]
-[INFO] [robot_control_adapter-10]: process started with pid [67656]
-[INFO] [gripper_cutter_ctrl-11]: process started with pid [67657]
-[INFO] [strawberry_motion_node-12]: process started with pid [67658]
-[INFO] [python-13]: process started with pid [67659]
-[lifecycle_manager-6] [INFO] [1797152324.057917536] [lifecycle_manager_navigation]: Creating
-[planner_server-3] [INFO] [1797152324.058174489] [planner_server]: 
-[planner_server-3] 	planner_server lifecycle node launched. 
-[planner_server-3] 	Waiting on external lifecycle transitions to activate
-[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[planner_server-3] [INFO] [1797152324.059043634] [planner_server]: Creating
-[controller_server-2] [INFO] [1797152324.059752461] [controller_server]: 
+[INFO] [map_server-1]: process started with pid [37069]
+[INFO] [controller_server-2]: process started with pid [37070]
+[INFO] [planner_server-3]: process started with pid [37071]
+[INFO] [behavior_server-4]: process started with pid [37072]
+[INFO] [bt_navigator-5]: process started with pid [37073]
+[INFO] [lifecycle_manager-6]: process started with pid [37074]
+[INFO] [tf_broadcaster-7]: process started with pid [37075]
+[INFO] [zone_patrol-8]: process started with pid [37076]
+[INFO] [harvest_coordinator_v2-9]: process started with pid [37077]
+[INFO] [robot_control_adapter-10]: process started with pid [37078]
+[INFO] [gripper_cutter_ctrl-11]: process started with pid [37079]
+[INFO] [strawberry_motion_node-12]: process started with pid [37080]
+[INFO] [python-13]: process started with pid [37081]
+[lifecycle_manager-6] [INFO] [1797213589.402916805] [lifecycle_manager_navigation]: Creating
+[controller_server-2] [INFO] [1797213589.403541420] [controller_server]: 
 [controller_server-2] 	controller_server lifecycle node launched. 
 [controller_server-2] 	Waiting on external lifecycle transitions to activate
 [controller_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[controller_server-2] [INFO] [1797152324.061214686] [controller_server]: Creating controller server
-[lifecycle_manager-6] [INFO] [1797152324.064849465] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
-[behavior_server-4] [INFO] [1797152324.065993395] [behavior_server]: 
-[behavior_server-4] 	behavior_server lifecycle node launched. 
-[behavior_server-4] 	Waiting on external lifecycle transitions to activate
-[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[bt_navigator-5] [INFO] [1797152324.070238286] [bt_navigator]: 
+[controller_server-2] [INFO] [1797213589.404926869] [controller_server]: Creating controller server
+[lifecycle_manager-6] [INFO] [1797213589.406872844] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[bt_navigator-5] [INFO] [1797213589.413368718] [bt_navigator]: 
 [bt_navigator-5] 	bt_navigator lifecycle node launched. 
 [bt_navigator-5] 	Waiting on external lifecycle transitions to activate
 [bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[controller_server-2] [INFO] [1797152324.071344192] [local_costmap.local_costmap]: 
-[controller_server-2] 	local_costmap lifecycle node launched. 
-[controller_server-2] 	Waiting on external lifecycle transitions to activate
-[controller_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[controller_server-2] [INFO] [1797152324.071553758] [local_costmap.local_costmap]: Creating Costmap
-[bt_navigator-5] [INFO] [1797152324.072662812] [bt_navigator]: Creating
-[planner_server-3] [INFO] [1797152324.076295416] [global_costmap.global_costmap]: 
-[planner_server-3] 	global_costmap lifecycle node launched. 
+[bt_navigator-5] [INFO] [1797213589.414367136] [bt_navigator]: Creating
+[planner_server-3] [INFO] [1797213589.415694413] [planner_server]: 
+[planner_server-3] 	planner_server lifecycle node launched. 
 [planner_server-3] 	Waiting on external lifecycle transitions to activate
 [planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[planner_server-3] [INFO] [1797152324.077550454] [global_costmap.global_costmap]: Creating Costmap
-[lifecycle_manager-6] [INFO] [1797152324.077627403] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
-[lifecycle_manager-6] [INFO] [1797152324.077650194] [lifecycle_manager_navigation]: [34m[1mConfiguring map_server[0m[0m
-[map_server-1] [INFO] [1797152324.081302293] [map_server]: 
+[planner_server-3] [INFO] [1797213589.417088680] [planner_server]: Creating
+[map_server-1] [INFO] [1797213589.420688944] [map_server]: 
 [map_server-1] 	map_server lifecycle node launched. 
 [map_server-1] 	Waiting on external lifecycle transitions to activate
 [map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
-[map_server-1] [INFO] [1797152324.081383189] [map_server]: Creating
-[map_server-1] [INFO] [1797152324.242302000] [map_server]: Configuring
-[map_server-1] [INFO] [1797152324.242374023] [map_io]: Loading yaml file: /home/rokey/Desktop/cobot3/ros_ws/install/strawberry_zone_harvest/share/strawberry_zone_harvest/maps/farm_v2.yaml
-[map_server-1] [INFO] [1797152324.242604688] [map_io]: resolution: 0.05
-[map_server-1] [INFO] [1797152324.242611490] [map_io]: origin[0]: -3
-[map_server-1] [INFO] [1797152324.242613981] [map_io]: origin[1]: -3.95
-[map_server-1] [INFO] [1797152324.242617103] [map_io]: origin[2]: 0
-[map_server-1] [INFO] [1797152324.242619488] [map_io]: free_thresh: 0.196
-[map_server-1] [INFO] [1797152324.242621701] [map_io]: occupied_thresh: 0.65
-[map_server-1] [INFO] [1797152324.242625697] [map_io]: mode: trinary
-[map_server-1] [INFO] [1797152324.242628952] [map_io]: negate: 0
-[map_server-1] [INFO] [1797152324.242762826] [map_io]: Loading image_file: /home/rokey/Desktop/cobot3/ros_ws/install/strawberry_zone_harvest/share/strawberry_zone_harvest/maps/farm_v2.pgm
-[map_server-1] [INFO] [1797152324.243214163] [map_io]: Read map /home/rokey/Desktop/cobot3/ros_ws/install/strawberry_zone_harvest/share/strawberry_zone_harvest/maps/farm_v2.pgm: 120 X 158 map @ 0.05 m/cell
-[lifecycle_manager-6] [INFO] [1797152324.248372172] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
-[controller_server-2] [INFO] [1797152324.248677425] [controller_server]: Configuring controller interface
-[controller_server-2] [INFO] [1797152324.248697531] [controller_server]: getting progress checker plugins..
-[controller_server-2] [INFO] [1797152324.248806596] [controller_server]: getting goal checker plugins..
-[controller_server-2] [INFO] [1797152324.248863884] [controller_server]: Controller frequency set to 20.0000Hz
-[controller_server-2] [INFO] [1797152324.248887063] [local_costmap.local_costmap]: Configuring
-[controller_server-2] [INFO] [1797152324.252990402] [local_costmap.local_costmap]: Using plugin "inflation_layer"
-[controller_server-2] [INFO] [1797152324.255604270] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
-[controller_server-2] [INFO] [1797152324.265484275] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
-[controller_server-2] [INFO] [1797152324.265636189] [controller_server]: Controller Server has progress_checker  progress checkers available.
-[controller_server-2] [INFO] [1797152324.265904431] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
-[controller_server-2] [INFO] [1797152324.266069263] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
-[controller_server-2] [INFO] [1797152324.266654095] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
-[controller_server-2] [INFO] [1797152324.268894434] [controller_server]: Controller Server has FollowPath  controllers available.
-[lifecycle_manager-6] [INFO] [1797152324.272494002] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
-[planner_server-3] [INFO] [1797152324.272805848] [planner_server]: Configuring
-[planner_server-3] [INFO] [1797152324.272843870] [global_costmap.global_costmap]: Configuring
-[planner_server-3] [INFO] [1797152324.275943464] [global_costmap.global_costmap]: Using plugin "static_layer"
-[planner_server-3] [INFO] [1797152324.278007930] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
-[planner_server-3] [INFO] [1797152324.278850487] [global_costmap.global_costmap]: Initialized plugin "static_layer"
-[planner_server-3] [INFO] [1797152324.278861109] [global_costmap.global_costmap]: Using plugin "inflation_layer"
-[planner_server-3] [INFO] [1797152324.279098092] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
-[planner_server-3] [INFO] [1797152324.287423142] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
-[planner_server-3] [INFO] [1797152324.287446480] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
-[planner_server-3] [INFO] [1797152324.287656841] [planner_server]: Planner Server has GridBased  planners available.
-[lifecycle_manager-6] [INFO] [1797152324.291406761] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
-[behavior_server-4] [INFO] [1797152324.291548462] [behavior_server]: Configuring
-[behavior_server-4] [INFO] [1797152324.293682438] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
-[behavior_server-4] [INFO] [1797152324.294306419] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
-[behavior_server-4] [INFO] [1797152324.294770715] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
-[behavior_server-4] [INFO] [1797152324.299847269] [behavior_server]: Configuring spin
-[behavior_server-4] [INFO] [1797152324.302332280] [behavior_server]: Configuring backup
-[behavior_server-4] [INFO] [1797152324.303900824] [behavior_server]: Configuring wait
-[lifecycle_manager-6] [INFO] [1797152324.305688309] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
-[bt_navigator-5] [INFO] [1797152324.305823932] [bt_navigator]: Configuring
-[bt_navigator-5] [INFO] [1797152324.309291854] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
-[bt_navigator-5] [WARN] [1797152324.312097080] [bt_navigator]: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
+[map_server-1] [INFO] [1797213589.420792037] [map_server]: Creating
+[behavior_server-4] [INFO] [1797213589.423374669] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-2] [INFO] [1797213589.428751407] [local_costmap.local_costmap]: 
+[controller_server-2] 	local_costmap lifecycle node launched. 
+[controller_server-2] 	Waiting on external lifecycle transitions to activate
+[controller_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-2] [INFO] [1797213589.429194053] [local_costmap.local_costmap]: Creating Costmap
+[planner_server-3] [INFO] [1797213589.433706837] [global_costmap.global_costmap]: 
+[planner_server-3] 	global_costmap lifecycle node launched. 
+[planner_server-3] 	Waiting on external lifecycle transitions to activate
+[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1797213589.433973883] [global_costmap.global_costmap]: Creating Costmap
+[lifecycle_manager-6] [INFO] [1797213589.640362731] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-6] [INFO] [1797213589.640401014] [lifecycle_manager_navigation]: [34m[1mConfiguring map_server[0m[0m
+[map_server-1] [INFO] [1797213589.640634956] [map_server]: Configuring
+[map_server-1] [INFO] [1797213589.640691509] [map_io]: Loading yaml file: /home/rokey/Desktop/cobot3/ros_ws/install/strawberry_zone_harvest_v2/share/strawberry_zone_harvest_v2/maps/farm_v2.yaml
+[map_server-1] [INFO] [1797213589.640882374] [map_io]: resolution: 0.05
+[map_server-1] [INFO] [1797213589.640888851] [map_io]: origin[0]: -3
+[map_server-1] [INFO] [1797213589.640891006] [map_io]: origin[1]: -3.95
+[map_server-1] [INFO] [1797213589.640893901] [map_io]: origin[2]: 0
+[map_server-1] [INFO] [1797213589.640895919] [map_io]: free_thresh: 0.196
+[map_server-1] [INFO] [1797213589.640897603] [map_io]: occupied_thresh: 0.65
+[map_server-1] [INFO] [1797213589.640900984] [map_io]: mode: trinary
+[map_server-1] [INFO] [1797213589.640903230] [map_io]: negate: 0
+[map_server-1] [INFO] [1797213589.641023216] [map_io]: Loading image_file: /home/rokey/Desktop/cobot3/ros_ws/install/strawberry_zone_harvest_v2/share/strawberry_zone_harvest_v2/maps/farm_v2.pgm
+[map_server-1] [INFO] [1797213589.641371342] [map_io]: Read map /home/rokey/Desktop/cobot3/ros_ws/install/strawberry_zone_harvest_v2/share/strawberry_zone_harvest_v2/maps/farm_v2.pgm: 120 X 158 map @ 0.05 m/cell
+[lifecycle_manager-6] [INFO] [1797213589.645914632] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-2] [INFO] [1797213589.646109924] [controller_server]: Configuring controller interface
+[controller_server-2] [INFO] [1797213589.646130432] [controller_server]: getting progress checker plugins..
+[controller_server-2] [INFO] [1797213589.646263386] [controller_server]: getting goal checker plugins..
+[controller_server-2] [INFO] [1797213589.646311025] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-2] [INFO] [1797213589.646334195] [local_costmap.local_costmap]: Configuring
+[controller_server-2] [INFO] [1797213589.650059584] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-2] [INFO] [1797213589.652398091] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-2] [INFO] [1797213589.662712237] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-2] [INFO] [1797213589.662879207] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[controller_server-2] [INFO] [1797213589.663144151] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-2] [INFO] [1797213589.663297678] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-2] [INFO] [1797213589.663887957] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-2] [INFO] [1797213589.666623346] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-6] [INFO] [1797213589.671515152] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-3] [INFO] [1797213589.671836750] [planner_server]: Configuring
+[planner_server-3] [INFO] [1797213589.671863737] [global_costmap.global_costmap]: Configuring
+[planner_server-3] [INFO] [1797213589.676054097] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-3] [INFO] [1797213589.678679708] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[planner_server-3] [INFO] [1797213589.679884269] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-3] [INFO] [1797213589.679900846] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-3] [INFO] [1797213589.680163104] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-3] [INFO] [1797213589.691505240] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[planner_server-3] [INFO] [1797213589.691534022] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1797213589.691782591] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-6] [INFO] [1797213589.697129466] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1797213589.697297086] [behavior_server]: Configuring
+[behavior_server-4] [INFO] [1797213589.699799289] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
+[behavior_server-4] [INFO] [1797213589.700521967] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
+[behavior_server-4] [INFO] [1797213589.701094690] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
+[behavior_server-4] [INFO] [1797213589.706664121] [behavior_server]: Configuring spin
+[robot_control_adapter-10] [INFO] [1797213589.709569903] [robot_control_adapter]: robot_control_adapter ready (sub=/joint_states, pub=/joint_command, hz=60.0)
+[behavior_server-4] [INFO] [1797213589.709954297] [behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1797213589.711834617] [behavior_server]: Configuring wait
+[lifecycle_manager-6] [INFO] [1797213589.713933624] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1797213589.714110940] [bt_navigator]: Configuring
+[bt_navigator-5] [INFO] [1797213589.718372020] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[bt_navigator-5] [WARN] [1797213589.721646600] [bt_navigator]: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
 [bt_navigator-5] Make sure these match your BT and there are not other sources of error codes youreported to your application
-[bt_navigator-5] [INFO] [1797152324.348967983] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
-[lifecycle_manager-6] [INFO] [1797152324.358931861] [lifecycle_manager_navigation]: [34m[1mActivating map_server[0m[0m
-[map_server-1] [INFO] [1797152324.359016647] [map_server]: Activating
-[map_server-1] [INFO] [1797152324.359147243] [map_server]: Creating bond (map_server) to lifecycle manager.
-[planner_server-3] [INFO] [1797152324.359244992] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 120 X 158 at 0.050000 m/pix
-[strawberry_motion_node-12] [INFO] [1797152324.373878776] [strawberry_motion_node]: strawberry_motion_node ready (action=/motion/harvest_stem, trigger=/motion/run_unit_test)
-[robot_control_adapter-10] [INFO] [1797152324.377586438] [robot_control_adapter]: robot_control_adapter ready (sub=/joint_states, pub=/joint_command, hz=60.0)
-[lifecycle_manager-6] [INFO] [1797152324.461387019] [lifecycle_manager_navigation]: Server map_server connected with bond.
-[lifecycle_manager-6] [INFO] [1797152324.461416998] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
-[tf_broadcaster-7] [INFO] [1797152324.461470481] [tf_broadcaster]: Static TF 발행: base_link -> m0609_base (z=0.5543 m, 총 1건)
-[controller_server-2] [INFO] [1797152324.461625286] [controller_server]: Activating
-[controller_server-2] [INFO] [1797152324.461650311] [local_costmap.local_costmap]: Activating
-[controller_server-2] [INFO] [1797152324.461655412] [local_costmap.local_costmap]: Checking transform
-[controller_server-2] [INFO] [1797152324.461688087] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
-[gripper_cutter_ctrl-11] [INFO] [1797152324.465966529] [gripper_cutter_ctrl]: gripper_cutter_ctrl ready (service=/gripper/cut_and_shake)
-[harvest_coordinator_v2-9] [INFO] [1797152324.619335591] [harvest_coordinator_v2]: 구역 정지 수확 코디네이터 v2 시작 (/robot/world_pose 대기)
-[zone_patrol-8] [INFO] [1797152324.627482136] [zone_patrol_node]: 구역 순회 시작: 10개 구역, 순서 ['aisle0_z1', 'aisle0_z2', 'aisle1_z2', 'aisle1_z1', 'aisle2_z1', 'aisle2_z2', 'aisle3_z2', 'aisle3_z1', 'aisle4_z1', 'aisle4_z2']
-[zone_patrol-8] [INFO] [1797152324.717586720] [zone_patrol_node]: [1/10] aisle0_z1 정지 위치로 이동 (x=0.18, y=-3.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152324.718139574] [bt_navigator]: Action server is inactive. Rejecting the goal.
-[zone_patrol-8] [WARN] [1797152324.718556393] [zone_patrol_node]: NavigateToPose Goal 거부됨 (Nav2 비활성?) -> 대기 후 재전송
-[controller_server-2] [INFO] [1797152324.961747352] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
-[controller_server-2] [INFO] [1797152325.461740086] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
-[zone_patrol-8] [INFO] [1797152325.817496607] [zone_patrol_node]: [1/10] aisle0_z1 정지 위치로 이동 (x=0.18, y=-3.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152325.817958296] [bt_navigator]: Action server is inactive. Rejecting the goal.
-[controller_server-2] [INFO] [1797152325.961836522] [local_costmap.local_costmap]: start
-[controller_server-2] [INFO] [1797152326.012111765] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
-[controller_server-2] [INFO] [1797152326.012145357] [controller_server]: Creating bond (controller_server) to lifecycle manager.
-[lifecycle_manager-6] [INFO] [1797152326.115929368] [lifecycle_manager_navigation]: Server controller_server connected with bond.
-[lifecycle_manager-6] [INFO] [1797152326.115955755] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
-[planner_server-3] [INFO] [1797152326.116150639] [planner_server]: Activating
-[planner_server-3] [INFO] [1797152326.116177835] [global_costmap.global_costmap]: Activating
-[planner_server-3] [INFO] [1797152326.116184015] [global_costmap.global_costmap]: Checking transform
-[planner_server-3] [INFO] [1797152326.116264268] [global_costmap.global_costmap]: start
-[planner_server-3] [INFO] [1797152326.166396488] [planner_server]: Activating plugin GridBased of type NavfnPlanner
-[planner_server-3] [INFO] [1797152326.167398811] [planner_server]: Creating bond (planner_server) to lifecycle manager.
-[python-13] [INFO] [1797152326.177916258] [grasp_point_detector]: 모델 /home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt | 기준 프레임 m0609_base | 서비스 vision/get_grasp_point
-[lifecycle_manager-6] [INFO] [1797152326.270176745] [lifecycle_manager_navigation]: Server planner_server connected with bond.
-[lifecycle_manager-6] [INFO] [1797152326.270213635] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
-[behavior_server-4] [INFO] [1797152326.270470735] [behavior_server]: Activating
-[behavior_server-4] [INFO] [1797152326.270492102] [behavior_server]: Activating spin
-[behavior_server-4] [INFO] [1797152326.270501687] [behavior_server]: Activating backup
-[behavior_server-4] [INFO] [1797152326.270508033] [behavior_server]: Activating wait
-[behavior_server-4] [INFO] [1797152326.270518144] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
-[lifecycle_manager-6] [INFO] [1797152326.373606474] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
-[lifecycle_manager-6] [INFO] [1797152326.373642113] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
-[bt_navigator-5] [INFO] [1797152326.373857137] [bt_navigator]: Activating
-[bt_navigator-5] [INFO] [1797152326.405665461] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
-[lifecycle_manager-6] [INFO] [1797152326.508175942] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
-[lifecycle_manager-6] [INFO] [1797152326.508206152] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
-[lifecycle_manager-6] [INFO] [1797152326.508210608] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
-[zone_patrol-8] [INFO] [1797152326.917895589] [zone_patrol_node]: [1/10] aisle0_z1 정지 위치로 이동 (x=0.18, y=-3.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152326.918605076] [bt_navigator]: Begin navigating from current location (-0.60, -3.46) to (0.18, -3.06)
-[controller_server-2] [INFO] [1797152326.939586446] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [WARN] [1797152326.939623778] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
-[controller_server-2] [WARN] [1797152326.939631022] [controller_server]: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
-[python-13] [INFO] [1797152327.830722294] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152327.989728170] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152328.185129255] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152329.039724006] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152329.184336194] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152330.039729706] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152330.184092818] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152331.039717881] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152331.186468580] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152332.089718666] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152332.185123129] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152333.089722173] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152333.184378644] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152334.139725170] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152334.185156985] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152335.139720455] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152335.184207695] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152335.289743924] [controller_server]: Reached the goal!
-[bt_navigator-5] [INFO] [1797152335.318894341] [bt_navigator]: Goal succeeded
-[zone_patrol-8] [INFO] [1797152335.717873836] [zone_patrol_node]: aisle0_z1 정지 -> /robot/world_pose 발행 (x=0.082, y=-3.149, 중앙 오차 132 mm)
-[harvest_coordinator_v2-9] [INFO] [1797152335.718696626] [harvest_coordinator_v2]: [aisle0_z1] 정지 수신 (x=0.082, y=-3.149) -> 관측 쪽 ['left']
-[python-13] [INFO] [1797152336.188202455] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152337.184329701] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152338.204188535] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152338.208197713] [grasp_point_detector]:   [0] ripe conf 0.53 | 카메라 z 0.543 m | m0609_base x 0.219 y 0.595 z 0.548 m
-[python-13] [INFO] [1797152338.208692574] [grasp_point_detector]:   [1] ripe conf 0.31 | 카메라 z 0.477 m | m0609_base x 0.147 y 0.504 z 0.520 m
-[python-13] [INFO] [1797152338.807830617] [grasp_point_detector]: 서비스 | OK | 파지점 1 개 (탐지 3, min_ripeness 0.50) | 17 ms
-[python-13] [INFO] [1797152338.808182027] [grasp_point_detector]:   [0] 1797152338_736060416_0 conf 0.66 | m0609_base x 0.212 y 0.548 z 0.547 m
-[harvest_coordinator_v2-9] [INFO] [1797152338.809409052] [harvest_coordinator_v2]: left 관측 자세 1 (J1 77.3°): 파지점 1개
-[strawberry_motion_node-12] [INFO] [1797152338.848763391] [strawberry_motion_node]: [Harvest] Moving to Pre-approach [0.176 0.455 0.572] (finger=0.90 rad)
-[python-13] [INFO] [1797152339.185298609] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152339.187046452] [grasp_point_detector]:   [0] ripe conf 0.51 | 카메라 z 0.547 m | m0609_base x 0.221 y 0.592 z 0.546 m
-[python-13] [INFO] [1797152340.183038522] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152341.196589446] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152341.199036685] [grasp_point_detector]:   [0] ripe conf 0.55 | 카메라 z 1.679 m | m0609_base x -0.065 y 2.176 z -0.580 m
-[python-13] [INFO] [1797152341.199394252] [grasp_point_detector]:   [1] unripe conf 0.33 | 카메라 z 0.204 m | m0609_base x 0.049 y 0.501 z 0.502 m
-[strawberry_motion_node-12] [INFO] [1797152341.223752742] [strawberry_motion_node]: [Harvest] Straight-line approach to [0.212 0.548 0.547]
-[python-13] [INFO] [1797152342.188327460] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[gripper_cutter_ctrl-11] [INFO] [1797152343.179613171] [gripper_cutter_ctrl]: [GripCutShake] Stage 1 Pre-grasp: 0.900 -> 1.060 rad (0.75s) + settle 0.20s
-[python-13] [INFO] [1797152343.186472912] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152344.190643138] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[gripper_cutter_ctrl-11] [INFO] [1797152344.372971074] [gripper_cutter_ctrl]: [GripCutShake] Stage 2 Shear Cut: 1.060 -> 1.165 rad (0.75s) + hold 0.30s
-[python-13] [INFO] [1797152345.188069787] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152345.189760205] [grasp_point_detector]:   [0] ripe conf 0.28 | 카메라 z 0.407 m | m0609_base x 0.071 y 0.834 z 0.481 m
-[strawberry_motion_node-12] [INFO] [1797152345.710943114] [strawberry_motion_node]: [Harvest] Straight-line retreat 8 cm to [0.183 0.474 0.572]
-[python-13] [INFO] [1797152346.185371735] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[harvest_coordinator_v2-9] [INFO] [1797152347.041552256] [harvest_coordinator_v2]: 수확 [1797152338_736060416_0] success=True reason='' 8.2s
-[python-13] [INFO] [1797152347.187959577] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152348.189974391] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152348.191822683] [grasp_point_detector]:   [0] ripe conf 0.71 | 카메라 z 0.546 m | m0609_base x 0.083 y 0.819 z 0.286 m
-[python-13] [INFO] [1797152349.185760882] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152350.184105456] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152351.184867960] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152352.191353689] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152352.192944724] [grasp_point_detector]:   [0] ripe conf 0.32 | 카메라 z 1.185 m | m0609_base x -0.377 y 0.632 z -0.537 m
-[python-13] [INFO] [1797152352.573099243] [grasp_point_detector]: 서비스 | NO_TARGET | 파지점 0 개 (탐지 0, min_ripeness 0.50) | 11 ms
-[harvest_coordinator_v2-9] [INFO] [1797152352.574138390] [harvest_coordinator_v2]: left 관측 자세 2 (J1 92.3°): 대상 없음 (NO_TARGET)
-[python-13] [INFO] [1797152353.184337659] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152354.134862972] [grasp_point_detector]: 서비스 | NO_TARGET | 파지점 0 개 (탐지 0, min_ripeness 0.50) | 12 ms
-[harvest_coordinator_v2-9] [INFO] [1797152354.136285399] [harvest_coordinator_v2]: left 관측 자세 3 (J1 62.3°): 대상 없음 (NO_TARGET)
-[python-13] [INFO] [1797152354.183563144] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152355.184172776] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152355.185543828] [grasp_point_detector]:   [0] ripe conf 0.73 | 카메라 z 0.914 m | m0609_base x -0.148 y 0.556 z -0.530 m
-[python-13] [INFO] [1797152356.184570218] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[harvest_coordinator_v2-9] [INFO] [1797152356.727152607] [harvest_coordinator_v2]: [aisle0_z1] 구역 완료: 성공 1, 실패 0, 중복 제외 0
-[zone_patrol-8] [INFO] [1797152356.727925081] [zone_patrol_node]: aisle0_z1 수확 완료 -> 다음 구역
-[zone_patrol-8] [INFO] [1797152356.728310941] [zone_patrol_node]: [2/10] aisle0_z2 정지 위치로 이동 (x=0.80, y=-3.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152356.728782905] [bt_navigator]: Begin navigating from current location (0.08, -3.15) to (0.80, -3.06)
-[harvest_coordinator_v2-9] [INFO] [1797152356.729500316] [harvest_coordinator_v2]: /nav/resume_patrol 응답: success=True (다음 구역으로 이동)
-[controller_server-2] [INFO] [1797152356.749377643] [controller_server]: Received a goal, begin computing control effort.
-[python-13] [INFO] [1797152357.185893977] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152357.799516758] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152358.186201157] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152358.849490348] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152359.184447710] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152359.849587774] [controller_server]: Passing new path to controller.
-[controller_server-2] [INFO] [1797152360.099552281] [controller_server]: Reached the goal!
-[bt_navigator-5] [INFO] [1797152360.129185368] [bt_navigator]: Goal succeeded
-[python-13] [INFO] [1797152360.187477730] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152361.189591590] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152362.190003075] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152363.190014928] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152364.191937708] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152365.191110897] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[zone_patrol-8] [WARN] [1797152365.217365692] [zone_patrol_node]: 정지 안정화 시간 초과 (|v|=0.020520940531534013) -> 그대로 진행
-[zone_patrol-8] [INFO] [1797152365.217766929] [zone_patrol_node]: aisle0_z2 정지 -> /robot/world_pose 발행 (x=0.667, y=-3.091, 중앙 오차 136 mm)
-[harvest_coordinator_v2-9] [INFO] [1797152365.219280799] [harvest_coordinator_v2]: [aisle0_z2] 정지 수신 (x=0.667, y=-3.091) -> 관측 쪽 ['left']
-[python-13] [INFO] [1797152366.189233025] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152367.199961526] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152368.190720967] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152369.184522850] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152370.183935189] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152371.184031839] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152371.669785590] [grasp_point_detector]: 서비스 | NO_TARGET | 파지점 0 개 (탐지 0, min_ripeness 0.50) | 6 ms
-[harvest_coordinator_v2-9] [INFO] [1797152371.671276480] [harvest_coordinator_v2]: left 관측 자세 1 (J1 77.3°): 대상 없음 (NO_TARGET)
-[python-13] [INFO] [1797152372.183918696] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152372.839591738] [grasp_point_detector]: 서비스 | NO_TARGET | 파지점 0 개 (탐지 0, min_ripeness 0.50) | 13 ms
-[harvest_coordinator_v2-9] [INFO] [1797152372.840904149] [harvest_coordinator_v2]: left 관측 자세 2 (J1 92.3°): 대상 없음 (NO_TARGET)
-[python-13] [INFO] [1797152373.190007755] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152374.188594300] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152375.188270755] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152375.370315418] [grasp_point_detector]: 서비스 | NO_TARGET | 파지점 0 개 (탐지 0, min_ripeness 0.50) | 7 ms
-[harvest_coordinator_v2-9] [INFO] [1797152375.371462842] [harvest_coordinator_v2]: left 관측 자세 3 (J1 62.3°): 대상 없음 (NO_TARGET)
-[python-13] [INFO] [1797152376.186774155] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152377.189280716] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[harvest_coordinator_v2-9] [INFO] [1797152378.124780296] [harvest_coordinator_v2]: [aisle0_z2] 구역 완료: 성공 0, 실패 0, 중복 제외 0
-[zone_patrol-8] [INFO] [1797152378.125713971] [zone_patrol_node]: aisle0_z2 수확 완료 -> 다음 구역
-[zone_patrol-8] [INFO] [1797152378.126051823] [zone_patrol_node]: [3/10] aisle1_z2 정지 위치로 이동 (x=0.80, y=-1.56, yaw=180°)
-[bt_navigator-5] [INFO] [1797152378.126393180] [bt_navigator]: Begin navigating from current location (-0.63, -3.46) to (0.80, -1.56)
-[harvest_coordinator_v2-9] [INFO] [1797152378.127395754] [harvest_coordinator_v2]: /nav/resume_patrol 응답: success=True (다음 구역으로 이동)
-[controller_server-2] [INFO] [1797152378.146949968] [controller_server]: Received a goal, begin computing control effort.
-[python-13] [INFO] [1797152378.184908603] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[python-13] [INFO] [1797152379.184170734] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152379.197075164] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152380.184606344] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152380.247072358] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152381.188002762] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152381.247084808] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152382.189467643] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152382.297077768] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152383.188319671] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152383.297074743] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152384.188467914] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152384.347074086] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152385.185502046] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152385.347065578] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152386.187617173] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152386.347067175] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152387.190251237] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152387.397074932] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152388.185091203] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152388.397068812] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152389.187681981] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152389.447068301] [controller_server]: Passing new path to controller.
-[python-13] [INFO] [1797152390.189377169] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
-[controller_server-2] [INFO] [1797152390.447071102] [controller_server]: Passing new path to controller.
-[controller_server-2] [ERROR] [1797152390.447237517] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.447263792] [tf_help]: Data time: 1797152390s 427018407ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.447299937] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.447332842] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.486530132] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.486667718] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.487343596] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152390.487602401] [zone_patrol_node]: aisle1_z2 재시도 1/1
-[zone_patrol-8] [INFO] [1797152390.487900088] [zone_patrol_node]: [3/10] aisle1_z2 정지 위치로 이동 (x=0.80, y=-1.56, yaw=180°)
-[bt_navigator-5] [INFO] [1797152390.488203553] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.80, -1.56)
-[controller_server-2] [INFO] [1797152390.508910685] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.509010685] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.509031951] [tf_help]: Data time: 1797152390s 488602853ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.509043651] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.509085579] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.538349884] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.538555790] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.539246947] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152390.539481899] [zone_patrol_node]: aisle1_z2 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152390.539791550] [zone_patrol_node]: [4/10] aisle1_z1 정지 위치로 이동 (x=0.18, y=-1.56, yaw=180°)
-[bt_navigator-5] [INFO] [1797152390.540161166] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, -1.56)
-[controller_server-2] [INFO] [1797152390.560717114] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.560818291] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.560841684] [tf_help]: Data time: 1797152390s 540579476ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.560854001] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.560892707] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.590303608] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.590437713] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.591351059] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152390.591545596] [zone_patrol_node]: aisle1_z1 재시도 1/1
-[zone_patrol-8] [INFO] [1797152390.591780740] [zone_patrol_node]: [4/10] aisle1_z1 정지 위치로 이동 (x=0.18, y=-1.56, yaw=180°)
-[bt_navigator-5] [INFO] [1797152390.592073280] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, -1.56)
-[controller_server-2] [INFO] [1797152390.593151715] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.593240101] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.593252637] [tf_help]: Data time: 1797152390s 592472283ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.593264833] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.593308454] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.622207247] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.622322624] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.623020452] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152390.623211428] [zone_patrol_node]: aisle1_z1 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152390.623463832] [zone_patrol_node]: [5/10] aisle2_z1 정지 위치로 이동 (x=0.18, y=-0.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152390.623934080] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, -0.06)
-[controller_server-2] [INFO] [1797152390.634417509] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.634515185] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.634529141] [tf_help]: Data time: 1797152390s 624281480ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.634551215] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.634595905] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.654061503] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.654199235] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.655140302] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152390.655436603] [zone_patrol_node]: aisle2_z1 재시도 1/1
-[zone_patrol-8] [INFO] [1797152390.655798499] [zone_patrol_node]: [5/10] aisle2_z1 정지 위치로 이동 (x=0.18, y=-0.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152390.656178866] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, -0.06)
-[controller_server-2] [INFO] [1797152390.676787273] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.676898302] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.676920159] [tf_help]: Data time: 1797152390s 656635285ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.676934562] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.676981534] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.686326134] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.686449371] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.687377039] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152390.687701882] [zone_patrol_node]: aisle2_z1 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152390.688147861] [zone_patrol_node]: [6/10] aisle2_z2 정지 위치로 이동 (x=0.80, y=-0.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152390.688484861] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.80, -0.06)
-[controller_server-2] [INFO] [1797152390.708991683] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.709100961] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.709120984] [tf_help]: Data time: 1797152390s 689060382ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.709132983] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.709178946] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.738618867] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.738754237] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.739491659] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152390.739726261] [zone_patrol_node]: aisle2_z2 재시도 1/1
-[zone_patrol-8] [INFO] [1797152390.740014506] [zone_patrol_node]: [6/10] aisle2_z2 정지 위치로 이동 (x=0.80, y=-0.06, yaw=0°)
-[bt_navigator-5] [INFO] [1797152390.740444865] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.80, -0.06)
-[controller_server-2] [INFO] [1797152390.761115958] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.761326110] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.761351313] [tf_help]: Data time: 1797152390s 741136323ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.761362423] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.761394920] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.790625910] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.790774966] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.791479796] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152390.791701804] [zone_patrol_node]: aisle2_z2 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152390.792003320] [zone_patrol_node]: [7/10] aisle3_z2 정지 위치로 이동 (x=0.80, y=1.44, yaw=180°)
-[bt_navigator-5] [INFO] [1797152390.792315716] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.80, 1.44)
-[controller_server-2] [INFO] [1797152390.812887417] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.813054321] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.813077063] [tf_help]: Data time: 1797152390s 792737185ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.813089289] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.813135563] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.842461881] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.842627337] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.843406282] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152390.843670932] [zone_patrol_node]: aisle3_z2 재시도 1/1
-[zone_patrol-8] [INFO] [1797152390.843980092] [zone_patrol_node]: [7/10] aisle3_z2 정지 위치로 이동 (x=0.80, y=1.44, yaw=180°)
-[bt_navigator-5] [INFO] [1797152390.844360970] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.80, 1.44)
-[controller_server-2] [INFO] [1797152390.864955997] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.865076317] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.865097889] [tf_help]: Data time: 1797152390s 844789356ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.865110185] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.865155858] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.874492966] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.874608095] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.875426286] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152390.875657708] [zone_patrol_node]: aisle3_z2 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152390.875991946] [zone_patrol_node]: [8/10] aisle3_z1 정지 위치로 이동 (x=0.18, y=1.44, yaw=180°)
-[bt_navigator-5] [INFO] [1797152390.876342264] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, 1.44)
-[controller_server-2] [INFO] [1797152390.897196406] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.897300499] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.897322271] [tf_help]: Data time: 1797152390s 876802035ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.897334481] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.897373731] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.926467381] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.926581243] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.927438597] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152390.927672540] [zone_patrol_node]: aisle3_z1 재시도 1/1
-[zone_patrol-8] [INFO] [1797152390.927961523] [zone_patrol_node]: [8/10] aisle3_z1 정지 위치로 이동 (x=0.18, y=1.44, yaw=180°)
-[bt_navigator-5] [INFO] [1797152390.928272394] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, 1.44)
-[controller_server-2] [INFO] [1797152390.949017058] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.949172422] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.949192153] [tf_help]: Data time: 1797152390s 928673090ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.949204454] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.949244112] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152390.958401552] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152390.958513291] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152390.959471321] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152390.959685025] [zone_patrol_node]: aisle3_z1 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152390.959975109] [zone_patrol_node]: [9/10] aisle4_z1 정지 위치로 이동 (x=0.18, y=3.00, yaw=0°)
-[bt_navigator-5] [INFO] [1797152390.960267725] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, 3.00)
-[controller_server-2] [INFO] [1797152390.980920075] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152390.981024498] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152390.981043123] [tf_help]: Data time: 1797152390s 960645330ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152390.981065983] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152390.981107876] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152391.000384649] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152391.000504310] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152391.001234893] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152391.001471174] [zone_patrol_node]: aisle4_z1 재시도 1/1
-[zone_patrol-8] [INFO] [1797152391.001758376] [zone_patrol_node]: [9/10] aisle4_z1 정지 위치로 이동 (x=0.18, y=3.00, yaw=0°)
-[bt_navigator-5] [INFO] [1797152391.002059614] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.18, 3.00)
-[controller_server-2] [INFO] [1797152391.022754497] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152391.022845182] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152391.022863410] [tf_help]: Data time: 1797152391s 2465913ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152391.022874821] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152391.022911766] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152391.042186769] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152391.042296528] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152391.043016427] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152391.043245690] [zone_patrol_node]: aisle4_z1 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152391.043553846] [zone_patrol_node]: [10/10] aisle4_z2 정지 위치로 이동 (x=0.80, y=3.00, yaw=0°)
-[bt_navigator-5] [INFO] [1797152391.043879780] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.80, 3.00)
-[controller_server-2] [INFO] [1797152391.064647026] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152391.064862765] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152391.064897374] [tf_help]: Data time: 1797152391s 44286362ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152391.064911516] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152391.064969575] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152391.094006906] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152391.094129494] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152391.094918040] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [WARN] [1797152391.095160186] [zone_patrol_node]: aisle4_z2 재시도 1/1
-[zone_patrol-8] [INFO] [1797152391.095458207] [zone_patrol_node]: [10/10] aisle4_z2 정지 위치로 이동 (x=0.80, y=3.00, yaw=0°)
-[bt_navigator-5] [INFO] [1797152391.095826392] [bt_navigator]: Begin navigating from current location (-0.58, -2.14) to (0.80, 3.00)
-[controller_server-2] [INFO] [1797152391.116441296] [controller_server]: Received a goal, begin computing control effort.
-[controller_server-2] [ERROR] [1797152391.116533480] [tf_help]: Transform data too old when converting from map to odom
-[controller_server-2] [ERROR] [1797152391.116546939] [tf_help]: Data time: 1797152391s 96346081ns, Transform time: 1797152389s 968089600ns
-[controller_server-2] [ERROR] [1797152391.116559032] [controller_server]: Failed to transform end pose to global frame
-[controller_server-2] [WARN] [1797152391.116600951] [controller_server]: [follow_path] [ActionServer] Aborting handle.
-[bt_navigator-5] [WARN] [1797152391.135970631] [bt_navigator]: [navigate_to_pose] [ActionServer] Aborting handle.
-[bt_navigator-5] [ERROR] [1797152391.136080967] [bt_navigator]: Goal failed
-[zone_patrol-8] [WARN] [1797152391.136808087] [zone_patrol_node]: NavigateToPose 실패 (status=6)
-[zone_patrol-8] [ERROR] [1797152391.137027936] [zone_patrol_node]: aisle4_z2 도착 실패 -> 건너뜀
-[zone_patrol-8] [INFO] [1797152391.137230313] [zone_patrol_node]: 모든 구역 순회 완료
-[python-13] [INFO] [1797152391.189931975] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[bt_navigator-5] [INFO] [1797213589.757640205] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+[lifecycle_manager-6] [INFO] [1797213589.767602543] [lifecycle_manager_navigation]: [34m[1mActivating map_server[0m[0m
+[map_server-1] [INFO] [1797213589.767733701] [map_server]: Activating
+[map_server-1] [INFO] [1797213589.767881299] [map_server]: Creating bond (map_server) to lifecycle manager.
+[planner_server-3] [INFO] [1797213589.767974704] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 120 X 158 at 0.050000 m/pix
+[strawberry_motion_node-12] [INFO] [1797213589.778549605] [strawberry_motion_node]: strawberry_motion_node ready (action=/motion/harvest_stem, trigger=/motion/run_unit_test)
+[gripper_cutter_ctrl-11] [INFO] [1797213589.807694690] [gripper_cutter_ctrl]: gripper_cutter_ctrl ready (service=/gripper/cut_and_shake)
+[tf_broadcaster-7] [INFO] [1797213589.856541325] [tf_broadcaster]: Static TF 발행: base_link -> m0609_base (z=0.5543 m, 총 1건)
+[lifecycle_manager-6] [INFO] [1797213589.871017167] [lifecycle_manager_navigation]: Server map_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797213589.871053098] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-2] [INFO] [1797213589.871255418] [controller_server]: Activating
+[controller_server-2] [INFO] [1797213589.871285133] [local_costmap.local_costmap]: Activating
+[controller_server-2] [INFO] [1797213589.871290881] [local_costmap.local_costmap]: Checking transform
+[controller_server-2] [INFO] [1797213589.871399474] [local_costmap.local_costmap]: start
+[controller_server-2] [INFO] [1797213589.921518134] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-2] [INFO] [1797213589.921553143] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[zone_patrol-8] [INFO] [1797213589.978152785] [zone_patrol_node]: 구역 순회 시작: 10개 구역, 순서 ['aisle0_z1', 'aisle0_z2', 'aisle1_z2', 'aisle1_z1', 'aisle2_z1', 'aisle2_z2', 'aisle3_z2', 'aisle3_z1', 'aisle4_z1', 'aisle4_z2']
+[zone_patrol-8] [INFO] [1797213590.018620551] [zone_patrol_node]: 팔 시작 자세(카메라 위) 대기: /zone/arm_ready
+[lifecycle_manager-6] [INFO] [1797213590.024204846] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797213590.024273431] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-3] [INFO] [1797213590.024481357] [planner_server]: Activating
+[planner_server-3] [INFO] [1797213590.024512445] [global_costmap.global_costmap]: Activating
+[planner_server-3] [INFO] [1797213590.024518692] [global_costmap.global_costmap]: Checking transform
+[planner_server-3] [INFO] [1797213590.024624103] [global_costmap.global_costmap]: start
+[planner_server-3] [INFO] [1797213590.074754287] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1797213590.075700790] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[harvest_coordinator_v2-9] [INFO] [1797213590.171885005] [harvest_coordinator_v2]: 구역 정지 수확 코디네이터 v2 시작 (/robot/world_pose 대기)
+[harvest_coordinator_v2-9] [INFO] [1797213590.175914565] [harvest_coordinator_v2]: 시작 자세: /joint_states 대기
+[harvest_coordinator_v2-9] [INFO] [1797213590.176290977] [harvest_coordinator_v2]: 시작 자세: 카메라가 그리퍼보다 -191 mm 위
+[lifecycle_manager-6] [INFO] [1797213590.178569516] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797213590.178600579] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-4] [INFO] [1797213590.178831581] [behavior_server]: Activating
+[behavior_server-4] [INFO] [1797213590.178852250] [behavior_server]: Activating spin
+[behavior_server-4] [INFO] [1797213590.178861121] [behavior_server]: Activating backup
+[behavior_server-4] [INFO] [1797213590.178867329] [behavior_server]: Activating wait
+[behavior_server-4] [INFO] [1797213590.178876854] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1797213590.281759121] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797213590.281794673] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1797213590.282013247] [bt_navigator]: Activating
+[bt_navigator-5] [INFO] [1797213590.320620276] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1797213590.423546796] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-6] [INFO] [1797213590.423582878] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-6] [INFO] [1797213590.423589292] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[python-13] [INFO] [1797213591.662535559] [grasp_point_detector]: 모델 /home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt | 기준 프레임 m0609_base | 서비스 vision/get_grasp_point
+[python-13] [INFO] [1797213593.345285306] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[harvest_coordinator_v2-9] [INFO] [1797213593.480788895] [harvest_coordinator_v2]: 시작 Home 자세 도달: 카메라가 그리퍼보다 191 mm 위 -> /zone/arm_ready
+[zone_patrol-8] [INFO] [1797213593.481315923] [zone_patrol_node]: 팔 준비 완료(/zone/arm_ready) -> 순회 시작
+[zone_patrol-8] [INFO] [1797213593.518926235] [zone_patrol_node]: [1/10] aisle0_z1 정지 위치로 이동 (x=0.18, y=-3.06, yaw=0°)
+[bt_navigator-5] [INFO] [1797213593.519794472] [bt_navigator]: Begin navigating from current location (-0.60, -3.46) to (0.18, -3.06)
+[controller_server-2] [INFO] [1797213593.540566322] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-2] [WARN] [1797213593.540603462] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[controller_server-2] [WARN] [1797213593.540611612] [controller_server]: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+[python-13] [INFO] [1797213593.669756048] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_patrol-8] [INFO] [1797213593.896586905] [zone_patrol_node]: Isaac paused (pause), 순회 상태 NAVIGATING
+[harvest_coordinator_v2-9] [INFO] [1797213593.900200641] [harvest_coordinator_v2]: Isaac paused (pause)
+[bt_navigator-5] [ERROR] [1797213593.920337175] [bt_navigator_navigate_to_pose_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797213593.920484505] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797213593.920645227] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797213593.940702318] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797213593.940731247] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[python-13] [INFO] [1797213594.674823584] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213595.674685687] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213596.675929627] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213597.674102053] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213598.675057356] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213599.675313693] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213600.675476045] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213601.675744857] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213602.674082572] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213603.675822332] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213604.675620698] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213605.675238334] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_patrol-8] [INFO] [1797213605.974837148] [zone_patrol_node]: Isaac playing (resume), 순회 상태 WAIT_NAV2
+[harvest_coordinator_v2-9] [INFO] [1797213605.975554849] [harvest_coordinator_v2]: Isaac playing (resume)
+[zone_patrol-8] [INFO] [1797213606.018793813] [zone_patrol_node]: [1/10] aisle0_z1 정지 위치로 이동 (x=0.18, y=-3.06, yaw=0°)
+[bt_navigator-5] [INFO] [1797213606.019233237] [bt_navigator]: Begin navigating from current location (-0.56, -3.46) to (0.18, -3.06)
+[controller_server-2] [INFO] [1797213606.039764548] [controller_server]: Received a goal, begin computing control effort.
+[python-13] [INFO] [1797213606.672463333] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213607.089876313] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213607.675805275] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213608.089882829] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213608.669737253] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213609.139882093] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213609.667683309] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213610.139944196] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213610.675871910] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213611.139888879] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213611.672539134] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213612.189876512] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213612.667807231] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213613.189877444] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213613.676037461] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213614.189873974] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213614.667722188] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213614.689928524] [controller_server]: Reached the goal!
+[bt_navigator-5] [INFO] [1797213614.719497376] [bt_navigator]: Goal succeeded
+[zone_patrol-8] [INFO] [1797213614.720130167] [zone_patrol_node]: aisle0_z1 Nav2 도착 -> 미세 정렬 시작 (위치 오차 48 mm, 방향 오차 -4.9°)
+[python-13] [INFO] [1797213615.675178869] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213616.672973235] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213617.674444030] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213618.668782437] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213619.672759860] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213620.668731130] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213621.668653820] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213622.668832728] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213623.674655811] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213624.673220163] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213625.672282015] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213626.676976931] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213627.669016997] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213628.669149822] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213629.669020510] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213630.669309006] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213631.669095307] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213632.672745911] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213633.670562152] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213634.669580121] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213635.673223130] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213636.669813141] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213637.674821750] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213638.673717054] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213639.671618923] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213640.675995429] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213641.673424655] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213642.669204776] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213643.673471351] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213644.675532744] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_patrol-8] [WARN] [1797213644.768801702] [zone_patrol_node]: 미세 정렬 시간 초과 -> 그대로 진행
+[zone_patrol-8] [INFO] [1797213644.968946655] [zone_patrol_node]: aisle0_z1 정지 -> /robot/world_pose 발행 (x=0.170, y=-3.062, 중앙 오차 10 mm, 방향 오차 -5.8°)
+[harvest_coordinator_v2-9] [INFO] [1797213644.969721269] [harvest_coordinator_v2]: [aisle0_z1] 정지 수신 (x=0.170, y=-3.062) -> 관측 쪽 ['left']
+[python-13] [INFO] [1797213645.672890344] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213646.692065028] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213646.695967382] [grasp_point_detector]:   [0] ripe conf 0.47 | 카메라 z 0.084 m | m0609_base x 0.145 y 0.237 z 0.559 m
+[python-13] [INFO] [1797213647.669694775] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213647.671421597] [grasp_point_detector]:   [0] ripe conf 0.66 | 카메라 z 0.454 m | m0609_base x 0.273 y 0.504 z 0.566 m
+[python-13] [INFO] [1797213647.703662085] [grasp_point_detector]: 서비스 | OK | 파지점 1 개 (탐지 1, min_ripeness 0.50) | 9 ms
+[python-13] [INFO] [1797213647.703997138] [grasp_point_detector]:   [0] 1797213647_612251904_0 conf 0.71 | m0609_base x 0.273 y 0.506 z 0.568 m
+[harvest_coordinator_v2-9] [INFO] [1797213647.705827699] [harvest_coordinator_v2]: left 관측 자세 1 (J1 77.3°): 파지점 1개
+[harvest_coordinator_v2-9] [INFO] [1797213647.739527932] [harvest_coordinator_v2]: 자르는 순서 #1: [1797213647_612251904_0] [0.273 0.506 0.568]
+[strawberry_motion_node-12] [INFO] [1797213647.758502471] [strawberry_motion_node]: [Harvest] Moving to Pre-approach [0.225 0.418 0.593] (finger=0.90 rad)
+[python-13] [INFO] [1797213648.674877400] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213648.677169663] [grasp_point_detector]:   [0] ripe conf 0.35 | 카메라 z 0.423 m | m0609_base x 0.261 y 0.512 z 0.571 m
+[python-13] [INFO] [1797213649.674079294] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[strawberry_motion_node-12] [INFO] [1797213649.890651788] [strawberry_motion_node]: [Harvest] Straight-line approach to [0.273 0.506 0.568]
+[python-13] [INFO] [1797213650.675417418] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[gripper_cutter_ctrl-11] [INFO] [1797213651.666792396] [gripper_cutter_ctrl]: [GripCutShake] Stage 1 Pre-grasp: 0.900 -> 1.060 rad (0.75s) + settle 0.20s
+[python-13] [INFO] [1797213651.672188549] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213651.675339005] [grasp_point_detector]:   [0] ripe conf 0.38 | 카메라 z 0.162 m | m0609_base x 0.108 y 0.538 z 0.535 m
+[python-13] [INFO] [1797213651.675799355] [grasp_point_detector]:   [1] ripe conf 0.30 | 카메라 z 0.265 m | m0609_base x 0.524 y 0.432 z 0.484 m
+[python-13] [INFO] [1797213652.669038667] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[gripper_cutter_ctrl-11] [INFO] [1797213652.813100614] [gripper_cutter_ctrl]: [GripCutShake] Stage 2 Shear Cut: 1.060 -> 1.165 rad (0.75s) + hold 0.30s
+[python-13] [INFO] [1797213653.673684934] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[strawberry_motion_node-12] [INFO] [1797213654.064475363] [strawberry_motion_node]: [Harvest] Straight-line retreat 8 cm to [0.235 0.436 0.593]
+[python-13] [INFO] [1797213654.670745426] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213654.673902871] [grasp_point_detector]:   [0] ripe conf 0.79 | 카메라 z 0.252 m | m0609_base x 0.307 y 0.551 z 0.584 m
+[python-13] [INFO] [1797213654.674331595] [grasp_point_detector]:   [1] ripe conf 0.56 | 카메라 z 1.519 m | m0609_base x -0.342 y 2.299 z -0.561 m
+[harvest_coordinator_v2-9] [INFO] [1797213655.337234868] [harvest_coordinator_v2]: 수확 [1797213647_612251904_0] success=True reason='' 7.6s
+[python-13] [INFO] [1797213655.677866304] [grasp_point_detector]: 딸기 3 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213655.679954096] [grasp_point_detector]:   [0] ripe conf 0.92 | 카메라 z 0.184 m | m0609_base x 0.098 y 0.525 z 0.504 m
+[python-13] [INFO] [1797213655.680330314] [grasp_point_detector]:   [1] ripe conf 0.40 | 카메라 z 0.235 m | m0609_base x 0.271 y 0.493 z 0.586 m
+[python-13] [INFO] [1797213655.680668135] [grasp_point_detector]:   [2] ripe conf 0.33 | 카메라 z 0.292 m | m0609_base x 0.533 y 0.414 z 0.491 m
+[python-13] [INFO] [1797213656.673732227] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213657.679825573] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213657.681644610] [grasp_point_detector]:   [0] ripe conf 0.69 | 카메라 z 0.248 m | m0609_base x 0.121 y 0.443 z 0.551 m
+[python-13] [INFO] [1797213658.678524153] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213659.669447419] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213660.676457753] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213661.517070992] [grasp_point_detector]: 서비스 | OK | 파지점 1 개 (탐지 1, min_ripeness 0.50) | 17 ms
+[python-13] [INFO] [1797213661.517424396] [grasp_point_detector]:   [0] 1797213661_414088704_0 conf 0.54 | m0609_base x 0.194 y 0.401 z 0.509 m
+[harvest_coordinator_v2-9] [INFO] [1797213661.518920143] [harvest_coordinator_v2]: left 관측 자세 2 (J1 92.3°): 파지점 1개
+[harvest_coordinator_v2-9] [INFO] [1797213661.632540547] [harvest_coordinator_v2]: 자르는 순서 #2: [1797213661_414088704_0] [0.194 0.401 0.509]
+[strawberry_motion_node-12] [INFO] [1797213661.652036897] [strawberry_motion_node]: [Harvest] Moving to Pre-approach [0.167 0.305 0.534] (finger=0.90 rad)
+[python-13] [INFO] [1797213661.671540488] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213661.675634225] [grasp_point_detector]:   [0] ripe conf 0.67 | 카메라 z 0.342 m | m0609_base x 0.195 y 0.402 z 0.508 m
+[python-13] [INFO] [1797213661.676023727] [grasp_point_detector]:   [1] ripe conf 0.30 | 카메라 z 0.404 m | m0609_base x 0.062 y 0.458 z 0.537 m
+[python-13] [INFO] [1797213662.674954571] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213663.672199341] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[strawberry_motion_node-12] [INFO] [1797213663.782798751] [strawberry_motion_node]: [Harvest] Straight-line approach to [0.194 0.401 0.509]
+[python-13] [INFO] [1797213664.671996726] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213664.673998580] [grasp_point_detector]:   [0] ripe conf 0.28 | 카메라 z 0.350 m | m0609_base x 0.112 y 0.522 z 0.498 m
+[gripper_cutter_ctrl-11] [INFO] [1797213665.525088759] [gripper_cutter_ctrl]: [GripCutShake] Stage 1 Pre-grasp: 0.905 -> 1.060 rad (0.75s) + settle 0.20s
+[python-13] [INFO] [1797213665.670420782] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213665.673004247] [grasp_point_detector]:   [0] ripe conf 0.78 | 카메라 z 1.991 m | m0609_base x -0.944 y 2.585 z -0.619 m
+[python-13] [INFO] [1797213665.673398951] [grasp_point_detector]:   [1] unripe conf 0.42 | 카메라 z 2.073 m | m0609_base x -0.943 y 2.670 z -0.623 m
+[python-13] [INFO] [1797213666.679289335] [grasp_point_detector]: 딸기 3 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213666.682294182] [grasp_point_detector]:   [0] ripe conf 0.89 | 카메라 z 2.018 m | m0609_base x -1.068 y 2.653 z -0.622 m
+[python-13] [INFO] [1797213666.682654482] [grasp_point_detector]:   [1] ripe conf 0.71 | 카메라 z 0.279 m | m0609_base x 0.119 y 0.515 z 0.502 m
+[python-13] [INFO] [1797213666.682956675] [grasp_point_detector]:   [2] ripe conf 0.50 | 카메라 z 2.974 m | m0609_base x -0.568 y 3.505 z -0.656 m
+[gripper_cutter_ctrl-11] [INFO] [1797213666.691272788] [gripper_cutter_ctrl]: [GripCutShake] Stage 2 Shear Cut: 1.060 -> 1.165 rad (0.75s) + hold 0.30s
+[python-13] [INFO] [1797213667.669810266] [grasp_point_detector]: 딸기 3 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213667.673833369] [grasp_point_detector]:   [0] ripe conf 0.89 | 카메라 z 2.018 m | m0609_base x -1.058 y 2.650 z -0.617 m
+[python-13] [INFO] [1797213667.674230966] [grasp_point_detector]:   [1] ripe conf 0.84 | 카메라 z 0.283 m | m0609_base x 0.122 y 0.519 z 0.499 m
+[python-13] [INFO] [1797213667.674553064] [grasp_point_detector]:   [2] ripe conf 0.66 | 카메라 z 2.949 m | m0609_base x -0.540 y 3.470 z -0.678 m
+[strawberry_motion_node-12] [INFO] [1797213667.962760915] [strawberry_motion_node]: [Harvest] Straight-line retreat 8 cm to [0.172 0.324 0.534]
+[python-13] [INFO] [1797213668.673513015] [grasp_point_detector]: 딸기 4 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213668.675191601] [grasp_point_detector]:   [0] ripe conf 0.86 | 카메라 z 2.293 m | m0609_base x -1.011 y 2.831 z -0.628 m
+[python-13] [INFO] [1797213668.675550529] [grasp_point_detector]:   [1] ripe conf 0.75 | 카메라 z 0.296 m | m0609_base x 0.129 y 0.513 z 0.496 m
+[python-13] [INFO] [1797213668.675849655] [grasp_point_detector]:   [2] ripe conf 0.48 | 카메라 z 5.449 m | m0609_base x -3.809 y 6.774 z -0.627 m
+[python-13] [INFO] [1797213668.676159116] [grasp_point_detector]:   [3] ripe conf 0.27 | 카메라 z 3.240 m | m0609_base x -0.370 y 3.648 z -0.679 m
+[harvest_coordinator_v2-9] [INFO] [1797213669.218110517] [harvest_coordinator_v2]: 수확 [1797213661_414088704_0] success=True reason='' 7.6s
+[python-13] [INFO] [1797213669.679993844] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213669.681797253] [grasp_point_detector]:   [0] ripe conf 0.27 | 카메라 z 6.648 m | m0609_base x -4.164 y 8.441 z -0.810 m
+[python-13] [INFO] [1797213670.673257411] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213671.668871769] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213671.670285838] [grasp_point_detector]:   [0] ripe conf 0.34 | 카메라 z 0.378 m | m0609_base x 0.080 y 0.451 z 0.539 m
+[python-13] [INFO] [1797213672.672226403] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213673.668359995] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213673.943987634] [grasp_point_detector]: 서비스 | NO_TARGET | 파지점 0 개 (탐지 0, min_ripeness 0.50) | 6 ms
+[harvest_coordinator_v2-9] [INFO] [1797213673.947302559] [harvest_coordinator_v2]: left 관측 자세 3 (J1 62.3°): 대상 없음 (NO_TARGET)
+[python-13] [INFO] [1797213674.675017207] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213675.668278371] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[harvest_coordinator_v2-9] [INFO] [1797213676.466059109] [harvest_coordinator_v2]: [aisle0_z1] 구역 완료: 성공 2, 실패 0, 중복 제외 0, 카메라-위 경로 없음 0
+[zone_patrol-8] [INFO] [1797213676.467038285] [zone_patrol_node]: aisle0_z1 수확 완료 -> 다음 구역
+[zone_patrol-8] [INFO] [1797213676.467394343] [zone_patrol_node]: [2/10] aisle0_z2 정지 위치로 이동 (x=0.80, y=-3.06, yaw=0°)
+[bt_navigator-5] [INFO] [1797213676.467841623] [bt_navigator]: Begin navigating from current location (0.15, -3.07) to (0.80, -3.06)
+[harvest_coordinator_v2-9] [INFO] [1797213676.468696091] [harvest_coordinator_v2]: /nav/resume_patrol 응답: success=True (다음 구역으로 이동)
+[controller_server-2] [INFO] [1797213676.468918428] [controller_server]: Received a goal, begin computing control effort.
+[python-13] [INFO] [1797213676.677453406] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213677.519030121] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213677.668846267] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213678.519025885] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213678.673426865] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213679.569040811] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213679.669423054] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797213680.569033443] [controller_server]: Passing new path to controller.
+[python-13] [INFO] [1797213680.675661217] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213680.677457257] [grasp_point_detector]:   [0] unripe conf 0.29 | 카메라 z 0.307 m | m0609_base x 0.068 y 0.049 z 0.064 m
+[controller_server-2] [INFO] [1797213681.269087597] [controller_server]: Reached the goal!
+[bt_navigator-5] [INFO] [1797213681.298099731] [bt_navigator]: Goal succeeded
+[zone_patrol-8] [INFO] [1797213681.298879356] [zone_patrol_node]: aisle0_z2 Nav2 도착 -> 미세 정렬 시작 (위치 오차 49 mm, 방향 오차 4.6°)
+[python-13] [INFO] [1797213681.674680049] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213682.684548530] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213683.669534877] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213684.668693896] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213685.675805696] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213686.676516508] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213687.670429154] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213688.669135860] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213689.676500374] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213690.669204681] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213691.668522748] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213692.672190840] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213693.669753938] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213694.669037650] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213695.670153666] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213696.669342726] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213697.672496042] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213698.673546891] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213699.669113164] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213700.668954582] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_patrol-8] [INFO] [1797213701.164192238] [zone_patrol_node]: Isaac stopped (stop), 순회 상태 ALIGNING
+[harvest_coordinator_v2-9] [INFO] [1797213701.166246573] [harvest_coordinator_v2]: Isaac stopped (stop)
+[python-13] [INFO] [1797213701.675554430] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213702.674956102] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213703.675307876] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213704.676770337] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213705.670248763] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213706.668027499] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213707.667575016] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213708.668165379] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213709.670803244] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213710.669928291] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213711.671111816] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213712.669843103] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213713.669918034] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213714.671000281] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213715.669940290] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213716.671584388] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213717.671565237] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213718.672423619] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213719.670869676] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213720.670269804] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213721.672629659] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213722.672256789] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213723.671134263] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213724.671938934] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213725.670042567] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213726.669575979] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213727.673288485] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213728.668094376] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213729.671206309] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213730.669811306] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213731.669540994] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213732.668560375] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213733.669724628] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213734.669809145] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213735.670110859] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213736.669626184] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213737.671691491] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213738.670315321] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213739.671053750] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213740.672373191] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213741.672662354] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213742.671163677] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213743.673567035] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213744.670585132] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213745.671604649] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213746.672317225] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213747.669656731] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213748.670748868] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213749.670695572] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213750.669930783] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213751.670936750] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213752.671692685] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213753.670246727] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213754.670333393] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213755.671227648] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213756.669762466] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213757.670069733] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213758.670244562] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213759.670164711] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213760.671844536] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213761.672754275] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213762.671733442] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213763.672650025] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213764.673792394] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213765.671380227] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213766.670980603] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213767.671101581] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213768.672570333] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213769.671821368] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213770.673091378] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213771.673897585] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213772.670319468] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213773.670677273] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213774.673189127] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213775.668892807] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213776.670613807] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213777.671764440] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213778.670617755] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213779.669980442] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213780.671136227] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213781.671095184] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213782.670280451] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213783.669848390] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213784.670504040] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213785.672190390] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213786.671485063] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213787.671263259] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213788.671839596] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213789.671795613] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213790.671568423] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213791.672151118] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213792.671983617] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213793.671209224] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213794.669495274] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213795.669778488] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213796.670146665] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213797.670415327] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213798.669661729] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213799.670700881] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213800.670278728] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213801.670631236] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213802.671440347] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213803.671322763] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213804.669914023] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213805.670303098] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213806.671625853] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213807.672612036] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213808.670461841] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213809.671875269] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213810.671800501] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213811.671091764] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213812.671512505] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213813.672101382] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213814.670998890] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213815.668759065] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213816.670932271] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213817.671257639] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213818.671250119] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213819.670452595] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213820.669213337] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213821.671168476] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213822.669912263] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213823.675211326] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213824.675714851] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213825.677994554] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213826.678893618] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213827.677454565] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213828.670220673] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213829.671027632] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-13] [INFO] [1797213830.674051394] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
