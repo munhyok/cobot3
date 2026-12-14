@@ -97,6 +97,7 @@ def height_map_msg(r: MeasureResult, setup: CrateSetup, robot: str, frame_id: st
     m.berry_instance_count = int(min(r.berry_instance_count, 65535))
     m.mask_source, m.valid, m.uncertain = r.mask_source, r.valid, r.uncertain
     m.error_code = r.error_code
+    m.placement_result, m.detected_zone_index = r.placement_result, int(r.detected_zone_index)
     return m
 
 

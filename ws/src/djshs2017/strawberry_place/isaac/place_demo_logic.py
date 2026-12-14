@@ -62,8 +62,11 @@ class DemoLayout:
     stem_z: float = 0.3748
     stem_spacing: float = 0.07
     approach_back: float = 0.10
+    crate_side: int = 1  # +1 = 상자가 팔 앞(+X), −1 = 팔 뒤(−X). arm_front는 그쪽 차체 끝까지의 거리
 
     def __post_init__(self) -> None:
+        if self.crate_side not in (1, -1):
+            raise ValueError("crate_side는 +1 또는 −1")
         if self.gap < 0 or self.stem_spacing <= 0 or self.approach_back <= 0 or self.stem_reach <= 0:
             raise ValueError("gap ≥ 0, stem_spacing · approach_back · stem_reach > 0")
 
@@ -81,8 +84,11 @@ class DemoLayout:
 class RobotsLayout:
     """수확 로봇(Nova Carter + M0609)과 적재 로봇(MiR250 + 덱 컨베이어)을 마주 세운 배치. 좌표는 팔 베이스 = 월드 원점.
 
-    수확 로봇은 +X를 보고, 적재 로봇은 그 앞에서 덱 앞 끝(상자가 드나드는 열린 끝)을 수확 로봇 쪽으로 둔다 (yaw 180°).
-    robot_gap: 수확 로봇 앞 끝(구동 바퀴) ↔ 적재 로봇 차체 앞 끝
+    수확 로봇은 +X를 본다. 적재 로봇은 그 앞(side = +1, 적재 로봇 A) 또는 뒤(side = −1, 적재 로봇 B)에 일렬로 선다.
+    facing_out = False: 덱 앞 끝(상자가 드나드는 열린 끝)이 수확 로봇을 향한다 (마주 봄)
+    facing_out = True : 적재 로봇이 수확 로봇을 등진다 → 스토퍼 쪽 끝이 수확 로봇을 향한다. A는 앞으로, B는 뒤로 빠져나가는 운용
+    상자 좌표의 X는 어느 쪽이든 월드 +X다 (구역 설정의 robot_a = 팔이 상자 −X 쪽, robot_b = +X 쪽과 맞는다).
+    robot_gap: 수확 로봇 차체 끝(앞: 구동 바퀴, 뒤: 차체 뒤 끝) ↔ 적재 로봇 차체의 가까운 끝
     crate_rest: 적재 로봇 차체 앞 끝 → 상자 중심 (world/y_station 기본 = 덱 가운데 0.40).
         허용 0.2725 ~ 0.5295: 상자 앞은 덱 앞 끝에서 front_margin(교환대와의 틈 0.01) 이상, 뒤는 스토퍼 두께 back_margin 이상 남긴다
         (world/y_station mir_deck_conveyor.check_fit과 같은 조건)
@@ -94,6 +100,9 @@ class RobotsLayout:
     robot_gap: float = 0.05
     crate_rest: float = 0.40
     arm_front: float = 0.3747
+    arm_rear: float = 0.3534  # 팔 베이스 → 수확 로봇 차체 뒤 끝 (같은 날 잰 값)
+    side: int = 1
+    facing_out: bool = False
     arm_behind_chassis: float = 0.234
     arm_height: float = 0.5543
     loader_len: float = 0.80
@@ -105,8 +114,8 @@ class RobotsLayout:
     back_margin: float = 0.008
 
     def __post_init__(self) -> None:
-        if self.robot_gap < 0:
-            raise ValueError("robot_gap ≥ 0")
+        if self.robot_gap < 0 or self.side not in (1, -1):
+            raise ValueError("robot_gap ≥ 0, side는 +1 또는 −1")
         lo = self.crate_outer_x / 2 + self.front_margin
         hi = self.loader_len - self.crate_outer_x / 2 - self.back_margin
         if not lo - 1e-9 <= self.crate_rest <= hi + 1e-9:
@@ -114,12 +123,19 @@ class RobotsLayout:
 
     @property
     def crate_inset(self) -> float:
-        """적재 로봇 차체 앞 끝 → 상자 바깥 면 (상자가 덱 안쪽으로 들어가 있는 거리)."""
+        """적재 로봇 차체의 수확 로봇 쪽 끝 → 상자 바깥 면 (상자가 덱 안쪽으로 들어가 있는 거리)."""
+        if self.facing_out:
+            return self.loader_len - self.crate_rest - self.crate_outer_x / 2
         return self.crate_rest - self.crate_outer_x / 2
 
     @property
+    def arm_end(self) -> float:
+        """팔 베이스 → 적재 로봇이 있는 쪽의 수확 로봇 차체 끝."""
+        return self.arm_front if self.side > 0 else self.arm_rear
+
+    @property
     def crate_gap(self) -> float:
-        """수확 로봇 앞 끝 → 상자 바깥 면. 놓기 계산(DemoLayout.gap, 도달 표)이 쓰는 간격이다."""
+        """수확 로봇 차체 끝 → 상자 바깥 면. 놓기 계산(DemoLayout.gap, 도달 표)이 쓰는 간격이다."""
         return self.robot_gap + self.crate_inset
 
     @property
@@ -138,19 +154,24 @@ class RobotsLayout:
     @property
     def loader_dock_xyz(self) -> tuple[float, float, float]:
         """적재 로봇 덱 좌표 원점(차체 앞 끝, 바닥)을 놓을 점. yaw는 loader_yaw_deg."""
-        return (self.arm_front + self.robot_gap, 0.0, self.ground_z)
+        near = self.arm_end + self.robot_gap  # 수확 로봇 쪽 끝까지
+        return (self.side * (near + (self.loader_len if self.facing_out else 0.0)), 0.0, self.ground_z)
 
-    loader_yaw_deg: float = 180.0
+    @property
+    def loader_yaw_deg(self) -> float:
+        """적재 로봇의 앞(+X, 덱의 열린 끝)이 향하는 방향."""
+        toward_plus_x = (self.side > 0) == self.facing_out  # 앞쪽 로봇이 등지거나, 뒤쪽 로봇이 마주 보면 +X를 본다
+        return 0.0 if toward_plus_x else 180.0
 
     def demo_layout(self, **kw) -> "DemoLayout":
-        return DemoLayout(arm_front=self.arm_front, gap=self.crate_gap, crate_outer_x=self.crate_outer_x,
+        return DemoLayout(arm_front=self.arm_end, crate_side=self.side, gap=self.crate_gap, crate_outer_x=self.crate_outer_x,
                           crate_drop=self.crate_drop, floor_t=self.floor_t, **kw)
 
 
 def crate_seat_pose(layout: DemoLayout) -> np.ndarray:
     """팔 베이스 → 상자 자리 (안쪽 바닥 중심, X = 상자 긴 변 = 팔의 앞 방향). test/_common.crate_pose_long과 같다."""
     pose = np.eye(4)
-    pose[:3, 3] = (layout.arm_front + layout.gap + layout.crate_outer_x / 2, 0.0, -layout.crate_drop)
+    pose[:3, 3] = (layout.crate_side * (layout.arm_front + layout.gap + layout.crate_outer_x / 2), 0.0, -layout.crate_drop)
     return pose
 
 

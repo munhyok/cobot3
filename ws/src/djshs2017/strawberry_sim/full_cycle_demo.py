@@ -9,7 +9,9 @@
     도킹·교환   : world/y_station (docking.py, y_station_sim.py)
 장면은 팀 월드 world/1m_test_v2_ystation.usd 이고, 수확 로봇은 world/robot/novacarter_m0609_mounted.usd 를 이 실행에서만 넣는다.
 
-옵션: --harvester X Y [YAW] (기본 0 -0.06 = 통로2), --harvest N (출발 전 딸기 수, 기본 3), --harvest-after M (복귀 뒤, 기본 1).
+옵션: --harvester X Y [YAW] (기본 0 -0.06 = 통로2), --harvest all|N (출발 전 딸기 수, 기본 all = 팔이 닿는 딸기 전부. 다 땄거나 상자가 가득 차면 출발),
+--harvest-after M (복귀 뒤 딸 수, 기본 auto = 닿는 딸기의 1/3).
+--loaders 2: 적재 로봇 2대(수확 로봇 앞 A, 뒤 B)가 교대로 교환하러 다녀온다 (팔은 쉬지 않고 남은 쪽 상자에 놓는다).
 그 밖의 옵션은 isaac_y_station_demo.py 로 그대로 넘어간다.
 """
 
@@ -23,7 +25,7 @@ REPO = next(p for p in Path(__file__).resolve().parents if (p / "world" / "y_sta
 DEMO = REPO / "world" / "y_station" / "isaac_y_station_demo.py"
 
 argv = sys.argv[1:]
-defaults = [("--usd", [str(REPO / "world" / "1m_test_v2_ystation.usd")]), ("--harvester", ["0", "-0.06"]), ("--harvest", ["3"])]
+defaults = [("--usd", [str(REPO / "world" / "1m_test_v2_ystation.usd")]), ("--harvester", ["0", "-0.06"]), ("--harvest", ["all"])]
 for flag, value in defaults:
     if flag not in argv:
         argv += [flag, *value]

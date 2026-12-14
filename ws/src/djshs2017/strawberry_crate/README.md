@@ -163,6 +163,7 @@ v3 `slot_manager`의 높이맵판 임시 구현이다. A·B를 노드 하나가 
 - `slot_pose` = (구역 중심 x, y, **놓을 때 파지 위치 높이**) + 손가락이 벌어지는 방향(z축 회전).
 - RESERVE에 `allow_blind: true`를 주면 높이맵을 쓸 수 없을 때 채우는 순서대로 예약한다 (응답 `blind: true`, 높이는 설정의 기본값).
 - RELEASE에 `final_slot_state: UNREACHABLE`을 주면 그 구역을 '팔이 닿지 않음'으로 표시해 후보에서 뺀다.
+- 높이맵의 `placement_result`가 `NOT_FOUND`(직전에 놓은 딸기가 상자에 없음)면 적재 수를 하나 줄인다 (측정마다 한 번만).
 
 ```bash
 ros2 run strawberry_crate zone_manager

@@ -184,6 +184,22 @@ def test_report_missing_decrements_loaded():
     assert book.status().loaded_count == 0  # 0 아래로 내려가지 않음
 
 
+def test_apply_verification_counts_each_measurement_once():
+    """측정에 실려 온 NOT_FOUND는 측정(request_id)마다 한 번만 적재 수를 줄인다. 다른 상자·다른 결과는 무시."""
+    book, clock = _book()
+    h = [0.0] * N
+    for _ in range(2):
+        _place(book, clock, h, rise=0.02)
+    assert book.status().loaded_count == 2
+    assert not book.apply_verification("m1", CRATE, "OCCUPIED")
+    assert not book.apply_verification("m1", CRATE, "")
+    assert not book.apply_verification("m1", "crate-999", "NOT_FOUND")
+    assert book.status().loaded_count == 2
+    assert book.apply_verification("m2", CRATE, "NOT_FOUND") and book.status().loaded_count == 1
+    assert not book.apply_verification("m2", CRATE, "NOT_FOUND") and book.status().loaded_count == 1  # 같은 측정
+    assert book.apply_verification("m3", CRATE, "NOT_FOUND") and book.status().loaded_count == 0
+
+
 def _place(book, clock, h, rise=0.0, actual=-1, state=OCCUPIED):
     """예약 → 높이맵 → COMMIT 한 번. 예약 실패면 (reply, None)."""
     _tick(clock)

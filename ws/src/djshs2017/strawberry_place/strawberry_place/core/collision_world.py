@@ -42,6 +42,15 @@ def box_in_frame(name: str, frame: np.ndarray, center: Sequence[float], half: Se
                np.asarray(half, dtype=float), frame[:3, :3].copy())
 
 
+def plant_box(cut_pose: np.ndarray, clearance: float = 0.05, size: float = 2.0) -> Box:
+    """식물 쪽 금지 영역: 자른 자세(z = 손끝 방향)의 파지점에서 손 쪽으로 clearance 물러난 면 너머 전부.
+
+    거터·잎·남은 줄기는 모두 이 면 뒤에 있으므로 베드 모양을 몰라도 된다 (2026-12-14: 자른 뒤 촬영 자세로 가다
+    손가락이 거터를 쳐 딸기를 떨어뜨린 것을 막으려고 넣음). 직선 후퇴는 들어간 길로 나오는 것이라 검사하지 않는다.
+    """
+    return box_in_frame("plant", cut_pose, (0.0, 0.0, size - clearance), (size, size, size))
+
+
 def crate_boxes(t_arm_crate: np.ndarray, inner_x: float, inner_y: float, depth: float,
                 wall: float = 0.015, floor: float = 0.015, prefix: str = "crate") -> list[Box]:
     """상자 좌표(원점 = 안쪽 바닥 중심, z 위)의 벽 4개와 바닥.
@@ -183,6 +192,13 @@ class CollisionWorld:
         self.margin = margin
         self._keep = np.array([n not in set(ignore_links) for n in arm.sphere_links], dtype=bool)
         self._links = tuple(n for n, k in zip(arm.sphere_links, self._keep) if k)
+
+    def with_boxes(self, extra: Iterable[Box]) -> "CollisionWorld":
+        """같은 팔·공구·여유에 상자만 더한 새 충돌 세계."""
+        w = CollisionWorld.__new__(CollisionWorld)
+        w.__dict__.update(self.__dict__)
+        w.boxes = [*self.boxes, *extra]
+        return w
 
     def check(self, q: Sequence[float], with_berry: bool = True, tool_margin: float | None = None,
               released: bool = False) -> list[Hit]:

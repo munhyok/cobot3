@@ -5,9 +5,9 @@ Isaac Sim 에서 한국형 고설재배 딸기 하우스를 procedural 로 만�
 ![통로 시점](../../../../ros_ws/src/djshs2017/strawberry_sim/docs_img/house_aisle_view.png)
 
 - 하우스: 농진청 단동 6벤치형 (폭 7.6 m × 길이 70 m, 베드 높이 1.0 m, 통로 1.0 m)
-- 딸기: 적산온도(GDD) 생육 모델로 **정식 후 N일째** 의 잎·화방·꽃·과실 상태를 계산해 3D mesh 로 생성
-- 출력: USD 씬 + 딸기별 절단점·착색률·수확 가능 여부가 담긴 GT json
-- 같은 `--seed` 는 항상 같은 농장, `--day` 만 바꾸면 같은 포기가 자라는 타임랩스
+- 딸기: 태호님이 만든 모종 변형 USD ([`world/variants/v2`](../../../../world/variants/v2), 32종, 실사형 딸기 [`world/strawberries`](../../../../world/strawberries)) 를 자리마다 참조로 심음
+- 출력: USD 씬 + 딸기별 절단점·성숙도·수확 가능 여부가 담긴 GT json
+- 같은 `--seed` 는 항상 같은 농장 (자리마다 어떤 변형을 심을지 seed 로 정함)
 
 ## 빠른 시작
 
@@ -18,8 +18,8 @@ cd ws/src/djshs2017/strawberry_sim
 python3 test_strawberry_sim.py
 
 # 2) 씬 생성 (usd-core 만 있어도 됨: pip install usd-core numpy)
-~/isaacsim/python.sh build_scene.py --out out/strawberry_house.usd --seed 0 --day 75      # 하우스 1동 전체
-~/isaacsim/python.sh build_scene.py --out out/house_dev.usd --x-range 0 5 --detail high   # 개발용 0~5 m 구간
+~/isaacsim/python.sh build_scene.py --out out/strawberry_house.usd --seed 0     # 하우스 1동 전체
+~/isaacsim/python.sh build_scene.py --out out/house_dev.usd --x-range 0 5       # 개발용 0~5 m 구간
 
 # 3) Nova Carter 통로 주행 (Isaac Sim 필요)
 ~/isaacsim/python.sh nova_carter_drive.py --house out/house_dev.usd --serpentine
@@ -43,7 +43,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python test_d4_shapes.py
 python test_scene_paths.py
-python build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
+python build_scene.py --out out/house_small.usd --rows 1 --length 2
 ```
 
 `requirements.txt`는 검증한 numpy/코어 USD 버전을 고정합니다. Isaac Sim의 `python.sh`를 사용하면 포함된 numpy/pxr를 쓰므로 이 설치 단계를 생략합니다. 일반 Python 가상환경은 USD 생성까지 지원하며, 로봇 주행·PhysX 시뮬레이션에는 별도 Isaac Sim 설치가 필요합니다. `.venv/`와 `out/`은 Git에서 제외됩니다.
@@ -71,24 +71,26 @@ MiR250 기본 USD는 동봉 URDF를 사용하므로 ROS가 필요하지 않습�
 |---|---|---|
 | `--out` | `out/strawberry_house.usd` | 출력 USD. 베드별 파일은 `<이름>_beds/bed_XX.usd` 로 payload 연결 |
 | `--seed` | `0` | 농장 난수 시드 |
-| `--shape-source` | `d4` | D4 윤곽 추정 프로파일 199개 중 과실별 선택. `procedural`은 기존 무작위 형상 |
-| `--fruit-density` | `950` | 밀도 [kg/m³]. 실제 형상 부피와 생육 목표 중량으로 크기 보정 |
-| `--fruit-mode` | `mature` | `mature`: 다 자란 과실 + 비교용 살짝 덜 자란 과실 (봉오리·꽃 없음) / `growth`: 생육 모델 그대로 |
-| `--unripe-fraction` | `0.3` | `mature` 모드에서 살짝 덜 자란 과실 비율 |
-| `--day` | `75` | 정식 후 일수 (생육 단계) |
-| `--tmax` / `--tmin` | 설정값 | 온실 일 최고/최저 기온 [°C] |
+| `--variants` | 저장소의 `world/variants/v2` | 모종 변형 USD 폴더 (`variants.json` 이 있는 곳). 이 코드 폴더만 따로 옮겼을 때 지정 |
 | `--x-range X0 X1` | 전체 | 포기를 이 구간만 생성 (구조물은 전체) |
 | `--rows` / `--length` | `6` / `30` | 베드 줄 수 / 베드 길이 [m] |
-| `--detail` | `low` | 잎·과실 mesh 해상도 (`low` / `high`) |
-| `--physics` | `ripe` | 물리 적용 대상 (`ripe`: 성숙도 0.6 이상, `all`, `none`) |
 | `--cover` | 꺼짐 | 반투명 비닐 피복 mesh 추가 |
+
+### 모종 (태호님 변형 USD)
+
+- 포기는 `/World/Farm/Row_XX/PlantsV2/Plant_XXXXX/Strawberry` 에 변형 USD 를 참조한다 (`world/1m_test_v2.usd` 와 같은 경로·배치).
+- 딸기는 `.../Strawberry/Plant/Variant/Truss_t/Fruit_j` 이고, 빌드할 때 `strawberry:id`, `ripeness`, `stage`, `harvestable`, `order`, `berryAsset` 속성을 덧붙인다 (변형 USD 원본은 수정하지 않음).
+- 모종 USD 에는 강체·절단 관절이 없다. 절단 물리는 수확 쪽(`PlantVariantCutter`)이 실행 중에 붙인다. GT 의 `physics` 는 항상 `false`, `cut_joint` 는 `null`.
+- 베드 파일은 변형 USD 를 상대경로로 참조하므로, 저장소 안에서 만든 씬은 저장소를 통째로 옮겨도 열린다. 씬만 따로 옮길 때는 `--save` 묶음을 쓴다.
+- 이웃 포기끼리 딸기가 겹치는지는 검사하지 않는다 (주간 20 cm 에 화방 폭이 최대 약 20 cm 라 일부 겹친다).
+- `growth_model.py`·`plant_model.py`·`strawberry_mesh.py` 로 포기와 딸기를 직접 만들던 방식은 모종 에셋이 나오기 전의 임시 구현이고, `build_scene.py` 는 더 이상 쓰지 않는다.
 
 ## 파일 구성
 
 | 파일 | 역할 | 상태 |
 |---|---|---|
-| `build_scene.py` | USD 씬 생성 (하우스 골조, 베드별 payload, 포기 mesh, 과실 물리·절단 관절) + GT json | ✅ |
-| `farm_layout.py` | 하우스·베드·정식 규격 (`FarmConfig`), 통로 웨이포인트 | ✅ |
+| `build_scene.py` | USD 씬 생성 (하우스 골조, 베드별 payload, 태호님 모종 변형 참조) + GT json | ✅ |
+| `farm_layout.py` | 하우스·베드·정식 규격 (`FarmConfig`), 통로 웨이포인트, 자리별 모종 변형 선택 (`plant_slots`) | ✅ |
 | `growth_model.py` | 적산온도 생육 모델: 잎 출현, 화방·꽃 개화, 과실 비대·착색, 수확 | ✅ |
 | `plant_model.py` | 생육 상태 → 형상 (잎 배치, 화방 신장, thyrse 분기, 과경, 절단점) | ✅ |
 | `plant_mesh.py` | 줄기 관·톱니 소엽·3출엽·크라운 mesh, mesh 합치기 | ✅ |
@@ -123,7 +125,9 @@ MiR250 기본 USD는 동봉 URDF를 사용하므로 ROS가 필요하지 않습�
 - [strawberry_sim_설계.md](../../../../ros_ws/src/djshs2017/strawberry_sim/strawberry_sim_설계.md) — 로봇·그리퍼·센서 선정, 손상 없는 수확 방법, Isaac Sim 적용 방법, 2주 일정
 - [strawberry_growth_분석.md](../../../../ros_ws/src/djshs2017/strawberry_sim/strawberry_growth_분석.md) — 딸기 생육 알고리즘(GDD, 엽 출현, thyrse 분기, 과실 비대) 문헌 분석과 적용 내용
 
-## D4 형상과 생육·물리 보정
+## D4 형상과 생육·물리 보정 (이전 임시 구현)
+
+> 아래는 포기·딸기를 코드로 직접 만들던 때의 내용이다. `build_scene.py` 는 이제 태호님 모종 변형을 쓰므로 이 형상·질량·충돌체는 씬에 들어가지 않고, `--shape-source`, `--fruit-mode`, `--day`, `--detail`, `--physics` 옵션도 없어졌다. 모듈(`shape_library.py`, `growth_model.py`, `plant_model.py`, `strawberry_mesh.py`)과 `test_d4_shapes.py` 는 남아 있다.
 
 기본 형상은 D4의 실제 윤곽에 맞춘 `p`, `q`, 길이/지름 비율입니다. 같은 포기·화방·꽃 경로의 난수 키로 선택하므로 날짜와 부분 생성 구간을 바꿔도 같은 꽃의 프로파일은 유지됩니다. GT의 `shape.source`, `shape.profile_id`, `flower_path`로 확인할 수 있습니다. 과실 배치가 달라지면 생략되는 과실과 순차 `id`는 바뀔 수 있습니다.
 
@@ -136,8 +140,6 @@ USD `Fruit` 강체에는 질량·밀도·절단점 기준 질량중심·주관�
 ```bash
 # 기존 usd-core 가상환경 또는 Isaac Sim Python에서 실행
 python3 test_d4_shapes.py
-python3 build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
-python3 build_scene.py --out out/d4_mature.usd --rows 1 --length 2 --shape-source d4 --fruit-mode mature --physics all
 ```
 
 D4 원본 README는 **CC-BY-NC-SA / 비상업 이용**을 명시합니다. 이 프로파일로 생성한 형상에는 해당 데이터 조건을 유지해야 합니다. 프로파일은 2D 윤곽에서 추정한 회전체이며, 가려진 뒷면·비대칭의 정밀 3D 정답은 아닙니다. 원본과 변환 과정은 [출처 문서](third_party/d4_profiles/SOURCE.md)에 기록했습니다. USD 생성·읽기와 속성 검증은 가능하며, Isaac Sim의 실제 PhysX 실행 검증은 해당 런타임에서 별도로 수행해야 합니다.
