@@ -30,6 +30,7 @@ simulation_app = SimulationApp({"headless": _args.headless})
 # 2. Isaac 모듈 및 ROS 2 브리지 로드
 # ============================================================
 import numpy as np  # noqa: E402
+import omni.replicator.core as rep  # noqa: E402
 import omni.usd  # noqa: E402
 from isaacsim.core.api import World  # noqa: E402
 from isaacsim.core.prims import Articulation  # noqa: E402
@@ -42,9 +43,9 @@ import rclpy  # noqa: E402
 from geometry_msgs.msg import TransformStamped, Twist  # noqa: E402
 from pxr import Gf, Usd, UsdGeom  # noqa: E402
 from rclpy.node import Node  # noqa: E402
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy  # noqa: E402
-from sensor_msgs.msg import JointState  # noqa: E402
-from std_msgs.msg import Bool  # noqa: E402
+from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy  # noqa: E402
+from sensor_msgs.msg import Image, JointState  # noqa: E402
+from std_msgs.msg import Bool, String  # noqa: E402
 from tf2_msgs.msg import TFMessage  # noqa: E402
 
 # ============================================================
@@ -100,8 +101,34 @@ class SimBridgeNode(Node):
         self._ready_pub = self.create_publisher(Bool, "sim/ready", READY_QOS)
         self._tf_pub = self.create_publisher(TFMessage, "/tf", 10)
         self._joint_state_pub = self.create_publisher(JointState, "/joint_states", 10)
+        ov_qos = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1,
+        )
+        self._overview_pub = self.create_publisher(Image, "/sim/overview/image_raw", ov_qos)
+        self.overview_view = "iso"
         self._last_moving_time: Optional[float] = None
         self.create_subscription(Twist, "/cmd_vel", self._on_cmd_vel, 10)
+        self.create_subscription(String, "/sim/overview_view", self._on_overview_view, 10)
+
+    def _on_overview_view(self, msg: String) -> None:
+        if msg.data in ("iso", "top", "follow"):
+            self.overview_view = msg.data
+
+    def publish_overview_image(self, rgba: np.ndarray) -> None:
+        """3D 온실 전경 RGB 프레임을 /sim/overview/image_raw로 발행한다."""
+        rgb = np.ascontiguousarray(rgba[:, :, :3], dtype=np.uint8)
+        msg = Image()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = "overview_camera"
+        msg.height = int(rgb.shape[0])
+        msg.width = int(rgb.shape[1])
+        msg.encoding = "rgb8"
+        msg.is_bigendian = False
+        msg.step = int(rgb.shape[1] * 3)
+        msg.data = rgb.tobytes()
+        self._overview_pub.publish(msg)
 
     def _on_cmd_vel(self, msg: Twist) -> None:
         """주행 속도 명령이 0이 아닐 때 마지막 이동 시각을 갱신한다."""
@@ -272,6 +299,26 @@ def main() -> None:
     cut_ctrl = _CutJointController(stage)
     m0609_prim = stage.GetPrimAtPath(M0609_BASE_PRIM)
     cam_prim = stage.GetPrimAtPath(CAMERA_PRIM)
+    robot_base_prim = stage.GetPrimAtPath("/World/MiR250/base_link")
+    if not robot_base_prim.IsValid():
+        robot_base_prim = stage.GetPrimAtPath("/World/NovaCarter/chassis_link")
+
+    # 3D 디지털 트윈 전경 카메라 (/World/OverviewCamera -> /sim/overview/image_raw)
+    ov_cam = UsdGeom.Camera.Define(stage, "/World/OverviewCamera")
+    ov_cam.GetFocalLengthAttr().Set(16.0)
+    ov_xf = UsdGeom.Xformable(ov_cam.GetPrim())
+    ov_xf.ClearXformOpOrder()
+    ov_mat_op = ov_xf.AddTransformOp()
+    ov_mat_op.Set(
+        Gf.Matrix4d().SetLookAt(
+            Gf.Vec3d(-3.2, -5.2, 4.6), Gf.Vec3d(2.3, 0.2, 0.5), Gf.Vec3d(0.0, 0.0, 1.0)
+        ).GetInverse()
+    )
+    ov_rp = rep.create.render_product("/World/OverviewCamera", (854, 480))
+    ov_ann = rep.AnnotatorRegistry.get_annotator("rgb")
+    ov_ann.attach([ov_rp])
+    last_ov_view = "iso"
+
     xform_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
     opt_to_usd = Gf.Matrix4d(Gf.Vec4d(1.0, -1.0, -1.0, 1.0))
     print("[sim_bridge_node] rclpy 초기화 완료, is_running=", simulation_app.is_running(), flush=True)
@@ -295,10 +342,44 @@ def main() -> None:
                     state_str = "전개(고정)" if want_deploy else "수납(주행)"
                     print(f"[sim_bridge_node] 아웃리거 {state_str}: {target:+.3f} m", flush=True)
 
-            world.step(render=not _args.headless)
+            world.step(render=True)
             step_count += 1
             if step_count == 1:
                 print("[sim_bridge_node] 첫 스텝 완료", flush=True)
+
+            if step_count >= 4 and step_count % 4 == 0:
+                if node.overview_view != last_ov_view or node.overview_view == "follow":
+                    if node.overview_view == "top":
+                        ov_mat_op.Set(
+                            Gf.Matrix4d().SetLookAt(
+                                Gf.Vec3d(2.1, 0.0, 9.8),
+                                Gf.Vec3d(2.1, 0.0, 0.0),
+                                Gf.Vec3d(0.0, 1.0, 0.0),
+                            ).GetInverse()
+                        )
+                    elif node.overview_view == "follow" and robot_base_prim.IsValid():
+                        xform_cache.Clear()
+                        r_pos = xform_cache.GetLocalToWorldTransform(robot_base_prim).ExtractTranslation()
+                        ov_mat_op.Set(
+                            Gf.Matrix4d().SetLookAt(
+                                Gf.Vec3d(r_pos[0] - 2.3, r_pos[1] - 2.3, 2.3),
+                                Gf.Vec3d(r_pos[0] + 0.5, r_pos[1], 0.5),
+                                Gf.Vec3d(0.0, 0.0, 1.0),
+                            ).GetInverse()
+                        )
+                    else:
+                        ov_mat_op.Set(
+                            Gf.Matrix4d().SetLookAt(
+                                Gf.Vec3d(-3.2, -5.2, 4.6),
+                                Gf.Vec3d(2.3, 0.2, 0.5),
+                                Gf.Vec3d(0.0, 0.0, 1.0),
+                            ).GetInverse()
+                        )
+                    last_ov_view = node.overview_view
+
+                ov_data = ov_ann.get_data()
+                if ov_data is not None and getattr(ov_data, "ndim", 0) == 3:
+                    node.publish_overview_image(ov_data)
 
             if m0609_prim.IsValid() and cam_prim.IsValid():
                 xform_cache.Clear()
