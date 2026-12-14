@@ -237,8 +237,8 @@ class PlantVariantCutter(BaseCutter):
         robot_root: str,
         plant_root: str = "/World/StrawberryPlant",
         cut_angle_rad: float = 1.130,
-        shear_radius_m: float = 0.032,
-        stalk_split_radius_m: float = 0.022,
+        shear_radius_m: float = 0.045,
+        stalk_split_radius_m: float = 0.025,
         stem_flexibility: str = "medium",
     ):
         super().__init__(stage, robot_root, rig=None, cut_angle_rad=cut_angle_rad)
@@ -388,7 +388,11 @@ class PlantVariantCutter(BaseCutter):
             )
 
             # D6 flexible hanging joint anchored at upper pedicel pivot -> Fruit_{j}
-            j_path = f"/World/PlantVariantPhysics/joint_{slot_uid}"
+            # Use unique plant_tag scope so multiple plants in one world never overwrite each other's joints!
+            plant_tag = self.plant_root.strip("/").replace("/", "_")
+            joint_scope = f"/World/PlantVariantPhysics/{plant_tag}"
+            UsdGeom.Scope.Define(self.stage, joint_scope)
+            j_path = f"{joint_scope}/joint_{slot_uid}"
             if self.stem_flexibility == "rigid":
                 j = UsdPhysics.FixedJoint.Define(self.stage, j_path)
             else:
@@ -565,7 +569,8 @@ class PlantVariantCutter(BaseCutter):
             mat = xf_cache.GetLocalToWorldTransform(prim)
             cur_pivot = np.array(mat.Transform(Gf.Vec3d(0.0, 0.0, info["pivot_local_z"])), dtype=float)
             delta_w = cur_pivot - info["pivot_world_init"]
-            if float(np.linalg.norm(delta_w)) > 0.0003:
+            disp = float(np.linalg.norm(delta_w))
+            if 0.0003 < disp <= 0.06:
                 by_stalk.setdefault(sp, []).append((info, delta_w))
 
         for stalk_path, entries in by_stalk.items():

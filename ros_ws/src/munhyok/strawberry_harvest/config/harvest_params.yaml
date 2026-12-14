@@ -32,6 +32,7 @@ strawberry_motion_node:
     pre_approach_dist_m: 0.10     # Straight-line lead-in distance before grasp target
     retreat_dist_m: 0.08          # Straight-line horizontal retreat after cut
     grasp_z_offset_m: 0.025       # Lift sponge center +25 mm above AI grasp_point (calyx/top) squarely onto green stem
+    grasp_forward_offset_m: 0.010 # Advance +10 mm deeper along gripper approach axis
     cartesian_steps: 10           # 1 cm steps along 10 cm straight line
     move_to_pre_duration_sec: 1.5
     approach_duration_sec: 1.25
