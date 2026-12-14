@@ -46,6 +46,7 @@ def test_static_tf_base_to_m0609() -> None:
                 break
 
         assert found is not None
+        assert abs(found.transform.translation.x - (-0.234)) < 1e-4
         assert abs(found.transform.translation.z - 0.5543) < 1e-4
         assert bool(tf_buffer.can_transform('map', 'odom', rclpy.time.Time())) is True
     finally:

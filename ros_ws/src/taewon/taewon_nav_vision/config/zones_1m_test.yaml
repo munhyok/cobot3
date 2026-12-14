@@ -7,6 +7,7 @@ zone_config:
   check_rate_hz: 15.0           # 구역 진입 판정 주기 (Hz)
   yaw_tolerance_deg: 30.0       # 진행 방향 허용 오차 (deg)
   normal_speed_mps: 0.50        # 구역 밖 일반 주행 속도 (m/s)
+  arm_pre_scan_margin_m: 0.8    # 구역 진입 전 Scan Pose 사전 전환 여유 거리 (m)
   resume_service: 'nav/resume_patrol'  # 6~12단계 완료 후 주행 재개 서비스 (⚠ 팀 합의 필요)
 
 route_order:
