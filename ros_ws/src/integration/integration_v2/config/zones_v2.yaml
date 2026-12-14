@@ -1,0 +1,109 @@
+# config/zones_v2.yaml
+# 1m_test_v2.usd 맵용 구역 정의 (frame: map = Isaac world, SI 단위 m / deg)
+#
+# 구역 기준 (zones_1m_test.yaml 기준 구역을 참고해 변경)
+#  - 베드가 없는 부분(Paths/Aisle_0~4)을 복도로 본다.
+#  - 구역 길이 = 구역 중앙에 정지했을 때 팔이 닿는 길이. 딸기 분포(x -0.13 ~ 1.11 m)를
+#    복도마다 같은 길이 구역으로 빈틈없이 나눈다 (복도당 2구역, 0.62 m).
+#  - 구역 폭 = 기준 구역과 같은 0.9 m (복도 중심 ±0.45 m).
+#  - 정지는 구역 정중앙. 주행 중 탐지 없이 정지 후 팔만 돌려 양쪽 베드를 수확한다.
+
+zone_harvest:
+  frame_id: 'map'
+
+  segments:
+    berry_x_min_m: -0.13          # 딸기 분포 시작 x (USD 실측)
+    berry_x_max_m: 1.11           # 딸기 분포 끝 x (USD 실측)
+    zones_per_aisle: 2            # 0.62 m / 구역, 중앙에서 ±0.31 m
+  zone_half_width_m: 0.45         # 기준 구역 폭 0.9 m
+
+  # 지그재그 주행 순서. heading_deg 0 = +X(동쪽), 180 = -X(서쪽)
+  # sides: 로봇 진행 방향 기준 베드가 있는 쪽 (left = 진행 방향 왼쪽)
+  aisles:
+    - id: 'aisle0'
+      y_m: -3.06
+      heading_deg: 0.0
+      sides: ['left']             # +Y: Row_00 남쪽 면
+    - id: 'aisle1'
+      y_m: -1.56
+      heading_deg: 180.0
+      sides: ['left', 'right']    # -Y: Row_00 북쪽 면, +Y: Row_01 남쪽 면
+    - id: 'aisle2'
+      y_m: -0.06
+      heading_deg: 0.0
+      sides: ['left', 'right']    # +Y: Row_02 남쪽 면, -Y: Row_01 북쪽 면
+    - id: 'aisle3'
+      y_m: 1.44
+      heading_deg: 180.0
+      sides: ['left', 'right']    # -Y: Row_02 북쪽 면, +Y: Row_03 남쪽 면
+    - id: 'aisle4'
+      y_m: 3.00
+      heading_deg: 0.0
+      sides: ['right']            # -Y: Row_03 북쪽 면
+
+  arm:
+    home_pose_deg: [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]   # 주행 중 자세 (zone_camera_bridge 기본값)
+    # 왼쪽 베드 관측 자세 (베드 +0.3 m 기준, FK + USD 카메라 장착값으로 계산, 시뮬레이션 확인 필요)
+    #  - 카메라가 그리퍼보다 위: 카메라 z 1.15 m, 그리퍼 중심 z 1.10 m (월드)
+    #  - 카메라 m0609_base (0, 0, 0.60) m, +Y 방향으로 30° 내려다봄, 영상 위쪽 = 월드 위쪽
+    #  - 팔 전체가 측면 -0.30 ~ +0.19 m 안 (복도 양쪽 식물까지 0.39 m 이상)
+    #  - 3자세 합으로 팔이 닿는 딸기의 99.7% (최저 구역 94%)가 거터·잎에 가리지 않고 영상 안
+    scan_pose_left_deg: [77.3, -48.4, 77.2, 11.0, 91.8, 58.9]   # v1 자세 (카메라 25° 기울었을 때 기준)
+    # v2: 베드 쪽을 좌우 3 x 위아래 2 = 6 방향으로 관측 (scan_poses_left_deg 가 있으면 이것을 씀)
+    #  - 카메라 장착 기울기 0 (world/1m_test_v2.usd realsense_d455 rotateZYX (-90, 0, -90)) 기준 IK
+    #  - 카메라 위치 m0609_base (0, 0, 0.60) m 고정, 방위 +Y 기준 -15° / 0° / +15°,
+    #    아래로 22° / 32° 내려다봄, 영상 위쪽 = 월드 위쪽
+    #  - 카메라가 그리퍼보다 21 mm(22°) / 55 mm(32°) 위, 자세 사이 이동 중에도 21 mm 이상
+    #  - 팔 전체 +Y 0.25 m 이내 (베드 가장자리 0.38 m), 구역 aisle0_z1·z2 딸기 98개 모두 시야 안·수확 계획 가능
+    #  - 순서: 22° 줄을 -15 -> 0 -> +15, 32° 줄을 +15 -> 0 -> -15 (지그재그로 이동 최소)
+    scan_poses_left_deg:
+      - [73.35, -64.68, 96.39, 1.58, 80.30, 89.12]    # 아래 22°, 방위 -15° (+Y 상단 카메라 기준)
+      - [88.32, -64.69, 96.39, 1.61, 80.30, 89.11]    # 아래 22°, 정면
+      - [103.32, -64.69, 96.39, 1.61, 80.30, 89.11]   # 아래 22°, 방위 +15°
+      - [103.28, -60.55, 90.99, 1.48, 91.56, 89.14]   # 아래 32°, 방위 +15°
+      - [88.31, -60.55, 90.99, 1.46, 91.55, 89.15]    # 아래 32°, 정면
+      - [73.31, -60.55, 90.99, 1.46, 91.55, 89.15]    # 아래 32°, 방위 -15°
+    # 수확 접근 자세: 문혁 prismatic_nipper USD는 카메라·칼날 모두 툴 +Y(위쪽)이므로 roll 0° 유지
+    harvest_tool_roll_deg: 0.0
+    # v2: 카메라가 항상 그리퍼 위에 있도록 FK로 경로 전체를 검사
+    #  - 카메라(Camera_OmniVision_OV9782_Color) 위치, link_6 기준 (문혁 prismatic_nipper USD +Y 상단 장착)
+    #  - 관측 -> 접근 -> 절단 -> 후퇴 -> 관측 복귀 중 (카메라 z - 그리퍼 중심 z) 이 이 값 미만이면 그 yaw 후보를 버림
+    camera_offset_link6_m: [-0.0115, 0.0450, 0.0526]
+    min_camera_above_m: 0.02
+    right_j1_offset_deg: -180.0     # 오른쪽 = 왼쪽 자세를 J1만 180° 회전
+    scan_j1_offsets_deg: [0.0, 15.0, -15.0]   # v1: scan_pose_left_deg 에서 J1만 돌림 (scan_poses_left_deg 없을 때)
+    joint_tolerance_deg: 1.5        # 목표 자세 도달 판정
+    move_timeout_s: 20.0            # 감속(18°/s)에 맞춘 충분한 도달 제한 시간
+    settle_s: 0.6                   # 도달 후 영상 안정화 대기
+    # 관절 목표를 한 번에 보내지 않고 이 속도로 보간해 보냄 -> 경로가 관절 직선이 되어
+    # 관측·Home·쪽 전환 이동 중에도 카메라가 그리퍼 위에 있음 (FK 확인). 0이면 보간 없음
+    arm_speed_deg_s: 18.0
+    command_hz: 50.0
+    # strawberry_motion_node 계획 조건 (strawberry_harvest/config/harvest_params.yaml과 같아야 함)
+    # 코디네이터가 같은 조건으로 먼저 계획해 카메라-위 자세만 보낸다
+    harvest_motion:
+      pre_approach_dist_m: 0.10
+      retreat_dist_m: 0.08
+      grasp_z_offset_m: 0.025
+      cartesian_steps: 10
+
+  # 시각화 USD 레이어 생성용 (tools/build_v2_assets.py)
+  usd:
+    farm_raise_m: 0.3             # 딸기 베드(/World/Farm) 전체를 위로 올림 (물리 조인트 없음 확인)
+    # 문혁 V-홈 슬림 스펀지 니퍼 그리퍼 (신규 분리 USD). 출력 usda 기준 상대 경로
+    gripper_usd: ../isaac_ws/isaacpjt/M0609/robot/m0609_rg2_cutter_d455_sponge_prismatic_nipper_vgroove.usd
+
+  # Nav2 정적 지도 생성용 (tools/build_v2_assets.py)
+  map:
+    resolution_m: 0.05
+    x_min_m: -3.0
+    x_max_m: 3.0
+    y_min_m: -3.95
+    y_max_m: 3.95
+    wall_thickness_m: 0.05
+    # 베드(Row_00~03) 식물 포함 외곽 (USD 실측, m)
+    obstacles:
+      - {name: 'Row_00', x_min: -0.16, x_max: 1.15, y_min: -2.68, y_max: -2.02}
+      - {name: 'Row_01', x_min: -0.16, x_max: 1.12, y_min: -1.17, y_max: -0.50}
+      - {name: 'Row_02', x_min: -0.09, x_max: 1.12, y_min: 0.34, y_max: 1.00}
+      - {name: 'Row_03', x_min: -0.12, x_max: 1.09, y_min: 1.82, y_max: 2.52}
