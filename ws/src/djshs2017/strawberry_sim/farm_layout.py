@@ -14,13 +14,22 @@
          → 같은 seed 는 항상 같은 하우스. day 만 바꾸면 같은 포기가 자라는 모습(타임랩스)이 된다.
          → populate_x 로 일부 구간만 만들어도 그 구간의 포기 모양은 전체를 만들 때와 같다
            (과실끼리 겹쳐서 하나를 빼는 경우만 이웃에 따라 달라질 수 있음).
-pxr 없이 동작하며, 결과(Plant 리스트)를 build_scene.py 가 USD 로 만든다.
+pxr 없이 동작한다.
+
+포기 에셋: build_scene.py 는 태호님이 만든 모종 변형 USD (world/variants/v2) 를 자리마다 참조로 심는다.
+    plant_slots() 가 자리(위치·방향)와 그 자리에 심을 변형 파일을 정한다.
+    generate_bed() / generate_farm() (growth_model·plant_model 로 포기를 직접 만드는 방식) 은
+    모종 에셋이 나오기 전의 임시 구현으로, build_scene.py 는 더 이상 쓰지 않는다.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
 from math import isfinite
+from pathlib import Path
+
+import numpy as np
 
 from growth_model import GrowthConfig
 from plant_model import BerrySpec, Plant, _Occupancy, grow_plant  # noqa: F401  (BerrySpec 재노출)
@@ -48,6 +57,7 @@ class FarmConfig:
     plant_spacing: float = 0.20  # 주간 (같은 줄 안 포기 간격) [m]
     line_offset: float = 0.08  # 베드 중심 ~ 식재 줄 [m]
     stagger: bool = True  # 두 줄을 반 칸 엇갈려 심기
+    plant_z_offset: float = 0.008  # 베드 윗면 ~ 모종 USD 원점 [m] (world/1m_test_v2.usd 와 같은 값)
     populate_x: tuple | None = None  # 포기를 심을 X 구간 (None = 베드 전체). 개발·디버그용 부분 생성
     detail: str = "low"  # 잎 mesh 해상도: low (하우스 전체용) / high (근접 촬영용)
     # --- 생육 (growth_model) ---
@@ -180,3 +190,64 @@ def generate_farm(cfg: FarmConfig) -> list[Plant]:
 
 def generate_berries(cfg: FarmConfig) -> list[BerrySpec]:
     return [b for p in generate_farm(cfg) for b in p.berries]
+
+
+# ---------------------------------------------------------------------------
+# 모종 변형 USD (world/variants/v2) 배치
+# ---------------------------------------------------------------------------
+@dataclass
+class PlantSlot:
+    """모종 1포기를 심을 자리. variant = 그 자리에 참조할 변형 파일 이름."""
+
+    id: int
+    row: int
+    line: int  # -1 / +1 (베드 중심 기준 식재 줄)
+    index: int  # 줄 안 순번 (populate_x 로 일부만 만들어도 바뀌지 않는다)
+    position: tuple[float, float, float]  # 모종 USD 원점 [m]
+    yaw_deg: float  # Z 회전. 모종 원본은 딸기가 -y 로 늘어지므로 +1 줄은 180° 돌려 통로 쪽을 보게 한다
+    variant: str
+
+
+def load_variants(variants_dir: str | Path) -> list[dict]:
+    """variants.json 의 변형 목록 (파일 이름 순). 과실마다 berries.json 의 성숙도·크기를 붙인다.
+
+    반환 항목: {"file", "n", "k", "fruits": [{"truss", "index", "berry", "order", "ripe", "ripeness",
+               "shape_class", "length", "max_radius"}]}
+    """
+    variants_dir = Path(variants_dir)
+    with (variants_dir / "variants.json").open(encoding="utf-8") as f:
+        data = json.load(f)
+    with (variants_dir / data["berries_dir"] / "berries.json").open(encoding="utf-8") as f:
+        berry_info = {b["file"]: b for b in json.load(f)["berries"]}
+    out = []
+    for v in sorted(data["variants"], key=lambda v: v["file"]):
+        if not (variants_dir / v["file"]).is_file():
+            raise FileNotFoundError(f"variants.json 에 있는 모종 USD 가 없습니다: {variants_dir / v['file']}")
+        fruits = []
+        for truss in v["trusses"]:
+            for j, fr in enumerate(truss["fruits"]):
+                info = berry_info[fr["berry"]]
+                fruits.append({"truss": truss["index"], "index": j, "berry": fr["berry"], "order": fr["order"],
+                               "ripe": bool(fr["ripe"]), "ripeness": info["ripeness"], "shape_class": info["shape_class"],
+                               "length": info["length"], "max_radius": info["max_radius"]})
+        out.append({"file": v["file"], "n": v["n"], "k": v["k"], "fruits": fruits})
+    if not out:
+        raise ValueError(f"모종 변형이 없습니다: {variants_dir}")
+    return out
+
+
+def plant_slots(cfg: FarmConfig, row: int, variant_files: list[str], first_plant_id: int = 0) -> list[PlantSlot]:
+    """베드 한 줄의 자리마다 변형 하나를 고른다.
+
+    자리마다 독립 난수열 키 [seed, row, line, i] 를 쓰므로 같은 seed 는 항상 같은 하우스이고,
+    populate_x 로 일부 구간만 만들어도 그 구간의 모종은 전체를 만들 때와 같다.
+    """
+    if not variant_files:
+        raise ValueError("variant_files 가 비어 있습니다")
+    z = cfg.gutter_height + cfg.plant_z_offset
+    out = []
+    for line, i, x, y in bed_plant_slots(cfg, row):
+        rng = np.random.default_rng([cfg.seed, row, 0 if line < 0 else 1, i])
+        variant = variant_files[int(rng.integers(len(variant_files)))]
+        out.append(PlantSlot(first_plant_id + len(out), row, line, i, (x, y, z), 0.0 if line < 0 else 180.0, variant))
+    return out

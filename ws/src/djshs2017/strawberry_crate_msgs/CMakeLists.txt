@@ -10,8 +10,14 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/CrateHeightMap.msg"
   "msg/CrateStatus.msg"
   "msg/ResourceGrant.msg"
+  "msg/PlaceResult.msg"
+  "msg/RobotStatus.msg"
+  "msg/DockingStatus.msg"
+  "msg/ExchangeResult.msg"
   "srv/MeasureCrate.srv"
   "srv/ReserveSlot.srv"
+  "action/PlaceBerry.action"
+  "action/ExchangeCrate.action"
   DEPENDENCIES std_msgs geometry_msgs
 )
 

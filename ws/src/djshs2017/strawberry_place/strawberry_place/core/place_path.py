@@ -36,12 +36,13 @@ from typing import Sequence
 import numpy as np
 
 from .arm_kinematics import ArmModel, ik_path, interpolate_line, solve_ik
-from .collision_world import CollisionWorld
+from .collision_world import CollisionWorld, plant_box
 from .error_codes import ARM_IK_FAILED, PATH_BLOCKED
 from .reachability import (BERRY_FOLLOW, TILT_OPTIONS, ShootParams, camera_height, default_seeds, shoot_grasp_poses,
                            tilt_direction, tool_tilt_pose)
 
 RETREAT, TO_SHOOT, SHOOT_SETTLE = "RETREAT", "TO_SHOOT", "SHOOT_SETTLE"
+SHOOT_TURN = "SHOOT_TURN"  # 촬영 자세로 바로 가면 식물 쪽으로 부풀 때: 1번 관절만 먼저 돌리는 구간 (TO_SHOOT 앞)
 TRANSFER, SETTLE = "TRANSFER", "SETTLE"
 DESCEND_FAST, DESCEND_SLOW, RELEASE, ASCEND, OPEN_FULL = "DESCEND_FAST", "DESCEND_SLOW", "RELEASE", "ASCEND", "OPEN_FULL"
 LINEAR, JOINT, WAIT, GRIPPER = "linear", "joint", "wait", "gripper"
@@ -61,6 +62,7 @@ class PlaceParams:
     hover_clearance: float = 0.030  # 대기 높이에서 딸기 끝과 상자 윗면 사이
     retreat: float = 0.120
     retreat_speed: float = 0.10  # m/s
+    plant_clearance: float | None = 0.050  # 자른 점에서 이만큼 물러난 면 너머는 금지 (후퇴 뒤 이동에 적용). None = 검사 안 함
     descend_speed: float = 0.15
     slow_speed: float = 0.03
     slow_zone: float = 0.060  # 딸기가 닿기 시작하는 높이부터 천천히 (매달린 길이만큼)
@@ -80,7 +82,7 @@ class PlaceParams:
 
     def __post_init__(self) -> None:
         for name, value in vars(self).items():
-            if name not in ("yaw_options", "tilt_options", "berry_follow") and not value > 0:
+            if name not in ("yaw_options", "tilt_options", "berry_follow") and value is not None and not value > 0:
                 raise ValueError(f"{name}는 양수: {value}")
         if not self.yaw_options or not self.tilt_options or any(not 0 <= t < math.pi / 2 for t in self.tilt_options):
             raise ValueError("yaw_options, tilt_options는 하나 이상이고 기울기는 0 이상 90° 미만")
@@ -198,6 +200,15 @@ def plan_approach(arm: ArmModel, t_arm_crate: np.ndarray, q_start: Sequence[floa
     seg_retreat = _linear(arm, RETREAT, start, q0, start[:3, 3] - p.retreat * start[:3, 2], p.retreat_speed, p)
     _require_free(world, seg_retreat, with_berry=True)
     q_ret = seg_retreat.q_end
+    # 후퇴 뒤 이동은 식물 쪽 금지 영역도 피한다 (상자 충돌 세계가 없어도 이 검사는 한다).
+    # 딸기 구는 빼고 본다: 공구 모델의 딸기는 손끝 방향으로 매달린 것(놓을 때 자세)이라, 손이 수평인 이 구간에서는
+    # 실제(아래로 늘어짐)와 달리 식물 쪽으로 65 mm 튀어나온 것으로 계산된다.
+    plants: CollisionWorld | None = None
+    # 손끝이 옆을 볼 때(수평에서 45° 안)만 건다: 놓다가 취소돼 상자 위에서 다시 시작하는 경우에는 자른 자세가 아니다.
+    if p.plant_clearance is not None and abs(float(start[2, 2])) < 0.7:
+        plant = [plant_box(start, p.plant_clearance)]
+        # 여유는 plant_clearance 하나로만 둔다 (충돌 세계의 margin을 또 더하면 이중으로 물러난다)
+        plants = CollisionWorld(arm, plant, world.tool if world is not None else None, margin=0.0)
 
     last = PlanError(ARM_IK_FAILED, "촬영 자세 후보가 없음")
     for k, (grasp_pose, cam) in enumerate(shoot_grasp_poses(t_arm_crate, shoot)):
@@ -208,14 +219,23 @@ def plan_approach(arm: ArmModel, t_arm_crate: np.ndarray, q_start: Sequence[floa
         if not r.success:
             last = PlanError(ARM_IK_FAILED, f"촬영 자세 IK 실패 (위치 오차 {r.position_error * 1000:.0f} mm)")
             continue
-        seg = _joint_move(arm, TO_SHOOT, q_ret, r.q, p)
-        try:
-            _require_free(world, seg, with_berry=True)
-        except PlanError as e:
-            last = e
-            continue
-        segments = (seg_retreat, seg, Segment(SHOOT_SETTLE, WAIT, duration=p.shoot_settle))
-        return ApproachPlan(segments, r.q, cam, {"candidate": k})
+        # 1) 바로 가기  2) 1번 관절만 먼저 돌리고 나서 나머지 (팔을 펴면서 베드 정면을 지나면 손이 식물 쪽으로 부푼다.
+        #    먼저 돌면 손은 후퇴 끝의 반지름을 유지한 채 베드에서 멀어진다)
+        q_turn = q_ret.copy()
+        q_turn[0] = r.q[0]
+        options = [(_joint_move(arm, TO_SHOOT, q_ret, r.q, p),)]
+        if abs(q_turn[0] - q_ret[0]) > 1e-3:
+            options.append((_joint_move(arm, SHOOT_TURN, q_ret, q_turn, p), _joint_move(arm, TO_SHOOT, q_turn, r.q, p)))
+        for n, segs in enumerate(options):
+            try:
+                for seg in segs:
+                    _require_free(world, seg, with_berry=True)
+                    _require_free(plants, seg, with_berry=False)
+            except PlanError as e:
+                last = e
+                continue
+            segments = (seg_retreat, *segs, Segment(SHOOT_SETTLE, WAIT, duration=p.shoot_settle))
+            return ApproachPlan(segments, r.q, cam, {"candidate": k, "turn_first": n == 1})
     raise last
 
 

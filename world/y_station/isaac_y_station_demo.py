@@ -50,10 +50,17 @@ ap.add_argument("--harvester", type=float, nargs="+", metavar="X",
 ap.add_argument("--harvester-usd", default=os.path.join(HERE, "..", "robot", "novacarter_m0609_mounted.usd"), help="수확 로봇 모델")
 ap.add_argument("--formation-gap", type=float, default=0.10, metavar="G",
                 help="--harvester 만 주고 --route 를 안 주면: 적재 로봇을 수확 로봇 바로 앞에, 두 차체 사이 틈 G [m] 로 세워서 출발한다")
-ap.add_argument("--harvest", type=int, default=0, metavar="N",
+ap.add_argument("--harvest", default="0", metavar="N",
                 help="--harvester 와 같이: 출발 전에 수확 로봇 팔이 딸기 N개를 잘라 적재 로봇의 상자에 놓는다 (1 ~ 4). "
                      "적재 로봇은 수확 로봇을 마주 보고 5 cm 앞에 선다 (strawberry_place 놓기 시험과 같은 배치)")
-ap.add_argument("--harvest-after", type=int, default=1, metavar="M", help="--harvest 와 같이: 복귀한 뒤 새 빈 상자에 M개를 더 놓는다 (0 ~ 2)")
+ap.add_argument("--harvest-after", default="auto", metavar="M",
+                help="--harvest 와 같이: 복귀한 뒤 새 빈 상자에 놓을 딸기 수. 기본 auto = --harvest all 이면 딸 수 있는 딸기의 1/3, 숫자면 1")
+ap.add_argument("--harvest-row", type=int, default=15, metavar="K", help="--harvest all: 베드를 따라 7 cm 간격으로 살펴볼 줄기 자리 수 (닿는 자리에만 딸기를 단다)")
+ap.add_argument("--harvest-debug", action="store_true",
+                help="--harvest 와 같이: 팔이 딸기를 옮기는 동안 팔·딸기가 닿은 것을 기록해 찍는다 (화면에서는 팔 모양 갱신이 어긋날 수 있다)")
+ap.add_argument("--loaders", type=int, choices=[1, 2], default=1,
+                help="--harvest 와 같이: 적재 로봇 수. 2 = 수확 로봇 앞(A)과 뒤(B)에 한 대씩 서서 교대로 교환하러 다녀온다 "
+                     "(A 가 간 동안 팔은 B 상자에, B 가 간 동안 A 의 새 상자에 놓는다)")
 ap.add_argument("--no-return", action="store_true", help="--route 와 같이: 교환 뒤 통로로 돌아가지 않는다")
 ap.add_argument("--headless", action="store_true")
 ap.add_argument("--build", action="store_true", help="씬(USD)을 다시 만든 뒤 실행. 씬이 없으면 자동으로 만든다")
@@ -65,15 +72,25 @@ HARVESTER_MID = 0.5 * (HARVESTER_FRONT - HARVESTER_REAR)  # 차체 가운데의 
 HARVESTER_RADIUS = 0.5 * (HARVESTER_FRONT + HARVESTER_REAR) + 0.005  # 차체 가운데에서 앞뒤 끝까지
 LOADER_FRONT, LOADER_REAR = 0.3955, 0.4045  # 적재 로봇 base_link → 차체 앞 끝(덱의 열린 끝) / 뒤 끝 (차체 길이 0.80 m)
 FACING_GAP = 0.05  # --harvest: 수확 로봇 앞 끝 ↔ 적재 로봇 차체 앞 끝 (놓기 시험에서 닿는 구역 12/15 를 확인한 간격)
+HARVEST_ALL = -1
+args.harvest = HARVEST_ALL if args.harvest == "all" else int(args.harvest)
+args.harvest_after = -1 if args.harvest_after == "auto" else int(args.harvest_after)
+if args.harvest_after < 0 and args.harvest != HARVEST_ALL:
+    args.harvest_after = 1
 if args.harvest:
     assert args.harvester and not args.route, "--harvest 는 --harvester X Y 와 같이, --route 없이 쓴다"
-    assert 1 <= args.harvest <= 4 and 0 <= args.harvest_after <= 2, "--harvest 1 ~ 4, --harvest-after 0 ~ 2"
     import math as _m
 
     # 마주 보는 대형: 적재 로봇이 덱의 열린 끝을 수확 로봇 쪽으로 두고 선다 (yaw = 수확 로봇 + 180°)
     _hy = _m.radians(args.harvester[2]) if len(args.harvester) > 2 else 0.0
     _d = HARVESTER_FRONT + FACING_GAP + LOADER_FRONT
     args.route = [args.harvester[0] + _d * _m.cos(_hy), args.harvester[1] + _d * _m.sin(_hy), _m.degrees(_hy) + 180.0]
+B_ROUTE = None
+if args.loaders == 2:
+    assert args.harvest and not args.no_return, "--loaders 2 는 --harvest 와 같이, --no-return 없이 쓴다"
+    # 둘째 적재 로봇 B: 수확 로봇 뒤에서 덱의 열린 끝을 수확 로봇 쪽으로 두고 선다 (yaw = 수확 로봇과 같다)
+    _d = HARVESTER_REAR + FACING_GAP + LOADER_FRONT
+    B_ROUTE = [args.harvester[0] - _d * _m.cos(_hy), args.harvester[1] - _d * _m.sin(_hy), _m.degrees(_hy)]
 if args.harvester and not args.route:
     # 대형 출발: 수확 로봇과 같은 방향으로, 그 앞 범퍼에서 틈 formation_gap 만큼 띄워 선다
     import math as _m
@@ -113,19 +130,60 @@ omni.usd.get_context().open_stage(args.usd)
 for _ in range(20):
     app.update()
 stage = omni.usd.get_context().get_stage()
+ROBOT_B = None  # 둘째 적재 로봇의 prim 정보 (INFO["robot"] 과 같은 모양)
+if B_ROUTE:
+    # 둘째 적재 로봇과 그 상자(full_1, 빈 상자로 시작)·잠금 관절을 이 실행에서만 만든다 (장면 파일은 그대로).
+    # 만드는 방법은 y_station_usd._populate 와 같다: 도킹 자세에 만든 뒤 아래에서 출발 자세로 옮긴다
+    from pxr import UsdShade  # noqa: E402
+
+    import crate_asset as _ca  # noqa: E402
+    import mir_deck_conveyor as _md  # noqa: E402
+
+    _layer = os.path.dirname(args.usd)
+    _mats = {k: UsdShade.Material(stage.GetPrimAtPath(f"/World/PhysMat/{k.capitalize()}")) for k in ("belt", "wall", "crate")}
+    assert all(m.GetPrim().IsValid() for m in _mats.values()), "장면에 /World/PhysMat 재질이 없다"
+    ROBOT_B = _md.build_robot(stage, "/World/RobotB", L, INFO["station"]["dock_pos"], INFO["station"]["dock_yaw_deg"], _mats,
+                              mir="urdf", layer_dir=_layer, asset_dir=os.path.join(HERE, "assets"))
+    assert ROBOT_B.get("mounted"), "둘째 적재 로봇의 MiR250 차체를 만들지 못했다"
+    _c0 = stage.GetPrimAtPath(INFO["crates"][INFO["full_on_robot"]])  # 첫째 로봇 위 상자 (아직 도킹 자세)
+    _t0 = _c0.GetAttribute("xformOp:translate").Get()
+    _ca.add_crate(stage, "/World/Crates/full_1", (float(_t0[0]), float(_t0[1]), float(_t0[2])), float(_c0.GetAttribute("xformOp:rotateZ").Get()),
+                  cfg.crate_mass, False, _layer, phys=_mats["crate"])
+    INFO["crates"]["full_1"] = "/World/Crates/full_1"
+    _lk = UsdPhysics.FixedJoint.Define(stage, "/World/RobotB/Lock")
+    _lk.CreateBody0Rel().SetTargets([ROBOT_B["deck"]["prim"]])
+    _lk.CreateBody1Rel().SetTargets(["/World/Crates/full_1"])
+    _lk.CreateLocalPos0Attr(Gf.Vec3f(*map(float, _md.lock_local_pos(L))))
+    _lk.CreateLocalRot0Attr(Gf.Quatf(1, 0, 0, 0))
+    _lk.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
+    _lk.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
+    _lk.CreateJointEnabledAttr(True)
+    _lk.CreateCollisionEnabledAttr(_md.LOCK_COLLISION_ENABLED)
+    _lk.CreateExcludeFromArticulationAttr(True)
+    ROBOT_B["lock"] = "/World/RobotB/Lock"
+    for _ in range(20):
+        app.update()
+
+
+def _move_robot(robot: dict, crate_path: str, route):
+    """물리를 시작하기 전에 로봇 전체와 실린 상자를 출발 자세로 옮긴다 (이 실행에서만, 파일은 그대로)."""
+    bx, by, byaw = robot["base_docked"]
+    d = np.deg2rad(route[2]) - byaw
+    rd = np.array([[np.cos(d), -np.sin(d)], [np.sin(d), np.cos(d)]])
+    for path in (robot["root"], crate_path):
+        prim = stage.GetPrimAtPath(path)
+        t = prim.GetAttribute("xformOp:translate").Get()
+        xy = np.array(route[:2]) + rd @ (np.array([t[0], t[1]]) - np.array([bx, by]))
+        prim.GetAttribute("xformOp:translate").Set(Gf.Vec3d(float(xy[0]), float(xy[1]), t[2]))
+        prim.GetAttribute("xformOp:rotateZ").Set(float(prim.GetAttribute("xformOp:rotateZ").Get() + np.rad2deg(d)))
+
+
 if args.route:
-    # 물리를 시작하기 전에 로봇 전체(/World/Robot)와 실린 상자를 출발 자세로 옮긴다 (이 실행에서만, 파일은 그대로)
     assert args.drive == 0 and args.cycles == 1 and args.mode == "surface", "--route 는 --drive 없이, 1회, surface 모드로 쓴다"
     assert INFO["robot"].get("mounted"), "--route 는 MiR250 차체 장면에서만 쓴다"
-    _bx, _by, _byaw = INFO["robot"]["base_docked"]
-    _d = np.deg2rad(args.route[2]) - _byaw
-    _Rd = np.array([[np.cos(_d), -np.sin(_d)], [np.sin(_d), np.cos(_d)]])
-    for _path in (INFO["robot"]["root"], INFO["crates"][INFO["full_on_robot"]]):
-        _prim = stage.GetPrimAtPath(_path)
-        _t = _prim.GetAttribute("xformOp:translate").Get()
-        _xy = np.array(args.route[:2]) + _Rd @ (np.array([_t[0], _t[1]]) - np.array([_bx, _by]))
-        _prim.GetAttribute("xformOp:translate").Set(Gf.Vec3d(float(_xy[0]), float(_xy[1]), _t[2]))
-        _prim.GetAttribute("xformOp:rotateZ").Set(float(_prim.GetAttribute("xformOp:rotateZ").Get() + np.rad2deg(_d)))
+    _move_robot(INFO["robot"], INFO["crates"][INFO["full_on_robot"]], args.route)
+    if ROBOT_B:
+        _move_robot(ROBOT_B, INFO["crates"]["full_1"], B_ROUTE)
 HARVESTER_ROOT = "/World/Harvester"
 if args.harvester:
     # 수확 로봇을 새 모델로 세운다 (이 실행에서만, 파일은 그대로). 팀 월드에 원래 있던 수확 로봇과 그 ROS 그래프는 끈다
@@ -160,7 +218,7 @@ if args.harvest:
     import place_isaac as P  # noqa: E402
 
     HV_ARM, HV_CARTER = HARVESTER_ROOT + "/M0609", HARVESTER_ROOT + "/NovaCarter"
-    _pargs = SimpleNamespace(headless=args.headless, hold=0, berries=args.harvest + args.harvest_after, plain_berry=False, fruit_mass=0.030,
+    _pargs = SimpleNamespace(headless=args.headless, hold=0, berries=0, plain_berry=False, fruit_mass=0.030,
                              stem_flexibility="medium", cut_angle=1.130, grasp_finger=1.165, speed=1.5, track_tol=0.015, trace=False)
     _robots = P.L.RobotsLayout(robot_gap=FACING_GAP, crate_rest=-L.rest_x)
     assert abs(_robots.arm_front - _robots.arm_behind_chassis - HARVESTER_FRONT) < 1e-3, "수확 로봇 치수가 놓기 시험의 값과 다르다"
@@ -198,9 +256,27 @@ if args.harvest:
     UsdPhysics.MassAPI(_cr).GetMassAttr().Set(float(cfg.crate_mass))
     # 딸기 지그 (문혁): 팔 왼쪽(+Y, 베드 쪽)에 한 줄로 매단다
     _berry = str(P.BERRY_USD) if P.BERRY_USD.is_file() else None
-    for _i, _stem in enumerate(P.L.stem_positions(P.LAYOUT, _pargs.berries)):
+    # 딸 수 있는 자리 고르기: 줄기 자리를 넉넉히 잡아 놓고, 수확 자세와 자른 뒤 길이 되는 자리에만 딸기를 단다
+    _cands = P.L.stem_positions(P.LAYOUT, args.harvest_row if args.harvest == HARVEST_ALL else args.harvest + args.harvest_after)
+    _stems, _skipped = [], []
+    for _stem in _cands:
+        _why = P.harvest_reach(_stem)
+        (_skipped if _why else _stems).append((_stem, _why))
+    if args.harvest == HARVEST_ALL:
+        args.harvest_after = len(_stems) // 3 if args.harvest_after < 0 else min(args.harvest_after, max(len(_stems) - 1, 0))
+        N_BEFORE = len(_stems) - args.harvest_after
+        # 복귀 뒤에 딸 딸기는 줄 전체에 고루 남긴다 (끝에서부터 3개마다 1개)
+        _keep = set(list(range(len(_stems) - 1, -1, -3))[:args.harvest_after])
+        _stems = [s for i, s in enumerate(_stems) if i not in _keep] + [s for i, s in enumerate(_stems) if i in _keep]
+    else:
+        N_BEFORE = min(args.harvest, len(_stems))
+        args.harvest_after = min(args.harvest_after, len(_stems) - N_BEFORE)
+    print(f"[harvest] 줄기 자리 {len(_cands)}곳 가운데 딸 수 있는 곳 {len(_stems)}곳 (출발 전 {N_BEFORE}개, 복귀 뒤 {args.harvest_after}개)"
+          + "".join(f"\n[harvest]   못 따는 자리 x {s[0]:+.3f}: {w}" for s, w in _skipped))
+    assert N_BEFORE >= 1, "딸 수 있는 딸기가 없다"
+    for _i, (_stem, _) in enumerate(_stems):
         _rig = P.StrawberryRig(stage=stage, cut_mode="dynamic_split", stem_center_world=P.to_world(_stem), fruit_mass=_pargs.fruit_mass,
-                               stem_flexibility=_pargs.stem_flexibility, spawn_basket=False, berry_usd_path=_berry,
+                               stem_flexibility=_pargs.stem_flexibility, spawn_basket=False, berry_usd_path=_berry, hide_anchor=True,
                                root_path=f"/World/StrawberryRig_{_i}")
         _rig.build()
         RIGS.append((_rig, _stem))
@@ -211,6 +287,13 @@ if args.harvest:
     _stems = UsdPhysics.CollisionGroup.Define(stage, "/World/CollisionGroups/StrawberryRigs")
     _stems.GetCollidersCollectionAPI().CreateIncludesRel().SetTargets([Sdf.Path(r.root_path) for r, _ in RIGS])
     _blades.CreateFilteredGroupsRel().SetTargets([Sdf.Path("/World/CollisionGroups/StrawberryRigs")])
+    if args.harvest_debug:
+        from pxr import PhysxSchema, Usd  # noqa: E402
+
+        for _root in [HV_ARM] + [r.root_path for r, _ in RIGS]:
+            for _q in Usd.PrimRange(stage.GetPrimAtPath(_root)):
+                if _q.HasAPI(UsdPhysics.RigidBodyAPI):
+                    PhysxSchema.PhysxContactReportAPI.Apply(_q).CreateThresholdAttr().Set(0.0)
     for _ in range(10):
         app.update()
     print(f"[harvest] 준비: 팔 베이스 월드 {np.round(_tb[:3, 3], 3)}, 딸기 지그 {len(RIGS)}개 (줄기 월드 y {P.to_world(RIGS[0][1])[1]:+.3f}, z {P.to_world(RIGS[0][1])[2]:.3f}),"
@@ -272,6 +355,9 @@ for _name, _b in BELTS.items():
     for _p in _b["slats"]:
         _slat_x0[_p] = stage.GetPrimAtPath(_p).GetAttribute("xformOp:translate").Get()
     _slat_off[_name] = 0.0
+if ROBOT_B:
+    for _p in ROBOT_B["deck"]["slats"]:
+        _slat_x0[_p] = stage.GetPrimAtPath(_p).GetAttribute("xformOp:translate").Get()
 
 
 def animate_belts(cmd_belts: dict, dt: float):
@@ -287,7 +373,8 @@ def animate_belts(cmd_belts: dict, dt: float):
             stage.GetPrimAtPath(p).GetAttribute("xformOp:translate").Set(Gf.Vec3d(x, x0[1], x0[2]))
 
 
-_lock_state = [None]
+_lock_state = [None]  # 지금 다루는 적재 로봇(activate 로 고른다)의 잠금 상태
+ROBOT = INFO["robot"]  # 지금 다루는 적재 로봇의 prim 정보
 
 
 def set_lock(crate_id):
@@ -295,7 +382,7 @@ def set_lock(crate_id):
     if _lock_state[0] == crate_id:
         return
     _lock_state[0] = crate_id
-    lock = stage.GetPrimAtPath(INFO["robot"]["lock"])
+    lock = stage.GetPrimAtPath(ROBOT["lock"])
     if crate_id is not None:
         lock.GetRelationship("physics:body1").SetTargets([INFO["crates"][crate_id]])
     lock.GetAttribute("physics:jointEnabled").Set(crate_id is not None)
@@ -314,10 +401,40 @@ RENDER = not args.headless
 _tick = [0]
 
 
+_IN_BG = [False]
+_print = print
+
+
+def print(*a, **k):  # noqa: A001  뒤에서 도는 임무(적재 로봇 주행)가 찍는 줄 앞에 로봇 이름을 붙여 팔의 기록과 구분한다
+    if _IN_BG[0] and a and ACT is not None:
+        a = (f"<{ACT.name[-1]}> {a[0]}", *a[1:])
+    _print(*a, **k)
+
+
+BG: list = []  # 뒤에서 도는 임무 (제너레이터). 물리 한 칸마다 한 걸음씩 나아간다 → 팔이 움직이는 동안 적재 로봇도 같이 간다
+
+
 def step_world():
-    """물리 한 칸. GUI 에서는 RENDER_EVERY 칸마다 화면을 그린다."""
+    """물리 한 칸. GUI 에서는 RENDER_EVERY 칸마다 화면을 그린다. 그 전에 뒤에서 도는 임무를 한 걸음씩 진행한다."""
+    _IN_BG[0] = True
+    for g in list(BG):
+        try:
+            next(g)
+        except StopIteration:
+            BG.remove(g)
+    _IN_BG[0] = False
     _tick[0] += 1
     world.step(render=RENDER and _tick[0] % RENDER_EVERY == 0)
+
+
+def run(gen):
+    """임무(제너레이터)를 앞에서 끝까지 돌리고 그 반환값을 돌려준다."""
+    try:
+        while True:
+            next(gen)
+            step_world()
+    except StopIteration as e:
+        return e.value
 
 
 for _ in range(int(1.0 / DT)):  # 상자가 벨트 위에 내려앉을 때까지
@@ -325,10 +442,8 @@ for _ in range(int(1.0 / DT)):  # 상자가 벨트 위에 내려앉을 때까지
 
 full_id = INFO["full_on_robot"]
 ctrl = ExchangeController(L, on_robot=full_id, b_queue=list(INFO["b_queue"]))
-_lock_state[0] = full_id  # USD 의 잠금 관절은 처음에 찬 상자에 걸려 있다
 
-# ----- 적재 로봇 주행 (--drive) -----
-ROBOT = INFO["robot"]
+# ----- 적재 로봇 주행 (--drive, --route) -----
 DRIVE = args.drive > 0 or bool(args.route)
 if DRIVE:
     assert ROBOT.get("mounted"), "--drive 는 MiR250 차체 장면에서만 쓴다 (--mir box 장면의 덱은 도킹 자세에 고정돼 있다)"
@@ -342,13 +457,48 @@ if DRIVE:
     sys.path.insert(0, str(md.SIM_DIR))
     from mir250_asset import LEFT_WHEEL_JOINT, MIR250, RIGHT_WHEEL_JOINT  # noqa: E402
 
-    mir = SingleArticulation(ROBOT["mir_prim"])
-    mir.initialize()
-    WHEELS = np.array([mir.get_dof_index(LEFT_WHEEL_JOINT), mir.get_dof_index(RIGHT_WHEEL_JOINT)])
-    base = SingleRigidPrim(ROBOT["base_link"])
-    module = SingleRigidPrim(ROBOT["module_prim"])
     DOCK_YAW_DEG = INFO["station"]["dock_yaw_deg"]
-    drive_log = {"crate": 0.0, "module": 0.0}  # 주행 중 최대 어긋남 [m]: 상자 ↔ 덱 자리, 모듈 ↔ 차체
+
+
+class Loader:
+    """적재 로봇 한 대의 상태: prim, 바퀴, 실은 상자, 잠금, 주행 기록."""
+
+    def __init__(self, name: str, info: dict, crate_id):
+        self.name, self.info, self.crate = name, info, crate_id
+        self.lock_state = [crate_id]  # USD 의 잠금 관절은 처음에 실린 상자에 걸려 있다
+        self.log = {"crate": 0.0, "module": 0.0}  # 주행 중 최대 어긋남 [m]: 상자 ↔ 덱 자리, 모듈 ↔ 차체
+        self.start = None  # 출발 자세 (돌아올 자리·방향)
+        self.n_loaded = 0  # 지금 실은 상자에 놓은 딸기 수
+        self.mir = self.base = self.module = self.wheels = None
+        if DRIVE:
+            self.mir = SingleArticulation(info["mir_prim"], name=f"mir_{name}")
+            self.mir.initialize()
+            self.wheels = np.array([self.mir.get_dof_index(LEFT_WHEEL_JOINT), self.mir.get_dof_index(RIGHT_WHEEL_JOINT)])
+            self.base = SingleRigidPrim(info["base_link"], name=f"base_{name}")
+            self.module = SingleRigidPrim(info["module_prim"], name=f"module_{name}")
+
+    def pose(self) -> tuple:
+        p, q = self.base.get_world_pose()
+        return float(p[0]), float(p[1]), _yaw(q)
+
+    def stop(self):
+        self.mir.apply_action(ArticulationAction(joint_velocities=np.zeros(2), joint_indices=self.wheels))
+
+
+LOADERS = [Loader("loader_A", INFO["robot"], full_id)] + ([Loader("loader_B", ROBOT_B, "full_1")] if ROBOT_B else [])
+ACT = None  # 지금 다루는 적재 로봇. 아래 주행·도킹·교환 함수는 모두 이 로봇을 움직인다 (임무는 한 번에 한 대만 돈다)
+mir = base = module = WHEELS = drive_log = None
+
+
+def activate(r: Loader):
+    """이 로봇을 '지금 다루는 로봇' 으로 고른다: 바퀴·자세·잠금·덱 벨트가 이 로봇 것으로 바뀐다."""
+    global ACT, ROBOT, mir, base, module, WHEELS, drive_log, _lock_state
+    ACT, ROBOT, mir, base, module, WHEELS, drive_log, _lock_state = r, r.info, r.mir, r.base, r.module, r.wheels, r.log, r.lock_state
+    BELTS["deck"] = r.info["deck"]  # 교환대가 굴리는 덱 벨트 = 이 로봇의 덱 벨트
+    _belt_v.pop("deck", None)
+
+
+activate(LOADERS[0])
 
 
 def _yaw(q) -> float:
@@ -398,7 +548,7 @@ def drive_line(x_goal: float, crate_id, max_s: float = 60.0) -> np.ndarray:
 
 
 def drive_dock(crate_id) -> bool:
-    """도킹: 접근 → 정지 → 오차 판정 → (재도킹). 성공하면 True."""
+    """도킹: 접근 → 정지 → 오차 판정 → (재도킹). 성공하면 True. (제너레이터: 물리 한 칸마다 yield)"""
     dc = dk.DockingController()
     dc.start()
     t, last = 0.0, None
@@ -411,7 +561,7 @@ def drive_dock(crate_id) -> bool:
             last = dc.state
         set_wheels(v, w)
         watch_carried(crate_id)
-        step_world()
+        yield
         t += DT
     set_wheels(0.0, 0.0)
     return dc.docked
@@ -427,8 +577,7 @@ if args.harvester:
 
 
 def robot_pose() -> tuple:
-    p, q = base.get_world_pose()
-    return float(p[0]), float(p[1]), _yaw(q)
+    return ACT.pose()
 
 
 def harvester_xy():
@@ -457,6 +606,9 @@ def loader_end(yaw: float, h_xy) -> float:
 
 def other_robots() -> dict:
     others = {f"other_{i}": tuple(o) for i, o in enumerate(args.other)}
+    for r in LOADERS:  # 서 있는 다른 적재 로봇
+        if r is not ACT:
+            others[r.name] = r.pose()[:2]
     h = harvester_xy()
     if h is not None:
         # 막힘 판정에는 차체 가운데를 중심으로 한 원을 쓴다 (원점은 앞바퀴 축이라 그대로 쓰면 뒤쪽이 원 밖으로 나간다)
@@ -483,7 +635,7 @@ def drive_route(crate_id) -> bool:
     graph, traffic = load_roads()
     from strawberry_transport.core.transport import TransportController
 
-    tc = TransportController("loader_A", graph, traffic)
+    tc = TransportController(ACT.name, graph, traffic)
     tc.start("S", float(ROBOT["base_docked"][2]))
     n_log, pose = 0, None
     while app.is_running() and not tc.done:
@@ -499,7 +651,7 @@ def drive_route(crate_id) -> bool:
         n_log = len(tc.log)
         set_wheels(v, w)
         watch_carried(crate_id)
-        step_world()
+        yield
     set_wheels(0.0, 0.0)
     s_node = graph.nodes["S"]
     print(f"[route] {'도착' if tc.arrived else '실패 ' + tc.error_code}: {tc.t:.1f} s, 접근점 오차 x {1e3 * (pose[0] - s_node.x):+.1f} mm"
@@ -527,7 +679,8 @@ def drive_return(crate_id, start_pose) -> bool:
     else:
         rcfg = rt.ReturnConfig()
         print(f"[return] 수확 로봇 좌표 없음 → 출발했던 자리 ({start_slot.x:+.3f}, {start_slot.y:+.3f}) 로 돌아간다")
-    rc = rt.ReturnController("loader_A", graph, traffic, cfg=rcfg)
+    # 정지점 id 는 로봇마다 다르게 둔다: 서 있는 로봇이 자기 자리를 예약한 채로 있어서, 같은 이름이면 다른 로봇의 복귀가 막힌다
+    rc = rt.ReturnController(ACT.name, graph, traffic, cfg=rcfg, stop_node=f"{rt.STOP_NODE}.{ACT.name}")
     # 출발 전 확인 (LE20): 빈 상자가 덱 자리에 있다 · 잠금이 걸려 있다 · 벨트가 멈췄다
     p = read_poses().get(crate_id) if crate_id else None
     on_deck = p is not None and abs(p[0] - L.rest_x) < 0.02 and abs(p[1]) < 0.02
@@ -556,7 +709,7 @@ def drive_return(crate_id, start_pose) -> bool:
         n_log = len(rc.log)
         set_wheels(v, w)
         watch_carried(crate_id)
-        step_world()
+        yield
     set_wheels(0.0, 0.0)
     pose = robot_pose()
     if rc.slot is not None:
@@ -592,6 +745,28 @@ def berries_in(crate_id) -> tuple:
 
 
 SERVICES: dict = {}
+TOUCH = {"fruit": None, "hits": {}, "sub": None}
+
+
+def _on_touch(headers, data):
+    """(--harvest-debug) 옮기는 동안 팔 또는 손에 든 딸기가 다른 것에 실제로 닿은 기록."""
+    from pxr import PhysicsSchemaTools
+
+    f = TOUCH["fruit"]
+    if f is None:
+        return
+    arm = HARVESTER_ROOT + "/M0609"
+    for h in headers:
+        a, b = str(PhysicsSchemaTools.intToSdfPath(h.actor0)), str(PhysicsSchemaTools.intToSdfPath(h.actor1))
+        if a.startswith(arm) == b.startswith(arm) and f not in (a, b):
+            continue  # 팔끼리, 또는 팔·딸기와 무관한 접촉
+        if f in (a, b) and (a.startswith(arm) or b.startswith(arm)):
+            continue  # 손이 딸기를 쥐고 있는 접촉
+        ks = range(h.contact_data_offset, h.contact_data_offset + h.num_contact_data)
+        imp = max((float(np.linalg.norm(list(data[k].impulse))) for k in ks), default=0.0)
+        if imp > 0.0 or any(float(data[k].separation) <= 0.0 for k in ks):
+            rec = TOUCH["hits"].setdefault(f"{a} <-> {b}", [PSIM[0].time, 0.0])
+            rec[1] = max(rec[1], imp)
 
 
 def report_berries(crate_id, when: str) -> int:
@@ -600,14 +775,16 @@ def report_berries(crate_id, when: str) -> int:
     return n
 
 
-def harvest_berries(count: int, crate_id) -> int:
-    """수확 로봇 팔이 딸기 count 개를 잘라 crate_id 상자에 놓는다. 상자 안에 들어간 수를 돌려준다."""
+def harvest_berries(count: int, crate_id) -> tuple[int, int, str]:
+    """수확 로봇 팔이 딸기를 최대 count 개 잘라 crate_id 상자에 놓는다. (상자 안에 들어간 수, 딴 수, 멈춘 이유)를 돌려준다.
+
+    멈추는 조건: 맡은 딸기를 다 땀 / 상자 가득 참 (상자 장부가 FULL — 실제 시스템의 출발 신호와 같다).
+    """
     from strawberry_place.core.collision_world import CollisionWorld, crate_boxes
     from strawberry_place.core.place_path import PlaceParams
     from strawberry_place.core.place_sequence import PlaceSequence
     from strawberry_place.core.reachability import ShootParams, build_reach_table
 
-    set_wheels(0.0, 0.0)
     P.STEP_HOOK = step_world
     if PSIM[0] is None:
         PSIM[0] = P.Sim(stage)
@@ -637,11 +814,14 @@ def harvest_berries(count: int, crate_id) -> int:
                          descend_speed=base_p.descend_speed * k, ascend_speed=base_p.ascend_speed * k, tcp_accel=base_p.tcp_accel * k * k)
     print(f"[harvest] 상자 {crate_id}: 상자 자리(팔 기준) {np.round(pose0[:3, 3], 3)}, 닿는 구역 {len(table.reachable_ids)}/{len(services.grid.zones)}"
           + (f" (닿지 않아 뺀 구역 {unreachable})" if unreachable else ""))
-    t0, ok = psim.time, 0
+    t0, ok, tried, why_stop = psim.time, 0, 0, "딸 딸기를 다 땀"
     for _ in range(count):
         if not RIGS:
-            print("[harvest] 딸기 지그를 다 썼다")
             break
+        if services.book.status().status == "FULL":
+            why_stop = "상자 가득 참"
+            break
+        tried += 1
         rig, stem = RIGS.pop(0)
         h = P.harvest(psim, rig, stem)
         if not h["ok"]:
@@ -650,21 +830,37 @@ def harvest_berries(count: int, crate_id) -> int:
             psim.run(0.5)
             continue
         ex = P.IsaacExecutor(psim, lambda rig=rig: P.fruit_pos(rig), P.ARGS.track_tol, services.crate_pose)
+        if args.harvest_debug:
+            if TOUCH["sub"] is None:
+                from omni.physx import get_physx_simulation_interface
+
+                TOUCH["sub"] = get_physx_simulation_interface().subscribe_contact_report_events(_on_touch)
+            TOUCH["fruit"], t_move = rig.active_fruit_prim_path, psim.time
+            TOUCH["hits"].clear()
         out = PlaceSequence(P.ARM, services, ex, params, world_factory, shoot=ShootParams(eyes=P.L.LONG_SHOOT_EYES)).run(f"task-{len(done):03d}")
         psim.run(1.0)  # 놓인 딸기가 가라앉을 시간
         done.append(rig)
+        if args.harvest_debug:
+            TOUCH["fruit"] = None
+            for pair, (t_hit, imp) in sorted(TOUCH["hits"].items(), key=lambda kv: kv[1][0])[:6]:
+                print(f"[touch]     놓기 시작 +{t_hit - t_move:5.2f}s  충격량 {imp:.3f}  {pair.replace('/World/', '')}")
+            for row in ex.log[:2]:
+                print(f"[touch]     {row['event']}: 손에서 딸기까지 {1e3 * row['side']:.0f} mm")
         pos = P.L.to_frame(services.crate_pose(), P.fruit_pos(rig))
         inside = bool(P.L.inside_crate(pos, crate.inner_x, crate.inner_y, crate.depth))
         ok += int(out.success and inside)
+        if not out.success:
+            print(f"[harvest]     놓기 실패 이유: {out.message}")
         print(f"[harvest]   t={psim.time - t0:6.1f}s  절단 OK → 놓기 {'OK' if out.success else 'NG ' + out.error_code} 구역 {out.zone_id},"
               f" 상자 안 {'O' if inside else 'X'} (상자 좌표 {np.round(pos * 1000).astype(int).tolist()} mm), 손목 오차 최대 {1e3 * ex.max_track:.1f} mm")
     # 팔을 접어 세운다 (적재 로봇이 드나들 때 상자 위에 팔이 없게)
     psim.ramp(np.zeros(6), 0.0, 2.5)
     psim.run(0.5)
     body = {k2: v for k2, v in psim.body_contacts.items()}
-    print(f"[harvest] 끝: {ok}/{count}개가 상자 안, {psim.time - t0:.1f} s, 팔 ↔ 차체 접촉 {body or '없음'},"
-          f" 물리 뷰 {'정상' if world.physics_sim_view.is_valid else '깨짐'}")
-    return ok
+    st = services.book.status()
+    print(f"[harvest] 끝 ({why_stop}): {ok}/{tried}개가 상자 안, {psim.time - t0:.1f} s, 상자 상태 {st.status} 채움 비율 {st.fill_ratio:.3f},"
+          f" 팔 ↔ 차체 접촉 {body or '없음'}, 물리 뷰 {'정상' if world.physics_sim_view.is_valid else '깨짐'}")
+    return ok, tried, why_stop
 
 
 def drive_out(crate_id, label: str):
@@ -682,33 +878,22 @@ if args.mode == "scripted":
 
 pivot_yaw = 0.0  # 피벗 실제 각도 [deg]. 실제 장치에서는 엔코더 값
 exit_code = 0
-route_start = robot_pose() if args.route else None  # 출발 자세 (돌아올 자리·방향)
-n_loaded = 0
 SUMMARY, SHORT = [], []
-if args.harvest:
-    n_loaded = harvest_berries(args.harvest, full_id)
-    report_berries(full_id, "출발 전")
-    SUMMARY.append(f"수확·적재 {n_loaded}/{args.harvest}개")
-    SHORT.append(n_loaded != args.harvest)  # 놓친 딸기가 있어도 주행·교환은 실린 것만으로 계속 확인한다
-for cycle in range(args.cycles):
-    if args.route and not drive_route(full_id):
-        print("[route] 접근점에 가지 못했다 → 도킹·교환을 시작하지 않는다")
-        exit_code = 1
-        break
-    if args.harvest:
-        report_berries(full_id, "접근점 도착")
-    if DRIVE:
-        if args.drive > 0:
-            drive_out(full_id, f"교환 {cycle + 1} 전")
-        if not drive_dock(full_id):
-            print(f"[docking] 교환 {cycle + 1} 도킹 실패 → 교환을 시작하지 않는다")
-            exit_code = 1
-            break
-    coord = TransferCoordinator(ctrl, f"demo_{cycle}")
+if DRIVE:
+    for _r in LOADERS:
+        _r.start = _r.pose()
+        _r.stop()
+
+
+def exchange(cycle: int, full_id):
+    """교환대에서 찬 상자를 내리고 빈 상자를 받는다. 성공하면 True. (제너레이터)"""
+    global pivot_yaw
+    if ctrl.on_robot != full_id:  # 다른 적재 로봇이 도킹했다: 교환대 제어기에 지금 덱 위 상자를 알려 준다 (실제로는 도킹 때 받는 정보)
+        ctrl.on_robot, ctrl.locked, ctrl.lock_id = full_id, True, full_id
+    coord = TransferCoordinator(ctrl, f"demo_{ACT.name}_{cycle}")
     if not coord.start(full_id):
         print(f"[y_station] 교환 {cycle + 1} 시작 불가: {coord.error}")
-        exit_code = 1
-        break
+        return False
     t, last = 0.0, None
     while app.is_running() and not coord.done and t < 120.0:
         poses = sim.poses() if sim else read_poses()
@@ -730,7 +915,7 @@ for cycle in range(args.cycles):
             set_lock(cmd.lock_id)
         set_pivot(pivot_yaw)
         animate_belts(cmd.belts, DT)
-        step_world()
+        yield
         t += DT
     set_belts({})
     poses = sim.poses() if sim else read_poses()
@@ -739,35 +924,110 @@ for cycle in range(args.cycles):
         a = poses[ctrl.a_stored[-1]]
         print(f"[y_station] 교환 {cycle + 1} 완료 {t:.1f}s — 로봇 위 상자 오차: x {1e3 * (p[0] - L.rest_x):+.1f} mm, y {1e3 * p[1]:+.1f} mm,"
               f" yaw {p[2]:+.2f}° / 가지 A 상자 yaw {a[2]:+.2f}° (목표 {L.branch_yaw_deg('A'):+.1f}°)")
-    else:
-        print(f"[y_station] 교환 {cycle + 1} 실패: {coord.error or 'TIMEOUT'} (phase {ctrl.phase.value}, 멈춘 단계 {ctrl._fault[2].value if ctrl._fault else '-'})")
-        for cid, q in poses.items():
-            print(f"    {cid}: x {q[0]:+.3f} y {q[1]:+.3f} yaw {q[2]:+.1f}°")
-        exit_code = 1
-        break
-    if args.harvest:
-        n_end = report_berries(full_id, "교환 뒤 (교환대 가지 A)")
-        print(f"[berries] 놓은 {n_loaded}개 가운데 {n_end}개가 교환대까지 갔다 → {'합격' if n_end == n_loaded else '불합격'}")
-        SUMMARY.append(f"이동·교환 뒤 상자 안 {n_end}/{n_loaded}개")
-        if n_end != n_loaded:
-            exit_code = 1
-    full_id = ctrl.on_robot  # 다음 회차: 방금 받은 상자를 채워 온 것으로 본다
+        return True
+    print(f"[y_station] 교환 {cycle + 1} 실패: {coord.error or 'TIMEOUT'} (phase {ctrl.phase.value}, 멈춘 단계 {ctrl._fault[2].value if ctrl._fault else '-'})")
+    for cid, q in poses.items():
+        print(f"    {cid}: x {q[0]:+.3f} y {q[1]:+.3f} yaw {q[2]:+.1f}°")
+    return False
 
-if args.route and not args.no_return and exit_code == 0:
-    if not drive_return(ctrl.on_robot, route_start):
-        exit_code = 1
-    elif args.harvest and args.harvest_after:
-        got = harvest_berries(args.harvest_after, ctrl.on_robot)
-        report_berries(ctrl.on_robot, "복귀 뒤 새 상자")
-        SUMMARY.append(f"복귀 뒤 새 상자에 {got}/{args.harvest_after}개")
-        SHORT.append(got != args.harvest_after)
+
+def trip(r: Loader, res: dict):
+    """적재 로봇 한 대의 왕복: (이동 →) (도킹 →) 교환 (→ 복귀). res["ok"] 에 결과를 남긴다. (제너레이터)"""
+    activate(r)
+    res.update(ok=False, done=False, summary=[])
+    tag = f"{r.name[-1]}: " if len(LOADERS) > 1 else ""
+    try:
+        for cycle in range(args.cycles):
+            full_id = r.crate
+            if args.route:
+                if not (yield from drive_route(full_id)):
+                    print("[route] 접근점에 가지 못했다 → 도킹·교환을 시작하지 않는다")
+                    return
+            if args.harvest:
+                report_berries(full_id, "접근점 도착")
+            if DRIVE:
+                if args.drive > 0:
+                    drive_out(full_id, f"교환 {cycle + 1} 전")
+                if not (yield from drive_dock(full_id)):
+                    print(f"[docking] 교환 {cycle + 1} " + ("도킹 실패 → 교환을 시작하지 않는다" if app.is_running()
+                                                          else "도킹 중에 시뮬레이션 창이 닫혀 멈췄다 (도킹 실패가 아니다)"))
+                    return
+            if not (yield from exchange(cycle, full_id)):
+                return
+            if args.harvest:
+                n_end = report_berries(full_id, "교환 뒤 (교환대 가지 A)")
+                print(f"[berries] 놓은 {r.n_loaded}개 가운데 {n_end}개가 교환대까지 갔다 → {'합격' if n_end == r.n_loaded else '불합격'}")
+                res["summary"].append(f"{tag}이동·교환 뒤 상자 안 {n_end}/{r.n_loaded}개")
+                if n_end != r.n_loaded:
+                    return
+            r.crate, r.n_loaded = ctrl.on_robot, 0  # 다음 회차: 방금 받은 상자를 채워 온 것으로 본다
+        if args.route and not args.no_return:
+            if not (yield from drive_return(r.crate, r.start)):
+                return
+            res["summary"].append(f"{tag}복귀 완료")
+        res["ok"] = True
+    finally:
+        if DRIVE:
+            r.stop()
+        res["done"] = True
+
+
+def harvest_into(r: Loader, count: int, when: str) -> None:
+    """팔이 딸기를 최대 count 개 따서 r 의 상자에 놓고 결과를 적는다."""
+    got, tried, why = harvest_berries(count, r.crate)
+    r.n_loaded += got
+    tag = f"{r.name[-1]} " if len(LOADERS) > 1 else ""
+    print(f"[harvest] {tag}{when}: {why}")
+    report_berries(r.crate, f"{tag}{when}")
+    SUMMARY.append(f"{tag}{when} 수확·적재 {got}/{tried}개 ({why})")
+    SHORT.append(got != tried)  # 놓친 딸기가 있어도 주행·교환은 실린 것만으로 계속 확인한다
+
+
+def wait_trip(res: dict) -> bool:
+    while app.is_running() and not res["done"]:
+        step_world()
+    SUMMARY.extend(res.get("summary", []))
+    return bool(res.get("ok"))
+
+
+if len(LOADERS) == 2:
+    # ----- 적재 로봇 2대 교대: 팔은 쉬지 않고, 한 대가 교환하러 간 동안 다른 대의 상자에 놓는다 -----
+    A, B = LOADERS
+    _n = len(RIGS)
+    n_a1 = (_n * 2 + 4) // 5  # 닿는 딸기를 A → B → A 순서로 4 : 3 : 3 쯤으로 나눈다
+    n_b = (_n - n_a1 + 1) // 2
+    print(f"[전체] 적재 로봇 2대: 딸기 {_n}개를 A {n_a1}개 → B {n_b}개 → A(새 상자) {_n - n_a1 - n_b}개 로 나눈다")
+    harvest_into(A, n_a1, "출발 전")
+    res_a, res_b = {}, {}
+    print("[전체] A 출발 → 팔은 B 상자에 놓는다")
+    BG.append(trip(A, res_a))
+    harvest_into(B, n_b, "출발 전")
+    ok = wait_trip(res_a)
+    if ok:
+        print("[전체] A 복귀, B 출발 → 팔은 A 의 새 상자에 놓는다")
+        BG.append(trip(B, res_b))
+        harvest_into(A, len(RIGS), "복귀 뒤 새 상자")
+        ok = wait_trip(res_b)
+    exit_code = int(not ok)
+else:
+    A = LOADERS[0]
+    if args.harvest:
+        harvest_into(A, N_BEFORE, "출발 전")
+    res_a = {}
+    run(trip(A, res_a))
+    SUMMARY.extend(res_a["summary"])
+    exit_code = int(not res_a["ok"])
+    if exit_code == 0 and args.route and not args.no_return and args.harvest and args.harvest_after:
+        harvest_into(A, len(RIGS), "복귀 뒤 새 상자")
 if args.harvest:
     exit_code = exit_code or int(any(SHORT))
     # app.close() 가 프로세스를 바로 끝내 종료 코드가 남지 않으므로 결과를 글로 남긴다
+    if not app.is_running():
+        print("[전체] 중단: 끝나기 전에 시뮬레이션 창이 닫혔다 (아래 '실패' 는 거기까지의 기록)")
     print(f"[전체] {'성공' if exit_code == 0 else ('일부 실패 (놓친 딸기 있음)' if any(SHORT) else '실패')}: " + ", ".join(SUMMARY))
 
 if args.drive > 0 and exit_code == 0:
-    drive_out(ctrl.on_robot, "교환 뒤")
+    drive_out(LOADERS[0].crate, "교환 뒤")
     set_wheels(0.0, 0.0)
 
 while app.is_running() and not args.headless:

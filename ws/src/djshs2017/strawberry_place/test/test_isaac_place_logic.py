@@ -178,6 +178,28 @@ def test_robots_layout():
         raise AssertionError(bad)
 
 
+def test_robots_layout_front_and_rear():
+    """적재 로봇 2대: A는 앞, B는 뒤. 둘 다 수확 로봇을 등지면 스토퍼 쪽 끝이 수확 로봇을 향한다."""
+    a = L.RobotsLayout(side=1, facing_out=True)
+    b = L.RobotsLayout(side=-1, facing_out=True)
+    assert a.loader_yaw_deg == 0.0 and b.loader_yaw_deg == 180.0  # 서로 반대 방향으로 빠져나간다
+    assert L.RobotsLayout(side=1).loader_yaw_deg == 180.0 and L.RobotsLayout(side=-1).loader_yaw_deg == 0.0  # 마주 보는 배치
+    assert abs(a.crate_inset - 0.1375) < 1e-12 and abs(b.crate_inset - 0.1375) < 1e-12  # 덱 가운데면 어느 쪽 끝에서든 같다
+    xa = L.crate_bottom_xyz(a.demo_layout())[0]
+    xb = L.crate_bottom_xyz(b.demo_layout())[0]
+    assert abs(xa - (0.3747 + 0.05 + 0.40)) < 1e-12 and abs(xb + (0.3534 + 0.05 + 0.40)) < 1e-12  # 뒤는 차체 끝이 2 cm 가깝다
+    for r, x in ((a, xa), (b, xb)):  # 덱 좌표의 상자 자리(−crate_rest, 0)를 월드로 옮기면 상자 중심과 같아야 한다
+        c = math.cos(math.radians(r.loader_yaw_deg))
+        assert abs(r.loader_dock_xyz[0] + c * (-r.crate_rest) - x) < 1e-12, (r.side, r.loader_dock_xyz, x)
+    # 차체는 겹치지 않는다: 가까운 끝이 수확 로봇 차체 끝에서 robot_gap만큼 떨어져 있다
+    assert abs((a.loader_dock_xyz[0] - a.loader_len) - (0.3747 + 0.05)) < 1e-12
+    assert abs((b.loader_dock_xyz[0] + b.loader_len) + (0.3534 + 0.05)) < 1e-12
+    # 스토퍼 쪽으로 상자를 붙이면(crate_rest 큼) 등진 배치에서는 수확 로봇에 가까워진다
+    near = L.RobotsLayout(side=-1, facing_out=True, crate_rest=0.5295)
+    assert abs(near.crate_inset - 0.008) < 1e-9 and near.crate_gap < b.crate_gap
+    assert b.demo_layout().crate_side == -1 and abs(b.demo_layout().arm_front - 0.3534) < 1e-12
+
+
 def test_zone_of_and_inside_crate():
     cells = [(c[0] - 0.045, c[0] + 0.045, c[1] - 0.045, c[1] + 0.045) for c in ZONE_CENTERS]
     assert L.zone_of(cells, *ZONE_CENTERS[4]) == 4 and L.zone_of(cells, 0.5, 0.0) == -1

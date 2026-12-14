@@ -10,16 +10,16 @@ def main(argv=None):
     parser.add_argument("--rows", type=int, default=2)
     parser.add_argument("--length", type=float, default=2.0)
     parser.add_argument("--seed", type=int, default=4)
-    parser.add_argument("--day", type=float, default=65)
-    parser.add_argument("--fruit-mode", choices=["mature", "growth"], default="growth")
-    parser.add_argument("--detail", choices=["low", "high"], default="low")
+    parser.add_argument("--variants", default=None, help="모종 변형 USD 폴더 (기본: 저장소의 world/variants/v2)")
     parser.add_argument("--with-mir", action="store_true", help="MiR250 USD도 함께 준비")
     args = parser.parse_args(argv)
     from build_scene import main as build_scene
 
-    build_scene(["--out", str(project_path(args.out)), "--rows", str(args.rows), "--length", str(args.length),
-                 "--seed", str(args.seed), "--day", str(args.day), "--fruit-mode", args.fruit_mode,
-                 "--shape-source", "d4", "--physics", "all", "--detail", args.detail])
+    build_args = ["--out", str(project_path(args.out)), "--rows", str(args.rows), "--length", str(args.length),
+                  "--seed", str(args.seed)]
+    if args.variants is not None:
+        build_args += ["--variants", args.variants]
+    build_scene(build_args)
     if args.with_mir:
         from mir250_asset import ensure_usd
         print(f"MiR250 준비 완료: {ensure_usd()}")

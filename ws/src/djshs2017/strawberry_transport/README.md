@@ -1,8 +1,8 @@
 # strawberry_transport
 
-적재 로봇(MiR250 + 덱 컨베이어)이 **정해진 도로를 따라** 통로에서 교환대까지 가는 부분 (순서도 4.4의 LE4 ~ LE7).
+적재 로봇(MiR250 + 덱 컨베이어)이 **정해진 도로를 따라** 통로에서 교환대까지 가서 도킹하고, 상자를 바꾼 뒤 통로로 돌아오는 부분 (순서도 4.4의 LE4 ~ LE25).
 센서(라이다·카메라)와 Nav2 를 쓰지 않는다. 로봇은 자기 위치와 다른 로봇들의 좌표만 받는다.
-지금은 ROS 없이 도는 핵심 모듈만 있다. 노드(`navigation_controller`, `traffic_manager`)는 통신 설계가 끝나면 추가한다.
+판단은 ROS 없이 도는 `core/` 모듈이 하고, ROS 노드는 `transport_controller` 하나다 (2026-12-14 추가, 아래 "주행 노드"). 통행 예약 노드(`traffic_manager`)와 컨베이어 노드는 아직 없다.
 
 > ⚠ 순서도는 시뮬레이션에서 Nav2 `NavigateToPose` 를 쓰는 것으로 적혀 있다. 적재 로봇은 Nav2 대신 이 패키지를 쓴다 (2026-12-14 결정).
 > 수확 로봇(Nova Carter)은 그대로 Nav2 를 쓴다. 서로의 위치는 좌표로만 주고받는다.
@@ -15,7 +15,7 @@
 4. **구간 예약**: 직선 하나를 달리기 전에 그 직선의 구간·교차점을 전부 예약한다 (전부 얻거나 하나도 얻지 않는다). 다 달리면 서 있는 교차점만 남기고 돌려준다. 좌표만 보면 두 로봇이 같은 빈 구간을 동시에 고를 수 있어서 필요하다.
 5. **길 따라가기**: 중심선에서 벗어난 만큼 방향을 틀어 돌아온다. 전진·후진 모두 된다. 방향을 바꾸지 않고 이어지는 구간은 교차점에서 멈추지 않고 지나간다.
 6. **막혔을 때**: 길이 없거나 예약을 못 하면 그 자리(교차점)에서 기다리며 1 s 마다 다시 계획한다. 달리는 중에 앞에 다른 로봇이 들어오면 세우고, 5 s 넘게 막혀 있으면 그 자리에서 다시 계획한다. 멀리 도는 길(15 s 넘게 더 걸리는 길)밖에 없으면 15 s 기다려 본 뒤에 그 길로 간다. 60 s 를 기다려도 안 풀리면 `PATH_BLOCKED` / `TRAFFIC_CONFLICT` 로 끝낸다.
-7. 도킹 접근점(S)에 남쪽을 보고 서면 끝이다. 그 뒤 도킹·교환은 `world/y_station` 의 `docking.DockingController` 와 `ExchangeController` 가 한다.
+7. 도킹 접근점(S)에 남쪽을 보고 서면 주행은 끝이다. 그 뒤 도킹은 `core/docking.py` 의 `DockingController` 가, 상자 교환은 `world/y_station` 의 `ExchangeController` 가 한다 (교환은 아직 노드에 연결되지 않았다).
 
 ```
  y= 3.00  S ───────────── W4 ════ aisle4 ════ E4
@@ -40,10 +40,15 @@
 | `core/path_follower.py` | 직선 따라가기 `DriveLeg`, 제자리 회전 `TurnInPlace`, 시험용 차동 구동 모델 | `navigation_controller.py` (LE7) |
 | `core/transport.py` | 계획 → 예약 → 주행 → 대기·재계획을 잇는 `TransportController` | `transport_controller.py` (LE4 ~ LE7) |
 | `core/return_trip.py` | 교환 뒤 복귀 `ReturnController`: 출발 전 확인 → 도킹 해제(후진) → 수확 로봇 옆 자리로 주행, 복귀 자리 계산 `formation_slot` | `docking_controller.py` (LE20 ~ LE21), `formation_controller.py` (LE22 ~ LE25) |
+| `core/docking.py` | 도킹 `DockingController`: 접근 → 정지 → 오차 판정(±3 mm · ±0.5°) → 재도킹 3회. 도킹 오차 계산 `dock_error`, 도로 지도 → 교환대 좌표계 `dock_frame`. 12-14 에 `world/y_station/docking.py` 에서 옮겨 왔다 (그 파일은 이것을 다시 내보낸다) | `docking_controller.py` (LE10 ~ LE15) |
+| `core/exchange_mission.py` | 임무 한 번 `ExchangeMission`: 운반 → 도킹 → 교환 → 복귀를 차례로 돌린다. 가짜 교환 `FakeExchange`, 여러 로봇이 장부 하나를 같은 시계로 쓰게 하는 `ClockedTraffic` | `transport_controller.py` |
+| `transport_bridge.py` | 노드에서 ROS 가 필요 없는 부분: 자세 보관(`OdomHolder`), 상태 글자, 결과 값 | |
+| `nodes/transport_controller.py` | ROS 노드. 액션 `/<r>/exchange_crate` 를 받아 `ExchangeMission` 을 odom · cmd_vel 에 잇는다 | `transport_controller.py` |
 | `config/roads_1m_test_v2.yaml` | `1m_test_v2.usd` + Y자 교환대용 도로 지도 | |
 | `test/_common.py` | 테스트 공통: 경로 설정, 시험 지도, 여러 대를 같이 굴리는 도구, 실행 도구 | |
 | `test/test_<기능>.py` | 기능별 단독 테스트 (아래 표) | |
-| `package.xml`, `setup.py`, `setup.cfg`, `resource/strawberry_transport` | ROS 2 파이썬 패키지 정의 (실행 이름은 아직 없음) | |
+| `test/ros_smoke_transport_controller.py` | 노드 시험 (ROS 필요, Isaac 불필요) | |
+| `package.xml`, `setup.py`, `setup.cfg`, `resource/strawberry_transport` | ROS 2 파이썬 패키지 정의. 실행 이름 `transport_controller` | |
 
 `core/`는 `strawberry_transport/core/`를 줄여 쓴 것이다. Isaac Sim에서 이 패키지를 실제로 굴리는 스크립트는 `world/y_station/isaac_y_station_demo.py`다 (아래 "Isaac Sim 실행").
 
@@ -65,6 +70,8 @@ for t in test/test_*.py; do python3 $t; done
 | `test_path_follower.py` | 7 | 옆 5 cm · 방향 4° 에서 출발해 선으로 수렴(전진·후진), 구간별 제한 속도, 실제로 멈춘 뒤에 완료, 제자리 회전 ±0.5° |
 | `test_transport.py` | 10 | 통로2 → 접근점 주행, 예약이 로봇을 따라감, 막힘 대기·재계획, 3대 동시 주행(충돌·중복 예약 없음), 교착은 움직이지 않고 실패 |
 | `test_return_trip.py` | 11 | 출발 전 확인 3가지, 복귀 자리 계산, 수확 로봇 너머로는 못 들어옴, 도킹 해제 → 복귀 자리 도착, 수확 로봇이 움직이면 자리 갱신, 접근점이 막히면 대기, 막힌 채면 `RETURN_FAILED` |
+| `test_exchange_mission.py` | 13 | 왕복 전체(118 s, 24.1 m, 도킹 오차 0.7 mm 안, 복귀 자리 오차 3.3 mm), 도킹 실패 · 교환 실패 · 출발 전 확인 실패, 주행 중 취소, 교환 중 취소는 교환을 끝낸 뒤, 자세 끊김 0.5 s → `TF_INVALID`, dock 구간 대기, 두 대가 장부 하나로 차례로 왕복 |
+| `test_transport_bridge.py` | 6 | 자세가 오래되면 없는 것으로 봄, 상태 글자, 성공 · 실패 · 취소 결과 값 |
 
 ## 교환 뒤 복귀 (2026-12-14 추가)
 
@@ -75,7 +82,49 @@ for t in test/test_*.py; do python3 $t; done
 5. **자리 갱신.** 수확 로봇이 움직여 자리가 5 cm 넘게 바뀌면 세운 뒤 목표를 고쳐 다시 계획한다. 도착했을 때 자리가 조금 옮겨 가 있으면 마저 맞춘다.
 6. **도착 판정 (LE24 ~ LE25).** 자리 ±3 cm, 방향 ±2°. 주행이 실패하면 3회까지 다시 계획하고, 그래도 안 되면 `RETURN_FAILED`. 주행 중 상자 고정이 풀리면 `CRATE_LOST`.
 
-적재 로봇 한 대(A, 수확 로봇 앞쪽)만 다룬다. B 로봇의 후방 복귀와 두 대의 접근 시간 조정은 들어 있지 않다.
+복귀 판단 코드는 적재 로봇 한 대(A, 수확 로봇 앞쪽)만 다룬다. B 로봇의 후방 복귀와 두 대의 접근 시간 조정은 들어 있지 않다.
+
+## 주행 노드 `transport_controller` (2026-12-14 추가)
+
+교환 명령 하나를 받으면 통로 → 접근점 → 도킹 → 상자 교환 → 도킹 해제 → 통로 복귀까지 간다. 판단은 전부 `ExchangeMission` 이 한다.
+
+| 연결 | 채널 | 타입 |
+|---|---|---|
+| 교환 명령 (액션 서버) | `/<r>/exchange_crate` | `strawberry_crate_msgs/action/ExchangeCrate` |
+| 자세 · 속도 (구독) | `/<r>/odom` | `nav_msgs/Odometry` (⚠ 자세가 `map` 기준이라고 본다) |
+| 수확 로봇 좌표 (구독) | `/harvest/odom` | `nav_msgs/Odometry` |
+| 속도 명령 (발행) | `/<r>/cmd_vel` | `geometry_msgs/Twist` |
+| 도킹 상태 (발행, 10 Hz) | `/<r>/docking_status` | `strawberry_crate_msgs/msg/DockingStatus` |
+| 로봇 상태 (발행, 10 Hz) | `/<r>/status` | `strawberry_crate_msgs/msg/RobotStatus` |
+| 교환 결과 (발행) | `/farm/exchange_result` | `strawberry_crate_msgs/msg/ExchangeResult` (액션 결과와 같다) |
+| 출발 알림 · 교환 알림 (발행) | `/<r>/mir_moved`, `/<r>/crate_exchanged` | `std_msgs/Empty` (임시. 측정 · 장부 노드가 받는다) |
+
+- **노드 하나가 로봇 전부(`robots` 파라미터, 기본 `robot_a`, `robot_b`)를 맡는다.** 통행 예약 장부가 노드 안에 하나 있어서다. 장부가 `/farm/reserve_path` 서비스로 나가면 로봇별로 나눌 수 있다.
+- 로봇당 임무는 하나. 진행 중이면 거절한다. Goal 의 `robot_id` 가 액션 이름의 로봇과 다르면 거절한다.
+- 자세(odom)가 0.3 s 넘게 안 오면 없는 것으로 본다. 출발 전이면 움직이지 않고, 임무 중이면 속도 0 을 내다가 0.5 s 뒤 `TF_INVALID` 로 끝낸다.
+- 취소: 세우고 지금 선 자리의 예약만 남긴다. 상자 교환 중이면 교환을 끝낸 뒤 도킹한 채로 끝낸다.
+- 돌아오는 자리는 출발한 자리다. 수확 로봇 좌표가 오면 그 옆 자리(출발할 때와 같은 쪽 · 같은 간격)를 따라간다.
+- **상자 교환은 가짜다** (`exchange:=fake`, `fake_exchange_sec` 만 기다리고 새 상자 id `<r>-crate-NNN` 을 만든다). 컨베이어 노드가 생기면 바꾼다.
+- 아직 없는 것: 교환대 예약 · 빈 상자 재고 조회, 주행 잠금(`SetMotionLock`), B 로봇의 후방 복귀. Isaac 과 같이 돌려 보지 않았다 (Isaac 쪽에 `/<r>/odom`, `/<r>/cmd_vel` 연결이 필요하다).
+- 시각은 노드 시계다. Isaac 과 같이 돌릴 때는 `use_sim_time:=true` 를 준다.
+
+```bash
+cd ws && colcon build --packages-select strawberry_crate_msgs strawberry_transport && source install/setup.bash
+ros2 run strawberry_transport transport_controller
+ros2 action send_goal /robot_a/exchange_crate strawberry_crate_msgs/action/ExchangeCrate "{robot_id: robot_a, crate_id: crate-1}"
+```
+
+노드 시험 (가짜 로봇 2대가 `cmd_vel` 을 받아 자세를 적분해 `odom` 으로 돌려준다. 실제 시간으로 약 2분 반):
+
+```bash
+python3 test/ros_smoke_transport_controller.py
+```
+
+2026-12-14 결과 21/21: odom 없으면 출발하지 않음, 잘못된 `robot_id` · 진행 중 두 번째 명령 거절, A 왕복 성공(118.0 s, 24.1 m, 도킹 오차 x −0.43 mm · y +0.64 mm, 복귀 자리 오차 2.9 mm), 그동안 B 는 주행 중 취소되어 정지, 주행 중 odom 끊김 → 0.84 s 뒤 `TF_INVALID` 이고 그동안 속도 명령 0.
+
+두 대를 같이 돌려 찾은 것:
+- 복귀 자리 정지점 이름이 로봇마다 같은 `G` 라서 장부 하나를 같이 쓰면 서로 막았다. 임무에서는 `G.<로봇 id>` 로 준다 (`ReturnController(stop_node=...)`).
+- A 가 떠난 지 20 s 뒤에 B 를 보내면 B 는 길이 비기를 60 s 넘게 기다리다 `PATH_BLOCKED` 로 끝난다. 접근 시간 조정이 없어서다 (한계 5).
 
 ## Isaac Sim 실행
 

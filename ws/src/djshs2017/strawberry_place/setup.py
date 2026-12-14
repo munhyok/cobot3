@@ -20,5 +20,5 @@ setup(
     description="자른 딸기를 M0609로 적재 상자의 구역까지 옮겨 내려놓는다.",
     license="TODO",
     tests_require=["pytest"],
-    entry_points={"console_scripts": []},  # place_controller 노드는 실행 방식 확정 뒤 추가
+    entry_points={"console_scripts": ["place_controller = strawberry_place.nodes.place_controller:main"]},
 )
