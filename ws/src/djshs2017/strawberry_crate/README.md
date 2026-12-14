@@ -50,7 +50,7 @@
 | 높이맵 유효 규칙 | MiR 이동·30초 경과 시 무효 | 없음 (매번 새로 잼). 직전 적재보다 이전 측정만 무효 |
 
 아직 맞추지 않은 것 (통신 설계 후):
-- `nodes/crate_height_mapper.py`, `nodes/zone_manager.py`, `strawberry_crate_msgs`: 없어진 값(`collision_height`, `release_height`, `tcp_seat`)을 아직 참조한다 → 지금은 실행되지 않는다.
+- ~~`nodes/crate_height_mapper.py`, `nodes/zone_manager.py`, `strawberry_crate_msgs`가 없어진 값을 참조~~ → 2026-12-14에 맞췄다 (아래 "ROS 노드").
 - `isaac/crate_scene*.py`: 마스트 카메라·600 × 400 상자 장면 그대로. `test/test_isaac_scene_layout.py`의 6개 항목은 보류(SKIP) 표시.
 - 손목 카메라 장착 위치(`T_tcp_cam`), 촬영할 때의 자기 가림 마스크(`Frame.self_mask`)를 만드는 부분.
 
@@ -82,8 +82,8 @@
 | 구역 예약 장부: 닿지 않는 구역 제외, 측정 없이 예약 | `core/zone_book.py` | `python3 test/test_zone_book.py` | 설정 `config/zone_manager.yaml` | 완료 (12-12 변경) |
 | launch 인자별 띄울 것 | `launch/crate_robot.launch.py` | `python3 test/test_launch_plan.py` | ROS launch 패키지 필요 | 완료 |
 | Isaac 장면 치수·자세 (설계 7.3) | `isaac/crate_scene_layout.py` | `python3 test/test_isaac_scene_layout.py` | Isaac 장면 `isaac/crate_scene.py` (아래) | 예전 장면 기준 — 6개 항목 보류 |
-| Isaac ROS 발행 순수 함수 (설계 4.3, I2) | `isaac/crate_ros_bridge.py` | `python3 test/test_isaac_ros_logic.py` | `python3 test/ros_smoke_isaac_topics.py` (Isaac 필요) | 완료 |
-| Isaac 실행 중 딸기 놓기 제어 (I3) | `isaac/crate_test_control.py` | `python3 test/test_isaac_test_control.py` | `python3 test/ros_smoke_isaac_place.py`, `ros_smoke_isaac_measure.py` (Isaac 필요) | 완료 |
+| Isaac ROS 발행 순수 함수 (설계 4.3, I2) | `isaac/crate_ros_bridge.py` | `python3 test/test_isaac_ros_logic.py` | Isaac 시험은 장면을 손목 카메라로 바꿀 때 새로 만든다 | 완료 |
+| Isaac 실행 중 딸기 놓기 제어 (I3) | `isaac/crate_test_control.py` | `python3 test/test_isaac_test_control.py` | 〃 | 완료 |
 
 전체 실행: `python3 -m pytest test -q`
 
@@ -99,6 +99,20 @@ source install/setup.bash
 ros2 run strawberry_crate crate_height_mapper --ros-args -r __ns:=/robot_a
 ```
 
+카메라는 수확 로봇 팔 손목의 D455 한 대다 (A·B 측정 노드가 같은 카메라를 본다).
+
+| 파라미터 | 기본값 | 뜻 |
+|---|---|---|
+| `camera_ns` | `/camera` | 이 아래의 `color/image_raw`, `aligned_depth_to_color/image_raw`, `color/camera_info`를 구독. 가짜 카메라는 `crate_cam` |
+| `camera_pose_source` | `tf` | `tf` = 프레임마다 그 시각의 TF `<r>/crate_seat` ← `camera_frame`을 읽는다. `nominal` = `config/crate_cam.yaml`의 공칭 촬영 자세 (시험용) |
+| `camera_frame` | `camera_color_optical_frame` | 카메라 광학 프레임 이름 |
+| `arm_still_sec` | `0.3` | 카메라 자세가 이 시간 동안 2 mm · 0.5°(`crate_measurement.yaml`) 안에 머물러야 팔이 멈춘 것으로 본다 |
+| `tf_timeout_sec` | `0.2` | 프레임 시각의 TF를 기다리는 시간 |
+
+- TF를 못 읽으면 공칭 자세로 넘어가지 않고 측정이 `CAMERA_INVALID`로 실패한다. 팔이 계속 움직이면 `ARM_CLEARANCE_FAILED`.
+- TF 사슬: `<r>/crate_seat` ← `m0609_base`(`crate_pose_provider`가 발행) ← … ← `camera_color_optical_frame`(팔 `robot_state_publisher` + 손목 카메라 장착 변환). 손목 장착 변환(`T_tcp_cam`)은 아직 우리 쪽에 없다.
+- launch: 카메라가 한 대이므로 `crate_system.launch.py`는 노이즈 주입 노드를 `robot_a` 쪽에 하나만 띄운다. `fake_camera:=true`면 로봇마다 가짜 카메라·주입 노드가 따로 뜨고, 가짜 카메라가 카메라 자세 TF도 낸다.
+
 Isaac 없이 시험 (가짜 카메라 + 측정 노드 + 서비스 호출을 한 프로세스에서):
 
 ```bash
@@ -113,14 +127,14 @@ python3 test/ros_smoke_crate_height_mapper.py --with-injector
 python3 test/ros_smoke_depth_noise_injector.py     # 주입 노드만: k=0이면 그대로, k=3 노이즈 크기, 실행 중 변경
 ```
 
-Isaac에서는 깊이 토픽을 `crate_cam/aligned_depth_to_color/image_raw_clean`으로 발행하게 하고 노이즈 주입 노드를 함께 띄운다:
+Isaac에서는 깊이 토픽을 `<camera_ns>/aligned_depth_to_color/image_raw_clean`(기본 `/camera/...`)으로 발행하게 하고 노이즈 주입 노드를 하나 띄운다:
 
 ```bash
-ros2 run strawberry_crate depth_noise_injector --ros-args -r __ns:=/robot_a -p k:=3.0
-ros2 param set /robot_a/depth_noise_injector k 8.0     # 실행 중 노이즈 배수 변경 (강건성 시험)
+ros2 run strawberry_crate depth_noise_injector --ros-args -p k:=3.0
+ros2 param set /depth_noise_injector k 8.0     # 실행 중 노이즈 배수 변경 (강건성 시험)
 ```
 
-가짜 카메라만 따로 띄우고 직접 호출해 볼 수도 있다:
+가짜 카메라만 따로 띄우고 직접 호출해 볼 수도 있다 (측정 노드는 `-p camera_ns:=crate_cam -p camera_frame:=robot_a/fake_camera_optical_frame`으로 띄운다):
 
 ```bash
 python3 scripts/fake_crate_camera.py --ros-args -r __ns:=/robot_a
@@ -130,7 +144,7 @@ ros2 topic pub --once /robot_a/fake_scene std_msgs/msg/String "{data: '2,12,7'}"
 
 ## 팔 기준 상자 위치 노드 (`crate_pose_provider`)
 
-수확 로봇 쪽에 하나만 띄운다. Isaac 정답 위치 `/sim/ground_truth/{harvest,robot_a,robot_b}/pose`와 `/<r>/motion_locked`를 받아 `/<r>/crate_pose_in_arm`, `/<r>/crate_pose_status`를 낸다.
+수확 로봇 쪽에 하나만 띄운다. Isaac 정답 위치 `/sim/ground_truth/{harvest,robot_a,robot_b}/pose`와 `/<r>/motion_locked`를 받아 `/<r>/crate_pose_in_arm`, `/<r>/crate_pose_status`를 내고, 같은 값을 TF `m0609_base` → `<r>/crate_seat`로도 낸다 (`publish_tf`, 기본 true. 위치가 유효할 때만).
 
 ```bash
 ros2 run strawberry_crate crate_pose_provider                                   # source: ground_truth
@@ -145,6 +159,10 @@ python3 test/ros_smoke_crate_pose_provider.py                                   
 ## 구역 예약 장부 노드 (`zone_manager`)
 
 v3 `slot_manager`의 높이맵판 임시 구현이다. A·B를 노드 하나가 관리한다. 서비스 `/farm/reserve_slot`(`ReserveSlot.srv`, v3 형식), 상태 `/<r>/crate_status`.
+
+- `slot_pose` = (구역 중심 x, y, **놓을 때 파지 위치 높이**) + 손가락이 벌어지는 방향(z축 회전).
+- RESERVE에 `allow_blind: true`를 주면 높이맵을 쓸 수 없을 때 채우는 순서대로 예약한다 (응답 `blind: true`, 높이는 설정의 기본값).
+- RELEASE에 `final_slot_state: UNREACHABLE`을 주면 그 구역을 '팔이 닿지 않음'으로 표시해 후보에서 뺀다.
 
 ```bash
 ros2 run strawberry_crate zone_manager
@@ -200,8 +218,6 @@ isaac/run_crate_scene.sh --ros --berries 2,12,7            # GUI, --headless 가
 # 터미널 2: 노드 — Isaac과 같은 Fast DDS 프로필 (.bashrc가 다른 프로필을 지정해 두었으면 auto로는 안 바뀜)
 ros2 launch strawberry_crate crate_system.launch.py \
   fastdds_profile:=$(ros2 pkg prefix strawberry_crate)/share/strawberry_crate/config/fastdds_large_images.xml
-# 시험: Isaac을 하위 프로세스로 띄워 토픽 확인 (n/m 통과)
-python3 test/ros_smoke_isaac_topics.py                      # --profile bashrc 로 .bashrc 프로필 비교
 ```
 
 | 토픽 (r = robot_a, robot_b) | 형식 | 발행 |
@@ -217,21 +233,14 @@ python3 test/ros_smoke_isaac_topics.py                      # --profile bashrc �
 - 15 Hz (렌더 1/15 s, 물리 1/60 s), 벽시계에 맞춰 돈다 (`--no-realtime`이면 최대 속도).
 - semantic 클래스 id는 실행마다 바뀔 수 있다 (대부분 calyx 2, strawberry 3이었으나 I3 재실행에서 strawberry 2, calyx 3). 장면을 바꾸면 `semantic_labels`로 확인해 `berry_semantic_ids`에 넣는다.
 - ⚠ 이 PC `.bashrc`의 UDP 프로필로 띄우면 영상이 11~22%만 온다. Isaac·노드 모두 `fastdds_large_images.xml`을 쓴다 (래퍼 기본값, 노드는 위처럼 직접 지정).
-- 시험 결과: `ros_smoke_isaac_topics.py` 14/14 (A안), 9/14 (`--profile bashrc`).
+- 시험 결과 (2026-12-11, 예전 Isaac 시험): 14/14 (A안), 9/14 (`.bashrc` 프로필).
 
-### 단독 시험 (I3: 노드를 Isaac 영상에 붙이기)
+### Isaac 시험 (I3) — 2026-12-14 삭제
 
-```bash
-# 놓기 제어만 (Isaac만 띄움): 놓기·쌓기·치우기·조회, n/m 통과
-python3 test/ros_smoke_isaac_place.py
-# 노드까지: Isaac(--berry-pool 40) + crate_system.launch.py, 결과 JSON은 isaac/out/i3/
-python3 test/ros_smoke_isaac_measure.py                               # 전부 (채우기가 길어져 8분보다 더 걸림)
-python3 test/ros_smoke_isaac_measure.py --phase pose,t0 --masks gt_semantic --ks 3
-```
+`test/ros_smoke_isaac_topics.py`, `ros_smoke_isaac_place.py`, `ros_smoke_isaac_measure.py`와 도우미 `test/isaac_crate_client.py`는 지웠다. 마스트 카메라·600 × 400 상자 장면과 예전 메시지 필드(`reused`, `stacked` 등)에 맞춘 시험이라 지금 노드와는 돌지 않는다. Isaac 장면을 손목 카메라로 바꿀 때 새로 만든다 (예전 것은 git 기록에 있다). 아래는 그때의 기록이다.
 
-- 단계: `pose`(팔 기준 상자 위치 = Isaac 정답), `t0`(빈 상자, k = 0·3·5, 노이즈 주입 확인), `t1`(배치 4가지 × 3번, 명확 구역 ±5 mm), `hsv`(HSV IoU 보고), `t2`(놓기 → POST_PLACE 판정), `fill`(RESERVE → 놓기 → COMMIT을 `CRATE_FULL`까지).
 - 실행 중 딸기 제어는 `/sim/crate_test/cmd`에 JSON: `{"seq":1,"op":"place","robot":"robot_a","zone":7}`, `"on_top":true`(쌓기), `"offset":[dx,dy]`, `{"op":"clear"}`, `{"op":"query","robot":"robot_a"}`. 딸기가 멈추면 `/sim/crate_test/result`에 정답(구역별 높이·딸기 위치)이 온다. Isaac을 `--ros --berry-pool N`으로 띄워야 한다.
-- 결과 (2026-12-11): `ros_smoke_isaac_place.py` 12/12, `ros_smoke_isaac_measure.py` 33/33. `gt_semantic` 노이즈 k ≤ 5에서 명확 딸기 구역 최대 오차 4.17 mm.
+- 결과 (2026-12-11): 놓기 제어 12/12, 측정 노드까지 33/33. `gt_semantic` 노이즈 k ≤ 5에서 명확 딸기 구역 최대 오차 4.17 mm.
 - 같은 구역 둘째 딸기는 옆자리 예외로 `OCCUPIED` (새 딸기 자리 높이 증가로 확인, 이전에는 `QUARANTINED`). 가득 참은 높이 34 mm 기준에 더해 **구역당 개수 상한** (`config/zone_manager.yaml`의 `max_berries_per_zone: 2`, 15구역 × 2 = 약 30개)으로 판단 — Isaac 채우기 32개에서 `CRATE_FULL`, 틀린 판정 0. COMMIT할 때 `ROLLED`면 `requested_slot_index`에 실제 구역(`detected_zone_index`)을 넣는다 (−1 = 예약 구역). HSV는 Isaac 실행마다 딸기 색이 달라 결과가 바뀜 — 코드 요약 8.7 ⑰·⑱. semantic 딸기 id는 Isaac 실행마다 바뀔 수 있음(3 또는 2) — 노드를 손으로 띄울 때는 `semantic_labels`로 확인 (8.7 ⑮).
 - `crate_pose.yaml`의 `base_to_crate_seat`는 Isaac 장면 값 (−0.004485, 0, 0.51) m (이전 예시값 0.55, 2026-12-11 변경). 상판 높이는 미정이라 실기에서 다시 잰다.
 
@@ -330,15 +339,11 @@ python3 test/ros_smoke_isaac_measure.py --phase pose,t0 --masks gt_semantic --ks
 | 파일 | 하는 일 |
 |---|---|
 | `synthetic_scene.py` | 테스트용 합성 깊이·컬러 영상 (상자·딸기를 광선과 교차시켜 만든다) |
-| `isaac_crate_client.py` | Isaac 시험 도우미: Isaac을 하위 프로세스로 띄우고 끄기, 명령 보내기 |
 | `ros_smoke_crate_height_mapper.py` | 가짜 카메라 + 측정 노드 + 서비스 호출을 한 프로세스에서 시험 (Isaac 없이) |
 | `ros_smoke_depth_noise_injector.py` | 노이즈 주입 노드만 시험: 입력·출력을 같은 시각끼리 비교 |
 | `ros_smoke_crate_pose_provider.py` | 가짜 정답 위치로 상자 위치 노드 시험 |
 | `ros_smoke_zone_manager.py` | 가짜 카메라 + 측정 노드 + 구역 장부 노드 시험 |
 | `ros_smoke_crate_launch.py` | launch 파일 시험 (`fake_camera:=true`) |
-| `ros_smoke_isaac_topics.py` | Isaac 장면의 ROS 2 발행 확인 (Isaac 필요) |
-| `ros_smoke_isaac_place.py` | Isaac 딸기 놓기 명령 확인 (Isaac 필요, 측정 노드 없이) |
-| `ros_smoke_isaac_measure.py` | Isaac 장면 + 측정 노드 전체 시험 (Isaac 필요) |
 
 `ros_smoke_*.py`는 ROS가 필요해서 pytest가 모으지 않도록 이름이 `test_`로 시작하지 않는다.
 

@@ -2,14 +2,19 @@
 
 판단은 core.crate_measurement.CrateMeasurementSession이 하고, 이 노드는 ROS 연결만 한다.
 
-구독 (네임스페이스 기준 상대 이름)
-    crate_cam/color/image_raw                      sensor_msgs/Image (rgb8/bgr8)
-    crate_cam/aligned_depth_to_color/image_raw     sensor_msgs/Image (16UC1 mm 또는 32FC1 m)
-    crate_cam/color/camera_info                    sensor_msgs/CameraInfo (처음 받은 값으로 카메라 모델 생성)
-    crate_cam/semantic_segmentation                sensor_msgs/Image (mask_source=gt_semantic일 때만)
+카메라는 수확 로봇 팔 손목의 D455다 (2026-12-12). 파라미터 camera_ns(기본 /camera) 아래 토픽을 구독한다.
+구독 (c = camera_ns. 절대 이름이 아니면 네임스페이스 기준 상대 이름)
+    <c>/color/image_raw                            sensor_msgs/Image (rgb8/bgr8)
+    <c>/aligned_depth_to_color/image_raw           sensor_msgs/Image (16UC1 mm 또는 32FC1 m)
+    <c>/color/camera_info                          sensor_msgs/CameraInfo (처음 받은 값으로 카메라 모델 생성)
+    <c>/semantic_segmentation                      sensor_msgs/Image (mask_source=gt_semantic일 때만)
     mir_stopped, crate_locked                      std_msgs/Bool   ⚠ RobotStatus·ConveyorStatus 정의 전 임시
     mir_moved, crate_exchanged, crate_external_placement   std_msgs/Empty  저장된 높이맵 무효화 (임시)
-    TF  <crate_seat_frame> ← <tcp_frame>           팔 TCP 위치 (조회 실패 = 팔 없음)
+    TF  <crate_seat_frame> ← <camera_frame>        프레임마다 그 시각의 카메라 자세 (camera_pose_source=tf)
+카메라 자세 (camera_pose_source)
+    tf      (기본) 프레임 stamp 시각의 TF를 읽어 Frame.t_seat_cam에 넣는다. 못 읽으면 그 프레임을 버린다
+            → 묶음에 프레임이 모자라 CAMERA_INVALID. 최근 자세가 arm_still_sec 동안 같아야 팔이 멈춘 것으로 본다
+    nominal 설정 파일(crate_cam.yaml)의 공칭 촬영 자세를 쓴다. 팔은 항상 멈춘 것으로 본다 (가짜 카메라 시험용)
 서비스
     measure_crate                                  strawberry_crate_msgs/MeasureCrate
 발행
@@ -24,6 +29,7 @@ from __future__ import annotations
 import math
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -48,12 +54,14 @@ from ..core.crate_measurement import (
     POST_PLACE,
     PRE_SELECT,
     CrateMeasurementSession,
+    Frame,
     MeasureResult,
     RobotState,
 )
 from ..core.error_codes import CAMERA_INVALID
+from ..core.euler import quat_to_matrix
 from ..crate_setup import CrateSetup, load_crate_setup
-from ..frame_io import FrameBuffer, StampPairer, color_to_rgb, depth_to_m, image_to_array
+from ..frame_io import FrameBuffer, PoseStillness, StampPairer, color_to_rgb, depth_to_m, image_to_array
 
 REASON_BY_CODE = {MeasureCrate.Request.BASELINE: BASELINE, MeasureCrate.Request.PRE_SELECT: PRE_SELECT,
                   MeasureCrate.Request.POST_PLACE: POST_PLACE}
@@ -83,12 +91,11 @@ def height_map_msg(r: MeasureResult, setup: CrateSetup, robot: str, frame_id: st
         return [] if a is None else [float(v) for v in np.asarray(a, dtype=np.float32)]
 
     m.zone_height_m = f32(r.zone_height)
-    m.zone_collision_height_m = f32(r.collision_height)
-    m.zone_release_height_m = f32(r.release_height)
+    m.zone_mean_height_m = f32(r.zone_mean_height)
     m.zone_valid_ratio = f32(r.zone_valid_ratio)
     m.zone_state = [] if r.zone_state is None else [int(v) for v in r.zone_state]
     m.berry_instance_count = int(min(r.berry_instance_count, 65535))
-    m.mask_source, m.valid, m.uncertain, m.reused = r.mask_source, r.valid, r.uncertain, r.reused
+    m.mask_source, m.valid, m.uncertain = r.mask_source, r.valid, r.uncertain
     m.error_code = r.error_code
     return m
 
@@ -104,8 +111,14 @@ class CrateHeightMapper(Node):
         slop = float(self.declare_parameter("sync_slop_sec", 0.02).value)
         self.frame_timeout = float(self.declare_parameter("frame_timeout_sec", 0.5).value)
         self.require_status = bool(self.declare_parameter("require_status", True).value)
-        self.tcp_frame = self.declare_parameter("tcp_frame", "tcp").value
+        cam_ns = str(self.declare_parameter("camera_ns", "/camera").value).rstrip("/")
+        self.camera_frame = self.declare_parameter("camera_frame", "camera_color_optical_frame").value
         self.seat_frame = self.declare_parameter("crate_seat_frame", "").value or f"{self.robot}/crate_seat"
+        self.pose_source = self.declare_parameter("camera_pose_source", "tf").value
+        if self.pose_source not in ("tf", "nominal"):
+            raise ValueError(f"camera_pose_source는 tf 또는 nominal: {self.pose_source}")
+        self.tf_timeout = float(self.declare_parameter("tf_timeout_sec", 0.2).value)
+        still_sec = float(self.declare_parameter("arm_still_sec", 0.3).value)
         ids = list(self.declare_parameter("berry_semantic_ids", [0]).value)
         self.berry_ids = tuple(int(i) for i in ids if int(i) > 0) or None  # [0] = 설정 파일 값 사용
 
@@ -117,6 +130,8 @@ class CrateHeightMapper(Node):
         self._lock = threading.Lock()  # 측정·무효화 알림 (측정 중 알림은 끝난 뒤 반영)
         self._session_lock = threading.Lock()  # 세션 생성만 (영상 콜백이 측정에 막히지 않게 따로 둔다)
         self._status = {"mir_stopped": False, "crate_locked": False}
+        mp = self.setup.measure_params
+        self._still = PoseStillness(mp.pose_tol_m, mp.pose_tol_deg, still_sec)
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
@@ -124,12 +139,12 @@ class CrateHeightMapper(Node):
         img = ReentrantCallbackGroup()
         srv = MutuallyExclusiveCallbackGroup()
         q = qos_profile_sensor_data
-        self.create_subscription(Image, "crate_cam/color/image_raw", self._on_color, q, callback_group=img)
-        self.create_subscription(Image, "crate_cam/aligned_depth_to_color/image_raw", self._on_depth, q,
+        self.create_subscription(Image, f"{cam_ns}/color/image_raw", self._on_color, q, callback_group=img)
+        self.create_subscription(Image, f"{cam_ns}/aligned_depth_to_color/image_raw", self._on_depth, q,
                                  callback_group=img)
-        self.create_subscription(CameraInfo, "crate_cam/color/camera_info", self._on_info, q, callback_group=img)
+        self.create_subscription(CameraInfo, f"{cam_ns}/color/camera_info", self._on_info, q, callback_group=img)
         if source == "gt_semantic":
-            self.create_subscription(Image, "crate_cam/semantic_segmentation", self._on_semantic, q,
+            self.create_subscription(Image, f"{cam_ns}/semantic_segmentation", self._on_semantic, q,
                                      callback_group=img)
         for name in self._status:
             self.create_subscription(Bool, name, lambda m, k=name: self._status.__setitem__(k, bool(m.data)), 10,
@@ -147,7 +162,9 @@ class CrateHeightMapper(Node):
             self._make_session(None)
         self.get_logger().info(
             f"{self.robot}: 상자 {self.setup.crate_type}, 구역 {len(self.setup.grid.zones)}개 "
-            f"(grid_hash {self.setup.grid.grid_hash}), mask_source={source}")
+            f"(grid_hash {self.setup.grid.grid_hash}), mask_source={source}, 카메라 {cam_ns}, "
+            f"카메라 자세 = {self.pose_source}"
+            + (f" ({self.seat_frame} ← {self.camera_frame})" if self.pose_source == "tf" else " (설정 파일의 공칭 자세)"))
 
     # -------------------------------------------------------------- 연결
     def _now(self) -> float:
@@ -158,7 +175,7 @@ class CrateHeightMapper(Node):
         seg = self.setup.segmenter(cam, self.berry_ids)
         self.session = CrateMeasurementSession(
             cam, self.setup.grid, seg, clock=self._now, sleep=time.sleep,
-            get_frame=lambda: self.buffer.next_frame(self.frame_timeout), get_state=self._state,
+            get_frame=self._next_frame, get_state=self._state,
             params=self.setup.measure_params)
 
     def _notify(self, method: str) -> None:
@@ -167,17 +184,43 @@ class CrateHeightMapper(Node):
                 getattr(self.session, method)()
         self.get_logger().info(f"{method}")
 
+    def _camera_pose(self, stamp: float | None, timeout: float) -> np.ndarray | None:
+        """crate_seat ← 카메라 광학 프레임 (4×4). stamp가 None이면 가장 최근 값. 못 읽으면 None."""
+        when = Time() if stamp is None else Time(seconds=int(stamp), nanoseconds=int(round((stamp % 1.0) * 1e9)),
+                                                 clock_type=self.get_clock().clock_type)
+        try:
+            t = self.tf_buffer.lookup_transform(self.seat_frame, self.camera_frame, when,
+                                                timeout=Duration(seconds=timeout))
+        except TransformException as e:
+            self.get_logger().warn(f"카메라 자세 TF 없음 ({self.seat_frame} ← {self.camera_frame}): {e}",
+                                   throttle_duration_sec=5.0)
+            return None
+        tr, q = t.transform.translation, t.transform.rotation
+        m = np.eye(4)
+        m[:3, :3] = quat_to_matrix((q.x, q.y, q.z, q.w))[:3, :3]
+        m[:3, 3] = (tr.x, tr.y, tr.z)
+        return m
+
+    def _next_frame(self) -> Frame | None:
+        """다음 새 프레임. tf 방식이면 그 프레임을 찍은 시각의 카메라 자세를 붙인다 (못 읽으면 프레임을 버림)."""
+        f = self.buffer.next_frame(self.frame_timeout)
+        if f is None or self.pose_source != "tf":
+            return f
+        pose = self._camera_pose(f.stamp, self.tf_timeout)
+        return None if pose is None else replace(f, t_seat_cam=pose)
+
     def _state(self) -> RobotState:
         stopped = self._status["mir_stopped"] or not self.require_status
         locked = self._status["crate_locked"] or not self.require_status
-        try:
-            t = self.tf_buffer.lookup_transform(self.seat_frame, self.tcp_frame, Time(),
-                                                timeout=Duration(seconds=0.0))
-            tr = t.transform.translation
-            tcp = (tr.x, tr.y, tr.z)
-        except TransformException:
-            tcp = None
-        return RobotState(stopped, locked, tcp)
+        if self.pose_source != "tf":
+            return RobotState(stopped, locked, True)
+        pose = self._camera_pose(None, 0.0)
+        if pose is None:
+            # 자세를 아예 못 읽는 것은 '팔이 움직임'이 아니다. 여기서는 통과시키고, 프레임마다 자세를 붙이는
+            # _next_frame이 프레임을 버려 CAMERA_INVALID로 끝나게 한다 (자세 없는 프레임은 측정에 쓰이지 않는다)
+            self._still.reset()
+            return RobotState(stopped, locked, True)
+        return RobotState(stopped, locked, self._still.update(self._now(), pose))
 
     # -------------------------------------------------------------- 영상
     def _push(self, frames) -> None:
@@ -233,6 +276,7 @@ class CrateHeightMapper(Node):
                 resp.success, resp.error_code, resp.message = False, CAMERA_INVALID, "camera_info를 아직 받지 못함"
                 return resp
             self.buffer.reset()
+            self._still.reset()  # 요청을 받은 뒤부터 arm_still_sec 동안 멈춰 있어야 한다
             timeout = float(req.timeout_sec) if req.timeout_sec > 0 else None
             try:
                 r = self.session.measure(reason, int(req.target_zone_index), timeout, req.request_id, req.crate_id)
@@ -246,9 +290,7 @@ class CrateHeightMapper(Node):
         resp.map = height_map_msg(r, self.setup, self.robot, self.seat_frame, stamp)
         resp.placement_result = r.placement_result
         resp.detected_zone_index = r.detected_zone_index
-        resp.depth_zone_index = r.depth_zone_index
-        resp.instance_zone_index = r.instance_zone_index
-        resp.stacked = bool(r.verify.stacked) if r.verify is not None else False
+        resp.rise_volume_m3 = float(r.rise_volume)
         if r.valid:
             self.pub.publish(resp.map)
         text = f"{reason} {req.request_id}: success={r.success} {r.error_code} {r.placement_result} {r.message}"

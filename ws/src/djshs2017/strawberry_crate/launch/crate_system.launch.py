@@ -24,6 +24,8 @@ ARGS = {
     "fake_camera": ("false", "true면 Isaac 대신 가짜 카메라"),
     "noise_k": ("3.0", "깊이 노이즈 배수 k"),
     "require_status": ("true", "mir_stopped·crate_locked 토픽을 기다릴지"),
+    "camera_ns": ("/camera", "손목 카메라 토픽 앞부분 (fake_camera:=true면 로봇마다 crate_cam)"),
+    "camera_pose_source": ("tf", "카메라 자세: tf / nominal (crate_robot.launch.py 참고)"),
     "config_dir": ("", "설정 폴더 (비우면 설치된 config)"),
     "fastdds_profile": ("auto", "큰 영상용 Fast DDS 프로필: auto / none / 파일 경로 (crate_robot.launch.py 참고)"),
     "pose_source": ("ground_truth", "crate_pose_provider source: ground_truth / ground_truth_noisy"),
@@ -37,12 +39,15 @@ def generate_launch_description() -> LaunchDescription:
     robot_launch = os.path.join(share, "launch", "crate_robot.launch.py")
     cfg = {k: LaunchConfiguration(k) for k in ARGS}
     use_sim_time = PythonExpression(["'", cfg["sim"], "' == 'true' and '", cfg["fake_camera"], "' != 'true'"])
+    # 손목 카메라는 한 대 → 노이즈 주입 노드도 하나(robot_a 쪽). 가짜 카메라는 로봇마다 따로라 둘 다 띄운다
+    inject_b = PythonExpression(["'auto' if '", cfg["fake_camera"], "' == 'true' else 'false'"])
     robots = [
         IncludeLaunchDescription(PythonLaunchDescriptionSource(robot_launch), launch_arguments={
             "robot": r, "sim": cfg["sim"], "fake_camera": cfg["fake_camera"], "noise_k": cfg["noise_k"],
             "require_status": cfg["require_status"], "config_dir": cfg["config_dir"],
-            "fastdds_profile": cfg["fastdds_profile"]}.items())
-        for r in ("robot_a", "robot_b")
+            "fastdds_profile": cfg["fastdds_profile"], "camera_ns": cfg["camera_ns"],
+            "camera_pose_source": cfg["camera_pose_source"], "inject_noise": inject}.items())
+        for r, inject in (("robot_a", "auto"), ("robot_b", inject_b))
     ]
     pose = Node(package=PACKAGE, executable="crate_pose_provider", name="crate_pose_provider", output="screen",
                 parameters=[{"source": cfg["pose_source"], "use_sim_time": use_sim_time}],

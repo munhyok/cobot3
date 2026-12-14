@@ -1,5 +1,8 @@
 # 구역 예약·갱신·확정·해제 (v3 strawberry_loading_minkwan.md 4.2 ②, 형식 그대로). 임시 — 팀 합의 후 strawberry_msgs로 옮긴다.
-# 높이맵 구역 모델 (설계 7.1 #1): slot_index = 구역 번호, slot_pose = (구역 중심 x, y, 구역 높이), frame <r>/crate_seat.
+# 높이맵 구역 모델 (설계 7.1 #1): slot_index = 구역 번호, frame <r>/crate_seat.
+#   slot_pose 위치 = (구역 중심 x, y, 놓을 때 파지 위치 높이), 자세 = z축 회전만 (손가락이 벌어지는 방향).
+# v3 대비 추가 (2026-12-14): 요청 allow_blind, 응답 blind. RELEASE에서 final_slot_state = UNREACHABLE이면
+#   그 구역을 '팔이 닿지 않음'으로 표시해 정차 위치가 바뀔 때까지 고르지 않는다.
 # requested_slot_index: RESERVE에서 -1 이면 최저 높이 구역 자동 선택. COMMIT에서는 딸기가 실제 들어간 구역
 #   (ROLLED면 MeasureCrate POST_PLACE의 detected_zone_index, -1 = 예약한 구역) — 구역당 개수 상한을 세는 데 쓴다.
 # Request
@@ -16,9 +19,10 @@ string motion_lock_token      # ⚠ SetMotionLock 정의 전에는 확인하지 
 string reservation_token
 int32 requested_slot_index
 float32 requested_lease_sec   # 0 = 기본값
-string final_slot_state       # COMMIT: OCCUPIED 또는 QUARANTINED
+string final_slot_state       # COMMIT: OCCUPIED 또는 QUARANTINED. RELEASE: "" 또는 UNREACHABLE
 string berry_id
 string quality_status         # OK, DAMAGED, UNKNOWN
+bool allow_blind              # RESERVE: 높이맵을 쓸 수 없을 때 채우는 순서대로 예약해도 되는가
 ---
 # Response
 bool success
@@ -27,3 +31,4 @@ ResourceGrant grant
 int32 slot_index
 geometry_msgs/PoseStamped slot_pose
 CrateStatus crate_after
+bool blind                    # 측정 없이 고른 구역 (slot_pose 높이는 설정의 기본값)

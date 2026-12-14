@@ -57,8 +57,16 @@ def test_isaac_default():
     mapper, inj = plan
     assert all(p["namespace"] == "robot_a" for p in plan)
     assert mapper["parameters"] == {"robot": "robot_a", "config_dir": SHARE + "/config", "require_status": True,
-                                    "use_sim_time": True}
-    assert inj["parameters"] == {"k": 3.0, "use_sim_time": True}
+                                    "use_sim_time": True, "camera_ns": "/camera", "camera_pose_source": "tf"}
+    assert inj["parameters"] == {"k": 3.0, "use_sim_time": True, "camera_ns": "/camera"}
+
+
+def test_shared_wrist_camera_second_robot_has_no_injector():
+    """손목 카메라는 한 대 → 두 번째 로봇은 inject_noise=False로 띄운다 (crate_system.launch.py)."""
+    plan = _nodes(_plan(robot="robot_b", inject_noise=False, camera_ns="/wrist", camera_pose_source="nominal"))
+    assert _names(plan) == ["crate_height_mapper"]
+    assert plan[0]["parameters"]["camera_ns"] == "/wrist" and plan[0]["parameters"]["camera_pose_source"] == "nominal"
+    assert "camera_frame" not in plan[0]["parameters"]  # 기본값 camera_color_optical_frame
 
 
 def test_real_camera_has_no_injector():
@@ -72,7 +80,10 @@ def test_fake_camera_with_and_without_injector():
     plan = _nodes(_plan(fake_camera=True, noise_k=5))
     assert _names(plan) == ["crate_height_mapper", "depth_noise_injector", "fake_crate_camera"]
     assert all(p["parameters"]["use_sim_time"] is False for p in plan[:2])  # 가짜 카메라는 /clock이 없음
-    assert plan[1]["parameters"]["k"] == 5.0
+    assert plan[1]["parameters"]["k"] == 5.0 and plan[1]["parameters"]["camera_ns"] == "crate_cam"
+    assert plan[0]["parameters"]["camera_ns"] == "crate_cam"  # camera_ns 인자와 상관없이 가짜 카메라 토픽
+    assert plan[0]["parameters"]["camera_frame"] == "robot_a/fake_camera_optical_frame"
+    assert plan[0]["parameters"]["camera_pose_source"] == "tf"
     cmd = " ".join(plan[2]["cmd"])
     assert SHARE + "/scripts/fake_crate_camera.py" in cmd and "__ns:=/robot_a" in cmd
     assert "add_noise:=false" in cmd and "depth_topic:=crate_cam/aligned_depth_to_color/image_raw_clean" in cmd
@@ -90,7 +101,8 @@ def test_fastdds_profile():
 
 def test_bad_arguments():
     mod = _load()
-    for call in (lambda: _plan(robot="robot_c"), lambda: mod._bool("yes")):
+    for call in (lambda: _plan(robot="robot_c"), lambda: mod._bool("yes"),
+                 lambda: _plan(camera_pose_source="guess")):
         try:
             call()
         except ValueError:

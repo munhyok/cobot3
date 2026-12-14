@@ -9,6 +9,8 @@
 발행 (rate_hz)
     /<r>/crate_pose_in_arm                 geometry_msgs/PoseStamped (frame_id = m0609_base)  유효할 때만
     /<r>/crate_pose_status                 std_msgs/String  "" = 정상, 아니면 "TF_INVALID: 이유"
+    TF  <arm_frame> → <r>/crate_seat       유효할 때만 (publish_tf, 기본 true). 측정 노드가 손목 카메라 자세
+                                           (<r>/crate_seat ← 카메라)를 TF로 읽을 수 있게 한다
 
 실행 예:
     ros2 run strawberry_crate crate_pose_provider
@@ -22,11 +24,12 @@ from pathlib import Path
 import numpy as np
 import yaml
 import rclpy
-from geometry_msgs.msg import PoseStamped
+from geometry_msgs.msg import PoseStamped, TransformStamped
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import Bool, String
+from tf2_ros import TransformBroadcaster
 
 from ..core.crate_pose import CratePoseEstimator, pose_config
 from ..core.euler import fill_pose_msg, pose_msg_to_matrix
@@ -59,6 +62,7 @@ class CratePoseProvider(Node):
         self.arm_frame = self.declare_parameter("arm_frame", str(cfg.get("arm_frame", "m0609_base"))).value
         rate = float(self.declare_parameter("rate_hz", float(cfg.get("rate_hz", 10.0))).value)
         seed_override = int(self.declare_parameter("seed", -2).value)  # -2 = 설정 파일 값
+        self.tf_pub = TransformBroadcaster(self) if bool(self.declare_parameter("publish_tf", True).value) else None
 
         self.est: dict[str, CratePoseEstimator] = {}
         self.pub_pose, self.pub_status = {}, {}
@@ -114,6 +118,13 @@ class CratePoseProvider(Node):
             out.header.stamp, out.header.frame_id = now_msg, self.arm_frame
             fill_pose_msg(out.pose, res.t_arm_seat)
             self.pub_pose[r].publish(out)
+            if self.tf_pub is not None:
+                tf = TransformStamped()
+                tf.header.stamp, tf.header.frame_id, tf.child_frame_id = now_msg, self.arm_frame, f"{r}/crate_seat"
+                p, t = out.pose.position, tf.transform.translation
+                t.x, t.y, t.z = p.x, p.y, p.z
+                tf.transform.rotation = out.pose.orientation
+                self.tf_pub.sendTransform(tf)
 
 
 def main(args=None) -> None:

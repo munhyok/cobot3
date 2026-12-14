@@ -105,6 +105,7 @@ MiR250 기본 USD는 동봉 URDF를 사용하므로 ROS가 필요하지 않습�
 | `robot_usd_utils.py` | 차동구동 로봇 USD 에서 articulation 루트·바퀴 관절·바퀴 치수 찾기, Isaac 에셋 찾기 (Nova Carter·MiR 공용) | ⚠️ 지금 이 폴더에 없음. `formation_drive.py` 가 아직 import 한다 |
 | `mir250_asset.py` | MiR250 URDF(xacro) 생성, URDF → USD articulation 변환 (pxr 만 필요) | ✅ |
 | `mir250_isaac_import.py` | (대안) Isaac URDF Importer 로 MiR250 USD 변환 | ⚠️ Isaac Sim 에서 미실행 |
+| `full_cycle_demo.py` | Isaac Sim: 전체 흐름 한 번 (수확 → 적재 → 이동 → 교환 → 복귀). 실행 설정만 정하고 `world/y_station/isaac_y_station_demo.py --harvest` 를 부른다 | ✅ 12-14 headless 실행 (결과는 `world/y_station/README.md`) |
 | `formation_drive.py` | Isaac Sim: 하우스 + Nova Carter + MiR250 적재 로봇 A·B 대형 주행 | ⚠️ Isaac Sim 에서 미실행 (가짜 Isaac 모듈로 흐름만 확인) |
 | `robot_a_conveyor.py` | 적재 로봇 A(전방)·B(후방)(MiR250 + 단일 레인 컨베이어)와 수거 스테이션: ① 치수·도달 거리·도킹 오차·교환 순서 계산(numpy) ② USD 빌더(pxr) ③ Isaac 런타임 헬퍼(레인 구동, 상자 잠금) | ①② ✅, ③ ⚠️ Isaac Sim 에서 미실행 |
 | `third_party/mir_description/` | DFKI MiR URDF·메시 (BSD-3, 출처 `SOURCE.md`) | |

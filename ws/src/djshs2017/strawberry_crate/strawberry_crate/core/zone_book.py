@@ -249,6 +249,10 @@ class ZoneBook:
     def _reply(self, ok: bool, code: str = "", message: str = "", **kw: Any) -> BookReply:
         return BookReply(ok, code, message, status=self.status(), **kw)
 
+    def reject(self, code: str, message: str = "") -> BookReply:
+        """장부를 건드리지 않는 거절 응답 (노드가 요청 형식 오류를 돌려줄 때)."""
+        return self._reply(False, code, message)
+
     def _resource(self, zone_id: int) -> str:
         return f"{self.robot}/{self.crate_id}/zone/{zone_id}"
 

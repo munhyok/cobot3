@@ -88,6 +88,7 @@ Isaac Sim에서 맞춰야 하는 값과 확인할 것: [docs/task/isaac_checklis
 | `scripts/generate_arm_config.py` | URDF + Lula 설명 YAML → `config/arm_<이름>.yaml` (팔 관절 체인, TCP, 충돌 구) |
 | `scripts/derive_cutter_config.py` | `arm_m0609_rg2.yaml`(기본 RG2, 최대 개방) → `arm_m0609_rg2_cutter.yaml`(커터 개조 RG2, 놓기용) |
 | `isaac/place_demo.py` | Isaac Sim 단독 실행: 딸기를 자른 자세에서 이어서 상자 구역에 내려놓는다 (ROS 없음) |
+| `isaac/place_isaac.py` | `place_demo.py`의 Isaac 쪽 부품(장면, 물리 진행, 팔 실행기, 수확)을 떼어 낸 모듈. 전체 흐름 시험(`world/y_station/isaac_y_station_demo.py --harvest`)도 이것을 불러 쓴다. 계산은 팔 베이스 좌표로 하고 `T_BASE`로 월드와 오간다 |
 | `isaac/place_demo_logic.py` | 위 시험에서 Isaac 없이 도는 부분: 팔·딸기·상자 배치, 자르는 자세, 실제 딸기 위치로 구역 높이 만들기 |
 | `isaac/run_place_demo.sh` | Isaac Sim의 python으로 `place_demo.py`를 실행하는 래퍼 (`ISAAC_SIM_DIR`로 위치 지정) |
 | `isaac/.gitignore` | `isaac/out/`(시험 결과 JSON)을 git에서 제외 |

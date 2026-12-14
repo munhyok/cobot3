@@ -1,0 +1,31 @@
+"""전체 흐름 한 번: 수확 → 적재 → 이동 → 도킹 → 상자 교환 → 복귀 → (새 상자에 다시 적재).
+
+    /media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh full_cycle_demo.py              # 화면 있음
+    /media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh full_cycle_demo.py --headless   # 화면 없이, 결과는 터미널
+
+이 파일은 실행 설정만 정한다. 실제 일은 world/y_station/isaac_y_station_demo.py 가 한다:
+    수확·놓기   : ws/src/djshs2017/strawberry_place (isaac/place_isaac.py + core)   — 수확 로봇 팔, 문혁 딸기 지그
+    이동·복귀   : ws/src/djshs2017/strawberry_transport (도로 지도 경로 계획, 구간 예약, 길 따라가기)
+    도킹·교환   : world/y_station (docking.py, y_station_sim.py)
+장면은 팀 월드 world/1m_test_v2_ystation.usd 이고, 수확 로봇은 world/robot/novacarter_m0609_mounted.usd 를 이 실행에서만 넣는다.
+
+옵션: --harvester X Y [YAW] (기본 0 -0.06 = 통로2), --harvest N (출발 전 딸기 수, 기본 3), --harvest-after M (복귀 뒤, 기본 1).
+그 밖의 옵션은 isaac_y_station_demo.py 로 그대로 넘어간다.
+"""
+
+from __future__ import annotations
+
+import runpy
+import sys
+from pathlib import Path
+
+REPO = next(p for p in Path(__file__).resolve().parents if (p / "world" / "y_station").is_dir())
+DEMO = REPO / "world" / "y_station" / "isaac_y_station_demo.py"
+
+argv = sys.argv[1:]
+defaults = [("--usd", [str(REPO / "world" / "1m_test_v2_ystation.usd")]), ("--harvester", ["0", "-0.06"]), ("--harvest", ["3"])]
+for flag, value in defaults:
+    if flag not in argv:
+        argv += [flag, *value]
+sys.argv = [str(DEMO), *argv]
+runpy.run_path(str(DEMO), run_name="__main__")
