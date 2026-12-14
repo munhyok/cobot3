@@ -1,0 +1,61 @@
+#usda 1.0
+(
+    doc = """1m_test_integration1.usd 위에 카메라 TF 발행을 더하는 레이어.
+원본 USD는 수정하지 않고 subLayer로 불러온다.
+발행: /tf  m0609_base -> camera_color_optical_frame (팔 자세를 따라 매 틱 갱신)"""
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    subLayers = [
+        @./1m_test_integration1.usd@
+    ]
+)
+
+over "World"
+{
+    over "M0609"
+    {
+        over "base_link"
+        {
+            # TF 부모 프레임 이름용 마커. M0609 base_link와 같은 위치·자세
+            def Xform "m0609_base"
+            {
+            }
+        }
+
+        over "angle_bracket"
+        {
+            over "realsense_d455"
+            {
+                over "RSD455"
+                {
+                    over "Camera_OmniVision_OV9782_Color"
+                    {
+                        # USD 카메라(-Z 전방, +Y 위) -> ROS 광학 프레임(+Z 전방, +Y 아래): X축 180° 회전
+                        def Xform "camera_color_optical_frame"
+                        {
+                            quatd xformOp:orient = (0, 1, 0, 0)
+                            uniform token[] xformOpOrder = ["xformOp:orient"]
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    over "ROS2_Bridge"
+    {
+        def OmniGraphNode "PublishCameraTF"
+        {
+            token node:type = "isaacsim.ros2.bridge.ROS2PublishTransformTree"
+            int node:typeVersion = 1
+            custom uint inputs:execIn
+            prepend uint inputs:execIn.connect = </World/ROS2_Bridge/OnPlaybackTick.outputs:tick>
+            custom rel inputs:parentPrim = </World/M0609/base_link/m0609_base>
+            custom rel inputs:targetPrims = </World/M0609/angle_bracket/realsense_d455/RSD455/Camera_OmniVision_OV9782_Color/camera_color_optical_frame>
+            custom double inputs:timeStamp
+            prepend double inputs:timeStamp.connect = </World/ROS2_Bridge/ReadSysTime.outputs:systemTime>
+            custom string inputs:topicName = "tf"
+        }
+    }
+}
