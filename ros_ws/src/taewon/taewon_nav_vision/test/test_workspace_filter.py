@@ -18,8 +18,8 @@ def test_workspace_bounds_and_side_filter() -> None:
     assert wf.is_in_workspace(0.0, 0.55, 0.20) is True
     # 너무 가까움(0.20m < r_min 0.35m) -> 충돌 방지 차단
     assert wf.is_in_workspace(0.0, 0.20, 0.20) is False
-    # 너무 멂(0.95m > r_safe_max 0.85m) -> 기체 안정성 차단
-    assert wf.is_in_workspace(0.0, 0.95, 0.20) is False
+    # 너무 멂(1.15m > r_safe_max 1.05m) -> 기체 안정성 차단
+    assert wf.is_in_workspace(0.0, 1.15, 0.20) is False
     # 반대편(우측 베드 y=-0.55m) -> 오탐 차단
     assert wf.is_in_workspace(0.0, -0.55, 0.20) is False
     # 높이 범위 이탈(z=0.90m > 0.50m, z=0.00m < 0.05m) -> 차단

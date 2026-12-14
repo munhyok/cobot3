@@ -1,0 +1,6 @@
+image: house_4bed_130cm.png
+resolution: 0.05
+origin: [-3.000, -3.850, 0.0000]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

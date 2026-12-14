@@ -7,6 +7,9 @@ patrol_waypoints:
     - x: -1.50
       y: -2.60
       yaw_deg: 0.0
+    - x: -0.60   # WP_ALIGN: 구역(x1=0.0) 진입 0.6 m 앞 중심선(y=-2.60) 사전 정렬
+      y: -2.60
+      yaw_deg: 0.0
     - x: 0.20
       y: -2.60
       yaw_deg: 0.0

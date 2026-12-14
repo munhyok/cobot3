@@ -20,6 +20,7 @@ import yaml
 # ============================================================
 DEFAULT_PARENT_FRAME = 'base_link'
 DEFAULT_CHILD_FRAME = 'm0609_base'
+DEFAULT_CHASSIS_TO_M0609_X_M = -0.234  # m (NovaCarter 차체 정중앙 마운트 오프셋)
 DEFAULT_CHASSIS_TO_M0609_Z_M = 0.5543  # m (sim_scene_1m.usd 실측)
 DEFAULT_CAMERA_FRAME = 'camera_color_optical_frame'
 
@@ -70,7 +71,7 @@ class TfBroadcasterNode(Node):
         self.declare_parameter('workspace_yaml', str(DEFAULT_WORKSPACE_YAML))
         self.declare_parameter('parent_frame', DEFAULT_PARENT_FRAME)
         self.declare_parameter('child_frame', DEFAULT_CHILD_FRAME)
-        self.declare_parameter('x_m', 0.0)
+        self.declare_parameter('x_m', DEFAULT_CHASSIS_TO_M0609_X_M)
         self.declare_parameter('y_m', 0.0)
         self.declare_parameter('z_m', -1.0)  # 음수면 YAML의 chassis_to_m0609_z_m 사용
         self.declare_parameter('yaw_deg', 0.0)
