@@ -106,10 +106,15 @@ def test_topic_names_match_nodes():
     """측정 노드·노이즈 주입 노드가 구독하는 이름과 같아야 한다 (nodes/*.py)."""
     src = {p.name: p.read_text(encoding="utf-8") for p in (PKG_ROOT / "strawberry_crate" / "nodes").glob("*.py")}
     mapper, injector = src["crate_height_mapper.py"], src["depth_noise_injector.py"]
-    assert f'"{B.CAMERA_TOPICS["rgb"]}"' in mapper
-    assert f'"{B.CAMERA_TOPICS["semantic_segmentation"]}"' in mapper
-    assert f'"{B.CAMERA_INFO_TOPIC}"' in mapper
-    assert f'"{B.CAMERA_TOPICS["depth"]}"' in injector
+    # 노드는 camera_ns 파라미터 뒤에 이름을 붙인다. Isaac 다리의 토픽은 camera_ns:=crate_cam일 때의 이름이다
+    def as_node(topic: str) -> str:
+        assert topic.startswith("crate_cam/"), topic
+        return '"{cam_ns}/' + topic[len("crate_cam/"):] + '"'
+
+    assert as_node(B.CAMERA_TOPICS["rgb"]) in mapper
+    assert as_node(B.CAMERA_TOPICS["semantic_segmentation"]) in mapper
+    assert as_node(B.CAMERA_INFO_TOPIC) in mapper
+    assert as_node(B.CAMERA_TOPICS["depth"]) in injector
     for k in ("mir_stopped", "crate_locked"):
         assert k in mapper
     pose_src = src["crate_pose_provider.py"]

@@ -74,23 +74,31 @@ def zone_pile_boxes(t_arm_crate: np.ndarray, zone_centers: Sequence[Sequence[flo
 
 
 # 손목 카메라(D455) 몸체 중심: 파지 좌표(원점 = 패드 중심, z = 손끝 방향, x = 손가락 벌어지는 방향).
-# ⚠ 가정값 — 패드 중심에서 뒤로 0.15 m, 손가락 폭 방향(−y)으로 0.06 m. 실제 값은 m0609_rg2_cutter_d455.usd에서 읽어 넣는다.
-CAMERA_OFFSET = (0.0, -0.06, -0.15)
+# m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd의 RSD455/Visual 경계 상자에서 읽은 값 (2026-12-14):
+#   link_6 기준 x ±0.062, y 0.030 ~ 0.060, z 0.027 ~ 0.053 → 몸체 중심 (0, 0.045, 0.040). 파지 좌표 = link_6 + z 0.244.
+#   칼날이 있는 쪽(+y)에 달려 있고, 패드 중심보다 손목 쪽으로 0.204 m 뒤다. (12-13까지의 가정값은 (0, −0.06, −0.15))
+CAMERA_OFFSET = (0.0, 0.055, -0.204)  # y: 장착 모델(world/robot/novacarter_m0609_mounted.usd)이 카메라를 0.045 → 0.055로 옮김
+# 컬러 렌즈(Camera_OmniVision_OV9782_Color) 위치와 광학 프레임 (파지 좌표 기준, 같은 USD).
+# 손끝 방향(+z)을 보고, 영상 오른쪽 = 파지 −x, 영상 아래 = 파지 −y (칼날 반대쪽이 영상 아래).
+CAMERA_OPTICAL_XYZ = (-0.0115, 0.055, -0.1914)
+CAMERA_OPTICAL_ROT = ((-1.0, 0.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
 
 
 @dataclass(frozen=True)
 class ToolShape:
     """파지 좌표(원점 = 패드 중심, z = 손끝 방향, x = 손가락 벌어지는 방향)의 추가 충돌 구 — 커터 개조 RG2.
 
-    치수는 m0609_rg2_cutter_sponge_prismatic_nipper.urdf 메시에서 잰 값 (끝에서 60 mm 안쪽 범위).
+    파지 좌표의 원점은 닫힌 패드의 중심 = link_6 + 0.244 (문혁 m0609_kinematics.py와 같은 기준. 12-14까지는 0.2198이었다).
+    치수는 m0609_rg2_cutter_sponge_prismatic_nipper.urdf 메시와 Isaac 실측(2026-12-14)에서 잰 값.
     half_closed / half_release: 손가락 바깥면 반폭 — 줄기를 쥔 상태(finger_joint 1.165) / 놓으려고 벌린 상태(0.99)
     finger_radius: 손가락 기둥 구 반지름 (손가락 폭 방향 반폭 15 mm)
-    finger_top: 손가락 기둥이 파지 위치 위(−z)로 올라가는 길이 (그 위는 팔 설정의 그리퍼 몸통 구가 맡는다)
-    tip_below: 파지 위치보다 손끝 쪽으로 나온 가장 낮은 점 (니퍼 팁 끝 32 mm)
-    blade_y: 칼날이 손가락 폭 방향으로 벗어난 거리 (⚠ 칼날 메시가 없어 관절 위치만 반영)
+    finger_top: 손가락 기둥이 파지 위치 위(−z)로 올라가는 길이 (link_6 + 0.160까지. 그 위는 팔 설정의 그리퍼 몸통 구가 맡는다)
+    tip_below: 파지 위치보다 손끝 쪽으로 나온 가장 낮은 점. 니퍼 팁 끝의 실측은 26 mm이고, 기울였을 때 팁 옆 폭만큼
+        더 내려오는 것을 덮도록 32 mm로 둔다 (strawberry_crate gripper_rg2.yaml의 tool_below_grasp_m과 같은 값)
+    blade_y, blade_z: 칼날 판의 중심 (Isaac 실측: 패드보다 +y로 6 mm, 손끝 방향으로 −11 ~ +12 mm 범위)
     berry_top / berry_bottom: 줄기를 쥐었을 때 딸기가 매달린 범위 (파지 위치 아래 15 ~ 65 mm), berry_radius: 딸기 반지름
-    camera_center: 손목 카메라 몸체 중심 (⚠ 가정값, CAMERA_OFFSET). None이면 카메라 구를 넣지 않는다
-    camera_half_width: 카메라 몸체 반폭 (D455 124 × 29 × 26 mm, 긴 변이 손가락 벌어지는 방향이라고 둠)
+    camera_center: 손목 카메라 몸체 중심 (CAMERA_OFFSET, USD에서 읽은 값). None이면 카메라 구를 넣지 않는다
+    camera_half_width: 카메라 몸체 반폭 (D455 124 × 29 × 26 mm, 긴 변이 손가락 벌어지는 방향 — USD 확인)
     camera_radius: 카메라 구 반지름 (몸체 단면 29 × 26 mm의 대각 반 + 여유)
     bracket: 카메라와 그리퍼 몸통 사이 브래킷 구를 넣을지 (⚠ 브래킷 모양은 모름 — 카메라 중심과 공구 축의 가운데에 구 1개)
     """
@@ -98,10 +106,11 @@ class ToolShape:
     half_closed: float = 0.0252
     half_release: float = 0.0347
     finger_radius: float = 0.015
-    finger_top: float = 0.060
+    finger_top: float = 0.084
     tip_below: float = 0.032
     tip_radius: float = 0.004
-    blade_y: float = 0.021
+    blade_y: float = 0.006
+    blade_z: float = 0.0
     blade_radius: float = 0.008
     berry_top: float = 0.015
     berry_bottom: float = 0.065
@@ -128,7 +137,7 @@ class ToolShape:
             pts.append((sx, 0.0, self.tip_below - self.tip_radius))
             rad.append(self.tip_radius)
             names.append("fingertip")
-            pts.append((sx, self.blade_y, -0.011))
+            pts.append((sx, self.blade_y, self.blade_z))
             rad.append(self.blade_radius)
             names.append("blade")
         if self.camera_center is not None:

@@ -201,6 +201,83 @@ def test_deck_module_fits_mir250():
         pass
 
 
+def test_deck_frame_follows_mir_base():
+    """덱 좌표계는 MiR250 base_link 에 붙어 있다: 도킹하면 교환대 좌표계와 겹치고, 차체가 움직이면 같이 간다."""
+    import docking as dk
+    import mir_deck_conveyor as md
+
+    spec = md.DeckModuleSpec()
+    for dock, yaw_deg in (((0.0, 0.0, 0.0), 0.0), ((-4.8, 1.5, 0.0), -90.0), ((2.0, 1.0, 0.0), 37.0)):
+        base = md.base_pose_docked(dock, yaw_deg, spec)
+        assert np.allclose(md.deck_frame_pose(base, spec), [dock[0], dock[1], np.deg2rad(yaw_deg)], atol=1e-12)
+        assert np.allclose(dk.dock_error(base, dock, yaw_deg, spec), 0.0, atol=1e-12)  # 도킹 = 오차 0
+        # 차체를 교환대 축으로 0.3 m 뒤, 왼쪽으로 20 mm, 2° 돌려 놓으면 오차가 그대로 나온다
+        a = np.deg2rad(yaw_deg)
+        ex, ey, eyaw = -0.3, 0.02, np.deg2rad(2.0)
+        bx, by = md.mir_base_xy(spec)
+        deck_w = np.array([dock[0] + np.cos(a) * ex - np.sin(a) * ey, dock[1] + np.sin(a) * ex + np.cos(a) * ey])
+        th = a + eyaw
+        moved = (deck_w[0] + np.cos(th) * bx - np.sin(th) * by, deck_w[1] + np.sin(th) * bx + np.cos(th) * by, th)
+        assert np.allclose(dk.dock_error(moved, dock, yaw_deg, spec), [ex, ey, eyaw], atol=1e-12)
+    # 차체 중심이 덱 가운데: base_link 는 덱 좌표계 원점에서 뒤로 body_len / 2 + body_center_x
+    assert np.allclose(md.base_pose_docked()[:2], [-spec.body_len / 2 - spec.body_center_x, 0.0])
+    # 벨트가 articulation 링크일 때 표면 속도 부호 (Isaac 5.1 실측값. 바꾸면 교환이 OUT_TO_PIVOT 에서 멈춘다)
+    assert md.DECK_SV_SIGN == -1.0
+    wl, wr = dk.wheel_speeds(0.2, 0.0, 0.1, 0.403)
+    assert abs(wl - 2.0) < 1e-12 and abs(wr - 2.0) < 1e-12
+    wl, wr = dk.wheel_speeds(0.0, 1.0, 0.1, 0.403)  # 왼쪽으로 돌면 오른쪽 바퀴가 앞으로
+    assert abs(wl + 2.015) < 1e-12 and abs(wr - 2.015) < 1e-12
+
+
+def test_docking_reaches_le11_tolerance():
+    """LE10 ~ LE11: 접근 → 정지 → 오차 판정. 1 m 밖에서 옆 ±50 mm, 방향 ±5° 어긋나 있어도 한 번에 ±3 mm, ±0.5° 안."""
+    import docking as dk
+
+    cfg = dk.DockConfig()
+    assert cfg.tol_xy == 0.003 and abs(cfg.tol_yaw - 0.008727) < 1e-6 and cfg.retreat == 0.30 and cfg.max_retries == 3
+    for e0 in ((-1.0, 0.0, 0.0), (-1.0, 0.02, np.deg2rad(2)), (-1.0, -0.05, np.deg2rad(-5)), (-0.5, 0.004, np.deg2rad(0.6))):
+        ctrl, model, t = dk.run_docking(e0)
+        assert ctrl.docked and ctrl.retry_count == 0 and ctrl.error_code == "", (e0, ctrl.state, ctrl.retry_count)
+        assert ctrl.within(model.err) and ctrl.within(ctrl.final_error), (e0, model.err)
+        assert abs(model.v) < cfg.stop_speed and t < 15.0, (e0, model.v, t)  # 멈춘 뒤에 판정한다
+    # 느린 구동계(명령을 0.2 s 늦게 따라감)에서도 지나치지 않는다
+    ctrl, model, _ = dk.run_docking((-1.0, 0.02, 0.0), tau=0.2)
+    assert ctrl.docked and model.err[0] <= cfg.tol_xy
+
+
+def test_docking_retries_then_fails():
+    """LE12, LE15: 판정에 실패하면 0.3 m 물러났다 다시 접근한다. 3회를 다 쓰면 DOCKING_FAILED, 그 뒤 명령은 0."""
+    import docking as dk
+
+    # 가까이에서 옆으로 20 mm 어긋남: 한 번에는 못 맞추고 재도킹으로 맞춘다
+    ctrl, model, _ = dk.run_docking((-0.05, 0.02, 0.0))
+    assert ctrl.docked and 1 <= ctrl.retry_count <= 3 and ctrl.within(model.err)
+    # 지나친 채 시작 (ex > 허용): 물러났다가 다시 들어온다
+    ctrl, model, _ = dk.run_docking((0.01, 0.0, 0.0))
+    assert ctrl.docked and ctrl.retry_count == 1
+    # 후퇴 거리가 너무 짧으면 옆 오차를 줄일 수 없다 → 3회 뒤 실패. 정지 명령만 낸다
+    ctrl, model, _ = dk.run_docking((-0.05, 0.05, 0.0), dk.DockConfig(retreat=0.02))
+    assert ctrl.state is dk.DockState.FAILED and ctrl.error_code == "DOCKING_FAILED" and ctrl.retry_count == 3
+    assert not ctrl.within(ctrl.final_error) and ctrl.step(model.err, 0.0, 0.01) == (0.0, 0.0)
+    # 움직이지 못하면 (바퀴 고장 등) 제한 시간 뒤 실패
+    c = dk.DockingController(dk.DockConfig(timeout_s=2.0))
+    c.start()
+    for _ in range(300):
+        c.step((-0.5, 0.0, 0.0), 0.0, 0.01)
+    assert c.state is dk.DockState.FAILED and c.error_code == "DOCKING_TIMEOUT"
+    # 시작 전에는 명령을 내지 않는다. 정지 판정은 실제 속도로 한다 (명령 0 만으로는 DOCKED 가 아니다)
+    c = dk.DockingController()
+    assert c.step((-0.5, 0.0, 0.0), 0.0, 0.01) == (0.0, 0.0) and c.state is dk.DockState.IDLE
+    c.start()
+    c.step((0.0, 0.0, 0.0), 0.2, 0.01)
+    for _ in range(200):
+        c.step((0.0, 0.0, 0.0), 0.2, 0.01)  # 아직 0.2 m/s 로 움직이는 중
+    assert c.state is dk.DockState.SETTLE
+    for _ in range(60):
+        c.step((0.0, 0.0, 0.0), 0.0, 0.01)
+    assert c.docked
+
+
 def test_dock_misalignment_stays_in_funnel():
     """MiR 도킹 오차(±3 mm, ±0.5°)에서도 로봇 위 상자가 줄기 깔때기 입구 안에 있다."""
     L = YStationLayout()
@@ -459,11 +536,15 @@ def test_usd_scene_if_pxr_available():
         assert saved["b_queue"] == info["b_queue"]
         belts = info["station"]["belts"]
         assert sorted(belts) == ["a_out", "b_feed", "b_store", "deck", "pivot", "stem"]
-        # 벨트 6개: 키네마틱 강체 + 표면 선속도 속성. 각속도 속성은 어디에도 없다 (deg/s 단위 함정)
+        # 벨트 6개: 강체 + 표면 선속도 속성. 각속도 속성은 어디에도 없다 (deg/s 단위 함정)
+        # 교환대 벨트는 키네마틱. 로봇 덱 벨트는 MiR250 에 붙으면 동적 강체다 (차체와 같이 움직인다)
+        mounted = info["robot"]["mounted"]
+        assert mounted == (info["robot"]["mir"] == "urdf")
         for name, b in belts.items():
             p = st.GetPrimAtPath(b["prim"])
             assert p.IsValid(), name
-            assert p.GetAttribute("physics:kinematicEnabled").Get() is True
+            assert p.GetAttribute("physics:kinematicEnabled").Get() is (not (name == "deck" and mounted)), name
+            assert b.get("sv_sign", 1.0) == (-1.0 if name == "deck" and mounted else 1.0), name
             assert p.GetAttribute(SV_VELOCITY).IsValid() and p.GetAttribute(SV_LOCAL).Get() is True
             assert not p.GetAttribute("physxSurfaceVelocity:surfaceAngularVelocity").IsAuthored(), name
             assert len(b["slats"]) >= 5 and not st.GetPrimAtPath(b["slats"][0]).HasAPI(UsdPhysics.CollisionAPI), name
@@ -535,9 +616,43 @@ def test_usd_scene_if_pxr_available():
         # 로봇: MiR250 차체 + 모듈 조각 + 덱 가이드·스토퍼 (높이 = 가이드 높이)
         rb = info["robot"]
         assert rb["mir"] in ("urdf", "box") and st.GetPrimAtPath(rb["mir_prim"]).IsValid()
-        assert st.GetPrimAtPath(rb["root"] + "/Module/MountPlate").IsValid()
-        r = cache.ComputeWorldBound(st.GetPrimAtPath(rb["root"] + "/Walls")).ComputeAlignedRange()
+        assert rb["module_prim"] == rb["root"] + "/Module" and st.GetPrimAtPath(rb["module_prim"] + "/MountPlate").IsValid()
+        r = cache.ComputeWorldBound(st.GetPrimAtPath(rb["module_prim"] + "/Walls")).ComputeAlignedRange()
         assert abs(r.GetMin()[2] - L.cfg.lane_z) < 1e-6 and abs(r.GetMax()[2] - (L.cfg.lane_z + L.cfg.wall_h)) < 1e-6
+        # 덱 벨트의 겉모습(가로줄·드럼)은 벨트 강체의 자식이다 → 강체가 움직이면 같이 간다
+        assert all(sl.startswith(belts["deck"]["prim"] + "/Visual/") for sl in belts["deck"]["slats"])
+        assert lock.GetExcludeFromArticulationAttr().Get() is True  # 잠금은 켜고 끄므로 articulation 밖 관절
+        assert np.allclose(rb["base_docked"], md.base_pose_docked((2.0, 1.0, 0.0), 90.0))
+        if mounted:
+            # 모듈·덱 벨트 = 동적 강체, MiR250 base_link 에 고정 관절 (articulation 안). MiR250 의 자식 prim 이 아니다
+            spec = md.DeckModuleSpec()
+            mod, deck_p = st.GetPrimAtPath(rb["module_prim"]), st.GetPrimAtPath(belts["deck"]["prim"])
+            base_p = st.GetPrimAtPath(rb["base_link"])
+            assert rb["base_link"] == rb["mir_prim"] + "/base_link" and base_p.HasAPI(UsdPhysics.RigidBodyAPI)
+            assert st.GetPrimAtPath(rb["mir_prim"]).HasAPI(UsdPhysics.ArticulationRootAPI)
+            for body, want_mass in ((mod, spec.module_mass), (deck_p, spec.belt_mass)):
+                assert body.HasAPI(UsdPhysics.RigidBodyAPI) and body.GetAttribute("physics:kinematicEnabled").Get() is False
+                assert abs(body.GetAttribute("physics:mass").Get() - want_mass) < 1e-6
+                assert not str(body.GetPath()).startswith(rb["mir_prim"] + "/")
+            xc = UsdGeom.XformCache()
+            for jp, body in ((rb["mount"], mod), (rb["deck_mount"], deck_p)):
+                j = UsdPhysics.FixedJoint(st.GetPrimAtPath(jp))
+                assert [str(t) for t in j.GetBody0Rel().GetTargets()] == [rb["base_link"]], jp
+                assert [str(t) for t in j.GetBody1Rel().GetTargets()] == [str(body.GetPath())], jp
+                assert j.GetExcludeFromArticulationAttr().Get() is False, jp
+                # 관절 기준점이 두 강체에서 같은 월드 자세를 가리킨다 (붙일 때 끌려가지 않는다)
+                rel = xc.GetLocalToWorldTransform(body) * xc.GetLocalToWorldTransform(base_p).GetInverse()
+                assert np.allclose([*j.GetLocalPos0Attr().Get()], [*rel.ExtractTranslation()], atol=1e-6), jp
+                q = j.GetLocalRot0Attr().Get()
+                assert abs(abs(q.GetReal()) - 1.0) < 1e-6 and np.allclose([*j.GetLocalPos1Attr().Get()], 0.0), jp
+            # 차체 base_link 는 도킹 자세에 놓여 있다 (월드 2, 1, yaw 90° → 덱 뒤쪽 = −Y)
+            bw = xc.GetLocalToWorldTransform(base_p).ExtractTranslation()
+            assert np.allclose([bw[0], bw[1]], rb["base_docked"][:2], atol=1e-6)
+            # 붙어 있는 부품끼리는 충돌을 끈다
+            fp = [str(t) for t in UsdPhysics.FilteredPairsAPI(mod).GetFilteredPairsRel().GetTargets()]
+            assert rb["mir_prim"] in fp and belts["deck"]["prim"] in fp
+        else:
+            assert not st.GetPrimAtPath(rb["module_prim"]).HasAPI(UsdPhysics.RigidBodyAPI) and "mount" not in rb
         # 벨트 윗면 높이 = lane_z (줄기·피벗). 피벗은 가이드 높이만큼 더 올라온다
         bb = UsdGeom.BBoxCache(0, ["default"]).ComputeWorldBound(st.GetPrimAtPath(belts["stem"]["prim"])).ComputeAlignedRange()
         assert abs(bb.GetMax()[2] - L.cfg.lane_z) < 1e-6
@@ -580,8 +695,12 @@ def test_usd_into_team_world_if_pxr_available():
             assert root.GetPrimAtPath(path) is None, f"새 레이어가 월드의 {path} 를 건드렸다"
         # 교환대·로봇·상자·잠금
         belts = info["station"]["belts"]
-        for b in belts.values():
-            assert st.GetPrimAtPath(b["prim"]).GetAttribute("physics:kinematicEnabled").Get() is True
+        for name, b in belts.items():  # 로봇 덱 벨트만 동적 강체 (MiR250 에 고정 관절로 붙는다)
+            moving = name == "deck" and info["robot"]["mounted"]
+            assert st.GetPrimAtPath(b["prim"]).GetAttribute("physics:kinematicEnabled").Get() is (not moving), name
+        if info["robot"]["mounted"]:
+            for jp in (info["robot"]["mount"], info["robot"]["deck_mount"]):
+                assert [str(t) for t in UsdPhysics.FixedJoint(st.GetPrimAtPath(jp)).GetBody0Rel().GetTargets()] == [info["robot"]["base_link"]]
         assert len(info["crates"]) == 4 and all(st.GetPrimAtPath(c).HasAPI(UsdPhysics.RigidBodyAPI) for c in info["crates"].values())
         lock = UsdPhysics.FixedJoint(st.GetPrimAtPath(info["robot"]["lock"]))
         assert [str(t) for t in lock.GetBody1Rel().GetTargets()] == [info["crates"]["full_0"]]

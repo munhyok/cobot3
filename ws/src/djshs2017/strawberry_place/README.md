@@ -29,8 +29,22 @@
 
 | 시험 배치 (가정값) | 열별 기울기 (팔 쪽 → 먼 쪽) | 5열에서 파지점 당김 |
 |---|---|---|
-| 세로, 간격 5 cm | 0 · 0 · 0 · 10 · 25° | 14 mm |
-| 세로, 간격 10 cm | 0 · 0 · 5 · 20 · 35° (가운데 줄 5열은 30°) | 19 mm |
+| 세로, 간격 5 cm | 0 · 0 · 0 · 15 · 25° | 14 mm |
+| 세로, 간격 8 cm | 0 · 0 · 5 · 20 · 30° | — |
+| 세로, 간격 10 cm | 0 · 0 · 10 · 20 · 35° | 16 ~ 19 mm (배치를 바꾸기 전 값) |
+| 세로, 간격 12 cm | 0 · 0 · 10 · 25 · 35° | — |
+| 세로, 간격 15 cm | 0 · 5 · 15 · 30° · **5열 3구역은 닿지 않음** | — |
+
+수확 로봇과 적재 로봇 사이 간격(차체 앞 끝 ↔ 상자 바깥 면)이 12 cm까지는 15구역 모두 닿고, 15 cm에서는 가장 먼 열을 잃는다.
+
+세로 배치의 치수는 장착 모델 `world/robot/novacarter_m0609_mounted.usd`를 Isaac에서 잰 값이다 (2026-12-14):
+
+- 팔 베이스 = 차체 기준점(`chassis_link`, 구동 바퀴 축 가운데·바닥 높이)에서 뒤로 0.234 m, 높이 0.5543 m, 회전 없음
+- 차체 앞 끝(구동 바퀴) = 기준점 앞 0.1407 m → 팔 베이스 → 앞 끝 **0.3747 m** (전에는 가정값 0.3625). 뒤 끝은 팔 뒤 0.3534 m
+- 상자 안쪽 바닥 = 팔 베이스보다 **0.0513 m** 아래 (적재 로봇 덱 윗면 0.50 m는 `world/y_station` 설계값. 전에는 가정값 0.044)
+- 차체 기준으로 받은 위치를 팔 기준으로 바꿀 때는 x에 0.234를 더한다 (아직 이 변환을 쓰는 코드는 없다)
+
+파지점을 `link_6 + 0.244`로 맞춘 뒤(2026-12-14)의 값이다. 그 전(0.2198)에는 5 cm: 0·0·0·10·25°, 10 cm: 0·0·5·20·35°였다.
 
 ```mermaid
 flowchart TD
@@ -64,6 +78,23 @@ Isaac Sim에서 맞춰야 하는 값과 확인할 것: [docs/task/isaac_checklis
 | `core/place_sequence.py` | 측정 → 예약 → 계획 → 실행 순서와 예외 처리 (서비스·실행기는 꽂아 쓴다) |
 | `config/arm_m0609_rg2.yaml` | 기본 RG2 팔 설정 (`scripts/generate_arm_config.py`가 URDF에서 생성) |
 | `config/arm_m0609_rg2_cutter.yaml` | 커터 그리퍼용: TCP = 파지 위치(패드 중심), 손가락 구 제외 (`scripts/derive_cutter_config.py`) |
+| `core/error_codes.py` | 이송 오류 코드 (`strawberry_crate.core.error_codes`와 같은 이름을 쓴다) |
+| `nodes/` | 비어 있음. `PlaceBerry` 액션 노드(`place_controller`)는 통신 설계 뒤 추가 |
+
+`core/`는 `strawberry_place/core/`를 줄여 쓴 것이다. 나머지 폴더:
+
+| 파일 | 하는 일 |
+|---|---|
+| `scripts/generate_arm_config.py` | URDF + Lula 설명 YAML → `config/arm_<이름>.yaml` (팔 관절 체인, TCP, 충돌 구) |
+| `scripts/derive_cutter_config.py` | `arm_m0609_rg2.yaml`(기본 RG2, 최대 개방) → `arm_m0609_rg2_cutter.yaml`(커터 개조 RG2, 놓기용) |
+| `isaac/place_demo.py` | Isaac Sim 단독 실행: 딸기를 자른 자세에서 이어서 상자 구역에 내려놓는다 (ROS 없음) |
+| `isaac/place_isaac.py` | `place_demo.py`의 Isaac 쪽 부품(장면, 물리 진행, 팔 실행기, 수확)을 떼어 낸 모듈. 전체 흐름 시험(`world/y_station/isaac_y_station_demo.py --harvest`)도 이것을 불러 쓴다. 계산은 팔 베이스 좌표로 하고 `T_BASE`로 월드와 오간다 |
+| `isaac/place_demo_logic.py` | 위 시험에서 Isaac 없이 도는 부분: 팔·딸기·상자 배치, 자르는 자세, 실제 딸기 위치로 구역 높이 만들기 |
+| `isaac/run_place_demo.sh` | Isaac Sim의 python으로 `place_demo.py`를 실행하는 래퍼 (`ISAAC_SIM_DIR`로 위치 지정) |
+| `isaac/.gitignore` | `isaac/out/`(시험 결과 JSON)을 git에서 제외 |
+| `test/_common.py` | 테스트 공통: 경로 설정, 팔 모델, 시험용 상자 배치, 실행 도구 |
+| `test/test_<기능>.py` | 기능별 단독 테스트 (아래 표). `test_isaac_place_logic.py`는 `isaac/place_demo_logic.py`용 |
+| `package.xml`, `setup.py`, `setup.cfg`, `resource/strawberry_place` | ROS 2 파이썬 패키지 정의 (실행 이름은 아직 없음) |
 
 높이는 모두 **파지 위치(패드 중심)의 상자 바닥 기준 높이**다.
 - 대기 = 상자 깊이 0.077 + 매달린 딸기 0.065 + 여유 0.03 = 0.172 m
@@ -83,13 +114,91 @@ ROS·Isaac 없이 `python3`만으로 실행한다 (numpy, PyYAML 필요). 이 �
 
 전체: `python3 -m pytest test -q`
 
-시험 배치(`test/_common.py`)는 가정값이다: 실제 상자(안쪽 바닥 455 × 280, 깊이 77 mm)를 가로로 놓고(긴 변이 팔의 좌우 방향),
+가로 시험 배치(`test/_common.py`의 `CRATE_POSE`)는 알고리즘 시험용 고정값이다 (설계는 위의 세로 배치): 실제 상자(안쪽 바닥 455 × 280, 깊이 77 mm)를 가로로 놓고(긴 변이 팔의 좌우 방향),
 상자 바닥이 팔 베이스보다 0.044 m 아래, 팔 베이스에서 상자 중심까지 0.5775 m (로봇과 상자 사이 간격 5 cm).
 이 배치에서는 15구역 모두 닿는다. 간격이 10 cm 더 벌어지면 먼 줄부터 닿지 않는다.
 
+## Isaac에서 자르기 → 놓기 이어 보기 (2026-12-14)
+
+`isaac/place_demo.py` — 딸기를 자른 자세에서 이어서 `PlaceSequence`로 상자 구역에 내려놓는다 (ROS 없음).
+로봇 USD·딸기 지그는 문혁 수확 시험(`ros_ws/src/munhyok/harvest_test`) 것을, 상자·딸기 모양은 호태식 것을 그대로 불러 쓴다.
+
+```bash
+ISAAC_SIM_DIR=/path/to/isaac-sim ./isaac/run_place_demo.sh --berries 3            # 화면 있음
+ISAAC_SIM_DIR=/path/to/isaac-sim ./isaac/run_place_demo.sh --berries 3 --headless # 결과: isaac/out/place_demo_result.json
+python3 test/test_isaac_place_logic.py                                             # Isaac 없이 도는 부분 (10개)
+```
+
+내려놓기만 상자가 찰 때까지 반복하려면 `--hold N` (수확을 건너뛰고, 자르는 자세와 같은 손 자세로 딸기를 쥔 상태에서 시작. 가득 참이면 멈춘다):
+
+```bash
+ISAAC_SIM_DIR=/path/to/isaac-sim ./isaac/run_place_demo.sh --hold 200 --keep-open
+```
+
+두 로봇을 세워 놓고 하려면 `--robots` (수확 로봇 = `world/robot/novacarter_m0609_mounted.usd`, 적재 로봇 = `world/y_station`의 MiR250 + 덱 컨베이어):
+
+```bash
+ISAAC_SIM_DIR=/path/to/isaac-sim ./isaac/run_place_demo.sh --robots --hold 200 --keep-open
+```
+
+- `--gap`은 이 모드에서 **두 로봇 사이 간격**(수확 로봇 앞 끝 ↔ 적재 로봇 차체 앞 끝), `--crate-rest`는 적재 로봇 차체 앞 끝 → 상자 중심
+  (기본 0.40 = 덱 가운데, 허용 0.2725 ~ 0.5295)
+- 놓기 계산이 쓰는 간격 = 로봇 간격 + 상자가 덱 안쪽으로 들어간 거리 (`place_demo_logic.RobotsLayout.crate_gap`). 덱 가운데면 13.75 cm가 더해진다
+- 1차 범위: 두 차체는 세워 둔 상태(관절을 끄고 키네마틱), 팔은 월드에 고정, 상자는 덱 위에 잠긴 것으로 본다. 주행·도킹·상자 교환은 없다
+- 적재 로봇은 덱의 열린 끝(상자가 드나드는 쪽)을 수확 로봇 쪽으로 둔다. Nova Carter 본체는 인터넷에서 받아 온다
+- 시작할 때 도달 표를 만들어 닿지 않는 구역은 처음부터 후보에서 뺀다 (출력의 "도달 표" 줄). 모든 모드에 적용
+- ⚠ 팔 링크에 `PhysxContactReportAPI`를 붙이면 Isaac 5.1에서 link_2 모양이 화면에서 갱신되지 않아 팔이 떠 보인다 → 붙이지 않는다
+- 팔 ↔ 적재 로봇·자기 차체 접촉을 따로 센다 (요약의 "팔 ↔ 적재 로봇·자기 차체 접촉")
+
+| 상자 자리 (차체 앞 끝 → 상자 중심) | 로봇 간격 0 cm | 5 cm | 10 cm |
+|---|---|---|---|
+| 0.40 (덱 가운데, 13.75 cm 안쪽) | 12/15 | 12/15 | 9/15 |
+| 0.33 (6.75 cm 안쪽) | 15/15 | 15/15 | 12/15 |
+| 0.2625 (앞 끝. 실제 최소는 0.2725) | 15/15 | 15/15 | 15/15 |
+
+닿는 구역 수(계산). 12/15는 팔에서 가장 먼 열 3구역을, 9/15는 먼 두 열을 잃는다.
+Isaac 확인(12-14, `--hold 3`): 덱 가운데·로봇 간격 5 cm → 먼 열 4·9·14가 `ARM_IK_FAILED`, 다음 열 3·8에는 놓임.
+상자 자리 0.2725·로봇 간격 5 cm → 4·9·14에 3/3 놓임, 접촉 없음.
+
+- `--speed K`: 팔 속도 배율 (기본 1.5, 이 시험에서만 적용. 1.0 = 코어 기본값). 딸기가 닿는 느린 하강 구간과 대기 시간은 그대로
+- 1차 범위: 측정은 카메라 영상 대신 상자 안 딸기의 실제 자세·모양(캡슐 + 줄기)으로 구역 높이를 만든다 (5 mm 격자, 높이맵과 같은 평균 규칙).
+  상자는 고정(덱에 잠긴 상태), 팔 ↔ 상자 배치는 가정값
+- 12-14 오전까지는 딸기를 지름 30 mm 공으로 보고 높이를 만들어 실제보다 낮게 나왔고, 그래서 `fill_sim`보다 많이 실었다
+- `fill_sim`과 딸기가 다르다: 여기는 지름 30 · 길이 40 mm 캡슐 + 줄기 21 mm, `fill_sim`은 호태식 딸기 14종(35 ~ 57 mm급) → 가득 참까지의 개수는 그대로 비교할 수 없다
+
+실행 결과 (RTX 5060 Laptop, 화면 없이, 파지점 0.244로 맞춘 뒤):
+
+| 실행 | 결과 |
+|---|---|
+| 딸기 3개 | 2/3 상자 안. 구역 4 → 9 → 14(놓침). 놓인 것은 구역 중심과 차이 15 mm 이내 |
+| 딸기 5개 | 4/5 상자 안. 구역 4 → 9 → 14 → 3(놓침) → 3. 놓인 것은 구역 중심과 차이 13 mm 이내 |
+
+두 실행 모두 로봇 ↔ 상자 접촉 0건, 놓는 자세에서 손가락 최저점은 바닥 위 16 ~ 17 mm (파지점 43 mm).
+놓친 딸기는 둘 다 촬영 자세로 도는 구간(TO_SHOOT)에서 빠졌다.
+
+### 파지점 기준 (2026-12-14에 맞춤)
+
+파지 좌표의 원점은 **닫힌 패드의 중심 = `link_6` + 0.244 m**다. 문혁 `strawberry_harvest/m0609_kinematics.py`의 `_TCP_OFFSET_Z`와 같은 기준이고, Isaac 실측은 0.2438 m.
+그 전에는 0.2198 m여서 패드보다 24 mm 뒤였다 (자를 때 줄기가 패드에 안 물리고, 놓을 때 손끝이 바닥을 1 ~ 2 mm 눌렀다).
+
+- `config/arm_m0609_rg2_cutter.yaml`의 `tcp.xyz`, `scripts/derive_cutter_config.py`, `strawberry_crate/config/gripper_rg2.yaml`의 `grasp_beyond_tcp_m`(0.059)
+- `collision_world`: 카메라 위치(뒤로 204 mm), 손가락 기둥 길이(84 mm), 칼날 위치(실측: +y 6 mm)를 새 기준으로 옮겼다
+- 손끝 길이(`tip_below`, `tool_below_grasp_m`)는 32 mm 그대로다. 니퍼 팁 끝의 실측은 26 mm이고, 기울였을 때 더 내려오는 몫으로 6 mm를 남겼다. 그래서 놓는 높이(구역 최고 높이 + 42 mm)는 바뀌지 않았다
+- 문혁 수확 단독 시험(`harvest_test/run_harvest_unit_test.py`)은 아직 URDF `gripper_center`(0.185)를 쓴다 → 그 시험에서는 줄기가 패드 뒤에 있어 절단이 후퇴 도중에 난다
+
+### Isaac에서 드러난 것 (아직 고치지 않음)
+
+1. **옮기는 중에 딸기를 놓친다.** 촬영 자세로 도는 구간에서 3 ~ 5개 중 1개꼴로 빠진다. 도는 속도(`PlaceParams.joint_speed_scale`)를 줄일지, 무는 힘 문제인지는 아직 가르지 않았다.
+2. **놓쳐도 모른다.** 딸기가 빠져도 `PlaceSequence`는 PLACED로 반영한다 (장부 loaded가 1 많아짐). 다음 측정에서 그 구역이 비어 있어 같은 구역을 다시 골랐다.
+3. **딸기는 손끝 방향으로 매달리지 않는다.** 줄기를 가로로 문 채라 손끝을 아래로 돌려도 딸기 중심은 패드에서 손끝 방향 0 ~ 25 mm, 옆(칼날 반대쪽)으로 23 ~ 38 mm에 있다
+   (충돌 모델의 가정: 손끝 방향 15 ~ 65 mm, 옆 0). 그래도 놓인 위치는 구역 안이었다.
+4. **10° 벌림으로 놓인다.** 0.99 rad로 벌리면 줄기가 빠져 딸기가 구역 바닥에 놓였다.
+5. **자른 뒤 12 cm 직선 후퇴가 안 되는 자세가 있다.** 딸기가 팔에 가까우면(줄기까지 0.495 m) `RETREAT`에서 `ARM_IK_FAILED`.
+6. 촬영 자세 IK 씨앗 순서를 바꿨다 (`place_path.plan_approach`: 상자 쪽 팔꿈치-위 자세 먼저). 옆을 보던 자른 자세를 씨앗으로 먼저 쓰면 팔이 뒤로 꺾인 해가 나와 놓기 경로가 벽에 걸렸다.
+
 ## 가정값 · 아직 없는 것
 
-- **손목 카메라 장착 위치** (`reachability.ShootParams.t_grasp_cam`, `collision_world.CAMERA_OFFSET`): 가정값이다. `m0609_rg2_cutter_d455.usd`의 D455 위치를 읽어 넣어야 촬영 자세와 카메라 충돌 검사가 맞는다.
+- **손목 카메라 장착 위치**: 2026-12-14에 `m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd`에서 읽은 실제 값으로 바꿨다 (`collision_world.CAMERA_OFFSET = (0, 0.055, −0.204)` — y는 장착 모델이 카메라를 0.045 → 0.055로 옮긴 것을 반영, 광학 좌표 `CAMERA_OPTICAL_XYZ/ROT`). 카메라는 칼날 쪽(+y)에 있다. 브래킷 모양, 가림 마스크는 아직 가정값이다.
 - **세로 배치 수치와 촬영 자세**: `test/_common.py`의 `crate_pose_long`, `LONG_SHOOT_EYES`는 가정값이다. 기본 `ShootParams`(가로용)는 세로에서 팔이 닿지 않는다.
 - **이웃 구역 더미**: `zone_pile_boxes`는 있지만 `place_sequence`의 충돌 세계에는 아직 넣지 않았다 (높이맵 연결 후).
 - **칼날 형상**: 메시 파일이 저장소에 없어 관절 위치에 작은 구 하나로만 넣었다.

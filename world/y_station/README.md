@@ -14,9 +14,73 @@
 - 상자 모양은 팀 USD 를 참조만 하고, 강체·질량과 충돌체 15조각(바닥, 기운 벽, 테두리, 손잡이 막대, 경첩 클립)은 `crate_asset.py` 가 만든다. 팀 USD 가 없으면 충돌 조각을 보이게 해서 대신한다.
 - 가이드·스토퍼 높이는 85 mm 다. 가이드는 상자의 경첩 클립 끝(폭 330)을, 스토퍼는 손잡이 막대 끝(길이 525)을 받는다.
 - 적재 로봇은 MiR250(팀 URDF USD, `--mir box` 면 치수만 맞춘 상자) 위에 덱 컨베이어 모듈(`mir_deck_conveyor.py`)을 올린 것이다. 벨트 윗면 0.50 m = MiR 윗면 0.30 + 모듈 0.20. 상자는 덱 가운데에 서고 덱 벨트에 잠긴다.
+- **덱 모듈은 MiR250 차체에 붙어 같이 움직인다** (2026-12-14). 모듈(프레임·가이드·스토퍼)과 덱 벨트는 동적 강체 2개이고, 각각 고정 관절(`/World/Robot/Mount`, `DeckMount`)로 MiR250 `base_link` 에 붙는다. M0609 를 Nova Carter 에 올린 것과 같은 방식이다 (차체 아래에 넣지 않고 형제 prim + 고정 관절). 아래 "적재 로봇 주행" 참고.
 - 피벗은 가운데(P)를 축으로 돈다. 회전 원(반경 0.386 m) 밖 8 mm 에서 고정 구조물이 시작하고, 벨트 끝과 원 사이는 데드플레이트로 메운다.
 - 기본 크기: 깊이 3.08 m × 폭 2.26 m, 벨트 높이 0.50 m, 찬 상자 자리 2, 빈 상자 자리 3, 교환 1회 약 31.5 초 (numpy 모델, 0.25 m/s, 피벗 20°/s).
-- ROS 통신은 아직 없다 (2차). `ExchangeController` 가 그대로 `conveyor_controller.py` 의 `ControlConveyor` 액션 서버 로직이 된다.
+- ROS 통신은 아직 없다 (2차). `ExchangeController` 가 그대로 `conveyor_controller.py` 의 `ControlConveyor` 액션 서버 로직이 되고, `docking.DockingController` 가 `docking_controller.py` 로직이 된다.
+
+## 적재 로봇 주행 (2026-12-14)
+
+```bash
+~/isaacsim/python.sh isaac_y_station_demo.py --build --drive 1.0            # 1 m 후진 → 도킹 → 교환 → 빈 상자 싣고 후진
+~/isaacsim/python.sh isaac_y_station_demo.py --drive 1.0 --cycles 2 --headless
+~/isaacsim/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --drive 1.0
+```
+
+- 도킹은 `docking.py` 의 `DockingController` 가 한다 (flowchart LE10 ~ LE15): 접근 → 정지 → 오차 판정(±3 mm, ±0.5°) → 벗어나면 0.3 m 물러났다 다시 접근, 3회를 다 쓰면 `DOCKING_FAILED`. 도킹에 실패하면 교환을 시작하지 않는다.
+- 입력은 도킹 오차(교환대 좌표에서 본 로봇 덱 좌표계)와 로봇 속도, 출력은 (v, w) 뿐이다. ROS 로 옮기면 TF · odom · cmd_vel 이 된다.
+- `--drive` 는 교환대 축을 따라 앞뒤로만 한다 (`docking.line_cmd`). 온실 통로 → 교환대 주행은 `--route X Y YAW` 로 한다: `ws/src/djshs2017/strawberry_transport` 가 도로 지도에서 경로를 짜고 접근점까지 온 뒤 같은 도킹 → 교환으로 이어진다 (그 패키지의 README 참고, 12-14 팀 월드에서 통로2 → 교환대 51.1 s + 도킹 + 교환 완료).
+- 교환이 끝나면 통로로 돌아간다 (`--no-return` 으로 끔): 출발 전 확인 → 후진으로 도킹 해제 → 복귀 자리까지 주행. `--harvester X Y [YAW]` 를 주면 수확 로봇 모델(`world/robot/novacarter_m0609_mounted.usd`)을 그 자리에 세우고, 그 로봇의 실제 좌표 옆 자리로 돌아온다. 12-14 실측: 가는 길 50.8 s → 도킹 7.0 s → 교환 29.5 s → 복귀 57.5 s, 복귀 자리 오차 2.7 mm.
+
+  ```bash
+  /media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --route 1.0 -0.06 0 --harvester 0 -0.06
+  ```
+
+### 전체 흐름: 수확 → 적재 → 이동 → 교환 → 복귀 (2026-12-14)
+
+```bash
+cd ws/src/djshs2017/strawberry_sim
+/media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh full_cycle_demo.py            # = isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --harvester 0 -0.06 --harvest 3
+```
+
+`--harvest N` 을 주면 출발 전에 수확 로봇 팔이 딸기 N개를 잘라 적재 로봇의 상자에 놓고, 복귀한 뒤 새 빈 상자에 `--harvest-after M` (기본 1) 개를 더 놓는다.
+
+- 수확·놓기는 `strawberry_place/isaac/place_isaac.py` (놓기 시험 `place_demo.py` 에서 떼어 낸 부품) 를 그대로 쓴다. 딸기는 문혁 지그다 (베드의 식물에서 따는 것이 아니다).
+- 적재 로봇은 수확 로봇을 **마주 보고** 5 cm 앞에 선다 (덱의 열린 끝이 수확 로봇 쪽). 그래서 통로를 후진으로 나가고 전진으로 들어온다.
+- 수확 로봇 차체는 세워 둔다 (키네마틱). 팔은 월드에 묶은 고정 베이스 팔이다 (놓기 시험과 같은 물리). 상자는 잠금 관절로 덱에 물린 동적 강체다.
+- 터미널의 `[harvest]`, `[berries]`, `[전체]` 줄로 결과를 본다. 종료 코드는 `app.close()` 때문에 남지 않는다.
+
+headless 실측 (12-14):
+
+| 단계 | 결과 |
+|---|---|
+| 수확·적재 | 3개 절단 성공, 2/3개가 상자 안 (구역 3, 8). 셋째는 상자 밖 바닥에 떨어짐. 50.1 s |
+| 이동 | 후진으로 통로를 나가 52.2 s 에 접근점, 오차 4.6 mm. 상자 안 딸기 2/2 유지 |
+| 도킹·교환 | 재도킹 0회, 교환 29.5 s. 교환대 가지 A 의 상자 안 딸기 2/2 유지 |
+| 복귀 | 59.1 s, 자리 오차 3.3 mm, 두 차체 사이 틈 53 mm |
+| 복귀 뒤 새 상자 | 절단 성공, 0/1개 (상자 밖에 떨어짐) |
+
+- 상자에 들어간 딸기는 주행·회전·벨트 이송·피벗 회전 동안 하나도 빠지지 않았다.
+- **놓치는 딸기**: 놓기 시험 단독(`place_demo.py --robots --berries 3`)에서도 같은 2/3 이다. 놓기 단계는 성공으로 끝나는데 딸기가 상자 밖 바닥에 있다 → 옮기는 도중 손에서 빠진 것으로 보인다. 원인은 확인하지 않았다.
+- 상자가 '가득 참' 이 되어 출발하는 것이 아니라 정한 개수를 놓으면 출발한다.
+
+  `--route` 를 빼고 `--harvester 0 -0.06` 만 주면 두 로봇이 붙은 대형(차체 사이 틈 `--formation-gap`, 기본 0.10 m)에서 출발해 같은 자리로 돌아온다.
+
+Isaac Sim 5.1 headless 실측 (12-14, 525 × 330 상자):
+
+| 장면 | 도킹 오차 (x, y, yaw) | 재도킹 | 교환 | 주행 중 상자 ↔ 덱, 모듈 ↔ 차체 |
+|---|---|---|---|---|
+| 단독 씬 1회차 | −0.4 mm, +0.5 mm, −0.02° | 0 | 29.5 s, 로봇 위 상자 x −1.5 mm | 0.01 mm 이하, 0.00 mm |
+| 단독 씬 2회차 | −0.4 mm, +0.3 mm, −0.05° | 0 | 27.2 s, x −1.3 mm | 같음 |
+| 팀 월드 (`1m_test_v2_ystation.usd`) | −0.6 mm, −0.1 mm, −0.01° | 0 | 29.5 s, x −1.2 mm | 같음 |
+
+연결하면서 알게 된 것 (Isaac Sim 5.1 실측):
+
+1. **표면 속도는 동적 강체에서도 먹는다.** 키네마틱과 똑같이 0.25 m/s 명령 → 상자 0.250 m/s.
+2. **articulation 링크에 건 표면 속도는 방향이 반대다.** 명령 +0.25 → 상자 −0.250 m/s. 덱 벨트가 MiR250 articulation 의 링크라서, 벨트 정보의 `sv_sign = −1` (`mir_deck_conveyor.DECK_SV_SIGN`) 을 속도에 곱해 넣는다. 교환 2회(상자 3개)에서 방향이 일정했다.
+3. 덱 벨트 관절을 articulation 밖 관절로 두면 이 장면에서 상자가 움직이지 않았다 → 쓰지 않는다.
+4. **MiR250 구동 바퀴 충돌체가 원통이면 주행이 되지 않는다.** 두 바퀴에 같은 속도를 줘도 1 s 에 12° 돌고, 바퀴를 세운 뒤에도 0.14 m/s 로 흘러간다 (차체만 둔 장면에서도 같다). `strawberry_sim/mir250_asset.py` 에서 구동 바퀴 충돌체도 구로 바꿨다 (`DriveConfig.drive_sphere`). `assets/mir250.usd` 를 다시 만들었다.
+5. 잠금 관절(덱 벨트 ↔ 상자)은 articulation 밖 관절이어야 한다. 아니면 상자까지 articulation 링크가 된다.
 
 ## 예전 분기 패드가 직진했던 이유
 
@@ -72,11 +136,15 @@ python3 y_station_usd.py --into ../1m_test_v2.usd --out ../1m_test_v2_ystation.u
 | `y_station_layout.py` | 치수·벨트·피벗·가이드·데드플레이트·대기 위치 (`YStationConfig` 만 바꾸면 전체가 따라 바뀜) | ✅ 테스트 |
 | `y_station_sim.py` | 인계 제어 `ExchangeController`, 상위 조정 `TransferCoordinator`, Isaac 없이 돌려 보는 `BeltFieldSim` | ✅ 테스트 |
 | `y_station_usd.py` | USD 생성 (교환대, 피벗, 재질·가로줄·드럼·턴테이블 받침, 로봇 자리표시자, 상자, 잠금 관절) + `_info.json` | ✅ Isaac Sim 5.1 에서 생성·구조 확인 |
-| `isaac_y_station_demo.py` | Isaac Sim 구동 스크립트 | ✅ Isaac Sim 5.1 headless: surface 2회 연속, scripted 1회 완료 |
+| `isaac_y_station_demo.py` | Isaac Sim 구동 스크립트 (`--drive` = 로봇 주행·도킹 포함) | ✅ Isaac Sim 5.1 headless: surface 2회 연속, `--drive` 2회 연속, scripted 1회 완료 (12-14) |
 | `crate_asset.py` | 팀 수확상자 감싸기: 치수(`box.json`), 충돌 조각, 강체·질량, 모양 참조 | ✅ 테스트 (USD 는 pxr 로 확인, Isaac 물리는 확인 전) |
-| `mir_deck_conveyor.py` | MiR250 위 덱 컨베이어 모듈: 차체 맞춤 확인, 프레임 조각, 로봇 USD, 잠금 기준점 | ✅ 테스트 (위와 같음) |
-| `test_y_station.py` | 검증 20개 (형상 3, 상자·모듈·도킹 4, 순서 6, 고장 3, 다른 치수 1, 제어 주기 1, USD 2: 단독 씬·팀 월드 합치기) | 20/20 통과 (USD 2개는 pxr 필요) |
+| `mir_deck_conveyor.py` | MiR250 위 덱 컨베이어 모듈: 차체 맞춤 확인, 프레임 조각, 로봇 USD(모듈·덱 벨트를 `base_link` 에 고정 관절로 연결), 덱 좌표계, 잠금 기준점 | ✅ 테스트 + Isaac Sim 5.1 headless 주행 |
+| `docking.py` | 도킹 제어 `DockingController` (접근·정지·판정·재도킹), 도킹 오차 계산, Isaac 없이 돌려 보는 `DiffDriveModel` | ✅ 테스트 + Isaac Sim 5.1 headless |
+| `test_y_station.py` | 검증 23개 (형상 3, 상자·모듈·도킹 7, 순서 6, 고장 3, 다른 치수 1, 제어 주기 1, USD 2: 단독 씬·팀 월드 합치기) | 23/23 통과 (USD 2개는 pxr 필요) |
 | `plot_y_station.py` | `docs_img` 의 그림·GIF 생성 | 실행 확인 |
+| `assets/mir250.usd` | 교환대 씬이 불러 쓰는 MiR250 로봇 USD (`strawberry_sim/mir250_asset.py` 로 만든 것) | |
+| `docs_img/` | 위에서 본 그림 `y_station_topview.png`, 교환 1회 GIF `y_station_exchange.gif` | |
+| `out/` | 생성 결과 (`y_station.usd`, `y_station_info.json` 등). `.gitignore` 로 git 에서 제외 | |
 
 ## flowchart 와의 대응
 
@@ -119,11 +187,12 @@ python3 y_station_usd.py --into ../1m_test_v2.usd --out ../1m_test_v2_ystation.u
 1. 가이드 여유 20 mm 가 그대로 Y 오차가 될 수 있다. 줄이려면 (a) 가이드 폭을 좁히거나 (b) 한쪽으로 밀어붙이는 측면 푸셔를 넣거나 (c) 카메라로 잰 상자 자세(`strawberry_crate` 의 crate_pose)를 높이맵 좌표 보정에 쓴다.
 2. 스토퍼 위치(`crate_rest_x`)는 암 도달 거리(약 0.71 m)에 맞춰 로봇 앞쪽으로 옮겨야 할 수 있다. 값만 바꾸면 되고 테스트에 -0.31 경우가 들어 있다.
 3. 로봇 도킹 오차(MiR ±3 mm, ±0.5°)는 깔때기 입구 여유만 계산한다 (`dock_entry_margin`, 가장 나쁜 경우 6 mm 남음). 장면의 로봇은 정확히 도킹한 상태다.
-4. 덱 벨트·가이드는 도킹 자세에 고정돼 있고 MiR250 차체의 자식이 아니다. 주행 장면에 쓰려면 `base_link` 아래로 옮겨야 한다.
+4. ~~덱 벨트·가이드는 도킹 자세에 고정돼 있고 MiR250 차체의 자식이 아니다.~~ → 12-14 에 고정 관절로 차체에 붙였다 (위 "적재 로봇 주행"). 모듈 12 kg, 덱 벨트 4 kg 은 ⚠ 가정값이다.
+5. 로봇이 도킹 허용 오차(±3 mm) 안에서 어긋난 만큼 로봇 위 상자 자리도 교환대 좌표에서 어긋난다. 정위치 판정(±5 mm)은 교환대 좌표로 하므로 두 오차가 더해진다 (실측 x −1.2 ~ −1.5 mm).
 
 ## Isaac Sim 에서 확인한 것과 안 한 것
 
-⚠ 아래는 예전 상자(600 × 400 × 100) 때의 결과다. 525 × 330 × 80 상자로 바꾼 뒤에는 Isaac Sim 에서 다시 돌리지 않았다 (numpy 단독 테스트만 통과).
+⚠ 아래는 예전 상자(600 × 400 × 100) 때의 결과다. 525 × 330 × 80 상자의 결과는 위 "적재 로봇 주행" 표를 본다 (12-14 에 다시 돌림. `--mir box` 장면도 교환 1회 29.5 s 완료, 로봇 위 상자 오차 0.0 mm).
 
 확인함 (Isaac Sim 5.1, headless, `--mode surface`):
 - 상자가 피벗과 같이 돈다: 피벗 −30.0° 일 때 상자 yaw −30.1°, 중심 이탈 4 mm.

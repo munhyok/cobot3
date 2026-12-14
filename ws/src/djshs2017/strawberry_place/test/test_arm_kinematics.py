@@ -13,9 +13,9 @@ from strawberry_place.core.arm_kinematics import (  # noqa: E402
 
 
 def test_fk_matches_urdf_dimensions():
-    # 모두 0: 팔이 수직으로 선다. 파지 위치 높이 = 0.1345 + 0.411 + 0.368 + 0.121 + 0.185 + 0.0348(패드 중심)
+    # 모두 0: 팔이 수직으로 선다. 파지 위치 높이 = 0.1345 + 0.411 + 0.368 + 0.121 + 0.185 + 0.059(닫힌 패드 중심, link_6 + 0.244)
     t = ARM.fk(np.zeros(6))
-    assert abs(t[2, 3] - 1.2543) < 1e-3 and abs(t[0, 3]) < 1e-3, t[:3, 3]
+    assert abs(t[2, 3] - 1.2785) < 1e-3 and abs(t[0, 3]) < 1e-3, t[:3, 3]
     # HOME: 손끝이 아래(−z)를 본다
     t = ARM.fk(HOME)
     assert t[2, 2] < -0.999 and abs(t[0, 3] - 0.368) < 2e-3, t

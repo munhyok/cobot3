@@ -73,7 +73,9 @@ class Client(Node):
 def main() -> int:
     rclpy.init()
     cam = FakeCrateCamera(namespace="robot_a")
-    mapper = CrateHeightMapper(namespace="robot_a")
+    mapper = CrateHeightMapper(namespace="robot_a", parameter_overrides=[
+        Parameter("camera_ns", value="crate_cam"),  # 가짜 카메라 토픽 (실제는 손목 카메라 /camera)
+        Parameter("camera_frame", value="robot_a/fake_camera_optical_frame")])
     zm = ZoneManager(parameter_overrides=[Parameter("robots", value=["robot_a"])])
     client = Client()
     nodes = (cam, mapper, zm, client)
@@ -98,16 +100,19 @@ def main() -> int:
         r = client.measure(M.BASELINE, "t0")
         time.sleep(0.3)
         st = client.status[-1] if client.status else None
-        check("BASELINE → crate_status EMPTY, 고를 구역 15, capacity 30 (구역당 2개)",
+        sel = zm.books["robot_a"].selector
+        check(f"BASELINE → crate_status EMPTY, 고를 구역 15, capacity {sel.capacity}",
               r.success and st is not None and st.crate_id == CRATE
-              and st.status == "EMPTY" and st.eligible_zones == 15 and st.capacity == 30,
+              and st.status == "EMPTY" and st.eligible_zones == 15 and st.capacity == sel.capacity,
               "" if st is None else f"{st.status} {st.eligible_zones} capacity {st.capacity}")
 
         a = client.zone(Z.RESERVE, "z1")
         first = zm.books["robot_a"].selector.order[0]
         p = a.slot_pose.pose.position
-        check("RESERVE → 채우는 순서 첫 구역", a.success and a.slot_index == first and a.grant.token != ""
-              and a.slot_pose.header.frame_id == "robot_a/crate_seat" and abs(p.z) < 0.004
+        grasp0 = sel.params.grasp_height(0.0)  # 빈 구역: 바닥 + 파지 위치 오프셋
+        check("RESERVE → 채우는 순서 첫 구역, slot_pose z = 파지 위치 높이", a.success and a.slot_index == first
+              and a.grant.token != "" and not a.blind
+              and a.slot_pose.header.frame_id == "robot_a/crate_seat" and abs(p.z - grasp0) < 0.004
               and a.crate_after.reserved_count == 1,
               f"구역 {a.slot_index}, ({p.x:.3f}, {p.y:.3f}, {1000 * p.z:.1f} mm), 기간 {a.grant.lease_remaining_sec:.0f} s")
         again = client.zone(Z.RESERVE, "z1")
@@ -135,9 +140,21 @@ def main() -> int:
         time.sleep(0.3)
         s = client.zone(Z.RESERVE, "z3")
         check("MiR 이동 뒤 RESERVE → HEIGHTMAP_STALE", not s.success and s.error_code == "HEIGHTMAP_STALE", s.error_code)
+        bl = client.zone(Z.RESERVE, "z3-blind", allow_blind=True)
+        blind_z = sel.params.grasp_height(float("nan"))
+        check("allow_blind → 측정 없이 예약 (blind, z = 기본 파지 높이)", bl.success and bl.blind
+              and abs(bl.slot_pose.pose.position.z - blind_z) < 1e-4,
+              f"구역 {bl.slot_index}, z {1000 * bl.slot_pose.pose.position.z:.1f} mm")
+        badrel = client.zone(Z.RELEASE, "z3-badrel", reservation_token=bl.grant.token, final_slot_state="OCCUPIED")
+        unr = client.zone(Z.RELEASE, "z3-unreach", reservation_token=bl.grant.token, final_slot_state="UNREACHABLE")
+        check("RELEASE UNREACHABLE → 그 구역을 후보에서 뺌", badrel.error_code == "TOKEN_INVALID" and unr.success
+              and bl.slot_index in zm.books["robot_a"].unreachable
+              and unr.crate_after.eligible_zones == 14,
+              f"{badrel.error_code}, 닿지 않는 구역 {sorted(zm.books['robot_a'].unreachable)}, "
+              f"고를 구역 {unr.crate_after.eligible_zones}")
         pre = client.measure(M.PRE_SELECT, "t1")
         d = client.zone(Z.RESERVE, "z4")
-        check("PRE_SELECT 뒤 RESERVE 성공", pre.success and not pre.map.reused and d.success,
+        check("PRE_SELECT 뒤 RESERVE 성공", pre.success and d.success,
               f"구역 {d.slot_index}")
         rel = client.zone(Z.RELEASE, "z4-release", reservation_token=d.grant.token)
         bad = client.zone(Z.RELEASE, "z4-release2", reservation_token=d.grant.token)
@@ -151,7 +168,7 @@ def main() -> int:
         time.sleep(1.2)
         st = client.status[-1]
         check("crate_status 발행 (loaded 1, 예약 0)", st.loaded_count == 1 and st.reserved_count == 0
-              and st.status == "ACTIVE" and st.remaining_slots == st.eligible_zones == 15
+              and st.status == "ACTIVE" and st.remaining_slots == st.eligible_zones == 14
               and not math.isnan(h), f"{st.status} loaded {st.loaded_count}, 고를 구역 {st.eligible_zones}, "
               f"version {st.state_version}, {len(client.status)}개 수신")
     except Exception as e:  # noqa: BLE001

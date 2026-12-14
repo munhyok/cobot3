@@ -23,8 +23,11 @@ prim 구조 (/World/YStation 아래는 모두 교환대 좌표계)
       Visual/plates/<stem|A|B>         고정 데드플레이트 (시각용. 틈이 좁아 상자는 판 없이도 건넌다)
       Walls/<이름>                     고정 가이드 (충돌체)
       Markers/<P|A_park_k|B_queue_k|Rest>     기준 위치 표시 (Xform)
-    /World/Robot                       적재 로봇 (교환대와 같은 도킹 자세) → mir_deck_conveyor.py
-      MiR250, Module/<조각>, Belts/deck, Visual/deck, Walls/<deck_guide, deck_flare, stopper>
+    /World/Robot                       적재 로봇 (처음 자세 = 도킹 자세) → mir_deck_conveyor.py
+      MiR250                           차체 (articulation)
+      Module/<조각>, Module/Walls/<deck_guide, deck_flare, stopper>   덱 모듈 (동적 강체)
+      Belts/deck, Belts/deck/Visual    덱 벨트 (동적 강체 + 표면 속도)와 겉모습
+      Mount, DeckMount                 FixedJoint MiR250 base_link ↔ 모듈 / 덱 벨트 (차체와 같이 움직인다)
       Lock                             FixedJoint 덱 벨트 ↔ 로봇 위 상자 (주행 중 잠금, 교환 때 해제)
     /World/Crates/<full_0|empty_k>     동적 강체 상자 → crate_asset.py. 놓인 벨트 방향과 나란하다
       Model                            팀 상자 USD 참조 (모양만, 원본 충돌체는 끔)
@@ -155,11 +158,19 @@ def _pose_xform(stage, path, pos_xy=(0.0, 0.0), yaw_deg=0.0):
     return x
 
 
-def _belt_body(stage, path, pos_xy=(0.0, 0.0), yaw_deg=0.0):
-    """키네마틱 강체 + 표면 속도 속성 (처음엔 정지)."""
+def _belt_body(stage, path, pos_xy=(0.0, 0.0), yaw_deg=0.0, mass=None):
+    """벨트 강체 + 표면 속도 속성 (처음엔 정지).
+
+    mass = None : 키네마틱 (교환대의 고정 벨트, 피벗).
+    mass = 값   : 동적 강체 [kg]. 로봇 덱 벨트처럼 고정 관절로 차체에 붙여 같이 움직일 때 쓴다.
+                  표면 속도는 동적 강체에서도 똑같이 먹는다 (Isaac Sim 5.1, 12-14 실측: 0.25 m/s 명령 → 상자 0.250 m/s).
+    """
     p = _pose_xform(stage, path, pos_xy, yaw_deg).GetPrim()
-    UsdPhysics.RigidBodyAPI.Apply(p).CreateKinematicEnabledAttr(True)
-    UsdPhysics.MassAPI.Apply(p).CreateCenterOfMassAttr(Gf.Vec3f(0, 0, 0))  # 각속도 기준점 = 강체 원점
+    UsdPhysics.RigidBodyAPI.Apply(p).CreateKinematicEnabledAttr(mass is None)
+    if mass is None:
+        UsdPhysics.MassAPI.Apply(p).CreateCenterOfMassAttr(Gf.Vec3f(0, 0, 0))  # 각속도 기준점 = 강체 원점
+    else:
+        UsdPhysics.MassAPI.Apply(p).CreateMassAttr(float(mass))  # 무게중심·관성은 벨트 판 충돌체에서 계산된다
     p.AddAppliedSchema(SURFACE_VEL_API)
     p.CreateAttribute(SV_ENABLED, Sdf.ValueTypeNames.Bool).Set(False)
     p.CreateAttribute(SV_VELOCITY, Sdf.ValueTypeNames.Vector3f).Set(Gf.Vec3f(0, 0, 0))
@@ -235,15 +246,24 @@ def _to_world(dock_pos, dock_yaw_deg, p_xy, z=0.0):
 # ---------------------------------------------------------------------------
 # 벨트 (물리 면 + 겉모습)
 # ---------------------------------------------------------------------------
-def _add_straight_belt(stage, root: str, belt: Belt, cfg: YStationConfig, mats, legs=True) -> dict:
-    """직선 벨트 컨베이어: PVC 벨트면(충돌체) + 가로줄 + 양 끝 드럼 + 옆 프레임 + 다리."""
+def _add_straight_belt(stage, root: str, belt: Belt, cfg: YStationConfig, mats, legs=True, mass=None,
+                       visual_in_body=False) -> dict:
+    """직선 벨트 컨베이어: PVC 벨트면(충돌체) + 가로줄 + 양 끝 드럼 + 옆 프레임 + 다리.
+
+    mass: _belt_body 참고 (None = 키네마틱). visual_in_body = True 면 겉모습을 벨트 강체의 자식(<body>/Visual)으로
+    둔다 → 강체가 움직이면 겉모습도 같이 간다 (로봇 덱 벨트). False 면 <root>/Visual/<이름> 에 따로 둔다.
+    """
     z = cfg.lane_z
     body = f"{root}/Belts/{belt.name}"
-    _belt_body(stage, body, belt.center, belt.yaw_deg)
+    _belt_body(stage, body, belt.center, belt.yaw_deg, mass)
     _box(stage, f"{body}/Surface", (0, 0, z - BELT_T / 2), (belt.length, belt.width, BELT_T), "belt", phys=mats["belt"])
 
-    vis = f"{root}/Visual/{belt.name}"
-    _pose_xform(stage, vis, belt.center, belt.yaw_deg)
+    if visual_in_body:
+        vis = f"{body}/Visual"
+        UsdGeom.Xform.Define(stage, vis)
+    else:
+        vis = f"{root}/Visual/{belt.name}"
+        _pose_xform(stage, vis, belt.center, belt.yaw_deg)
     n = int(belt.length / SLAT_PITCH)
     span = n * SLAT_PITCH  # 가로줄이 도는 구간 길이 (이 길이로 나머지 연산)
     slats = []
@@ -370,6 +390,9 @@ def _populate(stage, layout: YStationLayout, layer_dir: str, dock_pos, dock_yaw_
     lock.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
     lock.CreateJointEnabledAttr(True)
     lock.CreateCollisionEnabledAttr(mir_deck_conveyor.LOCK_COLLISION_ENABLED)  # 끄면 풀린 상자가 벨트를 뚫는다
+    # 덱 벨트는 MiR250 articulation 에 고정 관절로 붙은 링크다. 잠금은 실행 중에 켜고 끄므로 articulation 밖 관절로 둔다
+    # (안 그러면 상자까지 articulation 의 링크가 된다)
+    lock.CreateExcludeFromArticulationAttr(True)
     robot["lock"] = "/World/Robot/Lock"
 
     station["belts"]["deck"] = robot["deck"]

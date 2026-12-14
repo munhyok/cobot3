@@ -163,8 +163,19 @@ Isaac Sim에서 처음 돌려 보고 문제가 생기면 `strawberry_sim/README.
 | 경로 | 내용 |
 |---|---|
 | [`strawberry_sim/`](strawberry_sim/README.md) | 딸기 수확 시뮬레이터 코드 전체 |
-| `Nova_carter.usd` | Nova Carter 참조용 USD (7 KB, 실제 모델은 인터넷 에셋을 참조). 위 코드에서는 쓰지 않음 |
-| `hellow A 4.txt` | 처음 만든 확인용 파일 |
+| [`strawberry_crate/`](strawberry_crate/README.md) | 적재 판단: 손목 카메라 높이맵, 구역 선택·예약, 적재 확인 (ROS 2 패키지) |
+| [`strawberry_crate_msgs/`](strawberry_crate_msgs/README.md) | 위 패키지의 메시지·서비스 정의 (임시) |
+| [`strawberry_place/`](strawberry_place/README.md) | 팔 놓기 동작: 기구학, 도달 표, 충돌 검사, 놓기 경로·순서 |
+| [`strawberry_transport/`](strawberry_transport/README.md) | 적재 로봇 운반 주행: 도로 지도, 경로 계획, 구간 예약, 길 따라가기 |
+| [`docs/`](docs/README.md) | 작업 문서 (발표 자료, Isaac 확인 목록) |
+| `strawberry_y_conveyor/` | 비어 있음. Y자 교환대 코드는 [`world/y_station/`](../../../world/y_station/README.md)으로 옮겼다 |
+
+이 폴더 밖에 있는 우리 코드:
+
+| 경로 | 내용 |
+|---|---|
+| [`world/y_station/`](../../../world/y_station/README.md) | Y자 상자 교환대(피벗 벨트), 덱 컨베이어, 도킹 제어, Isaac 구동 스크립트 |
+| [`ros_ws/src/djshs2017/strawberry_sim/`](../../../ros_ws/src/djshs2017/strawberry_sim/README.md) | 이전 위치에 남아 있는 파일: `nova_carter_drive.py`, `isaac_harvest_demo.py`, 설계·생육 분석 문서, 그림 |
 
 ## Git에 올릴 때
 
@@ -183,5 +194,7 @@ git status --short
 |---|---|---|
 | [`strawberry_crate/`](strawberry_crate/README.md) | 손목 카메라 높이맵, 구역 선택(채움 비율), 구역 예약 장부, 적재 확인 | `cd strawberry_crate && python3 -m pytest test -q --ignore=test/test_launch_plan.py` |
 | [`strawberry_place/`](strawberry_place/README.md) | 팔 기구학, 도달 표, 충돌 검사, 촬영 자세·놓기 경로, 놓기 순서 제어 | `cd strawberry_place && python3 -m pytest test -q` |
+| [`strawberry_transport/`](strawberry_transport/README.md) | 도로 지도, A\* 경로 계획, 구간 예약, 길 따라가기, 운반 주행 제어 | `cd strawberry_transport && for t in test/test_*.py; do python3 $t; done` |
+| [`world/y_station/`](../../../world/y_station/README.md) | Y자 상자 교환대, 덱 컨베이어, 도킹 제어 | `cd ../../../world/y_station && python3 test_y_station.py` |
 
-두 패키지 모두 기능마다 `python3 test/test_<기능>.py`로 따로 돌릴 수 있다 (ROS·Isaac 불필요).
+`strawberry_crate`·`strawberry_place`·`strawberry_transport`는 기능마다 `python3 test/test_<기능>.py`로 따로 돌릴 수 있다 (ROS·Isaac 불필요).

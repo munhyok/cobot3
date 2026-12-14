@@ -106,16 +106,17 @@
     "yaw_deg": 0.0,
     "kind": "belt",
     "slats": [
-     "/World/Robot/Visual/deck/Slats/Slat_00",
-     "/World/Robot/Visual/deck/Slats/Slat_01",
-     "/World/Robot/Visual/deck/Slats/Slat_02",
-     "/World/Robot/Visual/deck/Slats/Slat_03",
-     "/World/Robot/Visual/deck/Slats/Slat_04",
-     "/World/Robot/Visual/deck/Slats/Slat_05",
-     "/World/Robot/Visual/deck/Slats/Slat_06",
-     "/World/Robot/Visual/deck/Slats/Slat_07"
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_00",
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_01",
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_02",
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_03",
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_04",
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_05",
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_06",
+     "/World/Robot/Belts/deck/Visual/Slats/Slat_07"
     ],
-    "slat_span": 0.8
+    "slat_span": 0.8,
+    "sv_sign": -1.0
    }
   }
  },
@@ -126,19 +127,22 @@
    "yaw_deg": 0.0,
    "kind": "belt",
    "slats": [
-    "/World/Robot/Visual/deck/Slats/Slat_00",
-    "/World/Robot/Visual/deck/Slats/Slat_01",
-    "/World/Robot/Visual/deck/Slats/Slat_02",
-    "/World/Robot/Visual/deck/Slats/Slat_03",
-    "/World/Robot/Visual/deck/Slats/Slat_04",
-    "/World/Robot/Visual/deck/Slats/Slat_05",
-    "/World/Robot/Visual/deck/Slats/Slat_06",
-    "/World/Robot/Visual/deck/Slats/Slat_07"
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_00",
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_01",
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_02",
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_03",
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_04",
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_05",
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_06",
+    "/World/Robot/Belts/deck/Visual/Slats/Slat_07"
    ],
-   "slat_span": 0.8
+   "slat_span": 0.8,
+   "sv_sign": -1.0
   },
   "mir": "urdf",
   "mir_prim": "/World/Robot/MiR250",
+  "module_prim": "/World/Robot/Module",
+  "mounted": true,
   "module": {
    "module_h": 0.2,
    "guide_outer": 0.41600000000000004,
@@ -146,6 +150,14 @@
    "behind_stopper": 0.12949999999999995,
    "front_of_crate": 0.1275
   },
+  "base_docked": [
+   -4.8,
+   1.895515,
+   -1.5707963267948966
+  ],
+  "base_link": "/World/Robot/MiR250/base_link",
+  "mount": "/World/Robot/Mount",
+  "deck_mount": "/World/Robot/DeckMount",
   "lock": "/World/Robot/Lock"
  },
  "crates": {

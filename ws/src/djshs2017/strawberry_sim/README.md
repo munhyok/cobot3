@@ -2,7 +2,7 @@
 
 Isaac Sim 에서 한국형 고설재배 딸기 하우스를 procedural 로 만들고, 로봇이 딸기를 **과실을 만지지 않고**(과경 절단 + 과경 파지) 수확하는 흐름을 검증하는 프로젝트입니다.
 
-![통로 시점](docs_img/house_aisle_view.png)
+![통로 시점](../../../../ros_ws/src/djshs2017/strawberry_sim/docs_img/house_aisle_view.png)
 
 - 하우스: 농진청 단동 6벤치형 (폭 7.6 m × 길이 70 m, 베드 높이 1.0 m, 통로 1.0 m)
 - 딸기: 적산온도(GDD) 생육 모델로 **정식 후 N일째** 의 잎·화방·꽃·과실 상태를 계산해 3D mesh 로 생성
@@ -101,21 +101,27 @@ MiR250 기본 USD는 동봉 URDF를 사용하므로 ROS가 필요하지 않습�
 | `test_d4_shapes.py` | 형상 재현성, 생육 중량·관성, 충돌체 및 USD 좌표계 검증 | ✅ |
 | `harvest_utils.py` | 성숙도 판정(착색률 80 % 이상 수확), 수확 경로, 상자 슬롯, 손상 판정 | ✅ |
 | `nav_utils.py` | 통로 주행 경로(한 통로 / 지그재그), 차동구동 추종, 진행 거리 기준 대형 주행(`FormationCoordinator`) | ✅ |
-| `nova_carter_drive.py` | Isaac Sim: 하우스 + Nova Carter + 필요한 베드만 로드 후 통로 주행 | ⚠️ Isaac Sim 에서 미실행 |
-| `robot_usd_utils.py` | 차동구동 로봇 USD 에서 articulation 루트·바퀴 관절·바퀴 치수 찾기, Isaac 에셋 찾기 (Nova Carter·MiR 공용) | ✅ |
+| `nova_carter_drive.py` | Isaac Sim: 하우스 + Nova Carter + 필요한 베드만 로드 후 통로 주행 | ⚠️ Isaac Sim 에서 미실행. 파일은 [`ros_ws/src/djshs2017/strawberry_sim/`](../../../../ros_ws/src/djshs2017/strawberry_sim/) 에 있음 |
+| `robot_usd_utils.py` | 차동구동 로봇 USD 에서 articulation 루트·바퀴 관절·바퀴 치수 찾기, Isaac 에셋 찾기 (Nova Carter·MiR 공용) | ⚠️ 지금 이 폴더에 없음. `formation_drive.py` 가 아직 import 한다 |
 | `mir250_asset.py` | MiR250 URDF(xacro) 생성, URDF → USD articulation 변환 (pxr 만 필요) | ✅ |
 | `mir250_isaac_import.py` | (대안) Isaac URDF Importer 로 MiR250 USD 변환 | ⚠️ Isaac Sim 에서 미실행 |
+| `full_cycle_demo.py` | Isaac Sim: 전체 흐름 한 번 (수확 → 적재 → 이동 → 교환 → 복귀). 실행 설정만 정하고 `world/y_station/isaac_y_station_demo.py --harvest` 를 부른다 | ✅ 12-14 headless 실행 (결과는 `world/y_station/README.md`) |
 | `formation_drive.py` | Isaac Sim: 하우스 + Nova Carter + MiR250 적재 로봇 A·B 대형 주행 | ⚠️ Isaac Sim 에서 미실행 (가짜 Isaac 모듈로 흐름만 확인) |
+| `robot_a_conveyor.py` | 적재 로봇 A(전방)·B(후방)(MiR250 + 단일 레인 컨베이어)와 수거 스테이션: ① 치수·도달 거리·도킹 오차·교환 순서 계산(numpy) ② USD 빌더(pxr) ③ Isaac 런타임 헬퍼(레인 구동, 상자 잠금) | ①② ✅, ③ ⚠️ Isaac Sim 에서 미실행 |
 | `third_party/mir_description/` | DFKI MiR URDF·메시 (BSD-3, 출처 `SOURCE.md`) | |
-| `test_mir250.py` | MiR250 에셋·MiR 적재 로봇 씬·대형 주행 검증 | ✅ |
-| `isaac_harvest_demo.py` | 가상 그리퍼 수확 데모 | ⚠️ 이전 씬 기준이라 현재 씬과 맞지 않음 |
+| `test_mir250.py` | MiR250 에셋·MiR 적재 로봇 씬·대형 주행 검증 | ⚠️ 지금 이 폴더에 없음 |
+| `test_mir250_wheels.py` | MiR250 바퀴 충돌체 단독 테스트 (numpy 만. USD 테스트는 pxr 가 없으면 건너뜀) | ✅ |
+| `isaac_harvest_demo.py` | 가상 그리퍼 수확 데모 | ⚠️ 이전 씬 기준이라 현재 씬과 맞지 않음. 파일은 [`ros_ws/src/djshs2017/strawberry_sim/`](../../../../ros_ws/src/djshs2017/strawberry_sim/) 에 있음 |
 | `test_strawberry_sim.py` | 위 모듈 검증 모음 | ✅ |
-| `docs_img/` | 문서용 그림 | |
+| `docs_img/` | 문서용 그림 | [`ros_ws/src/djshs2017/strawberry_sim/`](../../../../ros_ws/src/djshs2017/strawberry_sim/) 에 있음 |
+| `requirements.txt` | 단독 테스트·USD 생성용 설치 목록 (`numpy`, `usd-core`). Isaac Sim 의 python 에는 설치하지 않는다 | |
+| `house_dev_1m_02.usd`, `house_dev_1m_02_beds/` | 미리 만들어 둔 하우스 씬과 베드별 payload USD (`build_scene.py` 출력물) | |
+| `out/` | 씬 생성 결과(USD, GT json). `out/path_portability_checks/` 는 경로 이동 시험 때의 기준 사본 | |
 
 ## 문서
 
-- [strawberry_sim_설계.md](strawberry_sim_설계.md) — 로봇·그리퍼·센서 선정, 손상 없는 수확 방법, Isaac Sim 적용 방법, 2주 일정
-- [strawberry_growth_분석.md](strawberry_growth_분석.md) — 딸기 생육 알고리즘(GDD, 엽 출현, thyrse 분기, 과실 비대) 문헌 분석과 적용 내용
+- [strawberry_sim_설계.md](../../../../ros_ws/src/djshs2017/strawberry_sim/strawberry_sim_설계.md) — 로봇·그리퍼·센서 선정, 손상 없는 수확 방법, Isaac Sim 적용 방법, 2주 일정
+- [strawberry_growth_분석.md](../../../../ros_ws/src/djshs2017/strawberry_sim/strawberry_growth_분석.md) — 딸기 생육 알고리즘(GDD, 엽 출현, thyrse 분기, 과실 비대) 문헌 분석과 적용 내용
 
 ## D4 형상과 생육·물리 보정
 

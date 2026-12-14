@@ -6,6 +6,7 @@
     encode_depth   : m 깊이 → 16UC1(mm, 무효 = 0) 또는 32FC1(m, 무효 = NaN) 바이트 (노이즈 주입 후 다시 발행)
     StampPairer    : 깊이마다 시각이 가장 가까운 컬러(·의미 분할)를 slop 안에서 찾아 Frame을 만든다
     FrameBuffer    : 짝이 맞은 Frame을 쌓아 두고, 측정 쪽이 "다음 새 프레임"을 기다려 가져간다
+    PoseStillness  : 카메라 자세(4×4)를 차례로 받아, 일정 시간 동안 움직이지 않았는지 판정한다 (팔 정지)
 """
 
 from __future__ import annotations
@@ -150,3 +151,34 @@ class FrameBuffer:
                 if remaining <= 0:
                     return None
                 self._cv.wait(remaining)
+
+
+class PoseStillness:
+    """자세가 hold_sec 동안 허용 오차 안에 머물렀는지 본다. 손목 카메라 자세로 '팔이 촬영 자세에 멈춤'을 판정한다.
+
+    update(t, pose): pose = 4×4 (없으면 None). 기준 자세에서 tol_m / tol_deg 넘게 벗어나거나 자세가 없으면 다시 센다.
+    돌려주는 값 = 지금 멈춰 있는가 (기준 자세가 잡힌 뒤 hold_sec 이상 지남).
+    """
+
+    def __init__(self, tol_m: float = 0.002, tol_deg: float = 0.5, hold_sec: float = 0.3) -> None:
+        self.tol_m, self.tol_deg, self.hold_sec = float(tol_m), float(tol_deg), float(hold_sec)
+        self._ref: np.ndarray | None = None
+        self._since = 0.0
+
+    def reset(self) -> None:
+        self._ref = None
+
+    def update(self, t: float, pose: np.ndarray | None) -> bool:
+        if pose is None:
+            self._ref = None
+            return False
+        pose = np.asarray(pose, dtype=np.float64)
+        if self._ref is not None:
+            dpos = float(np.linalg.norm(pose[:3, 3] - self._ref[:3, 3]))
+            c = (np.trace(pose[:3, :3].T @ self._ref[:3, :3]) - 1.0) / 2.0
+            dang = float(np.degrees(np.arccos(np.clip(c, -1.0, 1.0))))
+            if dpos > self.tol_m or dang > self.tol_deg or t < self._since:
+                self._ref = None
+        if self._ref is None:
+            self._ref, self._since = pose.copy(), float(t)
+        return t - self._since >= self.hold_sec

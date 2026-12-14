@@ -4,6 +4,8 @@
 합성 장면(test/synthetic_scene.py)을 D435 노이즈(core/noise_model.py)와 함께 실제 토픽 이름으로 발행한다.
     crate_cam/color/image_raw (rgb8), crate_cam/aligned_depth_to_color/image_raw (16UC1 mm 또는 32FC1),
     crate_cam/color/camera_info, mir_stopped, crate_locked (항상 True)
+    TF(static) <robot>/crate_seat → <robot>/fake_camera_optical_frame  공칭 촬영 자세 (publish_camera_tf, 기본 true).
+        측정 노드를 camera_pose_source:=tf, camera_frame:=<robot>/fake_camera_optical_frame 으로 띄우면 이 자세를 읽는다
 노이즈 주입 노드와 함께 쓸 때: -p add_noise:=false -p depth_topic:=crate_cam/aligned_depth_to_color/image_raw_clean
 장면 바꾸기: fake_scene 토픽(std_msgs/String)에 딸기를 둘 구역 id를 쉼표로 ("" = 빈 상자, "2,12,7")
 
@@ -28,11 +30,14 @@ from rclpy.executors import ExternalShutdownException  # noqa: E402
 from rclpy.node import Node  # noqa: E402
 from rclpy.qos import qos_profile_sensor_data  # noqa: E402
 from sensor_msgs.msg import CameraInfo, Image  # noqa: E402
+from geometry_msgs.msg import TransformStamped  # noqa: E402
 from std_msgs.msg import Bool, String  # noqa: E402
+from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster  # noqa: E402
 
+from strawberry_crate.core.euler import matrix_to_quat  # noqa: E402
 from strawberry_crate.core.noise_model import apply_noise  # noqa: E402
 from strawberry_crate.crate_setup import load_crate_setup  # noqa: E402
-from synthetic_scene import berry_on, calyx_of, render_rgb  # noqa: E402
+from synthetic_scene import CrateScene, berry_on, calyx_of, render_rgb  # noqa: E402
 
 
 def berries_for(zone_ids, grid):
@@ -57,6 +62,20 @@ class FakeCrateCamera(Node):
         depth_topic = self.declare_parameter("depth_topic", "crate_cam/aligned_depth_to_color/image_raw").value
         self.setup = load_crate_setup(PKG_ROOT / "config", robot)
         self.camera = self.setup.camera()
+        c = self.setup.crate  # 설정의 상자 치수로 그린다 (CrateScene 기본값은 예전 600 × 400 상자)
+        self.scene = CrateScene(inner_x=c.inner_x, inner_y=c.inner_y, depth=c.depth)
+        self.frame = f"{robot}/fake_camera_optical_frame"
+        self.tf_static = None
+        if bool(self.declare_parameter("publish_camera_tf", True).value):
+            t = np.asarray(self.camera.t_seat_cam, dtype=float)
+            tf = TransformStamped()
+            tf.header.stamp = self.get_clock().now().to_msg()
+            tf.header.frame_id, tf.child_frame_id = f"{robot}/crate_seat", self.frame
+            tr, q = tf.transform.translation, tf.transform.rotation
+            tr.x, tr.y, tr.z = (float(v) for v in t[:3, 3])
+            q.x, q.y, q.z, q.w = (float(v) for v in matrix_to_quat(t[:3, :3]))
+            self.tf_static = StaticTransformBroadcaster(self)
+            self.tf_static.sendTransform(tf)
         self.rng = np.random.default_rng(seed)
         self._lock = threading.Lock()
         self._cache: dict = {}
@@ -80,7 +99,7 @@ class FakeCrateCamera(Node):
 
     def _render(self, zones):
         if zones not in self._cache:
-            rgb, depth, _ = render_rgb(self.camera, berries=berries_for(zones, self.setup.grid),
+            rgb, depth, _ = render_rgb(self.camera, self.scene, berries_for(zones, self.setup.grid),
                                        rng=np.random.default_rng(len(self._cache)))
             self._cache[zones] = ((rgb * 255).round().astype(np.uint8), depth)
         return self._cache[zones]
@@ -96,7 +115,7 @@ class FakeCrateCamera(Node):
         d = apply_noise(depth, rng=self.rng) if self.add_noise else depth
         stamp = self.get_clock().now().to_msg()
         h, w = d.shape
-        frame = "crate_cam_color_optical_frame"
+        frame = self.frame
 
         color = Image(height=h, width=w, encoding="rgb8", step=w * 3, data=rgb.tobytes())
         if self.encoding == "16UC1":
