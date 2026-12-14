@@ -1,0 +1,50 @@
+# config/zones_4bed_130cm.yaml
+# 4개 베드(Row_00~03) 통로 폭 W=1.30m · 제자리 양면 순차 수확용 구역 설정
+# 작업 통로 1 (y=+1.92, +X): 베드 4(Row_03) + 베드 3(Row_02)
+# 작업 통로 2 (y=-1.92, -X): 베드 1(Row_00) + 베드 2(Row_01)
+
+zone_config:
+  frame_id: 'map'
+  hysteresis_margin_m: 0.08
+  check_rate_hz: 15.0
+  yaw_tolerance_deg: 30.0
+  normal_speed_mps: 0.50
+  arm_pre_scan_margin_m: 0.50
+  resume_service: 'nav/resume_patrol'
+
+route_order:
+  - 'aisle1_zone1'
+  - 'aisle2_zone1'
+
+zones:
+  aisle1_zone1:
+    row: 1
+    side: 'left_pass'
+    center_pose:
+      x: 2.50
+      y: 1.92
+      yaw_deg: 0.0
+    robot_bounds:
+      x1: 0.0
+      y1: 1.42
+      x2: 5.0
+      y2: 2.42
+    target_yaw_deg: 0.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  aisle2_zone1:
+    row: 2
+    side: 'left_pass'
+    center_pose:
+      x: 2.50
+      y: -1.92
+      yaw_deg: 180.0
+    robot_bounds:
+      x1: 0.0
+      y1: -2.42
+      x2: 5.0
+      y2: -1.42
+    target_yaw_deg: 180.0
+    max_speed_mps: 0.25
+    status: 'PENDING'

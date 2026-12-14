@@ -34,11 +34,13 @@ from tf2_ros import Buffer, TransformException, TransformListener
 DEFAULT_CHECK_RATE_HZ = 15.0  # Hz
 DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
 M0609_JOINT_NAMES = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']
-DEFAULT_SCAN_POSE_DEG = [60.0, -25.0, 95.0, 0.0, 50.0, 90.0]  # deg (전방 30도 대각선 + 하향 조준)
-DEFAULT_RIGHT_SCAN_POSE_DEG = [-60.0, -25.0, 95.0, 0.0, 50.0, 90.0]  # deg (우측 -60도 대칭)
+DEFAULT_SCAN_POSE_DEG = [78.0, -25.0, 95.0, 0.0, 50.0, 90.0]  # deg (1.30m 통로용 전방 12도 측면 조준)
+DEFAULT_RIGHT_SCAN_POSE_DEG = [-78.0, -25.0, 95.0, 0.0, 50.0, 90.0]  # deg (우측 -78도 대칭)
 DEFAULT_HOME_POSE_DEG = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0]  # deg
 DEFAULT_ARM_PRE_SCAN_MARGIN_M = 0.8  # m (구역 진입 전 미리 Scan Pose 전환 여유 거리)
-DEFAULT_ARM_SWITCH_SETTLE_SEC = 0.8  # s (Home(0도) 경유 후 반대편 회전 대기 시간)
+DEFAULT_ARM_SWITCH_SETTLE_SEC = 1.6  # s (Home(0도) 경유 후 반대편 회전 대기 시간)
+DEFAULT_ARM_RAMP_DURATION_SEC = 1.5  # s (차체 흔들림 방지를 위한 관절 보간 시간)
+DEFAULT_ARM_RAMP_RATE_HZ = 30.0  # Hz (관절 보간 발행 주기)
 SENSOR_QOS = QoSProfile(
     reliability=ReliabilityPolicy.BEST_EFFORT,
     history=HistoryPolicy.KEEP_LAST,
@@ -69,6 +71,8 @@ class ZoneCameraBridgeNode(Node):
         self.declare_parameter('arm_control_mode', 'joint_state')
         self.declare_parameter('arm_pre_scan_margin_m', DEFAULT_ARM_PRE_SCAN_MARGIN_M)
         self.declare_parameter('arm_switch_settle_sec', DEFAULT_ARM_SWITCH_SETTLE_SEC)
+        self.declare_parameter('arm_ramp_duration_sec', DEFAULT_ARM_RAMP_DURATION_SEC)
+        self.declare_parameter('arm_ramp_rate_hz', DEFAULT_ARM_RAMP_RATE_HZ)
         self.declare_parameter('scan_pose_deg', DEFAULT_SCAN_POSE_DEG)
         self.declare_parameter('right_scan_pose_deg', DEFAULT_RIGHT_SCAN_POSE_DEG)
         self.declare_parameter('home_pose_deg', DEFAULT_HOME_POSE_DEG)
@@ -89,6 +93,12 @@ class ZoneCameraBridgeNode(Node):
         )
         self._arm_switch_settle_sec = (
             self.get_parameter('arm_switch_settle_sec').get_parameter_value().double_value
+        )
+        self._arm_ramp_duration_sec = (
+            self.get_parameter('arm_ramp_duration_sec').get_parameter_value().double_value
+        )
+        self._arm_ramp_rate_hz = (
+            self.get_parameter('arm_ramp_rate_hz').get_parameter_value().double_value
         )
         self._scan_pose_deg = list(
             self.get_parameter('scan_pose_deg').get_parameter_value().double_array_value
@@ -121,6 +131,8 @@ class ZoneCameraBridgeNode(Node):
         self._arm_scan_side_state: Optional[str] = None
         self._arm_locked = False
         self._pending_arm_pose: Optional[tuple] = None  # (target_sec, target_deg, unlock_after)
+        self._current_arm_deg: list = list(self._home_pose_deg)
+        self._arm_ramp: Optional[tuple] = None  # (start_sec, dur_sec, start_deg, target_deg)
 
         self._active_pub = self.create_publisher(Bool, 'zone/active', 10)
         self._speed_pub = self.create_publisher(Float32, 'zone/speed_limit', 10)
@@ -128,6 +140,7 @@ class ZoneCameraBridgeNode(Node):
         self._scan_side_pub = self.create_publisher(String, 'arm/scan_side', 10)
 
         self.create_subscription(Odometry, 'odom', self._on_odom, 10)
+        self.create_subscription(JointState, 'joint_states', self._on_joint_states, 10)
         self.create_subscription(Bool, 'arm/harvest_lock', self._on_harvest_lock, 10)
         self.create_subscription(Bool, 'nav/resume_event', self._on_resume_event, 10)
         self.create_subscription(
@@ -145,6 +158,9 @@ class ZoneCameraBridgeNode(Node):
         )
 
         self._timer = self.create_timer(1.0 / check_rate_hz, self._on_timer)
+        self._ramp_timer = self.create_timer(
+            1.0 / max(1.0, self._arm_ramp_rate_hz), self._on_arm_ramp_timer
+        )
         self.get_logger().info(f'구역 감시 시작: {zones_path.name}')
 
     def _now_sec(self) -> float:
@@ -163,6 +179,40 @@ class ZoneCameraBridgeNode(Node):
         """RGB-D 카메라 프레임 수신 시각을 갱신한다."""
         self._exception_handler.mark_received('camera', self._now_sec())
 
+    def _on_joint_states(self, msg: JointState) -> None:
+        """현재 매니퓰레이터 관절 각도(deg)를 갱신해 보간 시작점으로 사용한다."""
+        if self._arm_ramp is not None or not msg.name:
+            return
+        name_to_pos = dict(zip(msg.name, msg.position))
+        if all(j in name_to_pos for j in M0609_JOINT_NAMES):
+            self._current_arm_deg = [
+                math.degrees(float(name_to_pos[j])) for j in M0609_JOINT_NAMES
+            ]
+
+    def _publish_arm_joint_deg(self, deg_list: list) -> None:
+        """지정된 6축 각도(deg)를 /joint_command로 발행한다."""
+        js = JointState()
+        js.header.stamp = self.get_clock().now().to_msg()
+        js.name = list(M0609_JOINT_NAMES)
+        js.position = [math.radians(float(v)) for v in deg_list]
+        self._joint_cmd_pub.publish(js)
+        self._current_arm_deg = [float(v) for v in deg_list]
+
+    def _on_arm_ramp_timer(self) -> None:
+        """Smoothstep 보간으로 관절 목표를 분할 발행해 반작용 흔들림을 억제한다."""
+        if self._arm_ramp is None:
+            return
+        start_sec, dur_sec, start_deg, target_deg = self._arm_ramp
+        elapsed = self._now_sec() - start_sec
+        if elapsed >= dur_sec or dur_sec <= 0.0:
+            self._publish_arm_joint_deg(target_deg)
+            self._arm_ramp = None
+            return
+        s = max(0.0, min(1.0, elapsed / dur_sec))
+        alpha = s * s * (3.0 - 2.0 * s)  # Smoothstep (시작·끝 가감속=0)
+        interp = [a + (b - a) * alpha for a, b in zip(start_deg, target_deg)]
+        self._publish_arm_joint_deg(interp)
+
     def _on_harvest_lock(self, msg: Bool) -> None:
         """수확 중 팔 자동 제어 잠금 상태를 갱신한다."""
         self._arm_locked = bool(msg.data)
@@ -179,7 +229,9 @@ class ZoneCameraBridgeNode(Node):
         self._arm_locked = True
         self._send_arm_pose(self._home_pose_deg)
         self._scan_side_pub.publish(String(data='home'))
-        due_sec = self._now_sec() + max(0.0, self._arm_switch_settle_sec)
+        due_sec = self._now_sec() + max(
+            0.0, self._arm_switch_settle_sec, self._arm_ramp_duration_sec
+        )
         self._pending_arm_pose = (due_sec, list(target_deg), side_label, unlock_after)
         self.get_logger().info(f'Home(0도) 경유 -> {side_label} 스캔 전환 예약')
 
@@ -207,11 +259,15 @@ class ZoneCameraBridgeNode(Node):
             return
 
         if self._arm_control_mode == 'joint_state':
-            js = JointState()
-            js.header.stamp = self.get_clock().now().to_msg()
-            js.name = list(M0609_JOINT_NAMES)
-            js.position = [math.radians(float(v)) for v in target_deg]
-            self._joint_cmd_pub.publish(js)
+            if self._arm_ramp_duration_sec <= 0.0:
+                self._publish_arm_joint_deg(target_deg)
+            else:
+                self._arm_ramp = (
+                    self._now_sec(),
+                    self._arm_ramp_duration_sec,
+                    list(self._current_arm_deg),
+                    [float(v) for v in target_deg],
+                )
             return
 
         if self._move_joint_client is None or not self._move_joint_client.service_is_ready():

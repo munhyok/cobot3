@@ -185,6 +185,7 @@ def test_dual_side_scan_via_home_and_lock() -> None:
             '-p', 'arm_control_mode:=joint_state',
             '-p', 'arm_pre_scan_margin_m:=0.8',
             '-p', 'arm_switch_settle_sec:=0.10',
+            '-p', 'arm_ramp_duration_sec:=0.05',
         ]
     )
     bridge = ZoneCameraBridgeNode()
@@ -204,12 +205,12 @@ def test_dual_side_scan_via_home_and_lock() -> None:
     executor.add_node(harness)
 
     try:
-        # 1. 구역 진입 전 WP_ALIGN(-0.60 m) -> arm_pre_scan_margin_m(0.8) 내로 좌측(+60) 사전 스캔
+        # 1. 구역 진입 전 WP_ALIGN(-0.60 m) -> arm_pre_scan_margin_m(0.8) 내로 좌측(+78) 사전 스캔
         odom_pub.publish(_make_odom(-0.60, 0.50))
         _spin_for(executor, 0.15)
-        assert any(abs(cmd[0] - 60.0) < 1.0 for cmd in joint_cmds)
+        assert any(abs(cmd[0] - 78.0) < 1.0 for cmd in joint_cmds)
 
-        # 2. 우측 스캔 전환 서비스 -> Home(0) 경유 후 우측(-60) 전환
+        # 2. 우측 스캔 전환 서비스 -> Home(0) 경유 후 우측(-78) 전환
         joint_cmds.clear()
         right_cli = harness.create_client(Trigger, 'arm/switch_to_right_scan')
         assert right_cli.wait_for_service(timeout_sec=2.0)
@@ -217,22 +218,22 @@ def test_dual_side_scan_via_home_and_lock() -> None:
         _spin_for(executor, 0.25)
         assert fut.result() is not None and fut.result().success
         assert any(abs(cmd[0] - 0.0) < 1.0 for cmd in joint_cmds)
-        assert any(abs(cmd[0] + 60.0) < 1.0 for cmd in joint_cmds)
+        assert any(abs(cmd[0] + 78.0) < 1.0 for cmd in joint_cmds)
 
-        # 3. 잠금 중에는 구역 내 odom 갱신에도 좌측(+60)으로 덮어쓰지 않음
+        # 3. 잠금 중에는 구역 내 odom 갱신에도 좌측(+78)으로 덮어쓰지 않음
         joint_cmds.clear()
         odom_pub.publish(_make_odom(0.30, 0.0))
         _spin_for(executor, 0.15)
         assert joint_cmds == []
 
-        # 4. 좌측 복귀 서비스 -> Home(0) 경유 후 좌측(+60) 복귀 및 잠금 해제
+        # 4. 좌측 복귀 서비스 -> Home(0) 경유 후 좌측(+78) 복귀 및 잠금 해제
         left_cli = harness.create_client(Trigger, 'arm/restore_left_scan')
         assert left_cli.wait_for_service(timeout_sec=2.0)
         fut = left_cli.call_async(Trigger.Request())
         _spin_for(executor, 0.25)
         assert fut.result() is not None and fut.result().success
         assert any(abs(cmd[0] - 0.0) < 1.0 for cmd in joint_cmds)
-        assert any(abs(cmd[0] - 60.0) < 1.0 for cmd in joint_cmds)
+        assert any(abs(cmd[0] - 78.0) < 1.0 for cmd in joint_cmds)
     finally:
         executor.shutdown()
         harness.destroy_node()
