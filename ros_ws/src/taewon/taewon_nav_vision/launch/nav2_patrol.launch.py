@@ -22,6 +22,7 @@ def generate_launch_description() -> LaunchDescription:
     default_zones = os.path.join(pkg_share, 'config', 'zones_1m_test.yaml')
     default_workspace = os.path.join(pkg_share, 'config', 'robot_workspace.yaml')
     default_waypoints = os.path.join(pkg_share, 'config', 'nav_waypoints.yaml')
+    default_rviz = os.path.join(pkg_share, 'rviz', 'nav2_patrol.rviz')
 
     map_arg = DeclareLaunchArgument('map', default_value=default_map)
     zones_arg = DeclareLaunchArgument('zones_yaml', default_value=default_zones)
@@ -30,6 +31,7 @@ def generate_launch_description() -> LaunchDescription:
     use_sim_time_arg = DeclareLaunchArgument('use_sim_time', default_value='false')
     use_arm_arg = DeclareLaunchArgument('use_arm_scan_pose', default_value='true')
     use_patrol_arg = DeclareLaunchArgument('use_patrol_node', default_value='true')
+    use_rviz_arg = DeclareLaunchArgument('use_rviz', default_value='false')
 
     lifecycle_nodes = [
         'map_server',
@@ -148,6 +150,15 @@ def generate_launch_description() -> LaunchDescription:
         }],
     )
 
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        name='rviz2',
+        output='screen',
+        arguments=['-d', default_rviz],
+        condition=IfCondition(LaunchConfiguration('use_rviz')),
+    )
+
     return LaunchDescription([
         map_arg,
         zones_arg,
@@ -156,6 +167,7 @@ def generate_launch_description() -> LaunchDescription:
         use_sim_time_arg,
         use_arm_arg,
         use_patrol_arg,
+        use_rviz_arg,
         map_server,
         controller_server,
         planner_server,
@@ -166,4 +178,5 @@ def generate_launch_description() -> LaunchDescription:
         zone_bridge,
         detector,
         patrol,
+        rviz,
     ])
