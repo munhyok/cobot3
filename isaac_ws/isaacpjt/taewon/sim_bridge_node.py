@@ -12,6 +12,12 @@ from pathlib import Path
 _parser = argparse.ArgumentParser(description="Isaac Sim 1단계 ROS 2 브리지 노드")
 _parser.add_argument("--headless", action="store_true", help="헤드리스 모드로 실행")
 _parser.add_argument("--max-steps", type=int, default=0, help="최대 스텝 수 (0이면 무제한)")
+_parser.add_argument(
+    "--scene",
+    type=str,
+    default="world/1m_test_integration1.usd",
+    help="로드할 USD 씬 경로 (저장소 루트 기준 상대 경로 또는 절대 경로)",
+)
 _args, _ = _parser.parse_known_args()
 
 from isaacsim import SimulationApp  # noqa: E402
@@ -43,7 +49,8 @@ from tf2_msgs.msg import TFMessage  # noqa: E402
 # 3. 상수
 # ============================================================
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SCENE_USD = REPO_ROOT / "world" / "1m_test.usd"
+_scene_arg = Path(_args.scene)
+SCENE_USD = _scene_arg if _scene_arg.is_absolute() else (REPO_ROOT / _scene_arg)
 ARTICULATION_PRIM = "/World/NovaCarter/chassis_link"
 M0609_BASE_PRIM = "/World/M0609/base_link"
 CAMERA_PRIM = "/World/M0609/angle_bracket/realsense_d455/RSD455/Camera_Pseudo_Depth"
