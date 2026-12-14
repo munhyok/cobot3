@@ -26,14 +26,14 @@
 
 | 구분 | 채널명 | 통신 방식 | 메시지 / 인터페이스 타입 | 방향 (송신 → 수신) | 역할 및 비고 | 구현 |
 |---|---|---|---|---|---|---|
-| 적재 명령 | `/harvest/place_berry` | Action | `strawberry_msgs/action/PlaceBerry` | `fleet_manager` → `place_controller` | 자른 딸기 1개를 상자에 놓는다. 구역은 `place_controller`가 상자를 잰 뒤 직접 고른다 | 판단 코드만 (`strawberry_place` `PlaceSequence`) |
+| 적재 명령 | `/harvest/place_berry` | Action | `strawberry_msgs/action/PlaceBerry` | `fleet_manager` → `place_controller` | 자른 딸기 1개를 상자에 놓는다. 구역은 `place_controller`가 상자를 잰 뒤 직접 고른다 | 노드 있음 (`strawberry_place` `place_controller`. 팔 실행은 가짜 실행기) |
 | 상자 측정 | `/<r>/measure_crate` | Service | `strawberry_msgs/srv/MeasureCrate` | `place_controller` → `crate_height_mapper` | 손목 카메라로 상자 높이맵을 잰다. 직전에 놓은 딸기가 들어갔는지도 이때 확인한다 | 노드 있음 |
 | 구역 예약 | `/farm/reserve_slot` | Service | `strawberry_msgs/srv/ReserveSlot` | `place_controller` → `zone_manager` | 예약 · 갱신 · 확정 · 해제. `slot_index` = 구역 번호 | 노드 있음 |
 | 높이맵 | `/<r>/crate_height_map` | Topic | `strawberry_msgs/msg/CrateHeightMap` | `crate_height_mapper` → `zone_manager` | 구역별 최고 높이 · 평균 높이 · 유효 여부 | 노드 있음 |
 | 상자 상태 | `/<r>/crate_status` | Topic | `strawberry_msgs/msg/CrateStatus` | `zone_manager` → `fleet_manager`, `db_node` | `EMPTY` / `ACTIVE` / `FULL`, 적재 수, 지금 고를 수 있는 구역 수 | 노드 있음 |
 | 팔 기준 상자 위치 | `/<r>/crate_pose_in_arm` | Topic | `geometry_msgs/msg/PoseStamped` | `crate_pose_provider` → `place_controller` | `frame_id` = `m0609_base`. 위치를 믿을 수 없으면 발행하지 않는다 | 노드 있음 |
 | 상자·카메라 자세 | TF `m0609_base` → `<r>/crate_seat`, `<r>/crate_seat` ← `camera_color_optical_frame` | TF | `tf2_msgs/msg/TFMessage` | `crate_pose_provider`, 팔 `robot_state_publisher` → `crate_height_mapper` | 측정 노드가 프레임마다 그 시각의 카메라 자세를 읽는다. 못 읽으면 `CAMERA_INVALID`, 자세가 0.3 s 동안 2 mm · 0.5° 안에 머물지 않으면 `ARM_CLEARANCE_FAILED` | 노드 있음 |
-| 적재 결과 | `/harvest/place_result` | Topic | `strawberry_msgs/msg/PlaceResult` | `place_controller` → `fleet_manager`, `ros_main_node`, `db_node` | Action Result와 같은 내용 | 없음 |
+| 적재 결과 | `/harvest/place_result` | Topic | `strawberry_msgs/msg/PlaceResult` | `place_controller` → `fleet_manager`, `ros_main_node`, `db_node` | Action Result와 같은 내용 | 노드 있음 |
 | 손목 카메라 | `/camera/color/image_raw`, `/camera/aligned_depth_to_color/image_raw`, `/camera/color/camera_info` | Topic | `sensor_msgs/msg/Image`, `sensor_msgs/msg/CameraInfo` | Isaac Sim → `crate_height_mapper` | 7단계(호태식)와 같은 카메라. 토픽 이름은 통합 명세 5.1의 실기 이름 | 노드 있음 (파라미터 `camera_ns`, 기본 `/camera`. 가짜 카메라로 시험할 때만 `crate_cam`) |
 | 팔 실행 | 미정 (5장 2번) | Action | `control_msgs/action/FollowJointTrajectory` 예정 | `place_controller` → `robot_control_adapter` | 관절 경로 실행, 그리퍼 부분 개방 | 판단 코드만 (`ArmExecutor` 자리) |
 
@@ -63,16 +63,16 @@
 
 | 구분 | 채널명 | 통신 방식 | 메시지 / 인터페이스 타입 | 방향 (송신 → 수신) | 역할 및 비고 | 구현 |
 |---|---|---|---|---|---|---|
-| 교환 명령 | `/<r>/exchange_crate` | Action | `strawberry_msgs/action/ExchangeCrate` | `fleet_manager` → `transport_controller` | 통로 → 교환대 → 상자 교환 → 복귀 전체 | 판단 코드만 (가는 길까지. 복귀는 없음) |
+| 교환 명령 | `/<r>/exchange_crate` | Action | `strawberry_msgs/action/ExchangeCrate` | `fleet_manager` → `transport_controller` | 통로 → 교환대 → 상자 교환 → 복귀 전체 | 노드 있음 (`strawberry_transport` `transport_controller`. 타입은 임시 `strawberry_crate_msgs`. 상자 교환 단계는 가짜) |
 | 구간 예약 | `/farm/reserve_path` | Service | `strawberry_msgs/srv/ReservePath` | `transport_controller` → `traffic_manager` | `segment_ids` = 도로 지도의 구간 · 교차점 id. 한 번에 전부 얻거나 하나도 얻지 못한다 | 판단 코드만 (`strawberry_transport` `TrafficManager`) |
-| 속도 명령 | `/<r>/cmd_vel` | Topic | `geometry_msgs/msg/Twist` | `transport_controller`, `docking_controller` → Isaac Sim | 도로 따라가기와 도킹 접근. 적재 로봇은 Nav2를 쓰지 않는다 | Isaac 안에서만 |
-| 위치 · 속도 | `/<r>/odom`, `/tf` | Topic | `nav_msgs/msg/Odometry`, `tf2_msgs/msg/TFMessage` | Isaac Sim → `transport_controller`, `docking_controller` | `map` → `<r>/base_link` | Isaac 안에서만 |
-| 로봇 상태 | `/<r>/status` | Topic | `strawberry_msgs/msg/RobotStatus` | `transport_controller` → `fleet_manager`, 다른 로봇의 `transport_controller`, `crate_height_mapper`, `db_node` | 상태, 자세, 정지 여부, 주행 잠금. 다른 로봇의 좌표도 이 토픽으로 받는다 | 없음 |
-| 수확 로봇 위치 | `/harvest/odom` | Topic | `nav_msgs/msg/Odometry` | 수확 로봇 → `transport_controller` | 길을 막고 있는지 보는 데만 쓴다 | Isaac 안에서만 (좌표를 인자로 받음) |
-| 도킹 상태 | `/<r>/docking_status` | Topic | `strawberry_msgs/msg/DockingStatus` | `docking_controller` → `transport_controller`, `conveyor_controller` | 도킹 오차 x · y · yaw, `docked` | 판단 코드만 (`world/y_station` `DockingController`) |
+| 속도 명령 | `/<r>/cmd_vel` | Topic | `geometry_msgs/msg/Twist` | `transport_controller`, `docking_controller` → Isaac Sim | 도로 따라가기와 도킹 접근. 적재 로봇은 Nav2를 쓰지 않는다 | 노드 있음 (`transport_controller` 가 발행. 도킹 접근도 같은 노드). Isaac 쪽 수신 연결은 없음 |
+| 위치 · 속도 | `/<r>/odom`, `/tf` | Topic | `nav_msgs/msg/Odometry`, `tf2_msgs/msg/TFMessage` | Isaac Sim → `transport_controller`, `docking_controller` | `map` → `<r>/base_link` | 노드 있음 (`/<r>/odom` 만 구독, 자세가 `map` 기준이라고 본다). Isaac 쪽 발행 연결은 없음 |
+| 로봇 상태 | `/<r>/status` | Topic | `strawberry_msgs/msg/RobotStatus` | `transport_controller` → `fleet_manager`, 다른 로봇의 `transport_controller`, `crate_height_mapper`, `db_node` | 상태, 자세, 정지 여부, 주행 잠금. 다른 로봇의 좌표도 이 토픽으로 받는다 | 노드 있음 (`transport_controller`, 임시 타입. `motion_locked` 는 항상 false). 다른 로봇 좌표는 아직 `/<r>/odom` 으로 받는다 |
+| 수확 로봇 위치 | `/harvest/odom` | Topic | `nav_msgs/msg/Odometry` | 수확 로봇 → `transport_controller` | 길을 막고 있는지 보는 데만 쓴다 | 노드 있음 (`transport_controller` 가 구독. 길 막힘과 돌아올 자리에 쓴다) |
+| 도킹 상태 | `/<r>/docking_status` | Topic | `strawberry_msgs/msg/DockingStatus` | `docking_controller` → `transport_controller`, `conveyor_controller` | 도킹 오차 x · y · yaw, `docked` | 노드 있음 (`transport_controller` 가 발행, 임시 타입. 판단 코드는 `strawberry_transport` `core/docking.py` 로 옮김) |
 | 상자 인계 | `/<r>/control_conveyor` | Action | `strawberry_msgs/action/ControlConveyor` | `transport_controller` → `conveyor_controller` | `UNLOAD_FULL` → `LOAD_EMPTY` 순서로 요청한다 | 판단 코드만 (`world/y_station` `ExchangeController`) |
 | 인계 센서 | `/<r>/conveyor_status` | Topic | `strawberry_msgs/msg/ConveyorStatus` | `conveyor_controller` → `transport_controller`, `crate_height_mapper` | `transfer_phase`, 잠금, 감지한 상자 id | 판단 코드만 (필드가 이미 같다) |
-| 교환 결과 | `/farm/exchange_result` | Topic | `strawberry_msgs/msg/ExchangeResult` | `transport_controller` → `fleet_manager`, `db_node` | Action Result와 같은 내용 | 없음 |
+| 교환 결과 | `/farm/exchange_result` | Topic | `strawberry_msgs/msg/ExchangeResult` | `transport_controller` → `fleet_manager`, `db_node` | Action Result와 같은 내용 | 노드 있음 (`transport_controller`, 임시 타입. `crates_after` 는 비어 있다) |
 | 주행 잠금 | `/<r>/set_motion_lock` | Service | `strawberry_msgs/srv/SetMotionLock` | `fleet_manager` → `transport_controller` | 적재 중 로봇이 움직이지 않게 한다 | 없음 |
 | 교환대 예약 | `/station/reserve` | Service | `strawberry_msgs/srv/ReserveStation` | `transport_controller` → `station_manager` | 교환대와 빈 상자 1개를 함께 확보한다 | 없음 |
 | 빈 상자 재고 | `/station/get_inventory` | Service | `strawberry_msgs/srv/GetInventory` | `transport_controller` → `station_manager` | 출발 전에 빈 상자가 있는지 본다 | 없음 (재고는 `ExchangeController` 안에만 있다) |
@@ -98,6 +98,8 @@
 | `WAIT_STATION` | 교환대에 찬 상자를 놓을 자리가 없다 | 기다린다 |
 | `CONVEYOR_JAM` | 인계 단계가 시간을 넘겼거나 수신 확인에 실패했다 | 양쪽 벨트를 멈추고 상태를 그대로 둔다 |
 | `CRATE_LOCK_FAILED` | 빈 상자가 정위치에 없거나 잠금을 확인하지 못했다 | 정지, 실패 보고 |
+| `TF_INVALID` | 임무 중 자세(`/<r>/odom`)가 0.5 s 넘게 끊겼다. 출발 전에 자세가 없을 때도 같다 | 속도 0, 실패 보고 |
+| `CANCELED` | 취소 요청을 받았다 | 세우고 선 자리의 예약만 남긴다. 상자 교환 중이면 교환을 끝낸 뒤 도킹한 채로 끝낸다 |
 | `GOAL_REJECTED` | 상자 id 불일치, 순서 위반 | Goal 거절. ⚠ 통합 명세에 없는 코드 |
 
 ---
@@ -130,10 +132,14 @@ string mask_source          # gt_semantic, hsv, model
 bool valid
 bool uncertain              # 안정화 시간 초과
 bool arm_in_view            # 그리퍼 · 쥔 딸기가 상자를 너무 많이 가려 무효
+string placement_result     # 직전에 놓은 딸기 확인 (요청에 target_zone_index가 있었을 때): OCCUPIED, ROLLED, NOT_FOUND, UNCERTAIN
+int32 detected_zone_index   # 딸기가 실제로 들어간 구역, 없으면 -1
 string error_code
 ```
 
 임시 정의(`strawberry_crate_msgs`)도 2026-12-14에 이 형식으로 맞췄다 (`zone_collision_height_m`, `zone_release_height_m`, `reused` 삭제, `zone_mean_height_m` 추가). `arm_in_view`만 아직 임시 정의에 없다 — 자기 가림 마스크를 만들 때 함께 넣는다.
+
+`placement_result`, `detected_zone_index`는 2026-12-14에 추가했다. 적재 확인 결과는 측정 서비스 응답에만 있어서 구역 장부(`zone_manager`)가 알 길이 없었다. 장부는 이미 이 토픽을 받고 있으므로 채널을 늘리지 않고 여기에 실었고, `NOT_FOUND`를 보면 적재 수를 하나 줄인다.
 
 ## 3.2 `MeasureCrate.srv` — 신규
 
@@ -264,7 +270,7 @@ bool blind                  # 측정 없이 놓았는가
 | 6 | `GOAL_REJECTED` | 통합 명세에 없는 코드. 추가할지 기존 코드로 바꿀지 | 통합 |
 | 7 | 손목 카메라 토픽 이름 | 시뮬레이션 씬은 `/rgb`, `/depth`, `/camera_info`를 낸다. 실기 이름으로 통일할지 | 호태식 · 민관 |
 | 8 | 수확 로봇 위치 | `/harvest/odom`과 `/robot/world_pose` 중 무엇을 받을지. `/robot/world_pose`는 정지했을 때만 나온다 | 태원 · 민관 |
-| 9 | 복귀 경로 | 교환 뒤 대형으로 돌아가는 부분(LE22 ~ LE25)은 코드가 없다. 같은 채널로 된다고 보고 있으나 확인 전이다 | 민관 |
+| 9 | 복귀 경로 | 교환 뒤 복귀(LE20 ~ LE25)는 `strawberry_transport` `core/return_trip.py`에 있고 가는 길과 같은 채널을 쓴다. 다만 적재 로봇 A 한 대만 다룬다 — B의 후방 복귀, 두 대의 접근 시간 조정, 교환대 자원 반환(`ReserveStation` RELEASE)은 없다 | 민관 |
 
 # 6. 확인 명령
 

@@ -1,0 +1,15 @@
+# 자른 딸기 1개를 상자에 놓는다 (임시). docs/interface_loading_exchange.md 3.5.
+# 구역은 place_controller가 촬영 자세에서 상자를 잰 뒤 직접 예약하므로 Goal에 slot 정보가 없다.
+string session_id
+string task_id               # 같은 task_id를 다시 보내면: 이미 그리퍼를 벌린 작업은 앞 결과를 그대로 돌려준다
+string berry_id
+string robot_id              # robot_a 또는 robot_b (딸기를 받을 적재 로봇)
+string crate_id
+string motion_lock_token     # SetMotionLock 정의 전: 받기만 하고 확인하지 않는다
+bool release_gripper         # false면 거절 (쥔 채 옮기기만 하는 동작은 없다)
+---
+PlaceResult result
+---
+string current_stage         # RETREAT, TO_SHOOT, MEASURE, RESERVE, TRANSFER, DESCEND, RELEASE, ASCEND, COMMIT
+float32 progress_ratio
+geometry_msgs/PoseStamped current_tcp_pose   # 팔 받침(m0609_base) 기준 파지 위치

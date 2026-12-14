@@ -23,3 +23,8 @@ string mask_source          # gt_semantic, hsv, model
 bool valid
 bool uncertain              # 안정화 시간 초과 → 마지막 묶음으로 판정한 값
 string error_code
+
+# 직전에 놓은 딸기 확인 (MeasureCrate 요청에 target_zone_index가 있었을 때만. 아니면 "" / -1).
+# 구역 장부(zone_manager)는 NOT_FOUND를 보면 적재 수를 하나 줄인다 (2026-12-14 추가)
+string placement_result     # OCCUPIED, ROLLED, NOT_FOUND, UNCERTAIN
+int32 detected_zone_index   # 딸기가 실제로 들어간 구역, 없으면 -1

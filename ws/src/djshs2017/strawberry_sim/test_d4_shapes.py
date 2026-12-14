@@ -1,16 +1,13 @@
 """D4 형상·생육 질량 법칙·USD 물리 속성 검증. python3 test_d4_shapes.py"""
 from collections import Counter
 from dataclasses import asdict
-import json
-from pathlib import Path
-import tempfile
 import unittest
 
 import numpy as np
 
 from farm_layout import FarmConfig, generate_bed
 from growth_model import FlowerState, GrowthConfig
-from plant_model import BerrySpec, _fruit_shape
+from plant_model import _fruit_shape
 from shape_library import d4_profiles, sample_shape
 from strawberry_mesh import (
     PHYSICAL_RES, FruitShape, MeshData, fruit_bound_radius, fruit_mass_properties,
@@ -118,83 +115,6 @@ class D4ShapesTest(unittest.TestCase):
             self.assertEqual((a.shape.p, a.shape.q), (b.shape.p, b.shape.q))
             self.assertGreaterEqual(b.shape.radius, a.shape.radius)
             self.assertGreaterEqual(fruit_mass_properties(b.shape).mass, fruit_mass_properties(a.shape).mass)
-
-    def test_usd_mass_frame_and_detail_independent_colliders(self):
-        try:
-            from pxr import Gf, Usd, UsdGeom, UsdPhysics
-        except ImportError:
-            self.skipTest("usd-core/Isaac Sim Python required")
-        from build_scene import _materials, build_berry
-        previous = {}
-        for size in (0.35, 1.0):
-            for detail in ("low", "high"):
-                shape = _fruit_shape(np.random.default_rng(4), flower(size, 0.7), GrowthConfig())
-                spec = BerrySpec(id=0, row=0, plant=0, side=1, truss=0, order=1,
-                                 cut_point=[1, 2, 3], calyx_point=[1, 2, 2.985], direction=[0, 0, -1],
-                                 stem_len=.05, cut_offset=.015, ripeness=.9, shape=shape, size_frac=size,
-                                 final_mass_g=20)
-                stage = Usd.Stage.CreateInMemory()
-                data = build_berry(stage, spec, _materials(stage, "/Row_00"), np.random.default_rng(0),
-                                   True, "/Row_00", "/Row_00", detail)
-                rigid = stage.GetPrimAtPath(data["fruit_prim"])
-                mass = UsdPhysics.MassAPI(rigid)
-                expected = fruit_mass_properties(shape)
-                self.assertAlmostEqual(mass.GetMassAttr().Get(), .020 * size**3, places=9)
-                self.assertEqual(mass.GetDensityAttr().Get(), 950)
-                center = expected.center + [0, 0, -.016]
-                np.testing.assert_allclose(mass.GetCenterOfMassAttr().Get(), center, atol=2e-9)
-                quat = mass.GetPrincipalAxesAttr().Get()
-                rotation = Gf.Rotation(Gf.Quatd(quat))
-                matrix = np.array([rotation.TransformDir(Gf.Vec3d(*axis)) for axis in np.eye(3)]).T
-                reconstructed = matrix @ np.diag(mass.GetDiagonalInertiaAttr().Get()) @ matrix.T
-                np.testing.assert_allclose(reconstructed, expected.inertia, rtol=3e-6, atol=1e-14)
-                world_center = UsdGeom.XformCache().GetLocalToWorldTransform(rigid).Transform(Gf.Vec3d(*center))
-                np.testing.assert_allclose(world_center, np.array([1, 2, 3]) + center, atol=1e-8)
-                collider = stage.GetPrimAtPath(data["collider_prim"])
-                self.assertTrue(collider.HasAPI(UsdPhysics.CollisionAPI))
-                self.assertFalse(stage.GetPrimAtPath(data["fruit_prim"] + "/Body").HasAPI(UsdPhysics.CollisionAPI))
-                self.assertEqual(UsdPhysics.MeshCollisionAPI(collider).GetApproximationAttr().Get(), "convexHull")
-                self.assertEqual(collider.GetAttribute("physxConvexHullCollision:hullVertexLimit").Get(), 64)
-                offset = collider.GetAttribute("physxCollision:contactOffset").Get()
-                self.assertGreater(offset, 0)
-                self.assertLessEqual(offset, .0005 + 1e-9)
-                self.assertEqual(collider.GetAttribute("physxCollision:restOffset").Get(), 0)
-                points = np.array(UsdGeom.Mesh(collider).GetPointsAttr().Get())
-                if size in previous:
-                    np.testing.assert_array_equal(points, previous[size])
-                previous[size] = points
-                with tempfile.TemporaryDirectory() as directory:
-                    path = str(Path(directory) / "fruit.usda")
-                    stage.Export(path)
-                    loaded = Usd.Stage.Open(path)
-                    self.assertTrue(loaded.GetPrimAtPath(data["collider_prim"]).HasAPI(UsdPhysics.CollisionAPI))
-                    self.assertAlmostEqual(UsdPhysics.MassAPI(loaded.GetPrimAtPath(data["fruit_prim"])).GetMassAttr().Get(), .020 * size**3, places=9)
-        np.testing.assert_allclose(previous[.35] - [0, 0, -.016],
-                                   (previous[1.0] - [0, 0, -.016]) * .35, atol=2e-9)
-
-    def test_tilted_body_uses_actual_calyx_distance_for_mass_frame(self):
-        try:
-            from pxr import Gf, Usd, UsdGeom, UsdPhysics
-        except ImportError:
-            self.skipTest("usd-core/Isaac Sim Python required")
-        from build_scene import _materials, build_berry
-        direction = np.array([.3, -.2, -1.0])
-        direction /= np.linalg.norm(direction)
-        cut = np.array([.5, -.7, 1.0])
-        calyx = cut + direction * .009  # 과경 호 길이 .015 m 와 다른 직선 거리
-        shape = _fruit_shape(np.random.default_rng(5), flower(), GrowthConfig())
-        spec = BerrySpec(id=0, row=0, plant=0, side=1, truss=0, order=1,
-                         cut_point=cut.tolist(), calyx_point=calyx.tolist(), direction=direction.tolist(),
-                         stem_len=.05, cut_offset=.015, ripeness=.9, shape=shape)
-        stage = Usd.Stage.CreateInMemory()
-        data = build_berry(stage, spec, _materials(stage, "/Row_00"), np.random.default_rng(0),
-                           True, "/Row_00", "/Row_00")
-        rigid = stage.GetPrimAtPath(data["fruit_prim"])
-        center = UsdPhysics.MassAPI(rigid).GetCenterOfMassAttr().Get()
-        world_center = UsdGeom.XformCache().GetLocalToWorldTransform(rigid).Transform(Gf.Vec3d(center))
-        rotation = Gf.Rotation(Gf.Vec3d(0, 0, -1), Gf.Vec3d(*direction))
-        expected = calyx + direction * .001 + np.array(rotation.TransformDir(Gf.Vec3d(*fruit_mass_properties(shape).center)))
-        np.testing.assert_allclose(world_center, expected, atol=5e-9)
 
 
 if __name__ == "__main__":

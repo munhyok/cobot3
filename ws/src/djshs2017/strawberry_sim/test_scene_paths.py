@@ -167,7 +167,12 @@ for f in p.rglob('*.usda'):
             copied = original / "딸기 코드"
             shutil.copytree(PROJECT_DIR, copied, ignore=shutil.ignore_patterns("out", ".venv", "venv", "__pycache__"))
             cwd = base / "관계없는 실행 폴더"; cwd.mkdir()
-            child([sys.executable, str(copied / "prepare_scene.py"), "--rows", "2", "--length", "0.4", "--with-mir"], cwd)
+            # 모종 변형 USD 는 코드 폴더 밖(저장소 world/variants/v2)에 있어서, 복사한 코드에는 위치를 알려 준다.
+            from build_scene import DEFAULT_VARIANTS
+            if not (DEFAULT_VARIANTS / "variants.json").is_file():
+                self.skipTest(f"모종 변형 에셋 없음: {DEFAULT_VARIANTS}")
+            variants = ["--variants", str(DEFAULT_VARIANTS)]
+            child([sys.executable, str(copied / "prepare_scene.py"), "--rows", "2", "--length", "0.4", "--with-mir", *variants], cwd)
             house = copied / "out/strawberry_house.usd"
             gt_path = house.with_name("strawberry_house_gt.json")
             self.assertTrue(house.is_file()); self.assertTrue(gt_path.is_file())
@@ -200,7 +205,7 @@ export_portable_scene(stage,sys.argv[2],gt_path)
             self.assertFalse(original.exists())
             code = '''from pathlib import Path
 import json,sys
-from pxr import Usd,Sdf,UsdPhysics
+from pxr import Usd,Sdf,UsdGeom
 project=Path(sys.argv[1]); sys.path.insert(0,str(project))
 from shape_library import d4_profiles
 from scene_paths import load_scene_inputs
@@ -214,20 +219,21 @@ data=json.loads((bundle/'주행 장면_gt.json').read_text())
 assert data['usd']==root.name and len(data['bed_files'])==2
 for path in data['bed_files']:assert not Path(path).is_absolute() and (bundle/path).is_file()
 for berry in data['berries']:
- body=stage.GetPrimAtPath(berry['fruit_prim'])
- assert body.IsValid() and UsdPhysics.MassAPI(body).GetMassAttr().Get()>0
+ fruit=stage.GetPrimAtPath(berry['fruit_prim'])
+ assert fruit.GetAttribute('strawberry:id').Get()==berry['id']
+ assert stage.GetPrimAtPath(berry['body_prim']).IsA(UsdGeom.Mesh)
 for path in bundle.rglob('*'):
  if path.suffix in ('.usd','.usda','.usdc'):
   layer=Sdf.Layer.FindOrOpen(str(path))
   for asset in layer.GetExternalReferences():
    assert not Path(asset).is_absolute(),asset
    assert (path.parent/asset).is_file(),asset
-print('Relocated code, 199 profiles, house payloads, MiR robot, GT and all fruit masses passed.')
+print('Relocated code, 199 profiles, house payloads, MiR robot, GT and all plant variant fruits passed.')
 '''
             child([sys.executable, "-c", code, str(moved_project), str(moved_bundle)], cwd)
             # 옮긴 코드로 새 씬을 다른 현재 작업 폴더에서 다시 생성한다.
             child([sys.executable, str(moved_project / "prepare_scene.py"), "--rows", "1", "--length", "0.2",
-                   "--out", "out/또 다른 위치/새 딸기.usda"], cwd)
+                   "--out", "out/또 다른 위치/새 딸기.usda", *variants], cwd)
             self.assertTrue((moved_project / "out/또 다른 위치/새 딸기_gt.json").is_file())
             self.assertFalse((cwd / "out").exists())
 

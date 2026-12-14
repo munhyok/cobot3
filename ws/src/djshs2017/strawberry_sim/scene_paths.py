@@ -123,6 +123,12 @@ def export_portable_scene(stage, output: str | Path, gt: str | Path | None = Non
             if _URL.match(asset) and not asset.lower().startswith("file://"):
                 remote.add(asset)
                 return asset
+            if asset.lower().endswith(".mdl") and "/" not in asset and "\\" not in asset:
+                # 폴더 없이 이름만 적힌 MDL (예: OmniPBR_ClearCoat.mdl) 은 Isaac Sim 이 자기 MDL 검색 경로에서 찾는
+                # 내장 재질이다. 레이어 옆에 같은 이름의 파일이 실제로 있을 때만 복사한다.
+                beside = Path(owner.realPath).parent / asset if owner.realPath else None
+                if beside is None or not beside.is_file():
+                    return asset
             if asset.startswith("anon:"):
                 raise ValueError("파일로 저장되지 않은 anonymous 의존 레이어는 먼저 저장해야 합니다")
             # 패키지 내부 경로는 바깥 USDZ만 복사하고 선택 경로를 유지한다.
