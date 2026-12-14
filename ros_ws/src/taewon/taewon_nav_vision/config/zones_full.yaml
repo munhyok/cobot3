@@ -1,0 +1,99 @@
+# config/zones_full.yaml
+# longbed_carter_test.usd (5m 베드 6줄 · 5통로, 통로 폭 1.00 m, 베드 X=[0.00, 5.00]) S자 다중 구역 설정
+
+zone_config:
+  frame_id: 'map'
+  hysteresis_margin_m: 0.08     # 경계선 깜빡임 방지용 이탈 여유 마진 (m)
+  check_rate_hz: 15.0           # 구역 진입 판정 주기 (Hz)
+  yaw_tolerance_deg: 30.0       # 진행 방향 허용 오차 (deg)
+  normal_speed_mps: 0.50        # 구역 밖 일반 주행 속도 (m/s)
+  arm_pre_scan_margin_m: 0.50   # 선회 지점(x=-0.90, 5.85)과 겹치지 않는 사전 스캔 마진 (m)
+  resume_service: 'nav/resume_patrol'
+
+route_order:
+  - 'aisle1_zone1'
+  - 'aisle2_zone1'
+  - 'aisle3_zone1'
+  - 'aisle4_zone1'
+  - 'aisle5_zone1'
+
+zones:
+  aisle1_zone1:
+    row: 1
+    side: 'left_pass'
+    center_pose:
+      x: 2.50
+      y: -2.60
+      yaw_deg: 0.0
+    robot_bounds:
+      x1: 0.0
+      y1: -2.95
+      x2: 5.0
+      y2: -2.25
+    target_yaw_deg: 0.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  aisle2_zone1:
+    row: 2
+    side: 'left_pass'
+    center_pose:
+      x: 2.50
+      y: -1.30
+      yaw_deg: 180.0
+    robot_bounds:
+      x1: 0.0
+      y1: -1.65
+      x2: 5.0
+      y2: -0.95
+    target_yaw_deg: 180.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  aisle3_zone1:
+    row: 3
+    side: 'left_pass'
+    center_pose:
+      x: 2.50
+      y: 0.00
+      yaw_deg: 0.0
+    robot_bounds:
+      x1: 0.0
+      y1: -0.35
+      x2: 5.0
+      y2: 0.35
+    target_yaw_deg: 0.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  aisle4_zone1:
+    row: 4
+    side: 'left_pass'
+    center_pose:
+      x: 2.50
+      y: 1.30
+      yaw_deg: 180.0
+    robot_bounds:
+      x1: 0.0
+      y1: 0.95
+      x2: 5.0
+      y2: 1.65
+    target_yaw_deg: 180.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  aisle5_zone1:
+    row: 5
+    side: 'left_pass'
+    center_pose:
+      x: 2.50
+      y: 2.60
+      yaw_deg: 0.0
+    robot_bounds:
+      x1: 0.0
+      y1: 2.25
+      x2: 5.0
+      y2: 2.95
+    target_yaw_deg: 0.0
+    max_speed_mps: 0.25
+    status: 'PENDING'

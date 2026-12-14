@@ -4,9 +4,11 @@
 실행: ros2 run taewon_nav_vision strawberry_detector_node
 """
 
+import math
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from nav_msgs.msg import Odometry
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -31,6 +33,7 @@ DEFAULT_BASE_OFFSET_X_M = 0.0  # m (m0609_base 기준 카메라 X 오프셋)
 DEFAULT_BASE_OFFSET_Y_M = 0.10  # m
 DEFAULT_BASE_OFFSET_Z_M = 0.35  # m
 DEFAULT_CAMERA_FRAME = 'camera_color_optical_frame'
+DEFAULT_RESUME_COOLDOWN_DIST_M = 0.30  # m (주행 재개 후 무한 재정지 방지 이동 거리)
 SENSOR_QOS = QoSProfile(
     reliability=ReliabilityPolicy.BEST_EFFORT,
     history=HistoryPolicy.KEEP_LAST,
@@ -52,6 +55,7 @@ class StrawberryDetectorNode(Node):
         self.declare_parameter('fy', DEFAULT_FY)
         self.declare_parameter('min_red_pixels', DEFAULT_MIN_RED_PIXELS)
         self.declare_parameter('camera_frame', DEFAULT_CAMERA_FRAME)
+        self.declare_parameter('resume_cooldown_dist_m', DEFAULT_RESUME_COOLDOWN_DIST_M)
 
         ws_path = Path(self.get_parameter('workspace_yaml').get_parameter_value().string_value)
         self._fx = self.get_parameter('fx').get_parameter_value().double_value
@@ -62,12 +66,18 @@ class StrawberryDetectorNode(Node):
         self._camera_frame = (
             self.get_parameter('camera_frame').get_parameter_value().string_value
         )
+        self._resume_cooldown_dist_m = (
+            self.get_parameter('resume_cooldown_dist_m').get_parameter_value().double_value
+        )
 
         self._filter = WorkspaceFilter(ws_path)
         self._tf_buffer = Buffer()
         self._tf_listener = TransformListener(self._tf_buffer, self)
         self._zone_active = False
         self._latest_depth: Optional[np.ndarray] = None
+        self._latest_odom_xy: Optional[Tuple[float, float]] = None
+        self._cooldown_start_xy: Optional[Tuple[float, float]] = None
+        self._in_resume_cooldown = False
 
         self._detected_pub = self.create_publisher(Bool, 'vision/strawberry_detected', 10)
         self._det_array_pub = self.create_publisher(
@@ -75,6 +85,8 @@ class StrawberryDetectorNode(Node):
         )
 
         self.create_subscription(Bool, 'zone/active', self._on_zone_active, 10)
+        self.create_subscription(Odometry, 'odom', self._on_odom, 10)
+        self.create_subscription(Bool, 'nav/resume_event', self._on_resume_event, 10)
         self.create_subscription(
             Image, 'camera/depth/image_raw', self._on_depth, SENSOR_QOS
         )
@@ -89,6 +101,37 @@ class StrawberryDetectorNode(Node):
         if msg.data != self._zone_active:
             self._zone_active = bool(msg.data)
             self._filter.reset_window()
+
+    def _on_resume_event(self, msg: Bool) -> None:
+        """주행 재개 이벤트 수신 시 일정 거리 전진 전까지 1차 탐지 쿨다운을 활성화한다."""
+        if not msg.data or self._resume_cooldown_dist_m <= 0.0:
+            return
+        self._in_resume_cooldown = True
+        self._cooldown_start_xy = self._latest_odom_xy
+        self._filter.reset_window()
+        self.get_logger().info(
+            f'주행 재개 쿨다운 시작 ({self._resume_cooldown_dist_m:.2f} m 이동 후 탐지 재개)'
+        )
+
+    def _on_odom(self, msg: Odometry) -> None:
+        """Odometry 위치 갱신 및 주행 재개 쿨다운 거리를 확인한다."""
+        cur_xy = (float(msg.pose.pose.position.x), float(msg.pose.pose.position.y))
+        self._latest_odom_xy = cur_xy
+        if not self._in_resume_cooldown:
+            return
+        if self._cooldown_start_xy is None:
+            self._cooldown_start_xy = cur_xy
+            return
+        moved_m = math.hypot(
+            cur_xy[0] - self._cooldown_start_xy[0], cur_xy[1] - self._cooldown_start_xy[1]
+        )
+        if moved_m >= self._resume_cooldown_dist_m:
+            self._in_resume_cooldown = False
+            self._cooldown_start_xy = None
+            self._filter.reset_window()
+            self.get_logger().info(
+                f'주행 재개 쿨다운 해제 ({moved_m:.2f} m 이동) -> 1차 탐지 재활성화'
+            )
 
     def _on_depth(self, msg: Image) -> None:
         """32FC1(m) 또는 16UC1(mm) 깊이 영상을 float32(m) 배열로 저장한다."""
@@ -172,7 +215,7 @@ class StrawberryDetectorNode(Node):
 
     def _on_color(self, msg: Image) -> None:
         """구역 활성 중 컬러 프레임을 검사해 확정 시 정지 트리거를 발행한다."""
-        if not self._zone_active:
+        if not self._zone_active or self._in_resume_cooldown:
             self._detected_pub.publish(Bool(data=False))
             return
 

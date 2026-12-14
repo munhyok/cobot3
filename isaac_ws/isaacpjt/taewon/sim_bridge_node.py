@@ -4,7 +4,9 @@
 """
 
 import argparse
+import time
 from pathlib import Path
+from typing import Optional
 
 # ============================================================
 # 1. 앱 시작 (Isaac 모듈보다 먼저)
@@ -37,7 +39,7 @@ enable_extension("isaacsim.ros2.bridge")
 simulation_app.update()
 
 import rclpy  # noqa: E402
-from geometry_msgs.msg import TransformStamped  # noqa: E402
+from geometry_msgs.msg import TransformStamped, Twist  # noqa: E402
 from pxr import Gf, Usd, UsdGeom  # noqa: E402
 from rclpy.node import Node  # noqa: E402
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy  # noqa: E402
@@ -51,13 +53,22 @@ from tf2_msgs.msg import TFMessage  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parents[3]
 _scene_arg = Path(_args.scene)
 SCENE_USD = _scene_arg if _scene_arg.is_absolute() else (REPO_ROOT / _scene_arg)
-ARTICULATION_PRIM = "/World/NovaCarter/chassis_link"
+ARTICULATION_CANDIDATES = ("/World/MiR250", "/World/NovaCarter/chassis_link")
 M0609_BASE_PRIM = "/World/M0609/base_link"
 LINK6_PRIM = "/World/M0609/link_6"
 RIGHT_TIP_PRIM = "/World/M0609/right_inner_finger/right_nipper_tip"
 LEFT_TIP_PRIM = "/World/M0609/left_inner_finger/left_nipper_tip"
 CAMERA_PRIM = "/World/M0609/angle_bracket/realsense_d455/RSD455/Camera_Pseudo_Depth"
 M0609_JOINT_NAMES = ["joint_1", "joint_2", "joint_3", "joint_4", "joint_5", "joint_6"]
+OUTRIGGER_JOINT_NAMES = [
+    "outrigger_FL_joint",
+    "outrigger_FR_joint",
+    "outrigger_RL_joint",
+    "outrigger_RR_joint",
+]
+OUTRIGGER_RETRACT_M = 0.055
+OUTRIGGER_EXTEND_M = -0.004
+OUTRIGGER_STOP_DELAY_SEC = 0.20
 FINGER_JOINT_NAME = "finger_joint"
 CUT_TRIGGER_RAD = 1.130
 RELEASE_THRESHOLD_RAD = 0.95
@@ -89,6 +100,24 @@ class SimBridgeNode(Node):
         self._ready_pub = self.create_publisher(Bool, "sim/ready", READY_QOS)
         self._tf_pub = self.create_publisher(TFMessage, "/tf", 10)
         self._joint_state_pub = self.create_publisher(JointState, "/joint_states", 10)
+        self._last_moving_time: Optional[float] = None
+        self.create_subscription(Twist, "/cmd_vel", self._on_cmd_vel, 10)
+
+    def _on_cmd_vel(self, msg: Twist) -> None:
+        """주행 속도 명령이 0이 아닐 때 마지막 이동 시각을 갱신한다."""
+        if (
+            abs(msg.linear.x) > 0.01
+            or abs(msg.linear.y) > 0.01
+            or abs(msg.angular.z) > 0.01
+        ):
+            self._last_moving_time = time.monotonic()
+
+    @property
+    def is_stationary(self) -> bool:
+        """로봇이 정지 상태인지 여부를 반환한다."""
+        if self._last_moving_time is None:
+            return True
+        return (time.monotonic() - self._last_moving_time) >= OUTRIGGER_STOP_DELAY_SEC
 
     def publish_joint_states(self, dof_names: list, positions: np.ndarray, velocities: np.ndarray) -> None:
         """현재 Articulation 관절 상태를 /joint_states로 발행한다."""
@@ -218,16 +247,28 @@ def main() -> None:
     world = World(stage_units_in_meters=1.0)
     world.reset()
 
-    art = Articulation(ARTICULATION_PRIM)
+    stage = omni.usd.get_context().get_stage()
+    art_prim = next(
+        (p for p in ARTICULATION_CANDIDATES if stage.GetPrimAtPath(p).IsValid()),
+        ARTICULATION_CANDIDATES[-1],
+    )
+    print(f"[sim_bridge_node] Articulation prim: {art_prim}", flush=True)
+    art = Articulation(art_prim)
     art.initialize()
     dof_names = list(art.dof_names)
     m0609_indices = [dof_names.index(name) for name in M0609_JOINT_NAMES if name in dof_names]
+    outrigger_indices = [
+        dof_names.index(name) for name in OUTRIGGER_JOINT_NAMES if name in dof_names
+    ]
     finger_idx = dof_names.index(FINGER_JOINT_NAME) if FINGER_JOINT_NAME in dof_names else None
-    print(f"[sim_bridge_node] M0609 관절 인덱스: {m0609_indices}, finger_idx={finger_idx}", flush=True)
+    print(
+        f"[sim_bridge_node] M0609 관절 인덱스: {m0609_indices}, "
+        f"finger_idx={finger_idx}, outrigger_indices={outrigger_indices}",
+        flush=True,
+    )
 
     rclpy.init()
     node = SimBridgeNode()
-    stage = omni.usd.get_context().get_stage()
     cut_ctrl = _CutJointController(stage)
     m0609_prim = stage.GetPrimAtPath(M0609_BASE_PRIM)
     cam_prim = stage.GetPrimAtPath(CAMERA_PRIM)
@@ -236,11 +277,23 @@ def main() -> None:
     print("[sim_bridge_node] rclpy 초기화 완료, is_running=", simulation_app.is_running(), flush=True)
     step_count = 0
     ready_sent = False
+    outrigger_deployed: Optional[bool] = None
 
     try:
         while simulation_app.is_running():
             if not ready_sent and len(m0609_indices) == len(M0609_JOINT_NAMES):
                 _apply_home_pose(art, m0609_indices)
+            if len(outrigger_indices) == len(OUTRIGGER_JOINT_NAMES):
+                want_deploy = node.is_stationary
+                if want_deploy != outrigger_deployed:
+                    target = OUTRIGGER_EXTEND_M if want_deploy else OUTRIGGER_RETRACT_M
+                    art.set_joint_position_targets(
+                        np.full((1, len(outrigger_indices)), target, dtype=np.float32),
+                        joint_indices=outrigger_indices,
+                    )
+                    outrigger_deployed = want_deploy
+                    state_str = "전개(고정)" if want_deploy else "수납(주행)"
+                    print(f"[sim_bridge_node] 아웃리거 {state_str}: {target:+.3f} m", flush=True)
 
             world.step(render=not _args.headless)
             step_count += 1

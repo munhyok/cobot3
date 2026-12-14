@@ -24,6 +24,8 @@ def generate_launch_description() -> LaunchDescription:
     default_waypoints = os.path.join(pkg_share, 'config', 'nav_waypoints.yaml')
 
     map_arg = DeclareLaunchArgument('map', default_value=default_map)
+    zones_arg = DeclareLaunchArgument('zones_yaml', default_value=default_zones)
+    waypoints_arg = DeclareLaunchArgument('waypoints_yaml', default_value=default_waypoints)
     params_arg = DeclareLaunchArgument('nav2_params_file', default_value=default_nav2_params)
     use_sim_time_arg = DeclareLaunchArgument('use_sim_time', default_value='false')
     use_arm_arg = DeclareLaunchArgument('use_arm_scan_pose', default_value='true')
@@ -121,7 +123,7 @@ def generate_launch_description() -> LaunchDescription:
         name='zone_camera_bridge',
         output='screen',
         parameters=[{
-            'zones_yaml': default_zones,
+            'zones_yaml': LaunchConfiguration('zones_yaml'),
             'use_arm_scan_pose': LaunchConfiguration('use_arm_scan_pose'),
         }],
     )
@@ -142,12 +144,14 @@ def generate_launch_description() -> LaunchDescription:
         condition=IfCondition(LaunchConfiguration('use_patrol_node')),
         parameters=[{
             'use_nav2_action': True,
-            'waypoints_yaml': default_waypoints,
+            'waypoints_yaml': LaunchConfiguration('waypoints_yaml'),
         }],
     )
 
     return LaunchDescription([
         map_arg,
+        zones_arg,
+        waypoints_arg,
         params_arg,
         use_sim_time_arg,
         use_arm_arg,

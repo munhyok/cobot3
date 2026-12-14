@@ -210,7 +210,7 @@ def test_nav2_waypoints_and_speed_limit_mode() -> None:
     executor.add_node(harness)
 
     try:
-        assert len(patrol._waypoints) == 4
+        assert len(patrol._waypoints) == 5
         assert patrol._waypoints[0].header.frame_id == 'map'
         for _ in range(5):
             limit_pub.publish(Float32(data=0.25))

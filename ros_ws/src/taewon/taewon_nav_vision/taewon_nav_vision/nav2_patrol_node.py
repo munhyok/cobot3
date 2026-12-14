@@ -17,7 +17,7 @@ import rclpy
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
-from std_msgs.msg import Bool, Float32
+from std_msgs.msg import Bool, Float32, String
 from std_srvs.srv import Trigger
 from taewon_nav_vision.nav_exception_handler import ERR_NONE, NavExceptionHandler
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -43,6 +43,7 @@ DEFAULT_BBOX_X_TOL_PX = 40.0  # px
 DEFAULT_ALIGN_SPEED_MPS = 0.05  # m/s
 DEFAULT_MAX_ALIGN_SEC = 2.0  # s (정렬 무한 진동 방지)
 DEFAULT_SENSOR_TIMEOUT_SEC = 0.200  # s (200ms)
+DEFAULT_WP_PASS_RADIUS_M = 0.25  # m (Waypoint 통과 판정 반경)
 DEFAULT_WAYPOINTS_YAML = Path(__file__).resolve().parents[1] / 'config' / 'nav_waypoints.yaml'
 
 WORLD_POSE_QOS = QoSProfile(
@@ -74,6 +75,7 @@ class Nav2PatrolNode(Node):
         self.declare_parameter('auto_recover_sensor_timeout', True)
         self.declare_parameter('use_nav2_action', False)
         self.declare_parameter('waypoints_yaml', str(DEFAULT_WAYPOINTS_YAML))
+        self.declare_parameter('wp_pass_radius_m', DEFAULT_WP_PASS_RADIUS_M)
 
         self._goal_x_m = self.get_parameter('goal_x_m').get_parameter_value().double_value
         self._normal_speed_mps = (
@@ -107,9 +109,15 @@ class Nav2PatrolNode(Node):
             self.get_parameter('use_nav2_action').get_parameter_value().bool_value
         )
         wp_path = Path(self.get_parameter('waypoints_yaml').get_parameter_value().string_value)
+        self._wp_pass_radius_m = (
+            self.get_parameter('wp_pass_radius_m').get_parameter_value().double_value
+        )
         self._waypoints: List[PoseStamped] = (
             self._load_waypoints(wp_path) if self._use_nav2_action else []
         )
+        self._next_wp_idx: int = 0
+        self._sent_start_idx: int = 0
+        self._sent_wp_count: int = 0
         self._nav2_goal_handle = None
         self._nav2_goal_sent = False
 
@@ -118,6 +126,7 @@ class Nav2PatrolNode(Node):
         self._speed_limit_mps = self._normal_speed_mps
         self._latest_odom: Optional[Odometry] = None
         self._latest_bbox_x_px: Optional[float] = None
+        self._latest_scan_side: Optional[str] = None
         self._stopping_start_sec: Optional[float] = None
         self._world_pose_sent = False
         self._last_err_log_sec = 0.0
@@ -130,6 +139,7 @@ class Nav2PatrolNode(Node):
         self._world_pose_pub = self.create_publisher(
             PoseStamped, 'robot/world_pose', WORLD_POSE_QOS
         )
+        self._resume_event_pub = self.create_publisher(Bool, 'nav/resume_event', 10)
         self._nav2_client = (
             ActionClient(self, NavigateThroughPoses, 'navigate_through_poses')
             if self._use_nav2_action
@@ -145,6 +155,7 @@ class Nav2PatrolNode(Node):
         self.create_subscription(
             Detection2DArray, 'vision/strawberry_1st_det', self._on_detections, 10
         )
+        self.create_subscription(String, 'arm/scan_side', self._on_scan_side, 10)
 
         self._resume_srv = self.create_service(
             Trigger, 'nav/resume_patrol', self._on_resume_patrol
@@ -173,20 +184,51 @@ class Nav2PatrolNode(Node):
             poses.append(pose)
         return poses
 
+    def remaining_waypoints(self) -> List[PoseStamped]:
+        """아직 통과하지 않은 남은 Waypoint 목록을 반환한다."""
+        return list(self._waypoints[self._next_wp_idx:])
+
+    def _update_passed_waypoints(self, x_m: float, y_m: float) -> None:
+        """현재 로봇 위치 기준으로 통과 완료한 Waypoint 인덱스를 전진시킨다."""
+        while self._next_wp_idx < len(self._waypoints) - 1:
+            wp = self._waypoints[self._next_wp_idx].pose.position
+            if math.hypot(x_m - float(wp.x), y_m - float(wp.y)) <= self._wp_pass_radius_m:
+                self._next_wp_idx += 1
+            else:
+                break
+
     def _send_nav2_goal(self) -> None:
-        """Nav2 NavigateThroughPoses 액션을 비동기로 요청한다."""
+        """남은 Waypoint 목록으로 Nav2 NavigateThroughPoses 액션을 비동기 요청한다."""
         if self._nav2_client is None or not self._waypoints:
             return
         if not self._nav2_client.server_is_ready():
             return
+        remaining = self.remaining_waypoints()
+        if not remaining:
+            self._state = STATE_ROW_COMPLETED
+            return
         goal = NavigateThroughPoses.Goal()
         now = self.get_clock().now().to_msg()
-        for wp in self._waypoints:
+        for wp in remaining:
             wp.header.stamp = now
-        goal.poses = list(self._waypoints)
+        goal.poses = remaining
+        self._sent_start_idx = self._next_wp_idx
+        self._sent_wp_count = len(remaining)
         self._nav2_goal_sent = True
-        future = self._nav2_client.send_goal_async(goal)
+        future = self._nav2_client.send_goal_async(
+            goal, feedback_callback=self._on_nav2_feedback
+        )
         future.add_done_callback(self._on_nav2_goal_response)
+
+    def _on_nav2_feedback(self, feedback_msg: object) -> None:
+        """Nav2 피드백의 남은 포즈 수로 통과한 Waypoint 인덱스를 보정한다."""
+        rem = getattr(feedback_msg.feedback, 'number_of_poses_remaining', None)
+        if rem is None or self._sent_wp_count <= 0:
+            return
+        passed = max(0, self._sent_wp_count - int(rem))
+        target_idx = min(len(self._waypoints) - 1, self._sent_start_idx + passed)
+        if target_idx > self._next_wp_idx:
+            self._next_wp_idx = target_idx
 
     def _on_nav2_goal_response(self, future: object) -> None:
         """Nav2 Goal 수락 여부를 처리한다."""
@@ -240,6 +282,10 @@ class Nav2PatrolNode(Node):
             limit_msg.speed_limit = float(self._speed_limit_mps)
             self._speed_limit_pub.publish(limit_msg)
 
+    def _on_scan_side(self, msg: String) -> None:
+        """현재 매니퓰레이터 스캔 방향(left/right/home)을 갱신한다."""
+        self._latest_scan_side = str(msg.data).strip().lower()
+
     def _on_detections(self, msg: Detection2DArray) -> None:
         """1차 탐지 BBox X축 중심 좌표를 갱신한다."""
         if msg.detections:
@@ -260,14 +306,22 @@ class Nav2PatrolNode(Node):
         self, _request: Trigger.Request, response: Trigger.Response
     ) -> Trigger.Response:
         """6~12단계 수확/적재 완료 후 주행 재개 요청을 처리한다."""
+        if self._latest_scan_side == 'right':
+            response.success = False
+            response.message = '팔이 우측(right) 상태입니다. 좌측/Home 복귀 후 재개하세요'
+            self.get_logger().warn('/nav/resume_patrol 보류: 팔이 아직 right 스캔 상태')
+            return response
         if self._state in (STATE_STOPPED_BY_TARGET, STATE_STOPPING, STATE_ERROR_STOP):
             self._exception_handler.clear_nav_blocked()
             self._state = STATE_MOVING
             self._world_pose_sent = False
             self._nav2_goal_sent = False
+            self._resume_event_pub.publish(Bool(data=True))
             response.success = True
             response.message = '주행 재개'
-            self.get_logger().info('/nav/resume_patrol 수신 -> 주행 재개')
+            self.get_logger().info(
+                f'/nav/resume_patrol 수신 -> 주행 재개 (남은 WP {len(self.remaining_waypoints())}개)'
+            )
         else:
             response.success = False
             response.message = f'현재 상태에서 재개 불가: {self._state}'
@@ -316,7 +370,10 @@ class Nav2PatrolNode(Node):
             return
 
         x_m = float(self._latest_odom.pose.pose.position.x)
+        y_m = float(self._latest_odom.pose.pose.position.y)
         vx_mps = abs(float(self._latest_odom.twist.twist.linear.x))
+        if self._use_nav2_action and self._waypoints:
+            self._update_passed_waypoints(x_m, y_m)
 
         if self._state == STATE_MOVING:
             if self._use_nav2_action:
