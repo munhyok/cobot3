@@ -27,6 +27,7 @@ from rclpy.executors import MultiThreadedExecutor  # noqa: E402
 from rclpy.node import Node  # noqa: E402
 from rclpy.parameter import Parameter  # noqa: E402
 from std_msgs.msg import Bool, String  # noqa: E402
+from tf2_ros import Buffer, TransformListener  # noqa: E402
 
 from strawberry_crate.core.camera_model import pose_from_xyz_rpy  # noqa: E402
 from strawberry_crate.core.crate_pose import (  # noqa: E402
@@ -35,7 +36,7 @@ from strawberry_crate.core.crate_pose import (  # noqa: E402
     pose_config,
     yaw_deg,
 )
-from strawberry_crate.core.euler import fill_pose_msg, pose_msg_to_matrix  # noqa: E402
+from strawberry_crate.core.euler import fill_pose_msg, pose_msg_to_matrix, quat_to_matrix  # noqa: E402
 from strawberry_crate.nodes.crate_pose_provider import CratePoseProvider  # noqa: E402
 
 CFG = yaml.safe_load((PKG_ROOT / "config" / "crate_pose.yaml").read_text(encoding="utf-8"))
@@ -125,6 +126,7 @@ def main() -> int:
     truth, probe = FakeTruth(), Probe()
     gt = CratePoseProvider()
     noisy = CratePoseProvider(parameter_overrides=[Parameter("source", value="ground_truth_noisy"),
+                                                   Parameter("publish_tf", value=False),  # TF는 gt 하나만 낸다
                                                    Parameter("robots", value=["robot_a"]),
                                                    Parameter("seed", value=5)])
     # noisy 노드는 따로 확인할 수 있게 다른 토픽으로 (같은 이름이면 섞임)
@@ -136,6 +138,8 @@ def main() -> int:
     for n in (truth, probe, gt, noisy):
         ex.add_node(n)
     threading.Thread(target=ex.spin, daemon=True).start()
+    tf_buf = Buffer()
+    tf_listener = TransformListener(tf_buf, probe)  # noqa: F841
     try:
         for r in ROBOTS:
             s = probe.wait_status(r, lambda s: s == "")
@@ -149,6 +153,14 @@ def main() -> int:
             ok = last is not None and frames == {"m0609_base"} and np.allclose(last, exp, atol=1e-6)
             check(f"{r} 위치 = 손 계산값", ok,
                   "" if last is None else f"xyz {np.round(last[:3, 3], 3)}, yaw {yaw_deg(last):.1f}°")
+            try:
+                t = tf_buf.lookup_transform("m0609_base", f"{r}/crate_seat", rclpy.time.Time()).transform
+                got = np.eye(4)
+                got[:3, :3] = quat_to_matrix((t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w))
+                got[:3, 3] = (t.translation.x, t.translation.y, t.translation.z)
+                check(f"{r} TF m0609_base → {r}/crate_seat = 같은 값", np.allclose(got, exp, atol=1e-6))
+            except Exception as e:  # noqa: BLE001
+                check(f"{r} TF m0609_base → {r}/crate_seat = 같은 값", False, repr(e))
 
         truth.poses["robot_a"] = lambda t: planar(10.0, 6.4 + 0.05 * t, 90.0)  # 5 cm/s 주행
         s = probe.wait_status("robot_a", lambda s: "움직임" in s)

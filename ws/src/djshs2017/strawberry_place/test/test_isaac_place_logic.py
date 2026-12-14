@@ -155,6 +155,29 @@ def test_berry_shape_raises_heights():
     assert L.zone_heights([(cx, cy, 0.015)], 0.015, cells, min_fill_height=0.008)[1][7] == ball[1][7]  # 바닥 위의 구는 그대로
 
 
+def test_robots_layout():
+    """두 로봇 배치: 로봇 사이 간격과 상자가 덱 안쪽으로 들어간 거리를 더한 것이 놓기 계산의 간격이다."""
+    r = L.RobotsLayout()
+    assert abs(r.crate_inset - 0.1375) < 1e-12 and abs(r.crate_gap - 0.1875) < 1e-12  # 덱 가운데 상자, 로봇 간격 5 cm
+    assert abs(r.crate_drop - (0.5543 - 0.504)) < 1e-12 and r.ground_z == -0.5543
+    lay = r.demo_layout(approach_yaw=0.0)
+    x, y, z = L.crate_bottom_xyz(lay)
+    # 상자 중심 = 팔 → 앞 끝 0.3747 + 로봇 간격 0.05 + 차체 앞 끝 → 상자 중심 0.40, 바닥 아랫면 = 벨트 윗면 + 1 mm
+    assert abs(x - (0.3747 + 0.05 + 0.40)) < 1e-12 and y == 0 and abs(z - (-0.5543 + 0.501)) < 1e-12
+    # 적재 로봇을 180° 돌려 놓았을 때 덱 좌표의 상자 자리(−crate_rest, 0)가 같은 점이어야 한다
+    dx, dy, dz = r.loader_dock_xyz
+    assert abs((dx - (-r.crate_rest)) - x) < 1e-12 and dz == r.ground_z and r.loader_yaw_deg == 180.0
+    assert r.harvester_xyz == (0.234, 0.0, -0.5543)  # 차체 기준점. 팔 베이스(−0.234, +0.5543)가 원점에 온다
+    near = L.RobotsLayout(crate_rest=0.2725)  # 상자를 덱 앞 끝까지 당겨도 교환대와의 틈 1 cm는 남는다
+    assert abs(near.crate_gap - near.robot_gap - 0.01) < 1e-12
+    for bad in (dict(crate_rest=0.2625), dict(crate_rest=0.54), dict(robot_gap=-0.01)):
+        try:
+            L.RobotsLayout(**bad)
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+
 def test_zone_of_and_inside_crate():
     cells = [(c[0] - 0.045, c[0] + 0.045, c[1] - 0.045, c[1] + 0.045) for c in ZONE_CENTERS]
     assert L.zone_of(cells, *ZONE_CENTERS[4]) == 4 and L.zone_of(cells, 0.5, 0.0) == -1

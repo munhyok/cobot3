@@ -23,5 +23,9 @@ colcon build --packages-select strawberry_crate_msgs
 
 ## 알아둘 것
 
-- `CrateHeightMap.msg`에는 2026-12-12 변경(손목 카메라·채움 비율 방식)으로 없어진 값(`zone_collision_height_m`, `zone_release_height_m`)이 아직 남아 있다. `strawberry_crate/README.md`의 "아직 맞추지 않은 것" 참고.
+- 2026-12-14에 손목 카메라·채움 비율 방식(12-12 변경)에 맞췄다. 형식은 `docs/interface_loading_exchange.md` 3장과 같다.
+  - `CrateHeightMap.msg`: `zone_collision_height_m`, `zone_release_height_m`, `reused` 삭제, `zone_mean_height_m` 추가.
+  - `MeasureCrate.srv` 응답: `depth_zone_index`, `instance_zone_index`, `stacked` 삭제, `rise_volume_m3` 추가.
+  - `ReserveSlot.srv`: 요청 `allow_blind`, 응답 `blind` 추가. `slot_pose` 높이 = 놓을 때 파지 위치 높이. RELEASE에서 `final_slot_state = UNREACHABLE`이면 그 구역을 닿지 않는 곳으로 표시.
+  - 문서의 `CrateHeightMap.arm_in_view`는 아직 넣지 않았다 (자기 가림 마스크를 만들 때 함께 넣는다).
 - `ReserveSlot.srv`의 `motion_lock_token`은 `SetMotionLock`이 정의되기 전까지 확인하지 않는다.

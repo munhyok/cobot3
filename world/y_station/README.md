@@ -30,6 +30,41 @@
 - 도킹은 `docking.py` 의 `DockingController` 가 한다 (flowchart LE10 ~ LE15): 접근 → 정지 → 오차 판정(±3 mm, ±0.5°) → 벗어나면 0.3 m 물러났다 다시 접근, 3회를 다 쓰면 `DOCKING_FAILED`. 도킹에 실패하면 교환을 시작하지 않는다.
 - 입력은 도킹 오차(교환대 좌표에서 본 로봇 덱 좌표계)와 로봇 속도, 출력은 (v, w) 뿐이다. ROS 로 옮기면 TF · odom · cmd_vel 이 된다.
 - `--drive` 는 교환대 축을 따라 앞뒤로만 한다 (`docking.line_cmd`). 온실 통로 → 교환대 주행은 `--route X Y YAW` 로 한다: `ws/src/djshs2017/strawberry_transport` 가 도로 지도에서 경로를 짜고 접근점까지 온 뒤 같은 도킹 → 교환으로 이어진다 (그 패키지의 README 참고, 12-14 팀 월드에서 통로2 → 교환대 51.1 s + 도킹 + 교환 완료).
+- 교환이 끝나면 통로로 돌아간다 (`--no-return` 으로 끔): 출발 전 확인 → 후진으로 도킹 해제 → 복귀 자리까지 주행. `--harvester X Y [YAW]` 를 주면 수확 로봇 모델(`world/robot/novacarter_m0609_mounted.usd`)을 그 자리에 세우고, 그 로봇의 실제 좌표 옆 자리로 돌아온다. 12-14 실측: 가는 길 50.8 s → 도킹 7.0 s → 교환 29.5 s → 복귀 57.5 s, 복귀 자리 오차 2.7 mm.
+
+  ```bash
+  /media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --route 1.0 -0.06 0 --harvester 0 -0.06
+  ```
+
+### 전체 흐름: 수확 → 적재 → 이동 → 교환 → 복귀 (2026-12-14)
+
+```bash
+cd ws/src/djshs2017/strawberry_sim
+/media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh full_cycle_demo.py            # = isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --harvester 0 -0.06 --harvest 3
+```
+
+`--harvest N` 을 주면 출발 전에 수확 로봇 팔이 딸기 N개를 잘라 적재 로봇의 상자에 놓고, 복귀한 뒤 새 빈 상자에 `--harvest-after M` (기본 1) 개를 더 놓는다.
+
+- 수확·놓기는 `strawberry_place/isaac/place_isaac.py` (놓기 시험 `place_demo.py` 에서 떼어 낸 부품) 를 그대로 쓴다. 딸기는 문혁 지그다 (베드의 식물에서 따는 것이 아니다).
+- 적재 로봇은 수확 로봇을 **마주 보고** 5 cm 앞에 선다 (덱의 열린 끝이 수확 로봇 쪽). 그래서 통로를 후진으로 나가고 전진으로 들어온다.
+- 수확 로봇 차체는 세워 둔다 (키네마틱). 팔은 월드에 묶은 고정 베이스 팔이다 (놓기 시험과 같은 물리). 상자는 잠금 관절로 덱에 물린 동적 강체다.
+- 터미널의 `[harvest]`, `[berries]`, `[전체]` 줄로 결과를 본다. 종료 코드는 `app.close()` 때문에 남지 않는다.
+
+headless 실측 (12-14):
+
+| 단계 | 결과 |
+|---|---|
+| 수확·적재 | 3개 절단 성공, 2/3개가 상자 안 (구역 3, 8). 셋째는 상자 밖 바닥에 떨어짐. 50.1 s |
+| 이동 | 후진으로 통로를 나가 52.2 s 에 접근점, 오차 4.6 mm. 상자 안 딸기 2/2 유지 |
+| 도킹·교환 | 재도킹 0회, 교환 29.5 s. 교환대 가지 A 의 상자 안 딸기 2/2 유지 |
+| 복귀 | 59.1 s, 자리 오차 3.3 mm, 두 차체 사이 틈 53 mm |
+| 복귀 뒤 새 상자 | 절단 성공, 0/1개 (상자 밖에 떨어짐) |
+
+- 상자에 들어간 딸기는 주행·회전·벨트 이송·피벗 회전 동안 하나도 빠지지 않았다.
+- **놓치는 딸기**: 놓기 시험 단독(`place_demo.py --robots --berries 3`)에서도 같은 2/3 이다. 놓기 단계는 성공으로 끝나는데 딸기가 상자 밖 바닥에 있다 → 옮기는 도중 손에서 빠진 것으로 보인다. 원인은 확인하지 않았다.
+- 상자가 '가득 참' 이 되어 출발하는 것이 아니라 정한 개수를 놓으면 출발한다.
+
+  `--route` 를 빼고 `--harvester 0 -0.06` 만 주면 두 로봇이 붙은 대형(차체 사이 틈 `--formation-gap`, 기본 0.10 m)에서 출발해 같은 자리로 돌아온다.
 
 Isaac Sim 5.1 headless 실측 (12-14, 525 × 330 상자):
 

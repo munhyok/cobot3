@@ -88,6 +88,7 @@ Isaac Sim에서 맞춰야 하는 값과 확인할 것: [docs/task/isaac_checklis
 | `scripts/generate_arm_config.py` | URDF + Lula 설명 YAML → `config/arm_<이름>.yaml` (팔 관절 체인, TCP, 충돌 구) |
 | `scripts/derive_cutter_config.py` | `arm_m0609_rg2.yaml`(기본 RG2, 최대 개방) → `arm_m0609_rg2_cutter.yaml`(커터 개조 RG2, 놓기용) |
 | `isaac/place_demo.py` | Isaac Sim 단독 실행: 딸기를 자른 자세에서 이어서 상자 구역에 내려놓는다 (ROS 없음) |
+| `isaac/place_isaac.py` | `place_demo.py`의 Isaac 쪽 부품(장면, 물리 진행, 팔 실행기, 수확)을 떼어 낸 모듈. 전체 흐름 시험(`world/y_station/isaac_y_station_demo.py --harvest`)도 이것을 불러 쓴다. 계산은 팔 베이스 좌표로 하고 `T_BASE`로 월드와 오간다 |
 | `isaac/place_demo_logic.py` | 위 시험에서 Isaac 없이 도는 부분: 팔·딸기·상자 배치, 자르는 자세, 실제 딸기 위치로 구역 높이 만들기 |
 | `isaac/run_place_demo.sh` | Isaac Sim의 python으로 `place_demo.py`를 실행하는 래퍼 (`ISAAC_SIM_DIR`로 위치 지정) |
 | `isaac/.gitignore` | `isaac/out/`(시험 결과 JSON)을 git에서 제외 |
@@ -133,6 +134,31 @@ python3 test/test_isaac_place_logic.py                                          
 ```bash
 ISAAC_SIM_DIR=/path/to/isaac-sim ./isaac/run_place_demo.sh --hold 200 --keep-open
 ```
+
+두 로봇을 세워 놓고 하려면 `--robots` (수확 로봇 = `world/robot/novacarter_m0609_mounted.usd`, 적재 로봇 = `world/y_station`의 MiR250 + 덱 컨베이어):
+
+```bash
+ISAAC_SIM_DIR=/path/to/isaac-sim ./isaac/run_place_demo.sh --robots --hold 200 --keep-open
+```
+
+- `--gap`은 이 모드에서 **두 로봇 사이 간격**(수확 로봇 앞 끝 ↔ 적재 로봇 차체 앞 끝), `--crate-rest`는 적재 로봇 차체 앞 끝 → 상자 중심
+  (기본 0.40 = 덱 가운데, 허용 0.2725 ~ 0.5295)
+- 놓기 계산이 쓰는 간격 = 로봇 간격 + 상자가 덱 안쪽으로 들어간 거리 (`place_demo_logic.RobotsLayout.crate_gap`). 덱 가운데면 13.75 cm가 더해진다
+- 1차 범위: 두 차체는 세워 둔 상태(관절을 끄고 키네마틱), 팔은 월드에 고정, 상자는 덱 위에 잠긴 것으로 본다. 주행·도킹·상자 교환은 없다
+- 적재 로봇은 덱의 열린 끝(상자가 드나드는 쪽)을 수확 로봇 쪽으로 둔다. Nova Carter 본체는 인터넷에서 받아 온다
+- 시작할 때 도달 표를 만들어 닿지 않는 구역은 처음부터 후보에서 뺀다 (출력의 "도달 표" 줄). 모든 모드에 적용
+- ⚠ 팔 링크에 `PhysxContactReportAPI`를 붙이면 Isaac 5.1에서 link_2 모양이 화면에서 갱신되지 않아 팔이 떠 보인다 → 붙이지 않는다
+- 팔 ↔ 적재 로봇·자기 차체 접촉을 따로 센다 (요약의 "팔 ↔ 적재 로봇·자기 차체 접촉")
+
+| 상자 자리 (차체 앞 끝 → 상자 중심) | 로봇 간격 0 cm | 5 cm | 10 cm |
+|---|---|---|---|
+| 0.40 (덱 가운데, 13.75 cm 안쪽) | 12/15 | 12/15 | 9/15 |
+| 0.33 (6.75 cm 안쪽) | 15/15 | 15/15 | 12/15 |
+| 0.2625 (앞 끝. 실제 최소는 0.2725) | 15/15 | 15/15 | 15/15 |
+
+닿는 구역 수(계산). 12/15는 팔에서 가장 먼 열 3구역을, 9/15는 먼 두 열을 잃는다.
+Isaac 확인(12-14, `--hold 3`): 덱 가운데·로봇 간격 5 cm → 먼 열 4·9·14가 `ARM_IK_FAILED`, 다음 열 3·8에는 놓임.
+상자 자리 0.2725·로봇 간격 5 cm → 4·9·14에 3/3 놓임, 접촉 없음.
 
 - `--speed K`: 팔 속도 배율 (기본 1.5, 이 시험에서만 적용. 1.0 = 코어 기본값). 딸기가 닿는 느린 하강 구간과 대기 시간은 그대로
 - 1차 범위: 측정은 카메라 영상 대신 상자 안 딸기의 실제 자세·모양(캡슐 + 줄기)으로 구역 높이를 만든다 (5 mm 격자, 높이맵과 같은 평균 규칙).

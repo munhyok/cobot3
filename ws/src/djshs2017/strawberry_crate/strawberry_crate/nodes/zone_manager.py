@@ -4,6 +4,9 @@
 
 서비스
     /farm/reserve_slot          strawberry_crate_msgs/ReserveSlot (v3 형식, RESERVE / RENEW / COMMIT / RELEASE)
+                                slot_pose = (구역 중심 x, y, 놓을 때 파지 위치 높이) + 손가락 벌림 방향(z축 회전)
+                                RESERVE allow_blind: 높이맵을 쓸 수 없으면 채우는 순서대로 예약 (응답 blind = true)
+                                RELEASE final_slot_state = UNREACHABLE: 그 구역을 '팔이 닿지 않음'으로 표시
 구독 (r = robot_a, robot_b)
     /<r>/crate_height_map       CrateHeightMap (Reliable, Transient Local)  최신 높이맵
     /<r>/mir_moved, /<r>/crate_external_placement   std_msgs/Empty  → 그 이전 높이맵으로는 예약 안 함 ⚠ 임시
@@ -33,6 +36,7 @@ from strawberry_crate_msgs.srv import ReserveSlot
 from ..core.zone_book import (
     CRATE_MISMATCH,
     REQUEST_ID_CONFLICT,
+    TOKEN_INVALID,
     BookReply,
     RequestCache,
     ZoneBook,
@@ -43,6 +47,7 @@ from ..core.zone_selector import ZoneSelector, params_from_config
 from ..crate_setup import load_crate_setup
 
 Req = ReserveSlot.Request
+UNREACHABLE = "UNREACHABLE"  # RELEASE의 final_slot_state: 예약한 구역에 팔이 닿지 않아 푼다
 OPS = {Req.RESERVE: "RESERVE", Req.RENEW: "RENEW", Req.COMMIT: "COMMIT", Req.RELEASE: "RELEASE"}
 
 
@@ -108,7 +113,7 @@ class ZoneManager(Node):
     def _on_map(self, robot: str, m: CrateHeightMap) -> None:
         book = self.books[robot]
         book.update_map(map_view(_sec(m.header.stamp), m.crate_id, m.reason, m.valid, m.uncertain,
-                                 m.zone_height_m, m.zone_collision_height_m, m.zone_state, m.grid_hash))
+                                 m.zone_height_m, m.zone_mean_height_m, m.zone_state, m.grid_hash))
         self._drain_warnings(book)
         self._publish(robot)
 
@@ -127,7 +132,8 @@ class ZoneManager(Node):
     # ------------------------------------------------------------------ 서비스
     def _on_request(self, req: ReserveSlot.Request, res: ReserveSlot.Response) -> ReserveSlot.Response:
         body = (req.operation, req.task_id, req.robot_id, req.crate_id, req.reservation_token, req.requested_slot_index,
-                round(float(req.requested_lease_sec), 6), req.final_slot_state, req.berry_id, req.quality_status)
+                round(float(req.requested_lease_sec), 6), req.final_slot_state, req.berry_id, req.quality_status,
+                bool(req.allow_blind))
         try:
             found, saved = self.cache.lookup(req.request_id, body)
         except ValueError as e:
@@ -143,14 +149,18 @@ class ZoneManager(Node):
             self.get_logger().warn(f"모르는 robot_id {req.robot_id!r} 또는 operation {req.operation}")
             return res
         if op == "RESERVE":
-            reply = book.reserve(req.crate_id, req.task_id, int(req.requested_slot_index), float(req.requested_lease_sec))
+            reply = book.reserve(req.crate_id, req.task_id, int(req.requested_slot_index),
+                                 float(req.requested_lease_sec), allow_blind=bool(req.allow_blind))
         elif op == "RENEW":
             reply = book.renew(req.reservation_token, float(req.requested_lease_sec))
         elif op == "COMMIT":
             reply = book.commit(req.reservation_token, req.final_slot_state, req.quality_status,
                                 int(req.requested_slot_index))  # COMMIT에서는 실제 들어간 구역 (−1 = 예약 구역)
+        elif req.final_slot_state not in ("", UNREACHABLE):
+            reply = book.reject(TOKEN_INVALID, f"RELEASE의 final_slot_state는 \"\" 또는 {UNREACHABLE}: "
+                                               f"{req.final_slot_state!r}")
         else:
-            reply = book.release(req.reservation_token)
+            reply = book.release(req.reservation_token, unreachable=req.final_slot_state == UNREACHABLE)
         self._fill(res, req, book, reply)
         text = f"{req.robot_id} {op} {req.request_id}: success={reply.success} {reply.error_code} " \
                f"구역 {reply.zone_id} {reply.message}".rstrip()
@@ -164,6 +174,7 @@ class ZoneManager(Node):
 
     def _fill(self, res: ReserveSlot.Response, req: ReserveSlot.Request, book: ZoneBook, reply: BookReply) -> None:
         res.success, res.error_code, res.slot_index = reply.success, reply.error_code, reply.zone_id
+        res.blind = bool(reply.blind)
         res.grant.token = reply.token
         res.grant.owner_id = req.task_id or req.robot_id
         res.grant.resource_id = reply.resource_id
@@ -173,7 +184,10 @@ class ZoneManager(Node):
             pose = PoseStamped()
             pose.header.stamp = self.get_clock().now().to_msg()
             pose.header.frame_id = f"{book.robot}/crate_seat"
-            pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = (float(v) for v in reply.place_point)
+            x, y, top = (float(v) for v in reply.place_point)
+            # z = 놓을 때 파지 위치(패드 중심) 높이. 장부가 못 준 경우(NaN)에만 구역 최고 높이를 그대로 둔다
+            z = top if math.isnan(reply.grasp_height) else float(reply.grasp_height)
+            pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = x, y, z
             pose.pose.orientation.z, pose.pose.orientation.w = math.sin(reply.yaw / 2), math.cos(reply.yaw / 2)
             res.slot_pose = pose
         res.crate_after = self._status_msg(book, reply.status)

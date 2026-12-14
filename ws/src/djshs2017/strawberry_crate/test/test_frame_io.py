@@ -20,6 +20,7 @@ import numpy as np  # noqa: E402
 from strawberry_crate.core.crate_measurement import Frame  # noqa: E402
 from strawberry_crate.frame_io import (  # noqa: E402
     FrameBuffer,
+    PoseStillness,
     StampPairer,
     color_to_rgb,
     depth_to_m,
@@ -109,6 +110,43 @@ def test_frame_buffer_order_reset_and_timeout():
     threading.Timer(0.05, lambda: b.push(Frame(9.0, np.zeros((1, 1))))).start()
     f = b.next_frame(1.0)
     assert f is not None and f.stamp == 9.0
+
+
+def _pose(x: float = 0.0, yaw_deg: float = 0.0) -> np.ndarray:
+    a = np.radians(yaw_deg)
+    t = np.eye(4)
+    t[:2, :2] = [[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]
+    t[0, 3] = x
+    return t
+
+
+def test_pose_stillness_needs_hold_time():
+    s = PoseStillness(tol_m=0.002, tol_deg=0.5, hold_sec=0.3)
+    assert not s.update(0.0, _pose())  # 처음 본 자세
+    assert not s.update(0.2, _pose(0.001))  # 오차 안이지만 아직 0.3 s가 안 됨
+    assert s.update(0.3, _pose(0.001))
+    assert s.update(1.0, _pose(-0.001, 0.3))
+
+
+def test_pose_stillness_restarts_on_motion_or_missing_pose():
+    s = PoseStillness(tol_m=0.002, tol_deg=0.5, hold_sec=0.3)
+    s.update(0.0, _pose())
+    assert s.update(0.5, _pose())
+    assert not s.update(0.6, _pose(0.003))  # 3 mm 이동 → 다시 센다
+    assert not s.update(0.8, _pose(0.003))
+    assert s.update(0.9, _pose(0.003))
+    assert not s.update(1.0, _pose(0.003, 0.6))  # 0.6° 회전
+    assert s.update(1.3, _pose(0.003, 0.6))
+    assert not s.update(1.4, None)  # 자세를 못 읽음
+    assert not s.update(1.5, _pose(0.003, 0.6))
+    assert s.update(1.8, _pose(0.003, 0.6))
+
+
+def test_pose_stillness_slow_drift_is_motion():
+    """조금씩 계속 움직이면 기준 자세에서 벗어나는 순간 다시 센다 (직전 값이 아니라 기준 자세와 비교)."""
+    s = PoseStillness(tol_m=0.002, tol_deg=0.5, hold_sec=0.3)
+    still = [s.update(0.1 * i, _pose(0.001 * i)) for i in range(10)]
+    assert not any(still)
 
 
 def _run_all() -> int:

@@ -90,7 +90,7 @@ def main() -> int:
         cam.set_zones([2, 7, 12])
         inj = DepthNoiseInjector(namespace=NS, parameter_overrides=[
             Parameter("k", value=0.0), Parameter("dropout", value=0.0), Parameter("flying_ratio", value=0.0),
-            Parameter("seed", value=1)])
+            Parameter("seed", value=1), Parameter("camera_ns", value="crate_cam")])  # 가짜 카메라 토픽
         probe = Pairs()
         ex = MultiThreadedExecutor(num_threads=4)
         for n in (cam, inj, probe):

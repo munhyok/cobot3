@@ -25,6 +25,8 @@ for p in (PKG_ROOT, PKG_ROOT / "scripts"):
 
 import math  # noqa: E402
 
+import numpy as np  # noqa: E402
+
 import rclpy  # noqa: E402
 from rclpy.executors import MultiThreadedExecutor  # noqa: E402
 from rclpy.node import Node  # noqa: E402
@@ -71,11 +73,14 @@ def main() -> int:
         cam = FakeCrateCamera(namespace=NS, parameter_overrides=[
             Parameter("add_noise", value=False),
             Parameter("depth_topic", value="crate_cam/aligned_depth_to_color/image_raw_clean")])
-        extra = [DepthNoiseInjector(namespace=NS, parameter_overrides=[Parameter("seed", value=7)])]
+        extra = [DepthNoiseInjector(namespace=NS, parameter_overrides=[
+            Parameter("seed", value=7), Parameter("camera_ns", value="crate_cam")])]
     else:
         cam, extra = FakeCrateCamera(namespace=NS), []
     print(f"구성: 가짜 카메라{' → depth_noise_injector' if with_injector else ' (노이즈 직접)'} → crate_height_mapper")
-    mapper = CrateHeightMapper(namespace=NS)
+    mapper = CrateHeightMapper(namespace=NS, parameter_overrides=[
+        Parameter("camera_ns", value="crate_cam"),  # 가짜 카메라 토픽 (실제는 손목 카메라 /camera)
+        Parameter("camera_frame", value="robot_a/fake_camera_optical_frame")])
     client = Client()
     ex = MultiThreadedExecutor(num_threads=6)
     for n in (cam, *extra, mapper, client):
@@ -101,17 +106,25 @@ def main() -> int:
               f"{r.error_code} {r.message} ({time.monotonic() - t:.2f} s)")
         check("빈 상자 구역 높이 ≈ 0", max(abs(v) for v in r.map.zone_height_m) < 0.003,
               f"max {1000 * max(abs(v) for v in r.map.zone_height_m):.1f} mm")
-        check("높이맵 메시지 필드", len(r.map.zone_height_m) == 15 and len(r.map.zone_collision_height_m) == 15
-              and r.map.header.frame_id == "robot_a/crate_seat" and r.map.grid_hash == "17fdaae70f5d3127")
+        n_zones = len(mapper.setup.grid.zones)
+        check("높이맵 메시지 필드", len(r.map.zone_height_m) == n_zones and len(r.map.zone_mean_height_m) == n_zones
+              and r.map.header.frame_id == "robot_a/crate_seat" and r.map.grid_hash == mapper.setup.grid.grid_hash,
+              f"구역 {n_zones}개, grid_hash {r.map.grid_hash}")
+        check("카메라 자세를 TF에서 읽음", mapper.pose_source == "tf" and mapper.session._cam is not mapper.session.camera
+              and np.allclose(mapper.session._cam.t_seat_cam, cam.camera.t_seat_cam, atol=1e-6))
 
         cam.set_zones([2, 12])
         client.placed.publish(Empty())
         time.sleep(0.3)
         r = client.call(R.PRE_SELECT, request_id="t1")
-        check("PRE_SELECT 새로 측정", r.success and not r.map.reused and r.map.berry_instance_count == 2,
-              f"구역 2 {1000 * r.map.zone_height_m[2]:.1f} mm, 인스턴스 {r.map.berry_instance_count}")
+        check("PRE_SELECT 새로 측정", r.success and r.map.berry_instance_count == 2
+              and r.map.zone_mean_height_m[2] > 0.002 and abs(r.map.zone_mean_height_m[0]) < 0.002,
+              f"구역 2 최고 {1000 * r.map.zone_height_m[2]:.1f} mm · 평균 {1000 * r.map.zone_mean_height_m[2]:.1f} mm, "
+              f"인스턴스 {r.map.berry_instance_count}")
+        n_maps = len(client.maps)
         r = client.call(R.PRE_SELECT, request_id="t1b")
-        check("PRE_SELECT 재사용", r.success and r.map.reused)
+        time.sleep(0.2)
+        check("PRE_SELECT는 매번 새로 잰다", r.success and len(client.maps) == n_maps + 1, f"발행 {len(client.maps)}개")
 
         cam.set_zones([2, 12, 7])
         r = client.call(R.POST_PLACE, 7, "t2-place")
@@ -132,6 +145,35 @@ def main() -> int:
         check("crate_height_map 발행", last is not None and len(client.maps) >= 5
               and not math.isnan(last.zone_height_m[7]) and abs(last.zone_height_m[7] - 0.033) < 0.006,
               f"{len(client.maps)}개, 마지막 구역 7 {1000 * last.zone_height_m[7]:.1f} mm" if last else "")
+
+        # ---- 카메라 자세 (손목 카메라): 팔이 움직이는 중 / TF 없음 / 공칭 자세 ----
+        read_pose, n_call = mapper._camera_pose, [0]
+
+        def drifting(stamp, timeout):  # 읽을 때마다 3 mm씩 움직이는 팔
+            n_call[0] += 1
+            p = read_pose(stamp, timeout)
+            if p is not None:
+                p[0, 3] += 0.003 * n_call[0]
+            return p
+
+        mapper._camera_pose = drifting
+        t = time.monotonic()
+        r = client.call(R.PRE_SELECT, request_id="t3-moving")
+        check("팔이 움직이는 중 → ARM_CLEARANCE_FAILED", not r.success and r.error_code == "ARM_CLEARANCE_FAILED",
+              f"{r.error_code} {r.message} ({time.monotonic() - t:.1f} s)")
+        mapper._camera_pose = read_pose
+        r = client.call(R.PRE_SELECT, request_id="t3-still")
+        check("다시 멈춤 → 측정 성공", r.success, f"{r.error_code} {r.message}")
+
+        mapper.camera_frame = "robot_a/no_such_camera_frame"
+        t = time.monotonic()
+        r = client.call(R.PRE_SELECT, request_id="t4-no-tf")
+        check("카메라 자세 TF 없음 → CAMERA_INVALID (공칭 자세로 넘어가지 않음)",
+              not r.success and r.error_code == "CAMERA_INVALID",
+              f"{r.error_code} {r.message} ({time.monotonic() - t:.1f} s)")
+        mapper.pose_source = "nominal"
+        r = client.call(R.PRE_SELECT, request_id="t4-nominal")
+        check("camera_pose_source=nominal → TF 없이 공칭 자세로 측정", r.success, f"{r.error_code} {r.message}")
     except Exception as e:  # noqa: BLE001
         check("예외 없이 끝남", False, repr(e))
     finally:
