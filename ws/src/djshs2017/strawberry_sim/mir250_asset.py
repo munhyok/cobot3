@@ -70,6 +70,7 @@ class DriveConfig:
     wheel_friction: float = 1.0  # 구동 바퀴 고무
     caster_friction: float = 0.3
     caster_sphere: bool = True  # 캐스터 바퀴 충돌체를 구로 (collision_geom 참고). False = URDF 그대로 원통
+    drive_sphere: bool = True  # 구동 바퀴 충돌체도 구로 (collision_geom 참고). False = URDF 그대로 원통
 
 
 # ============================================================
@@ -392,14 +393,22 @@ def _define_geom(stage, path: str, g: Geom, collider: bool, mesh_cache: dict):
     return prim
 
 
-def collision_geom(link_name: str, g: Geom, caster_sphere: bool = True) -> Geom:
-    """충돌체로 쓸 형상. 캐스터 바퀴의 원통은 같은 반지름의 구로 바꾼다 (보이는 모양은 원통 그대로).
+def collision_geom(link_name: str, g: Geom, caster_sphere: bool = True, drive_sphere: bool = True) -> Geom:
+    """충돌체로 쓸 형상. 바퀴 6개의 원통은 같은 반지름의 구로 바꾼다 (보이는 모양은 원통 그대로).
 
     Isaac Sim 5.1 은 USD Cylinder 충돌체를 "정확한 원통"으로 푼다 (/physics/collisionApproximateCylinders = False).
-    바퀴 6개가 모두 원통이면 가만히 세워 둔 차체가 시작 0.7 s 사이에 옆으로 약 53 mm, 2.6° 밀린다 (2026-12-13 실측).
-    캐스터 4개만 구로 바꿔도 멈추고, 구동 바퀴는 폭이 있는 원통으로 남는다.
+    캐스터 (caster_sphere): 바퀴 6개가 모두 원통이면 가만히 세워 둔 차체가 시작 0.7 s 사이에 옆으로 약 53 mm,
+        2.6° 밀린다 (2026-12-13 실측). 캐스터 4개만 구로 바꿔도 서 있는 차체는 멈춘다.
+    구동 바퀴 (drive_sphere): 구동 바퀴가 원통이면 주행이 되지 않는다 (2026-12-14 실측, 차체만 둔 장면).
+        두 바퀴에 같은 속도(±2 rad/s)를 줘도 1 s 에 12° 돌고, 바퀴를 세운 뒤에도 0.14 m/s 로 계속 흘러간다.
+        구로 바꾸면 2 s 후진 + 정지 뒤 옆 이탈 2 mm · 0.5° 이고, 바퀴를 세우면 0.1 s 안에 멈춘다.
+        바닥 접점 높이는 같다 (중심·반지름 그대로). 바퀴 폭(38 mm)은 충돌에서 사라진다.
     """
-    if caster_sphere and "caster_wheel" in link_name and g.kind == "cylinder":
+    if g.kind != "cylinder":
+        return g
+    is_caster = "caster_wheel" in link_name
+    is_drive = link_name in ("left_wheel_link", "right_wheel_link")
+    if (caster_sphere and is_caster) or (drive_sphere and is_drive):
         return Geom("sphere", g.tf, (g.size[0],), color=g.color)
     return g
 
@@ -461,7 +470,7 @@ def write_robot_usd(stage, root_path: str, robot: UrdfRobot, drive: DriveConfig 
         for k, g in enumerate(link.visuals):
             _define_geom(stage, f"{lp}/visual_{k}", g, False, mesh_cache)
         for k, g in enumerate(link.collisions):
-            c = _define_geom(stage, f"{lp}/collision_{k}", collision_geom(name, g, drive.caster_sphere), True, mesh_cache)
+            c = _define_geom(stage, f"{lp}/collision_{k}", collision_geom(name, g, drive.caster_sphere, drive.drive_sphere), True, mesh_cache)
             if "wheel" in name and "caster" not in name:
                 _bind_physics_material(c.GetPrim(), wheel_mat)
             elif "caster_wheel" in name:

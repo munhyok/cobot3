@@ -55,7 +55,7 @@ joints:
   upper: 6.2832
   velocity: 3.927
 tcp:
-  xyz: [0.0, 0.0, 0.2198]
+  xyz: [0.0, 0.0, 0.244]
   rpy: [0.0, 0.0, 0.0]
 collision_spheres:
   base_link:
