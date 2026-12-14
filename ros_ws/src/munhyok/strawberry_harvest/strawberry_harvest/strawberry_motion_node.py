@@ -46,6 +46,7 @@ class StrawberryMotionNode(Node):
         self.declare_parameter("pre_approach_dist_m", 0.10)
         self.declare_parameter("retreat_dist_m", 0.08)
         self.declare_parameter("grasp_z_offset_m", 0.0)
+        self.declare_parameter("grasp_forward_offset_m", 0.010)
         self.declare_parameter("cartesian_steps", 10)
         self.declare_parameter("move_to_pre_duration_sec", 1.5)
         self.declare_parameter("approach_duration_sec", 1.25)
@@ -172,6 +173,7 @@ class StrawberryMotionNode(Node):
         pre_dist = float(self.get_parameter("pre_approach_dist_m").value)
         retreat_dist = float(self.get_parameter("retreat_dist_m").value)
         z_offset = float(self.get_parameter("grasp_z_offset_m").value)
+        fwd_offset = float(self.get_parameter("grasp_forward_offset_m").value)
         cart_steps = int(self.get_parameter("cartesian_steps").value)
         t_pre = float(self.get_parameter("move_to_pre_duration_sec").value)
         t_app = float(self.get_parameter("approach_duration_sec").value)
@@ -193,14 +195,16 @@ class StrawberryMotionNode(Node):
             )
             R = quat_xyzw_to_rotmat(cand_quat)
             approach_dir = R[:, 2]
-            cand_pre = adj_target - approach_dir * pre_dist
-            cand_ret = adj_target - approach_dir * retreat_dist
+            cand_target = adj_target + approach_dir * fwd_offset
+            cand_pre = cand_target - approach_dir * pre_dist
+            cand_ret = cand_target - approach_dir * retreat_dist
             path, ok = self._kin.plan_cartesian_line(
-                cand_pre, adj_target, cand_quat, steps=cart_steps, warm_start=warm_start
+                cand_pre, cand_target, cand_quat, steps=cart_steps, warm_start=warm_start
             )
             if ok:
                 approach_path = path
                 chosen_quat = cand_quat
+                adj_target = cand_target
                 pre_pos = cand_pre
                 retreat_pos = cand_ret
                 break

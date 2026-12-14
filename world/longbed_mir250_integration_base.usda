@@ -1,0 +1,1431 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    subLayers = [
+        @./taewon_part_test/longbed_mir250_test.usd@
+    ]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    over "Farm"
+    {
+        over "Row_00"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_01"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_02"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_03"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_00_seg1"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_00_seg2"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_00_seg3"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_00_seg4"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_01_seg1"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_01_seg2"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_01_seg3"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_01_seg4"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_02_seg1"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_02_seg2"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_02_seg3"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_02_seg4"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_03_seg1"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_03_seg2"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_03_seg3"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        over "Row_03_seg4"
+        {
+            over "Plants" (
+                active = false
+            )
+            {
+            }
+
+            over "Berries" (
+                active = false
+            )
+            {
+            }
+        }
+
+        def Scope "Row_00_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -106.475105
+                        double3 xformOp:translate = (0.24999999962747096, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 75.96779
+                        double3 xformOp:translate = (0.24999999962747096, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -95.81844
+                        double3 xformOp:translate = (0.699999999627471, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (0.699999999627471, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_01_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -99.82537
+                        double3 xformOp:translate = (1.2499999996274709, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s3_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 74.03689
+                        double3 xformOp:translate = (1.2499999996274709, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -106.475105
+                        double3 xformOp:translate = (1.6999999996274708, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (1.6999999996274708, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_02_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (2.249999999627471, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 75.96779
+                        double3 xformOp:translate = (2.249999999627471, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -104.03221
+                        double3 xformOp:translate = (2.699999999627471, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (2.699999999627471, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_03_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -99.82537
+                        double3 xformOp:translate = (3.249999999627471, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (3.249999999627471, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -104.03221
+                        double3 xformOp:translate = (3.699999999627471, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (3.699999999627471, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_04_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (4.249999999627471, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (4.249999999627471, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -68.41602
+                        double3 xformOp:translate = (4.6999999996274715, -3.0115000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 84.18156
+                        double3 xformOp:translate = (4.6999999996274715, -2.7414999940395357, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_05_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -104.03221
+                        double3 xformOp:translate = (0.24999999962747096, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s3_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 74.03689
+                        double3 xformOp:translate = (0.24999999962747096, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (0.699999999627471, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (0.699999999627471, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_06_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -95.81844
+                        double3 xformOp:translate = (1.2499999996274709, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s3_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 74.03689
+                        double3 xformOp:translate = (1.2499999996274709, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -99.82537
+                        double3 xformOp:translate = (1.6999999996274708, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (1.6999999996274708, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_07_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -106.475105
+                        double3 xformOp:translate = (2.249999999627471, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (2.249999999627471, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (2.699999999627471, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (2.699999999627471, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_08_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -100.1192
+                        double3 xformOp:translate = (3.249999999627471, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (3.249999999627471, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -95.81844
+                        double3 xformOp:translate = (3.699999999627471, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 75.96779
+                        double3 xformOp:translate = (3.699999999627471, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_09_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -68.41602
+                        double3 xformOp:translate = (4.249999999627471, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (4.249999999627471, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (4.6999999996274715, -1.0925000059604648, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (4.6999999996274715, -0.8224999940395358, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_10_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -95.81844
+                        double3 xformOp:translate = (0.24999999962747096, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (0.24999999962747096, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -99.82537
+                        double3 xformOp:translate = (0.699999999627471, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (0.699999999627471, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_11_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -104.03221
+                        double3 xformOp:translate = (1.2499999996274709, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (1.2499999996274709, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -95.81844
+                        double3 xformOp:translate = (1.6999999996274708, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (1.6999999996274708, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_12_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -99.82537
+                        double3 xformOp:translate = (2.249999999627471, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (2.249999999627471, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (2.699999999627471, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 84.18156
+                        double3 xformOp:translate = (2.699999999627471, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_13_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -68.41602
+                        double3 xformOp:translate = (3.249999999627471, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (3.249999999627471, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s3_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -105.96311
+                        double3 xformOp:translate = (3.699999999627471, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (3.699999999627471, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_14_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -100.1192
+                        double3 xformOp:translate = (4.249999999627471, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (4.249999999627471, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -95.81844
+                        double3 xformOp:translate = (4.6999999996274715, 0.8339999940395355, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 73.524895
+                        double3 xformOp:translate = (4.6999999996274715, 1.1040000059604644, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_15_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s3_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -105.96311
+                        double3 xformOp:translate = (0.24999999962747096, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (0.24999999962747096, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s3_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -105.96311
+                        double3 xformOp:translate = (0.699999999627471, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 111.58398
+                        double3 xformOp:translate = (0.699999999627471, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_16_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (1.2499999996274709, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 84.18156
+                        double3 xformOp:translate = (1.2499999996274709, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -99.82537
+                        double3 xformOp:translate = (1.6999999996274708, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (1.6999999996274708, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_17_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -104.03221
+                        double3 xformOp:translate = (2.249999999627471, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (2.249999999627471, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -104.03221
+                        double3 xformOp:translate = (2.699999999627471, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 79.8808
+                        double3 xformOp:translate = (2.699999999627471, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_18_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -97.28517
+                        double3 xformOp:translate = (3.249999999627471, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 84.18156
+                        double3 xformOp:translate = (3.249999999627471, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s2_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -106.475105
+                        double3 xformOp:translate = (3.699999999627471, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (3.699999999627471, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+
+        def Scope "Row_19_V2"
+        {
+            def Scope "PlantsV2"
+            {
+                def Xform "Plant_0000"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -100.1192
+                        double3 xformOp:translate = (4.249999999627471, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0001"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s4_t2_01.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 80.17463
+                        double3 xformOp:translate = (4.249999999627471, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0002"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_03.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = -68.41602
+                        double3 xformOp:translate = (4.6999999996274715, 2.7414999940395353, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+
+                def Xform "Plant_0003"
+                {
+                    def Xform "Strawberry" (
+                        prepend references = @./variants/v2/strawberry_plant_s5_t2_02.usd@
+                    )
+                    {
+                        float xformOp:rotateZ = 82.71483
+                        double3 xformOp:translate = (4.6999999996274715, 3.011500005960464, 1.0199999998882412)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZ"]
+                    }
+                }
+            }
+        }
+    }
+
+    over "M0609" (
+        prepend references = @../isaac_ws/isaacpjt/M0609/robot/m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd@
+    )
+    {
+        over "base_link"
+        {
+            def Xform "m0609_base"
+            {
+            }
+        }
+
+        over "angle_bracket"
+        {
+            over "realsense_d455"
+            {
+                float3 xformOp:rotateZYX = (-90, 0, -90)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0.045, 0.05)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZYX", "xformOp:scale"]
+
+                over "RSD455"
+                {
+                    over "Camera_OmniVision_OV9782_Color"
+                    {
+                        def Xform "camera_color_optical_frame"
+                        {
+                            quatd xformOp:orient = (0, 1, 0, 0)
+                            uniform token[] xformOpOrder = ["xformOp:orient"]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
