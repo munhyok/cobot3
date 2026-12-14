@@ -20,6 +20,7 @@ import yaml  # noqa: E402
 from strawberry_crate.core.types import CrateGeometry, GripperFootprint  # noqa: E402
 from strawberry_crate.core.zone_grid import generate_zone_grid  # noqa: E402
 from strawberry_crate.core.zone_selector import (  # noqa: E402
+    CRATE_FILL,
     FULL,
     FULL_FILL,
     FULL_HEIGHT,
@@ -213,6 +214,71 @@ def test_over_rim_means_crate_full():
     assert tol.select(h, m).status == SELECTED
     h[7] = 0.083
     assert tol.select(h, m).status == FULL
+
+
+def _crate_ratio(ratio):
+    return _robot_a(SelectorParams(fill_ref_height=0.030, crate_full_ratio=ratio))
+
+
+def test_crate_full_ratio_below_threshold_keeps_selecting():
+    """상자 채움 비율 0.79 < 0.80 → 계속 놓는다 (구역 평균 23.7 mm ÷ 30 mm)."""
+    sel = _crate_ratio(0.80)
+    means = _flat(0.0237)
+    assert abs(sel.crate_fill(means) - 0.79) < 1e-9
+    r = sel.select(_flat(0.040), means)
+    assert r.status == SELECTED and len(r.candidates) == N
+
+
+def test_crate_full_ratio_reached_means_crate_full():
+    """상자 채움 비율 ≥ 0.80이면 구역이 아직 가득 차지 않았어도 상자 가득 참 (CRATE_FILL)."""
+    sel = _crate_ratio(0.80)
+    r = sel.select(_flat(0.040), _flat(0.024))  # 정확히 0.80, 구역 최고 40 mm < 65 mm
+    assert r.status == FULL and r.zone_id is None
+    assert r.reasons == {z: CRATE_FILL for z in range(N)}
+    # 고르지 않게 찬 경우: 10구역 1.0(잘림) + 5구역 0.4 → 평균 0.80
+    means = [0.045] * 10 + [0.012] * 5
+    assert abs(sel.crate_fill(means) - 0.80) < 1e-9
+    assert sel.select(_flat(0.040), means).status == FULL
+    # 림 초과가 먼저: 이유는 OVER_RIM
+    heights = _flat(0.040)
+    heights[7] = 0.080
+    assert sel.select(heights, _flat(0.024)).reasons == {7: OVER_RIM}
+
+
+def test_crate_full_ratio_zero_is_off():
+    """0(기본값)이면 예전과 같다: 채움 비율 0.95여도 후보가 있으면 고른다."""
+    assert SelectorParams().crate_full_ratio == 0.0
+    heights, means = _flat(0.040), _flat(0.0285)
+    off, on = _crate_ratio(0.0).select(heights, means), _crate_ratio(0.80).select(heights, means)
+    assert off.status == SELECTED and on.status == FULL
+    assert off == _robot_a().select(heights, means)
+    try:
+        SelectorParams(crate_full_ratio=1.2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("crate_full_ratio > 1인데 오류가 없음")
+
+
+def test_crate_full_ratio_ignores_unknown_zones():
+    """모르는 구역(NaN)은 빼고 계산한다. 전부 모르면 가득 참이 아니라 UNCERTAIN."""
+    sel = _crate_ratio(0.80)
+    heights, means = _flat(0.040), _flat(0.027)  # 아는 구역 0.90
+    for z in (0, 1, 2):
+        heights[z] = means[z] = NAN
+    r = sel.select(heights, means)
+    assert r.status == FULL and r.reasons[0] == CRATE_FILL
+    means = _flat(0.012)  # 아는 구역 0.40 → 계속 놓는다
+    for z in (0, 1, 2):
+        means[z] = NAN
+    r = sel.select(heights, means)
+    assert r.status == SELECTED and r.reasons == {0: UNKNOWN, 1: UNKNOWN, 2: UNKNOWN}
+    assert sel.select(_flat(NAN), _flat(NAN)).status == UNCERTAIN
+
+
+def test_config_crate_full_ratio():
+    cfg = yaml.safe_load((PKG_ROOT / "config" / "zone_selector.yaml").read_text(encoding="utf-8"))
+    assert params_from_config(cfg).crate_full_ratio == 0.95
 
 
 def test_default_criteria_fill_two_layers():

@@ -1,0 +1,1616 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-13-16-21-47-300481-IsaacSim13-52719
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [map_server-1]: process started with pid [52725]
+[INFO] [controller_server-2]: process started with pid [52726]
+[INFO] [planner_server-3]: process started with pid [52727]
+[INFO] [behavior_server-4]: process started with pid [52728]
+[INFO] [bt_navigator-5]: process started with pid [52729]
+[INFO] [lifecycle_manager-6]: process started with pid [52730]
+[INFO] [tf_broadcaster-7]: process started with pid [52731]
+[INFO] [zone_camera_bridge-8]: process started with pid [52732]
+[INFO] [strawberry_detector_node-9]: process started with pid [52733]
+[INFO] [nav2_patrol_node-10]: process started with pid [52734]
+[INFO] [robot_control_adapter-11]: process started with pid [52735]
+[INFO] [gripper_cutter_ctrl-12]: process started with pid [52736]
+[INFO] [strawberry_motion_node-13]: process started with pid [52737]
+[INFO] [harvest_coordinator-14]: process started with pid [52738]
+[INFO] [python-15]: process started with pid [52739]
+[lifecycle_manager-6] [INFO] [1797146507.373610013] [lifecycle_manager_navigation]: Creating
+[lifecycle_manager-6] [INFO] [1797146507.380085529] [lifecycle_manager_navigation]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[planner_server-3] [INFO] [1797146507.382805295] [planner_server]: 
+[planner_server-3] 	planner_server lifecycle node launched. 
+[planner_server-3] 	Waiting on external lifecycle transitions to activate
+[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1797146507.383612571] [planner_server]: Creating
+[map_server-1] [INFO] [1797146507.384180701] [map_server]: 
+[map_server-1] 	map_server lifecycle node launched. 
+[map_server-1] 	Waiting on external lifecycle transitions to activate
+[map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-1] [INFO] [1797146507.384283308] [map_server]: Creating
+[behavior_server-4] [INFO] [1797146507.385307731] [behavior_server]: 
+[behavior_server-4] 	behavior_server lifecycle node launched. 
+[behavior_server-4] 	Waiting on external lifecycle transitions to activate
+[behavior_server-4] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-2] [INFO] [1797146507.388939706] [controller_server]: 
+[controller_server-2] 	controller_server lifecycle node launched. 
+[controller_server-2] 	Waiting on external lifecycle transitions to activate
+[controller_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-2] [INFO] [1797146507.390744505] [controller_server]: Creating controller server
+[planner_server-3] [INFO] [1797146507.395330654] [global_costmap.global_costmap]: 
+[planner_server-3] 	global_costmap lifecycle node launched. 
+[planner_server-3] 	Waiting on external lifecycle transitions to activate
+[planner_server-3] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[planner_server-3] [INFO] [1797146507.395592574] [global_costmap.global_costmap]: Creating Costmap
+[controller_server-2] [INFO] [1797146507.402943814] [local_costmap.local_costmap]: 
+[controller_server-2] 	local_costmap lifecycle node launched. 
+[controller_server-2] 	Waiting on external lifecycle transitions to activate
+[controller_server-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[controller_server-2] [INFO] [1797146507.403810358] [local_costmap.local_costmap]: Creating Costmap
+[bt_navigator-5] [INFO] [1797146507.407210514] [bt_navigator]: 
+[bt_navigator-5] 	bt_navigator lifecycle node launched. 
+[bt_navigator-5] 	Waiting on external lifecycle transitions to activate
+[bt_navigator-5] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[bt_navigator-5] [INFO] [1797146507.408286293] [bt_navigator]: Creating
+[lifecycle_manager-6] [INFO] [1797146507.502114571] [lifecycle_manager_navigation]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-6] [INFO] [1797146507.502860628] [lifecycle_manager_navigation]: [34m[1mConfiguring map_server[0m[0m
+[map_server-1] [INFO] [1797146507.506482203] [map_server]: Configuring
+[map_server-1] [INFO] [1797146507.506882953] [map_io]: Loading yaml file: /home/rokey/Desktop/cobot3/ros_ws/install/taewon_nav_vision/share/taewon_nav_vision/maps/world1.yaml
+[map_server-1] [INFO] [1797146507.507435343] [map_io]: resolution: 0.05
+[map_server-1] [INFO] [1797146507.507440309] [map_io]: origin[0]: -1.975
+[map_server-1] [INFO] [1797146507.507441948] [map_io]: origin[1]: -4.975
+[map_server-1] [INFO] [1797146507.507444061] [map_io]: origin[2]: 0
+[map_server-1] [INFO] [1797146507.507445645] [map_io]: free_thresh: 0.196
+[map_server-1] [INFO] [1797146507.507446886] [map_io]: occupied_thresh: 0.65
+[map_server-1] [INFO] [1797146507.507449232] [map_io]: mode: trinary
+[map_server-1] [INFO] [1797146507.507450833] [map_io]: negate: 0
+[map_server-1] [INFO] [1797146507.507545352] [map_io]: Loading image_file: /home/rokey/Desktop/cobot3/ros_ws/install/taewon_nav_vision/share/taewon_nav_vision/maps/farm_navigation.png
+[map_server-1] [INFO] [1797146507.512398184] [map_io]: Read map /home/rokey/Desktop/cobot3/ros_ws/install/taewon_nav_vision/share/taewon_nav_vision/maps/farm_navigation.png: 80 X 80 map @ 0.05 m/cell
+[lifecycle_manager-6] [INFO] [1797146507.518841146] [lifecycle_manager_navigation]: [34m[1mConfiguring controller_server[0m[0m
+[controller_server-2] [INFO] [1797146507.519019784] [controller_server]: Configuring controller interface
+[controller_server-2] [INFO] [1797146507.519036618] [controller_server]: getting progress checker plugins..
+[controller_server-2] [INFO] [1797146507.519326893] [controller_server]: getting goal checker plugins..
+[controller_server-2] [INFO] [1797146507.519520291] [controller_server]: Controller frequency set to 20.0000Hz
+[controller_server-2] [INFO] [1797146507.519544476] [local_costmap.local_costmap]: Configuring
+[controller_server-2] [INFO] [1797146507.527658197] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[controller_server-2] [INFO] [1797146507.531240444] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[controller_server-2] [INFO] [1797146507.551732251] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[controller_server-2] [INFO] [1797146507.552616937] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[controller_server-2] [INFO] [1797146507.553207976] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[controller_server-2] [INFO] [1797146507.553637663] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[controller_server-2] [INFO] [1797146507.554467165] [controller_server]: Created controller : FollowPath of type nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-2] [INFO] [1797146507.561965965] [controller_server]: Controller Server has FollowPath  controllers available.
+[lifecycle_manager-6] [INFO] [1797146507.567792695] [lifecycle_manager_navigation]: [34m[1mConfiguring planner_server[0m[0m
+[planner_server-3] [INFO] [1797146507.567969688] [planner_server]: Configuring
+[planner_server-3] [INFO] [1797146507.567998483] [global_costmap.global_costmap]: Configuring
+[planner_server-3] [INFO] [1797146507.572256937] [global_costmap.global_costmap]: Using plugin "static_layer"
+[planner_server-3] [INFO] [1797146507.574792274] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[planner_server-3] [INFO] [1797146507.575980527] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[planner_server-3] [INFO] [1797146507.575997891] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[planner_server-3] [INFO] [1797146507.576257598] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[planner_server-3] [INFO] [1797146507.588155506] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[planner_server-3] [INFO] [1797146507.588192894] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1797146507.588446322] [planner_server]: Planner Server has GridBased  planners available.
+[lifecycle_manager-6] [INFO] [1797146507.593793790] [lifecycle_manager_navigation]: [34m[1mConfiguring behavior_server[0m[0m
+[behavior_server-4] [INFO] [1797146507.593969750] [behavior_server]: Configuring
+[behavior_server-4] [INFO] [1797146507.596626647] [behavior_server]: Creating behavior plugin spin of type nav2_behaviors::Spin
+[behavior_server-4] [INFO] [1797146507.597346904] [behavior_server]: Creating behavior plugin backup of type nav2_behaviors::BackUp
+[behavior_server-4] [INFO] [1797146507.597890774] [behavior_server]: Creating behavior plugin wait of type nav2_behaviors::Wait
+[behavior_server-4] [INFO] [1797146507.603131330] [behavior_server]: Configuring spin
+[behavior_server-4] [INFO] [1797146507.606032855] [behavior_server]: Configuring backup
+[behavior_server-4] [INFO] [1797146507.607914408] [behavior_server]: Configuring wait
+[lifecycle_manager-6] [INFO] [1797146507.610790360] [lifecycle_manager_navigation]: [34m[1mConfiguring bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1797146507.610961810] [bt_navigator]: Configuring
+[bt_navigator-5] [INFO] [1797146507.614900726] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[bt_navigator-5] [WARN] [1797146507.617831153] [bt_navigator]: Error_code parameters were not set. Using default values of: follow_path_error_code compute_path_error_code
+[bt_navigator-5] Make sure these match your BT and there are not other sources of error codes youreported to your application
+[bt_navigator-5] [INFO] [1797146507.653359326] [bt_navigator]: Creating navigator id navigate_through_poses of type nav2_bt_navigator::NavigateThroughPosesNavigator
+[lifecycle_manager-6] [INFO] [1797146507.665422104] [lifecycle_manager_navigation]: [34m[1mActivating map_server[0m[0m
+[map_server-1] [INFO] [1797146507.665721704] [map_server]: Activating
+[map_server-1] [INFO] [1797146507.665850784] [map_server]: Creating bond (map_server) to lifecycle manager.
+[planner_server-3] [INFO] [1797146507.665975766] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 80 X 80 at 0.050000 m/pix
+[gripper_cutter_ctrl-12] [INFO] [1797146507.676844380] [gripper_cutter_ctrl]: gripper_cutter_ctrl ready (service=/gripper/cut_and_shake)
+[robot_control_adapter-11] [INFO] [1797146507.678522501] [robot_control_adapter]: robot_control_adapter ready (sub=/joint_states, pub=/joint_command, hz=60.0)
+[tf_broadcaster-7] [INFO] [1797146507.706067740] [tf_broadcaster]: Static TF 발행: base_link -> m0609_base (z=0.5543 m, 총 1건)
+[strawberry_motion_node-13] [INFO] [1797146507.712891809] [strawberry_motion_node]: strawberry_motion_node ready (action=/motion/harvest_stem, trigger=/motion/run_unit_test)
+[harvest_coordinator-14] [INFO] [1797146507.717264375] [harvest_coordinator_node]: 1~10단계 통합 오케스트레이터 시작 (/robot/world_pose 대기)
+[zone_camera_bridge-8] [INFO] [1797146507.720329199] [zone_camera_bridge]: 구역 감시 시작: zones_1m_test.yaml
+[strawberry_detector_node-9] [INFO] [1797146507.744682698] [strawberry_detector_node]: 1차 원거리 딸기 탐지 노드 시작
+[lifecycle_manager-6] [INFO] [1797146507.768956407] [lifecycle_manager_navigation]: Server map_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797146507.768989433] [lifecycle_manager_navigation]: [34m[1mActivating controller_server[0m[0m
+[controller_server-2] [INFO] [1797146507.769218300] [controller_server]: Activating
+[controller_server-2] [INFO] [1797146507.769245048] [local_costmap.local_costmap]: Activating
+[controller_server-2] [INFO] [1797146507.769250817] [local_costmap.local_costmap]: Checking transform
+[controller_server-2] [INFO] [1797146507.769293005] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[nav2_patrol_node-10] [INFO] [1797146507.857262842] [nav2_patrol_node]: 주행 제어 노드 시작 (목표 x=2.00 m)
+[controller_server-2] [INFO] [1797146508.269347830] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-2] [INFO] [1797146508.769336692] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[python-15] [INFO] [1797146509.263824452] [grasp_point_detector]: 모델 /home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt | 기준 프레임 m0609_base | 서비스 vision/get_grasp_point
+[controller_server-2] [INFO] [1797146509.269333095] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-2] [INFO] [1797146509.769361927] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[python-15] [INFO] [1797146510.263891360] [grasp_point_detector]: rgb·depth·camera_info 기다리는 중
+[controller_server-2] [INFO] [1797146510.269335845] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-2] [INFO] [1797146510.769339208] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[python-15] [INFO] [1797146511.263864994] [grasp_point_detector]: rgb·depth·camera_info 기다리는 중
+[controller_server-2] [INFO] [1797146511.269364559] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-2] [INFO] [1797146511.769338693] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[python-15] [INFO] [1797146512.263897917] [grasp_point_detector]: rgb·depth·camera_info 기다리는 중
+[controller_server-2] [INFO] [1797146512.269341494] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[controller_server-2] [INFO] [1797146512.769339304] [local_costmap.local_costmap]: Timed out waiting for transform from base_link to odom to become available, tf error: Invalid frame ID "odom" passed to canTransform argument target_frame - frame does not exist
+[bt_navigator-5] [INFO] [1797146512.949532500] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146512.950077819] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[zone_camera_bridge-8] [INFO] [1797146512.980097751] [zone_camera_bridge]: 구역 이탈: 일반 주행 0.50 m/s 복귀
+[zone_camera_bridge-8] [INFO] [1797146512.980316854] [zone_camera_bridge]: Home Pose 복귀
+[bt_navigator-5] [INFO] [1797146512.999540913] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146512.999947293] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[bt_navigator-5] [INFO] [1797146513.049428111] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.049938739] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[bt_navigator-5] [INFO] [1797146513.099480391] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.100028872] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[bt_navigator-5] [INFO] [1797146513.149339545] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.149873545] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[bt_navigator-5] [INFO] [1797146513.199569304] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.200114845] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[bt_navigator-5] [INFO] [1797146513.249802170] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.250429318] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[controller_server-2] [INFO] [1797146513.269438905] [local_costmap.local_costmap]: start
+[bt_navigator-5] [INFO] [1797146513.299420882] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.299916448] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[controller_server-2] [INFO] [1797146513.319597105] [controller_server]: Activating controller: FollowPath of type regulated_pure_pursuit_controller::RegulatedPurePursuitController
+[controller_server-2] [INFO] [1797146513.319640015] [controller_server]: Creating bond (controller_server) to lifecycle manager.
+[bt_navigator-5] [INFO] [1797146513.349728691] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.350297243] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[bt_navigator-5] [INFO] [1797146513.399628040] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.400095728] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[lifecycle_manager-6] [INFO] [1797146513.422871302] [lifecycle_manager_navigation]: Server controller_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797146513.422946059] [lifecycle_manager_navigation]: [34m[1mActivating planner_server[0m[0m
+[planner_server-3] [INFO] [1797146513.423176060] [planner_server]: Activating
+[planner_server-3] [INFO] [1797146513.423203095] [global_costmap.global_costmap]: Activating
+[planner_server-3] [INFO] [1797146513.423208605] [global_costmap.global_costmap]: Checking transform
+[planner_server-3] [INFO] [1797146513.423294880] [global_costmap.global_costmap]: start
+[bt_navigator-5] [INFO] [1797146513.449539120] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.450329394] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[planner_server-3] [INFO] [1797146513.473415928] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[planner_server-3] [INFO] [1797146513.474403697] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[bt_navigator-5] [INFO] [1797146513.499643062] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.500227709] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[bt_navigator-5] [INFO] [1797146513.549562538] [bt_navigator]: Action server is inactive. Rejecting the goal.
+[nav2_patrol_node-10] [WARN] [1797146513.550108965] [nav2_patrol_node]: Nav2 NavigateThroughPoses Goal 거부됨
+[lifecycle_manager-6] [INFO] [1797146513.577175429] [lifecycle_manager_navigation]: Server planner_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797146513.577204686] [lifecycle_manager_navigation]: [34m[1mActivating behavior_server[0m[0m
+[behavior_server-4] [INFO] [1797146513.577634608] [behavior_server]: Activating
+[behavior_server-4] [INFO] [1797146513.577655649] [behavior_server]: Activating spin
+[behavior_server-4] [INFO] [1797146513.577663465] [behavior_server]: Activating backup
+[behavior_server-4] [INFO] [1797146513.577669281] [behavior_server]: Activating wait
+[behavior_server-4] [INFO] [1797146513.577678931] [behavior_server]: Creating bond (behavior_server) to lifecycle manager.
+[nav2_patrol_node-10] [ERROR] [1797146513.599937810] [nav2_patrol_node]: [302] odom 타임아웃(225.1ms > 200ms) -> 안전 정지
+[lifecycle_manager-6] [INFO] [1797146513.681121965] [lifecycle_manager_navigation]: Server behavior_server connected with bond.
+[lifecycle_manager-6] [INFO] [1797146513.681169927] [lifecycle_manager_navigation]: [34m[1mActivating bt_navigator[0m[0m
+[bt_navigator-5] [INFO] [1797146513.681670673] [bt_navigator]: Activating
+[bt_navigator-5] [INFO] [1797146513.728986450] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[lifecycle_manager-6] [INFO] [1797146513.831880722] [lifecycle_manager_navigation]: Server bt_navigator connected with bond.
+[lifecycle_manager-6] [INFO] [1797146513.831918019] [lifecycle_manager_navigation]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-6] [INFO] [1797146513.831927331] [lifecycle_manager_navigation]: [34m[1mCreating bond timer...[0m[0m
+[python-15] [WARN] [1797146514.057655266] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146514.057817909] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146514.474491800] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146514.474711205] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[nav2_patrol_node-10] [INFO] [1797146514.899394588] [nav2_patrol_node]: 센서(/odom) 수신 재개 -> 주행 상태 복귀
+[bt_navigator-5] [INFO] [1797146514.900816675] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146514.921671448] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-2] [WARN] [1797146514.921699188] [controller_server]: No goal checker was specified in parameter 'current_goal_checker'. Server will use only plugin loaded general_goal_checker . This warning will appear once.
+[controller_server-2] [WARN] [1797146514.921706796] [controller_server]: No progress checker was specified in parameter 'current_progress_checker'. Server will use only plugin loaded progress_checker . This warning will appear once.
+[python-15] [WARN] [1797146515.472281731] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146515.472478871] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146516.472792912] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146516.472996966] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_camera_bridge-8] [INFO] [1797146516.713508657] [zone_camera_bridge]: Scan Pose 전환: [60.0, -25.0, 95.0, 0.0, 50.0, 90.0]
+[python-15] [WARN] [1797146517.471573495] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146517.471751973] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797146517.971854124] [controller_server]: Passing new path to controller.
+[python-15] [WARN] [1797146518.502780196] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146518.502979504] [grasp_point_detector]: 딸기 3 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146518.511777451] [grasp_point_detector]:   [0] unripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146518.512070524] [grasp_point_detector]:   [1] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146518.512256345] [grasp_point_detector]:   [2] ripe conf 0.32 | 파지점 없음 (no_tf)
+[zone_camera_bridge-8] [INFO] [1797146518.580171196] [zone_camera_bridge]: 구역 진입(row1_left_zone1): 저속 전환 0.25 m/s
+[strawberry_detector_node-9] [INFO] [1797146518.672393477] [strawberry_detector_node]: 완숙 딸기 확정 (3/3) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146518.673271016] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [ERROR] [1797146518.701784091] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146518.701884365] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146518.701980779] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146518.713112008] [strawberry_detector_node]: 완숙 딸기 확정 (4/4) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146518.721935343] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146518.721976099] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146518.752852933] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146518.794554112] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146518.838620953] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146518.875217819] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146518.990679853] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146519.259338819] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146519.299644592] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.056, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146519.300906955] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.056, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146519.388550352] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146519.482330900] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146519.482539795] [grasp_point_detector]: 딸기 11 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146519.486341311] [grasp_point_detector]:   [0] ripe conf 0.64 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.486573928] [grasp_point_detector]:   [1] ripe conf 0.59 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.486752797] [grasp_point_detector]:   [2] ripe conf 0.58 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.486923312] [grasp_point_detector]:   [3] ripe conf 0.57 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.487106524] [grasp_point_detector]:   [4] ripe conf 0.49 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.487284846] [grasp_point_detector]:   [5] ripe conf 0.48 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.487460391] [grasp_point_detector]:   [6] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.487621590] [grasp_point_detector]:   [7] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.487780507] [grasp_point_detector]:   [8] ripe conf 0.36 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.487940936] [grasp_point_detector]:   [9] ripe conf 0.31 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146519.488103642] [grasp_point_detector]:   [10] ripe conf 0.30 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146519.510066387] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146519.548419317] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146519.587761683] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146519.629251353] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146519.670825738] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146519.697811687] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146519.699344991] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146519.699953781] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146519.701105796] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146519.749829957] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146519.770691307] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146519.791421280] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146519.791602155] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146519.799570566] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.056, y=-2.624)
+[controller_server-2] [INFO] [1797146519.820808825] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146519.821099129] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146519.821340248] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146519.821404411] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146519.832741296] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146519.913013821] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[harvest_coordinator-14] [INFO] [1797146519.941212921] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.056, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146519.995417162] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.077013732] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.154076231] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146520.157843593] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146520.158895136] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146520.159572338] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146520.160303083] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146520.194257814] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146520.194373759] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146520.199593768] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.055, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146520.200241160] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.055, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146520.274323879] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.313046202] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.351579449] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.390085611] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146520.416916727] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146520.418054529] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146520.418662508] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146520.420109905] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146520.428547153] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146520.428643120] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146520.449502107] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.055, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146520.493197018] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.055, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146520.510234566] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.589783688] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146520.643829705] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146520.644020843] [grasp_point_detector]: 딸기 11 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146520.646387919] [grasp_point_detector]:   [0] ripe conf 0.67 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.646576423] [grasp_point_detector]:   [1] ripe conf 0.66 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.646721606] [grasp_point_detector]:   [2] ripe conf 0.66 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.646865953] [grasp_point_detector]:   [3] ripe conf 0.62 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.647001237] [grasp_point_detector]:   [4] ripe conf 0.54 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.647141751] [grasp_point_detector]:   [5] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.647269827] [grasp_point_detector]:   [6] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.647399608] [grasp_point_detector]:   [7] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.647527427] [grasp_point_detector]:   [8] ripe conf 0.37 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.647654052] [grasp_point_detector]:   [9] ripe conf 0.34 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146520.647787593] [grasp_point_detector]:   [10] ripe conf 0.32 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146520.706498186] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.749721510] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146520.861883839] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146520.866540973] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146520.867231903] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[strawberry_detector_node-9] [INFO] [1797146520.867452896] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146520.867683899] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[harvest_coordinator-14] [INFO] [1797146520.868382828] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[nav2_patrol_node-10] [INFO] [1797146520.899584041] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.055, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146520.900241389] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.055, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146520.953714060] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146520.995433620] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.037547475] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.119699896] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146521.125265730] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146521.126252451] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146521.127151078] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146521.128349662] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146521.149885056] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146521.151166190] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146521.167280127] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146521.167674896] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [ERROR] [1797146521.190429015] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146521.190511405] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146521.190567636] [bt_navigator]: Goal canceled
+[nav2_patrol_node-10] [INFO] [1797146521.199606584] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.055, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146521.200315607] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.055, y=-2.624) -> 7단계 정밀 탐지 요청
+[controller_server-2] [INFO] [1797146521.201348791] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146521.201379253] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146521.206750000] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.253024294] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.294615692] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.333920969] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.414236365] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146521.424135233] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146521.425652250] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146521.426377885] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146521.427184457] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146521.449684172] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146521.460874280] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146521.461312750] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146521.469889924] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146521.469972201] [bt_navigator]: Goal canceled
+[nav2_patrol_node-10] [INFO] [1797146521.499579070] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.054, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146521.546561934] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.054, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146521.587359841] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.630121518] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146521.638700492] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146521.638916059] [grasp_point_detector]: 딸기 9 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146521.642164810] [grasp_point_detector]:   [0] ripe conf 0.63 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.642398574] [grasp_point_detector]:   [1] ripe conf 0.58 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.642587047] [grasp_point_detector]:   [2] ripe conf 0.58 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.642764503] [grasp_point_detector]:   [3] ripe conf 0.56 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.642936154] [grasp_point_detector]:   [4] ripe conf 0.49 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.643106999] [grasp_point_detector]:   [5] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.643267113] [grasp_point_detector]:   [6] ripe conf 0.36 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.643428044] [grasp_point_detector]:   [7] ripe conf 0.36 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146521.643590429] [grasp_point_detector]:   [8] ripe conf 0.30 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146521.671369491] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.712901775] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146521.835108200] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146521.854370277] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146521.856793274] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146521.857459363] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146521.858333818] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146521.880132967] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146521.880280773] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146521.899727630] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.054, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146521.908986146] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.054, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146521.964986619] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146522.005090125] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146522.095179003] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146522.119318626] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146522.120878566] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146522.121455493] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146522.122502119] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146522.149879658] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146522.160332153] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146522.180671824] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146522.180882623] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146522.199535304] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.054, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146522.200413508] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.054, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146522.210378062] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[controller_server-2] [INFO] [1797146522.210510952] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146522.210543841] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146522.210578821] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146522.210652064] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146522.218817895] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146522.311151847] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146522.352975585] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146522.394179029] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146522.410477134] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146522.411580221] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146522.412194301] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146522.412980123] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146522.450031781] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146522.470634342] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146522.482624233] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146522.482808189] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146522.499613230] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.053, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146522.506259347] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.053, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146522.510645349] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146522.510738989] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146522.510815167] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146522.520762649] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146522.520795598] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146522.525768182] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146522.605833577] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146522.620222117] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146522.620422633] [grasp_point_detector]: 딸기 12 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146522.624330396] [grasp_point_detector]:   [0] ripe conf 0.73 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.624561961] [grasp_point_detector]:   [1] ripe conf 0.71 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.624746612] [grasp_point_detector]:   [2] ripe conf 0.69 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.624915946] [grasp_point_detector]:   [3] ripe conf 0.63 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.625083974] [grasp_point_detector]:   [4] ripe conf 0.53 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.625247927] [grasp_point_detector]:   [5] ripe conf 0.49 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.625407007] [grasp_point_detector]:   [6] ripe conf 0.49 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.625572883] [grasp_point_detector]:   [7] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.625727676] [grasp_point_detector]:   [8] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.625883645] [grasp_point_detector]:   [9] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.626042615] [grasp_point_detector]:   [10] ripe conf 0.26 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146522.626206296] [grasp_point_detector]:   [11] unripe conf 0.25 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146522.648373876] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146522.815166921] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146522.837268196] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146522.838559180] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146522.839326385] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146522.840304350] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146522.849641457] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146522.870152830] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146522.941767445] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146522.942053924] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146522.949385493] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.053, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146522.950090645] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.053, y=-2.624) -> 7단계 정밀 탐지 요청
+[controller_server-2] [INFO] [1797146522.970345309] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146522.970369864] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146522.970511240] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146522.970584848] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146523.027872613] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.071837968] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.114241944] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.152753445] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146523.167017557] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146523.168264913] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146523.169737365] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146523.170522372] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146523.194016492] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146523.194249907] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146523.199444860] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.051, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146523.206737420] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.051, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146523.237584367] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.276961699] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.318294814] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.401928759] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146523.418856691] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146523.419985804] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146523.420673566] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146523.421423301] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146523.446045758] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146523.446246702] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146523.449820173] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.051, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146523.450406570] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.051, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146523.527354741] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.568137451] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.610947099] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146523.628816602] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146523.629030535] [grasp_point_detector]: 딸기 10 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146523.631102866] [grasp_point_detector]:   [0] ripe conf 0.75 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.631346794] [grasp_point_detector]:   [1] ripe conf 0.72 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.631526740] [grasp_point_detector]:   [2] ripe conf 0.60 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.631694332] [grasp_point_detector]:   [3] ripe conf 0.58 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.631862363] [grasp_point_detector]:   [4] unripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.632030716] [grasp_point_detector]:   [5] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.632201155] [grasp_point_detector]:   [6] ripe conf 0.32 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.632375625] [grasp_point_detector]:   [7] ripe conf 0.31 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.632547051] [grasp_point_detector]:   [8] ripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146523.632717922] [grasp_point_detector]:   [9] ripe conf 0.25 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146523.730407706] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.811800560] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146523.844504125] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146523.845725960] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146523.846518390] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146523.847255146] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146523.849628504] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146523.871003565] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146523.898925754] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146523.899208532] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146523.900143626] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.051, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146523.900751259] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.051, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146523.921215442] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[controller_server-2] [INFO] [1797146523.921224262] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146523.921248180] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146523.921312389] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146523.921369730] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146523.944215055] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146523.986614448] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.066744871] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.109402782] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146524.122556888] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146524.124165837] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146524.125362665] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146524.126235551] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146524.149708872] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146524.151597534] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146524.151662845] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146524.159872327] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146524.159933979] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146524.187744379] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146524.199574143] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.051, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146524.200435242] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.051, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146524.232138160] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.272075630] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.310822766] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.351025854] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.391620962] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146524.412004265] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146524.414097633] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146524.414777964] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146524.416275147] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146524.436299965] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146524.436965702] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146524.449524221] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.050, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146524.456985375] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.050, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146524.558413594] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146524.620999297] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146524.621210556] [grasp_point_detector]: 딸기 9 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146524.623343521] [grasp_point_detector]:   [0] ripe conf 0.73 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.623597092] [grasp_point_detector]:   [1] ripe conf 0.71 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.623780936] [grasp_point_detector]:   [2] ripe conf 0.62 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.623955456] [grasp_point_detector]:   [3] ripe conf 0.52 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.624129035] [grasp_point_detector]:   [4] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.624300451] [grasp_point_detector]:   [5] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.624477308] [grasp_point_detector]:   [6] unripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.624643476] [grasp_point_detector]:   [7] ripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146524.624809015] [grasp_point_detector]:   [8] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146524.681843156] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.761994746] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146524.802295748] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146524.852433860] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146524.853518368] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146524.854208166] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146524.855037844] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146524.885379876] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146524.885724655] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146524.899615902] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.050, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146524.900233537] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.050, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146524.926795683] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146525.008104160] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146525.109428769] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146525.110471087] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146525.111213365] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146525.112071362] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146525.135301107] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146525.135429828] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146525.149596462] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.050, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146525.150258067] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.050, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146525.219510384] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146525.263473426] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146525.305693912] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146525.344974690] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146525.359943896] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146525.361221907] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146525.361882133] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146525.362736112] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146525.391708034] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146525.392395349] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146525.399613902] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.050, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146525.400405335] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.050, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146525.434971604] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146525.520642090] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146525.560081206] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146525.570085868] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146525.570284385] [grasp_point_detector]: 딸기 7 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146525.573308658] [grasp_point_detector]:   [0] ripe conf 0.71 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146525.573542790] [grasp_point_detector]:   [1] ripe conf 0.67 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146525.573728631] [grasp_point_detector]:   [2] ripe conf 0.63 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146525.573916807] [grasp_point_detector]:   [3] ripe conf 0.50 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146525.574106071] [grasp_point_detector]:   [4] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146525.574280736] [grasp_point_detector]:   [5] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146525.574451294] [grasp_point_detector]:   [6] ripe conf 0.28 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146525.606118458] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146525.786657466] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146525.787694268] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146525.788413288] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146525.789248048] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146525.799991620] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146525.809261106] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146525.809873760] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146525.810158489] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146525.810258641] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146525.848773265] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146525.849532172] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.050, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146525.850209964] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.050, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146525.891408326] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.015773046] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.057061308] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146526.069803341] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146526.070962119] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146526.071604755] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146526.072372934] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146526.099458020] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[bt_navigator-5] [INFO] [1797146526.099787418] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[nav2_patrol_node-10] [INFO] [1797146526.099974726] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[controller_server-2] [INFO] [1797146526.120307088] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146526.142489021] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146526.149529322] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.049, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146526.150276935] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.049, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146526.187867452] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.229497206] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.271395345] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.354213199] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146526.364719462] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146526.367206729] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146526.368199030] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146526.369333492] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146526.400185936] [bt_navigator]: Received goal preemption request
+[bt_navigator-5] [INFO] [1797146526.400306708] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146526.400509012] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146526.401021570] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[controller_server-2] [INFO] [1797146526.420484267] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146526.420529400] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146526.420761817] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146526.420824451] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146526.482869242] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.562609736] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146526.579255205] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146526.579444238] [grasp_point_detector]: 딸기 8 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146526.582881109] [grasp_point_detector]:   [0] ripe conf 0.72 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146526.583107787] [grasp_point_detector]:   [1] ripe conf 0.65 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146526.583302008] [grasp_point_detector]:   [2] ripe conf 0.61 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146526.583466093] [grasp_point_detector]:   [3] ripe conf 0.47 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146526.583625393] [grasp_point_detector]:   [4] unripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146526.583783031] [grasp_point_detector]:   [5] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146526.583940189] [grasp_point_detector]:   [6] ripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146526.584101527] [grasp_point_detector]:   [7] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146526.606842469] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.767476597] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.846760511] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.928821342] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146526.969589674] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146527.149734040] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.036, y=-2.625)
+[harvest_coordinator-14] [INFO] [1797146527.170352088] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.036, y=-2.625) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146527.175158999] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146527.303733026] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146527.343607632] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146527.386149333] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146527.394150006] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146527.395590470] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146527.396705179] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146527.397298894] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146527.399558682] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146527.420143973] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146527.469814332] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146527.470166107] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146527.499527966] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.036, y=-2.625)
+[bt_navigator-5] [ERROR] [1797146527.500362120] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146527.500451106] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146527.500536386] [bt_navigator]: Goal canceled
+[harvest_coordinator-14] [INFO] [1797146527.502076800] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.036, y=-2.625) -> 7단계 정밀 탐지 요청
+[controller_server-2] [INFO] [1797146527.520269885] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146527.520300344] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146527.557517204] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146527.607829977] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146527.608029163] [grasp_point_detector]: 딸기 7 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146527.610083076] [grasp_point_detector]:   [0] ripe conf 0.67 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146527.610322853] [grasp_point_detector]:   [1] ripe conf 0.66 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146527.610511128] [grasp_point_detector]:   [2] ripe conf 0.64 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146527.610685609] [grasp_point_detector]:   [3] ripe conf 0.57 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146527.610855549] [grasp_point_detector]:   [4] ripe conf 0.41 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146527.611021570] [grasp_point_detector]:   [5] ripe conf 0.35 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146527.611191474] [grasp_point_detector]:   [6] ripe conf 0.26 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146527.640579398] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146527.678850424] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146527.799287089] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146527.823015094] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146527.824873472] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146527.825439791] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146527.826331705] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146527.839671282] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146527.839805740] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146527.849399852] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.034, y=-2.625)
+[harvest_coordinator-14] [INFO] [1797146527.850146016] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.034, y=-2.625) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146527.886766031] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146527.927755834] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.008253478] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.050038276] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146528.063971403] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146528.065389762] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146528.066111492] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146528.066834901] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146528.090830548] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146528.090956380] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146528.099454955] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.034, y=-2.625)
+[harvest_coordinator-14] [INFO] [1797146528.119194116] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.034, y=-2.625) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146528.129120158] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.171058089] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.215022574] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.332532627] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146528.347448650] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146528.348469143] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146528.349142993] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[bt_navigator-5] [INFO] [1797146528.349938265] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[harvest_coordinator-14] [INFO] [1797146528.350428809] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[controller_server-2] [INFO] [1797146528.350965977] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146528.373878124] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146528.373974909] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146528.399660968] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.034, y=-2.625)
+[harvest_coordinator-14] [INFO] [1797146528.400100834] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.034, y=-2.625) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146528.400462560] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146528.400550611] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146528.400623479] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146528.401159281] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146528.401187777] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146528.414276271] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.451629473] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.534099781] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146528.556917092] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146528.557127168] [grasp_point_detector]: 딸기 7 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146528.559310567] [grasp_point_detector]:   [0] ripe conf 0.63 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146528.559537892] [grasp_point_detector]:   [1] ripe conf 0.54 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146528.559706786] [grasp_point_detector]:   [2] ripe conf 0.48 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146528.559878978] [grasp_point_detector]:   [3] ripe conf 0.35 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146528.560053286] [grasp_point_detector]:   [4] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146528.560221610] [grasp_point_detector]:   [5] ripe conf 0.27 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146528.560384368] [grasp_point_detector]:   [6] ripe conf 0.26 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146528.578038233] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.622891590] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.707100767] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146528.771133299] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146528.772226176] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146528.772968693] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146528.773712376] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146528.800003537] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146528.821019973] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146528.879725474] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146528.880631120] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [ERROR] [1797146528.910543269] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146528.910654965] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146528.910743662] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146528.921157341] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146528.921201577] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146528.923007488] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146528.965922752] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.046956346] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.125298134] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146529.149752254] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.013, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146529.215031599] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.013, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146529.292314323] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.332492955] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.414226409] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146529.431067337] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146529.432754351] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146529.433410356] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146529.434748295] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146529.449530129] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146529.458924931] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146529.459126775] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146529.459695605] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146529.459765625] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146529.499568811] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146529.499644849] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.013, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146529.511073287] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.013, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146529.540972134] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.580271795] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.622683760] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146529.640374546] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146529.640578918] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146529.642538581] [grasp_point_detector]:   [0] ripe conf 0.45 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146529.642775276] [grasp_point_detector]:   [1] ripe conf 0.39 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146529.663083142] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.701554454] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.740230897] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.777236289] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.817717307] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146529.854505971] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146529.856251488] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146529.856941030] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146529.857737260] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146529.858148745] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146529.858398963] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146529.899627418] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.013, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146529.900286939] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.013, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146529.900637726] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.945818490] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146529.987084470] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146530.027086968] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146530.117456624] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146530.118491636] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146530.119098196] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146530.119759765] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146530.149777369] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146530.170609859] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146530.232844418] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146530.233054737] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146530.249449253] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.013, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146530.254680328] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.013, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146530.260503768] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146530.260599067] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146530.260669366] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146530.270739011] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146530.271107217] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146530.276720748] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146530.357657125] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146530.398072996] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146530.462981849] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146530.464863886] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146530.465450561] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146530.466057220] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146530.500071504] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146530.520750548] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146530.596249801] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146530.596661387] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146530.599419604] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.012, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146530.601716218] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.012, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146530.620588670] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146530.620664947] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146530.620722622] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146530.620873130] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146530.620898867] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146530.641709637] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146530.671266525] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146530.671465962] [grasp_point_detector]: 딸기 6 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146530.674565260] [grasp_point_detector]:   [0] ripe conf 0.41 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146530.674809672] [grasp_point_detector]:   [1] ripe conf 0.34 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146530.674984868] [grasp_point_detector]:   [2] ripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146530.675155698] [grasp_point_detector]:   [3] ripe conf 0.28 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146530.675315030] [grasp_point_detector]:   [4] ripe conf 0.27 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146530.675473648] [grasp_point_detector]:   [5] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146530.680786970] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146530.726914859] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146530.845249995] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146530.898439755] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146530.900705518] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146530.901251156] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146530.901919325] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146530.950014137] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146530.968816908] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146530.969071466] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146530.970197236] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146530.970251497] [bt_navigator]: Goal canceled
+[nav2_patrol_node-10] [INFO] [1797146530.999584013] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146531.000151569] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146531.051771653] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.092915551] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.134617596] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.174453940] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.216806402] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146531.224856461] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146531.226185354] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146531.226779533] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146531.227408511] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146531.249624158] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146531.254538591] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146531.254933310] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146531.259915154] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146531.259979743] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146531.297678802] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146531.299546856] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146531.300149670] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146531.382321340] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146531.478290122] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146531.478481175] [grasp_point_detector]: 딸기 10 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146531.480651957] [grasp_point_detector]:   [0] ripe conf 0.62 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.480878789] [grasp_point_detector]:   [1] ripe conf 0.61 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.481054580] [grasp_point_detector]:   [2] ripe conf 0.50 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.481218747] [grasp_point_detector]:   [3] ripe conf 0.48 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.481376697] [grasp_point_detector]:   [4] ripe conf 0.45 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.481535605] [grasp_point_detector]:   [5] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.481691084] [grasp_point_detector]:   [6] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.481845903] [grasp_point_detector]:   [7] ripe conf 0.39 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.482000447] [grasp_point_detector]:   [8] ripe conf 0.31 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146531.482162772] [grasp_point_detector]:   [9] unripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146531.542122899] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.583765404] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146531.692223433] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146531.693264488] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146531.694173944] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146531.695045457] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146531.699646386] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146531.720227115] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146531.740846803] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146531.741022594] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146531.749534545] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[bt_navigator-5] [ERROR] [1797146531.770059430] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146531.770153004] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146531.770217880] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146531.770340434] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146531.770368517] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146531.784304284] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[harvest_coordinator-14] [INFO] [1797146531.792746390] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146531.826803694] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.864962568] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.906219240] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146531.945512089] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146532.007190040] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146532.009373625] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146532.009964333] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146532.010677274] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146532.024707480] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146532.024807409] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146532.049455241] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146532.057784077] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146532.064179703] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146532.104804465] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146532.144454870] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146532.281332741] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146532.282348630] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146532.283001787] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146532.283785547] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146532.300279585] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146532.301625998] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146532.301720695] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146532.310476033] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146532.310530134] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146532.338180071] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146532.349622493] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146532.401489376] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146532.454998269] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146532.490805711] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146532.491070772] [grasp_point_detector]: 딸기 7 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146532.495080348] [grasp_point_detector]:   [0] ripe conf 0.53 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146532.495331291] [grasp_point_detector]:   [1] ripe conf 0.42 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146532.495467896] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [INFO] [1797146532.495525917] [grasp_point_detector]:   [2] ripe conf 0.38 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146532.495713115] [grasp_point_detector]:   [3] ripe conf 0.34 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146532.495886401] [grasp_point_detector]:   [4] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146532.496061338] [grasp_point_detector]:   [5] unripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146532.496235829] [grasp_point_detector]:   [6] ripe conf 0.29 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146532.539933598] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146532.579752849] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146532.624099683] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146532.664245678] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146532.718809223] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146532.719842842] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146532.720588737] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146532.721169017] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146532.750057579] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146532.770829437] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146532.823061507] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146532.823294524] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146532.849335922] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[bt_navigator-5] [ERROR] [1797146532.850388881] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146532.850495653] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146532.850562126] [bt_navigator]: Goal canceled
+[harvest_coordinator-14] [INFO] [1797146532.850786050] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[controller_server-2] [INFO] [1797146532.870973274] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146532.871044037] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146532.907131008] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146532.989553828] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146533.058647417] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146533.059703913] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146533.060383063] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146533.061134994] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146533.072077606] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146533.072134674] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146533.099595837] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146533.100208776] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146533.111338223] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146533.194293607] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146533.235801879] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146533.316591603] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146533.324268986] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146533.325714721] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146533.326296547] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146533.327884237] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146533.349627989] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146533.371105141] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146533.397096023] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146533.397491616] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146533.399409038] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.011, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146533.409967316] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.011, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146533.420650363] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146533.420719651] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146533.420773236] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146533.421214576] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146533.421236329] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146533.438388540] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146533.476649444] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146533.539842611] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146533.540058846] [grasp_point_detector]: 딸기 8 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146533.542479430] [grasp_point_detector]:   [0] ripe conf 0.60 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146533.542734185] [grasp_point_detector]:   [1] ripe conf 0.45 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146533.542910139] [grasp_point_detector]:   [2] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146533.543082062] [grasp_point_detector]:   [3] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146533.543251111] [grasp_point_detector]:   [4] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146533.543410692] [grasp_point_detector]:   [5] ripe conf 0.35 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146533.543566861] [grasp_point_detector]:   [6] unripe conf 0.35 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146533.543730643] [grasp_point_detector]:   [7] ripe conf 0.30 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146533.559777812] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146533.641514083] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146533.685877989] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146533.771288433] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146533.772474629] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146533.773203769] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146533.774635897] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146533.800166654] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146533.821145348] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146533.925603601] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146533.925739399] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [ERROR] [1797146533.950719563] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146533.950811248] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146533.950874404] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146533.971267499] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146533.971298989] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146534.089126500] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146534.099643572] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146534.101796882] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146534.132614624] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.212842357] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.252786824] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.295392704] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146534.313108515] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146534.314885921] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146534.315453984] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146534.316258135] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146534.349826344] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146534.370365944] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146534.376451163] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146534.376546685] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146534.399497107] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146534.400275930] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146534.400319235] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146534.400398819] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146534.400465775] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146534.420153316] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146534.420544965] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146534.420576455] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146534.461832160] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.500678314] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146534.522067631] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146534.522231970] [grasp_point_detector]: 딸기 8 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146534.523661400] [grasp_point_detector]:   [0] ripe conf 0.60 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146534.523833095] [grasp_point_detector]:   [1] ripe conf 0.45 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146534.523972037] [grasp_point_detector]:   [2] ripe conf 0.42 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146534.524107635] [grasp_point_detector]:   [3] ripe conf 0.42 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146534.524294325] [grasp_point_detector]:   [4] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146534.524584072] [grasp_point_detector]:   [5] ripe conf 0.40 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146534.524861412] [grasp_point_detector]:   [6] ripe conf 0.38 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146534.525144377] [grasp_point_detector]:   [7] ripe conf 0.36 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146534.546501345] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.665832763] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.708261427] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146534.735134081] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146534.737712982] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146534.738320290] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146534.739824311] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146534.749743066] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146534.770441544] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146534.793457887] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146534.793595865] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146534.799516739] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146534.800091599] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146534.820121235] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146534.820220101] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146534.820280846] [bt_navigator]: Goal canceled
+[controller_server-2] [INFO] [1797146534.820553180] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146534.820577851] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146534.836916377] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.877711824] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.917652937] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.959918298] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146534.999342608] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146535.016254084] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146535.017366281] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146535.018604809] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146535.019255917] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146535.040770687] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146535.040880733] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146535.049795060] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146535.050546432] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146535.127008859] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146535.165735306] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146535.242760577] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146535.262415933] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146535.264077971] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146535.264743650] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146535.265518838] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146535.299910682] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146535.321102703] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146535.364610921] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146535.364729209] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[controller_server-2] [INFO] [1797146535.371232605] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146535.371255888] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146535.371356744] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146535.371416157] [bt_navigator]: Goal canceled
+[nav2_patrol_node-10] [INFO] [1797146535.399512582] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146535.400215534] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146535.402035220] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146535.445216585] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146535.473376919] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146535.473577948] [grasp_point_detector]: 딸기 7 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146535.475625335] [grasp_point_detector]:   [0] ripe conf 0.63 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146535.475885833] [grasp_point_detector]:   [1] ripe conf 0.53 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146535.476085866] [grasp_point_detector]:   [2] ripe conf 0.42 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146535.476263559] [grasp_point_detector]:   [3] ripe conf 0.39 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146535.476430081] [grasp_point_detector]:   [4] ripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146535.476595358] [grasp_point_detector]:   [5] ripe conf 0.28 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146535.476754948] [grasp_point_detector]:   [6] ripe conf 0.26 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146535.485273509] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146535.569544880] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146535.704086823] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146535.705151198] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146535.705739820] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146535.706401205] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146535.732160969] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146535.732430841] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146535.749997614] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146535.750738253] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146535.810759294] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146535.932808396] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146535.959948192] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146535.962414839] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146535.963091292] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146535.964539183] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146535.999643350] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146536.014492235] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146536.014657554] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146536.019820799] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146536.019886347] [bt_navigator]: Goal canceled
+[nav2_patrol_node-10] [INFO] [1797146536.049484827] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146536.050316732] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146536.056332175] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146536.097121605] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146536.138966638] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146536.274456342] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146536.276016828] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146536.276687679] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146536.277303936] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146536.299804757] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[nav2_patrol_node-10] [INFO] [1797146536.305217921] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[strawberry_detector_node-9] [INFO] [1797146536.305295647] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[bt_navigator-5] [INFO] [1797146536.309988396] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146536.310057184] [bt_navigator]: Goal canceled
+[nav2_patrol_node-10] [INFO] [1797146536.349723819] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146536.354480491] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146536.386618458] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146536.427480891] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146536.467104977] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146536.486759747] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146536.486953959] [grasp_point_detector]: 딸기 8 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146536.488949905] [grasp_point_detector]:   [0] ripe conf 0.67 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146536.489196957] [grasp_point_detector]:   [1] ripe conf 0.58 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146536.489371644] [grasp_point_detector]:   [2] ripe conf 0.54 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146536.489564395] [grasp_point_detector]:   [3] ripe conf 0.52 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146536.489728516] [grasp_point_detector]:   [4] unripe conf 0.34 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146536.489889441] [grasp_point_detector]:   [5] ripe conf 0.34 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146536.490052586] [grasp_point_detector]:   [6] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146536.490218543] [grasp_point_detector]:   [7] ripe conf 0.30 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146536.546551708] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146536.588898595] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146536.701319168] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146536.702388857] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146536.704380668] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146536.705008106] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146536.707390840] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146536.707731271] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[strawberry_detector_node-9] [INFO] [1797146536.749265740] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146536.749594837] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146536.750240327] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146536.792475902] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146536.908311426] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146536.971232059] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146536.973084734] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146536.973711058] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146536.974391331] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146536.985018115] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146536.985116538] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146536.999442467] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146537.000055911] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146537.030356344] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.071520857] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.110697237] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.196120082] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146537.210629127] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146537.211775462] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146537.212427801] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146537.213068978] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146537.234001276] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146537.234150348] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146537.249427492] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146537.257570838] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146537.274712484] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.314555907] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.353422514] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.395548121] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146537.466501961] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146537.467852790] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146537.468449475] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146537.469092580] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146537.499839641] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146537.520133490] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146537.520389137] [controller_server]: Received a goal, begin computing control effort.
+[nav2_patrol_node-10] [INFO] [1797146537.520774301] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [INFO] [1797146537.549468652] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.009, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146537.550203586] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.009, y=-2.624) -> 7단계 정밀 탐지 요청
+[bt_navigator-5] [ERROR] [1797146537.550682086] [bt_navigator_navigate_through_poses_rclcpp_node]: Failed to get result for follow_path in node halt!
+[bt_navigator-5] [INFO] [1797146537.550756500] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146537.550819124] [bt_navigator]: Goal canceled
+[strawberry_detector_node-9] [INFO] [1797146537.559755492] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146537.570519923] [controller_server]: Cancellation was successful. Stopping the robot.
+[controller_server-2] [INFO] [1797146537.570547999] [controller_server]: [follow_path] [ActionServer] Client requested to cancel the goal. Cancelling.
+[strawberry_detector_node-9] [INFO] [1797146537.596885172] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.634966438] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146537.694123612] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146537.694277733] [grasp_point_detector]: 딸기 9 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146537.695752524] [grasp_point_detector]:   [0] ripe conf 0.65 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.695924600] [grasp_point_detector]:   [1] ripe conf 0.57 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.696069298] [grasp_point_detector]:   [2] ripe conf 0.50 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.696203592] [grasp_point_detector]:   [3] ripe conf 0.50 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.696335597] [grasp_point_detector]:   [4] ripe conf 0.37 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.696464112] [grasp_point_detector]:   [5] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.696590375] [grasp_point_detector]:   [6] ripe conf 0.31 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.696717756] [grasp_point_detector]:   [7] ripe conf 0.27 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146537.696844979] [grasp_point_detector]:   [8] unripe conf 0.26 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146537.717675579] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.798895897] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.839111842] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146537.879305315] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146537.907197768] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146537.908237136] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146537.908808284] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146537.909466982] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146537.949605672] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146537.961790517] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146537.962478659] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146537.969796693] [bt_navigator]: [navigate_through_poses] [ActionServer] Client requested to cancel the goal. Cancelling.
+[bt_navigator-5] [INFO] [1797146537.969863469] [bt_navigator]: Goal canceled
+[nav2_patrol_node-10] [INFO] [1797146537.999547435] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.008, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146538.001099746] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.008, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146538.003903425] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146538.089121793] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146538.226975379] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146538.228422579] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146538.229161986] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146538.230565372] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[strawberry_detector_node-9] [INFO] [1797146538.249247173] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146538.249651715] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[bt_navigator-5] [INFO] [1797146538.249804984] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[controller_server-2] [INFO] [1797146538.270328309] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146538.294205579] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146538.299568588] [nav2_patrol_node]: /robot/world_pose 발행 완료 (x=0.008, y=-2.624)
+[harvest_coordinator-14] [INFO] [1797146538.324342630] [harvest_coordinator_node]: /robot/world_pose 수신 (x=0.008, y=-2.624) -> 7단계 정밀 탐지 요청
+[strawberry_detector_node-9] [INFO] [1797146538.379708551] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146538.456782652] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146538.472964089] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146538.473119137] [grasp_point_detector]: 딸기 4 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146538.475887141] [grasp_point_detector]:   [0] ripe conf 0.55 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146538.476063295] [grasp_point_detector]:   [1] ripe conf 0.50 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146538.476200843] [grasp_point_detector]:   [2] ripe conf 0.35 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146538.476334752] [grasp_point_detector]:   [3] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146538.625773191] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146538.684532046] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[harvest_coordinator-14] [WARN] [1797146538.685935743] [harvest_coordinator_node]: 정밀 파지점 없음 (CAPTURE_FAILED: TF 없음) -> 주행 재개 진행
+[nav2_patrol_node-10] [INFO] [1797146538.686650783] [nav2_patrol_node]: /nav/resume_patrol 수신 -> 주행 재개
+[harvest_coordinator-14] [INFO] [1797146538.687422662] [harvest_coordinator_node]: /nav/resume_patrol 응답: success=True (주행 재개)
+[bt_navigator-5] [INFO] [1797146538.700230728] [bt_navigator]: Received goal preemption request
+[bt_navigator-5] [INFO] [1797146538.700332665] [bt_navigator]: Begin navigating from current location through 4 poses to (1.60, -2.60)
+[strawberry_detector_node-9] [INFO] [1797146538.705972782] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[nav2_patrol_node-10] [INFO] [1797146538.705980794] [nav2_patrol_node]: 완숙 딸기 확정 수신 -> 정지 시퀀스 진입
+[nav2_patrol_node-10] [ERROR] [1797146538.749433449] [nav2_patrol_node]: [301] Nav2 경로 차단 및 Recovery 실패 -> 안전 정지
+[strawberry_detector_node-9] [INFO] [1797146538.788204607] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146538.998428325] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.041431910] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.082710691] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.122662470] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.241172917] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.286760311] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.367421822] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.445025050] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[zone_camera_bridge-8] [WARN] [1797146539.446937472] [zone_camera_bridge]: [E3] RGB-D 프레임 드롭(205.0ms > 200ms) (누적 1회)
+[python-15] [WARN] [1797146539.472998111] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146539.473266901] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146539.475472027] [grasp_point_detector]:   [0] ripe conf 0.39 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146539.475756612] [grasp_point_detector]:   [1] ripe conf 0.38 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146539.604412963] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.646456144] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.685498697] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.727073722] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.845448273] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.926556444] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146539.969885991] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.095212214] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.137847755] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.177199709] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.261265466] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.345992003] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.385054502] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146540.483162167] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146540.483367194] [grasp_point_detector]: 딸기 5 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146540.485779513] [grasp_point_detector]:   [0] ripe conf 0.56 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146540.486018326] [grasp_point_detector]:   [1] ripe conf 0.48 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146540.486210649] [grasp_point_detector]:   [2] ripe conf 0.36 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146540.486378941] [grasp_point_detector]:   [3] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146540.486540479] [grasp_point_detector]:   [4] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146540.541362479] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.615225242] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.653176966] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.817311682] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.861215507] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.904828301] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146540.987498882] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.024611676] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.067529197] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.106253448] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.147481676] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.187528495] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.227421999] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146541.320439465] [controller_server]: Passing new path to controller.
+[strawberry_detector_node-9] [INFO] [1797146541.398012715] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.437989289] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.481138396] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146541.482295146] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146541.482497234] [grasp_point_detector]: 딸기 8 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146541.487052888] [grasp_point_detector]:   [0] ripe conf 0.62 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146541.487277870] [grasp_point_detector]:   [1] ripe conf 0.54 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146541.487449066] [grasp_point_detector]:   [2] ripe conf 0.44 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146541.487612372] [grasp_point_detector]:   [3] ripe conf 0.42 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146541.487770711] [grasp_point_detector]:   [4] ripe conf 0.39 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146541.487932665] [grasp_point_detector]:   [5] ripe conf 0.33 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146541.488097343] [grasp_point_detector]:   [6] ripe conf 0.32 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146541.488258858] [grasp_point_detector]:   [7] ripe conf 0.26 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146541.522109878] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.564206684] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.604798715] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.644967302] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.684983447] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.724849946] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.805359212] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.885070455] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.924775795] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146541.966472995] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.010639791] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.090859254] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.132398508] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.257377463] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.304393518] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.385792729] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.424108041] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.465188837] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146542.479746214] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146542.479931100] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146542.481429020] [grasp_point_detector]:   [0] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146542.591017310] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.672668431] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.715002845] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.847422282] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.889143037] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146542.931895408] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.012973283] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.055142833] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.097208878] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.138777271] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.264923521] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.348276810] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.391395136] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146543.486797537] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146543.486993709] [grasp_point_detector]: 딸기 4 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146543.489606861] [grasp_point_detector]:   [0] ripe conf 0.56 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146543.490158865] [grasp_point_detector]:   [1] ripe conf 0.42 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146543.490348498] [grasp_point_detector]:   [2] ripe conf 0.31 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146543.490527355] [grasp_point_detector]:   [3] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146543.520548381] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.558941820] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.640895572] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.721390203] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.762161014] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.879670166] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.920377208] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.960186907] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146543.999943799] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.041986268] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.085523559] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.125313274] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.164431134] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.244594981] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.326650746] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146544.370440429] [controller_server]: Passing new path to controller.
+[strawberry_detector_node-9] [INFO] [1797146544.412269511] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.456862816] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146544.473101907] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146544.473288615] [grasp_point_detector]: 딸기 9 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146544.475801806] [grasp_point_detector]:   [0] ripe conf 0.57 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.476016070] [grasp_point_detector]:   [1] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.476193070] [grasp_point_detector]:   [2] ripe conf 0.43 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.476351853] [grasp_point_detector]:   [3] ripe conf 0.37 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.476517335] [grasp_point_detector]:   [4] unripe conf 0.31 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.476678355] [grasp_point_detector]:   [5] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.476835942] [grasp_point_detector]:   [6] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.476996349] [grasp_point_detector]:   [7] ripe conf 0.30 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146544.477162156] [grasp_point_detector]:   [8] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146544.501054960] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.582425633] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.785324280] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146544.825594619] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.032426163] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.075320759] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.115854450] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.153705938] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.198060811] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.234005890] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.317100686] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.355871676] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.397394655] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146545.477269943] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146545.477507324] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[strawberry_detector_node-9] [INFO] [1797146545.478433694] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [INFO] [1797146545.479133446] [grasp_point_detector]:   [0] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146545.519212412] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.556072787] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.641077089] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.683699231] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.723301915] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.890317910] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.931696003] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146545.974258790] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.014556821] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.055508040] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.096792839] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.181527707] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.222979574] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.306959399] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.347705679] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.387175545] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146546.486033789] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146546.486227942] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146546.488223402] [grasp_point_detector]:   [0] ripe conf 0.44 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146546.488439789] [grasp_point_detector]:   [1] ripe conf 0.26 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146546.553006730] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.671980913] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.714135389] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.762418711] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.845750962] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.933619064] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146546.978922827] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.024330348] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.191264385] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.362851428] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146547.370442152] [controller_server]: Passing new path to controller.
+[strawberry_detector_node-9] [INFO] [1797146547.407443216] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.451321776] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146547.490390529] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146547.490594590] [grasp_point_detector]: 딸기 2 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146547.494448336] [grasp_point_detector]:   [0] ripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146547.494687172] [grasp_point_detector]:   [1] ripe conf 0.27 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146547.495810561] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.536958652] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.693346575] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.735791116] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.861274308] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.903618619] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.945903297] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146547.990452835] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.155472158] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [ERROR] [1797146548.273466706] [controller_server]: Failed to make progress
+[controller_server-2] [WARN] [1797146548.273562191] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-2] [INFO] [1797146548.290693384] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[controller_server-2] [INFO] [1797146548.291124167] [controller_server]: Received a goal, begin computing control effort.
+[strawberry_detector_node-9] [INFO] [1797146548.392254104] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.394174077] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [WARN] [1797146548.471590904] [controller_server]: Control loop missed its desired rate of 20.0000 Hz. Current loop rate is 5.5430 Hz.
+[python-15] [WARN] [1797146548.487244007] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146548.487435568] [grasp_point_detector]: 딸기 7 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146548.491753365] [grasp_point_detector]:   [0] ripe conf 0.47 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146548.492028139] [grasp_point_detector]:   [1] ripe conf 0.36 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146548.492240053] [grasp_point_detector]:   [2] ripe conf 0.34 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146548.492427127] [grasp_point_detector]:   [3] ripe conf 0.34 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146548.492630790] [grasp_point_detector]:   [4] ripe conf 0.29 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146548.492811307] [grasp_point_detector]:   [5] ripe conf 0.28 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146548.492968789] [grasp_point_detector]:   [6] ripe conf 0.26 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146548.515149766] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.556351851] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.597590598] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.637316928] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.678906974] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.722776906] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.762676177] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.805919586] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.848766128] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146548.973499939] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.016902372] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.058051872] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.218721663] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.258960291] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.300322244] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.339833583] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.379744854] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.420981254] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.460755601] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146549.481546021] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146549.481738940] [grasp_point_detector]: 딸기 4 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146549.483608141] [grasp_point_detector]:   [0] ripe conf 0.63 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146549.483832400] [grasp_point_detector]:   [1] ripe conf 0.42 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146549.484002923] [grasp_point_detector]:   [2] ripe conf 0.28 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146549.484179942] [grasp_point_detector]:   [3] ripe conf 0.28 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146549.539009620] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.617719279] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.659102143] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.742933425] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.786492759] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.829197121] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.908663945] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146549.951033671] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.035668179] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.155415133] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.197325800] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.236709017] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.317491591] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.397215759] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146550.421688905] [controller_server]: Passing new path to controller.
+[strawberry_detector_node-9] [INFO] [1797146550.437542006] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.479073571] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146550.487476999] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146550.487662406] [grasp_point_detector]: 딸기 4 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146550.491094470] [grasp_point_detector]:   [0] ripe conf 0.76 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146550.491342026] [grasp_point_detector]:   [1] ripe conf 0.65 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146550.491517481] [grasp_point_detector]:   [2] ripe conf 0.56 | 파지점 없음 (no_tf)
+[python-15] [INFO] [1797146550.491686028] [grasp_point_detector]:   [3] ripe conf 0.25 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146550.523685167] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.565554721] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.605199610] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.687759970] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.725913629] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.764931747] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.842789812] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.884055157] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.968506482] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146550.971601510] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146551.123445797] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146551.277722185] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146551.472954618] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146551.473152923] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146551.474905527] [grasp_point_detector]:   [0] ripe conf 0.29 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146551.529711398] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146551.577666932] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146551.718314378] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146551.861972287] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146551.913063823] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146552.056868632] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146552.104901236] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146552.154454968] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146552.249848458] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146552.389440392] [strawberry_detector_node]: 완숙 딸기 확정 (5/5) -> 정지 트리거 발행
+[strawberry_detector_node-9] [INFO] [1797146552.433864142] [strawberry_detector_node]: 완숙 딸기 확정 (4/5) -> 정지 트리거 발행
+[python-15] [WARN] [1797146552.477933217] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146552.478147844] [grasp_point_detector]: 딸기 1 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [INFO] [1797146552.479770941] [grasp_point_detector]:   [0] ripe conf 0.40 | 파지점 없음 (no_tf)
+[strawberry_detector_node-9] [INFO] [1797146552.619190513] [strawberry_detector_node]: 완숙 딸기 확정 (3/5) -> 정지 트리거 발행
+[controller_server-2] [INFO] [1797146553.421693641] [controller_server]: Passing new path to controller.
+[python-15] [WARN] [1797146553.474533420] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146553.474729477] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146554.471029267] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146554.471231020] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146555.477972539] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146555.478257667] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797146556.471688990] [controller_server]: Passing new path to controller.
+[python-15] [WARN] [1797146556.475554588] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146556.475745976] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146557.471414682] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146557.471619958] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146558.471116281] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146558.471312698] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [ERROR] [1797146558.471755295] [controller_server]: Failed to make progress
+[controller_server-2] [WARN] [1797146558.471817408] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-2] [INFO] [1797146558.490212545] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[planner_server-3] [INFO] [1797146558.490527015] [global_costmap.global_costmap]: Received request to clear entirely the global_costmap
+[planner_server-3] [WARN] [1797146559.431284545] [planner_server]: Planner loop missed its desired rate of 5.0000 Hz. Current loop rate is 1.0635 Hz
+[controller_server-2] [INFO] [1797146559.450545577] [controller_server]: Received a goal, begin computing control effort.
+[python-15] [WARN] [1797146559.471037747] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146559.471231121] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146560.482487106] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146560.482702401] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146561.471435235] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146561.471622175] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_camera_bridge-8] [WARN] [1797146561.713675743] [zone_camera_bridge]: [E3] RGB-D 프레임 드롭(217.2ms > 200ms) (누적 2회)
+[zone_camera_bridge-8] [WARN] [1797146561.780625763] [zone_camera_bridge]: [E3] RGB-D 프레임 드롭(284.1ms > 200ms) (누적 3회)
+[python-15] [WARN] [1797146562.472967286] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146562.473152105] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797146562.500681464] [controller_server]: Passing new path to controller.
+[python-15] [WARN] [1797146563.481678241] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146563.481909954] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146564.471138214] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146564.471330158] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146565.471704842] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146565.471896406] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797146565.500673191] [controller_server]: Passing new path to controller.
+[python-15] [WARN] [1797146566.478501762] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146566.478695435] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_camera_bridge-8] [WARN] [1797146566.780432132] [zone_camera_bridge]: [E3] RGB-D 프레임 드롭(225.2ms > 200ms) (누적 4회)
+[zone_camera_bridge-8] [WARN] [1797146566.846913689] [zone_camera_bridge]: [E3] RGB-D 프레임 드롭(291.8ms > 200ms) (누적 5회)
+[python-15] [WARN] [1797146567.479516190] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146567.479706482] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146568.483459101] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146568.483616354] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797146568.550678266] [controller_server]: Passing new path to controller.
+[controller_server-2] [ERROR] [1797146569.450725456] [controller_server]: Failed to make progress
+[controller_server-2] [WARN] [1797146569.450802432] [controller_server]: [follow_path] [ActionServer] Aborting handle.
+[controller_server-2] [INFO] [1797146569.470157416] [local_costmap.local_costmap]: Received request to clear entirely the local_costmap
+[python-15] [WARN] [1797146569.470202338] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146569.470361325] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797146569.470427746] [controller_server]: Received a goal, begin computing control effort.
+[controller_server-2] [WARN] [1797146569.670851145] [controller_server]: Control loop missed its desired rate of 20.0000 Hz. Current loop rate is 4.9903 Hz.
+[python-15] [WARN] [1797146570.474070774] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146570.474261475] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[zone_camera_bridge-8] [WARN] [1797146570.713640847] [zone_camera_bridge]: [E3] RGB-D 프레임 드롭(223.9ms > 200ms) (누적 6회)
+[zone_camera_bridge-8] [WARN] [1797146570.780527906] [zone_camera_bridge]: [E3] RGB-D 프레임 드롭(290.8ms > 200ms) (누적 7회)
+[python-15] [WARN] [1797146571.471032127] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146571.471281495] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[controller_server-2] [INFO] [1797146571.570944587] [controller_server]: Passing new path to controller.
+[python-15] [WARN] [1797146572.478374295] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146572.478548631] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)
+[python-15] [WARN] [1797146573.475438793] [grasp_point_detector]: TF camera_color_optical_frame -> m0609_base 없음: "camera_color_optical_frame" passed to lookupTransform argument source_frame does not exist. 
+[python-15] [INFO] [1797146573.475652455] [grasp_point_detector]: 딸기 0 개 탐지 (camera_color_optical_frame -> m0609_base)

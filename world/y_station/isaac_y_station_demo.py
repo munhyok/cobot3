@@ -30,6 +30,7 @@ ap.add_argument("--cycles", type=int, default=1, help="교환 횟수 (2회째부
 ap.add_argument("--headless", action="store_true")
 ap.add_argument("--build", action="store_true", help="씬(USD)을 다시 만든 뒤 실행. 씬이 없으면 자동으로 만든다")
 args = ap.parse_args()
+args.usd = os.path.abspath(args.usd)  # 상대경로로 열면 Isaac 이 하위 레이어·참조의 상대경로를 엉뚱한 곳에서 찾는다
 info_path = os.path.splitext(args.usd)[0] + "_info.json"
 
 from isaacsim import SimulationApp  # noqa: E402
@@ -49,7 +50,7 @@ if args.build or not (os.path.exists(args.usd) and os.path.exists(info_path)):
 
     build_usd(["--out", args.usd])
 from y_station_layout import YStationConfig, YStationLayout  # noqa: E402
-from y_station_sim import BeltFieldSim, ExchangeController, TransferCoordinator  # noqa: E402
+from y_station_sim import BeltFieldSim, ExchangeController, TransferCoordinator, control_dt  # noqa: E402
 from y_station_usd import SV_ENABLED, SV_VELOCITY  # noqa: E402
 
 with open(info_path, encoding="utf-8") as f:
@@ -61,9 +62,14 @@ omni.usd.get_context().open_stage(args.usd)
 for _ in range(20):
     app.update()
 stage = omni.usd.get_context().get_stage()
-world = World(stage_units_in_meters=1.0, physics_prim_path="/World/physicsScene", physics_dt=1 / 120, rendering_dt=1 / 60)
+# 렌더 주기를 물리 주기와 같게 둔다. 1/60 으로 두면 world.step(render=True) 한 번에 물리가 2칸 돌아
+# GUI 에서만 시간이 절반으로 찍히고, 피벗(키네마틱)을 2칸에 한 번만 옮기게 되어 상자가 미끄러진다 (가지 A yaw −26.5°, 12-13 실측)
+PHYS_DT = 1 / 120
+RENDER_EVERY = 2  # 화면은 물리 2칸에 한 번 그린다 (60 Hz)
+world = World(stage_units_in_meters=1.0, physics_prim_path="/World/physicsScene", physics_dt=PHYS_DT, rendering_dt=PHYS_DT)
 world.reset()
-DT = world.get_physics_dt()
+# world.step 한 번에 나아가는 시간. 위 설정에서는 GUI·headless 모두 물리 한 칸이다
+DT = control_dt(world.get_physics_dt(), world.get_rendering_dt(), render=not args.headless)
 
 # ----- 교환대 좌표계 ↔ 월드 -----
 dock = np.array(INFO["station"]["dock_pos"])
@@ -131,7 +137,7 @@ _lock_state = [None]
 
 
 def set_lock(crate_id):
-    """잠금 관절 (world ↔ 상자). crate_id = None 이면 해제."""
+    """잠금 관절 (덱 벨트 ↔ 상자). crate_id = None 이면 해제."""
     if _lock_state[0] == crate_id:
         return
     _lock_state[0] = crate_id
@@ -151,8 +157,17 @@ def place_scripted(sim: BeltFieldSim):
 
 # ----- 준비 -----
 RENDER = not args.headless
+_tick = [0]
+
+
+def step_world():
+    """물리 한 칸. GUI 에서는 RENDER_EVERY 칸마다 화면을 그린다."""
+    _tick[0] += 1
+    world.step(render=RENDER and _tick[0] % RENDER_EVERY == 0)
+
+
 for _ in range(int(1.0 / DT)):  # 상자가 벨트 위에 내려앉을 때까지
-    world.step(render=RENDER)
+    step_world()
 
 full_id = INFO["full_on_robot"]
 ctrl = ExchangeController(L, on_robot=full_id, b_queue=list(INFO["b_queue"]))
@@ -193,7 +208,7 @@ for cycle in range(args.cycles):
             set_lock(cmd.lock_id)
         set_pivot(pivot_yaw)
         animate_belts(cmd.belts, DT)
-        world.step(render=RENDER)
+        step_world()
         t += DT
     set_belts({})
     poses = sim.poses() if sim else read_poses()

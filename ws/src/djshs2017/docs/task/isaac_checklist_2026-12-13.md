@@ -86,7 +86,7 @@ cd ws/src/djshs2017/strawberry_crate && python3 -m pytest test -q
 - 1절의 값을 바꾼 뒤에는 `test_reachability.py`의 세로 배치 기대값(열별 기울기, 닿는 구역 수)이 달라질 수 있다.
   기대값을 맞추기 전에 왜 달라졌는지부터 본다.
 
-## 7. Y자 교환대 + MiR 위 덱 컨베이어 (`strawberry_y_conveyor`)
+## 7. Y자 교환대 + MiR 위 덱 컨베이어 (`world/y_station`, 예전 `strawberry_y_conveyor`)
 
 12-13에 바꾼 것:
 
@@ -137,3 +137,141 @@ cd ws/src/djshs2017/strawberry_crate && python3 -m pytest test -q
 - **`strawberry_sim/robot_a_conveyor.py`** 는 400 × 260 가로 상자 + 옆 밀기 스테이션이다. 대형 주행 장면이 이 덱 모듈을
   쓰도록 바꿀지 정한다.
 - **ROS** — `ControlConveyor` 액션 서버 연결 (통신 설계 후).
+
+### 7.4 Isaac 실행 결과 (2026-12-13, Isaac Sim 5.1.0-rc.19, RTX 5080 Laptop)
+
+**12-13 16:25 갱신 — `world/y_station` 을 12-13 판으로 맞췄고, 그 자리에서 다시 돌려 같은 결과를 얻었다.**
+
+- `world/y_station/y_station_usd.py` ← b8d0ea6 의 12-13 판으로 되돌림 (내용 수정 없음).
+- 경로 3곳은 커밋 a0504a8 ("error fix") 에서 이미 고쳐져 있었다 (위쪽 폴더를 올라가며 `world/box`, `ws/src/djshs2017/strawberry_sim` 을 찾는다).
+- `ws/src/djshs2017/strawberry_sim/third_party/mir_description/` ← c8a0ef7 직전(= origin/develop 과 같음)에서 되살림. 아직 커밋되지 않은 새 파일이다.
+  `test_mir250.py` 는 `farm_layout`(ros_ws 로 옮겨짐)을 불러와 지금 자리에서는 돌지 않아 되살리지 않았다.
+- `world/y_station` 에서 재실행: `python3 test_y_station.py` 18 통과(USD 1개 건너뜀), `--isaac` 18 통과,
+  `--build --headless --cycles 2` 교환 2회 29.5 s / 27.2 s, 가지 A yaw −30.20° / −30.10°, 로봇 차체 `urdf`,
+  상자 모델 `../../box/harvest_box_050_00.usd`. 경고·오류는 아래 표와 같다 (잠금 관절 경고, FillCollision 오류).
+- 아래 "(가)" 는 맞추기 전 상태의 기록이다.
+
+**(맞추기 전 기록) 저장소 상태가 12-13 작업과 달랐다.**
+
+- 폴더가 `ws/src/djshs2017/strawberry_y_conveyor/` → `world/y_station/` 으로 옮겨져 있다 (커밋 c8a0ef7, 9357a0d).
+- `world/y_station/y_station_usd.py` 는 **12-13 변경이 빠진 예전 판**이다 (자리표시자 로봇, world ↔ 상자 잠금, `crate_asset`·`mir_deck_conveyor` 를 쓰지 않음).
+  12-13 판은 b8d0ea6 에 있고, 병합(c2f3aa2) 때 옛 경로에 남았다가 9357a0d 에서 지워졌다. 나머지 `.py` 6개는 b8d0ea6 과 같다.
+- 폴더 깊이가 달라져 `crate_asset.REPO_ROOT`(`parents[3]`), `test_y_station.py`(`parents[4]`), `mir_deck_conveyor.SIM_DIR`(`../strawberry_sim`)이
+  틀린 곳을 가리킨다 → 팀 상자·MiR250 을 찾지 못하고 조용히 건너뛰거나 단순 상자로 대신한다.
+- `strawberry_sim/third_party/mir_description/`(MiR250 URDF·메시)와 `test_mir250.py` 가 c8a0ef7 에서 지워졌다 (origin/develop 에는 있다).
+
+그래서 실행은 두 가지로 했다.
+(가) `world/y_station` 그대로. (나) 스크래치 폴더에 원래 구조를 재현 — `world/y_station` 의 파일 + b8d0ea6 의 `y_station_usd.py`
++ c8a0ef7 직전의 `mir_description`, `world/` 는 심볼릭 링크. 저장소 파일은 바꾸지 않았다. **아래 물리 결과는 전부 (나)이다.**
+
+| # (7.1) | 항목 | 결과 | 값 |
+|---|---|---|---|
+| — | `python3 test_y_station.py` | (가) 18개 PASS 로 찍히지만 **3개가 속에서 건너뜀** (box.json 대조, MiR250 치수 대조, USD) / (나) 18 통과, USD 1개만 건너뜀 | |
+| 1 | `test_y_station.py --isaac` | (가) **실패 1개** `test_usd_scene_if_pxr_available: KeyError: 'mir_prim'` (예전 판 `y_station_usd.py`) / (나) 18개 전부 통과 | |
+| 2 | 교환 2회 (`--build --headless --cycles 2`) | (나) **통과**. `CONVEYOR_JAM` 없음 | 29.5 s / 27.2 s (예전 600 × 400: 31.2 / 28.6 s) |
+| 3 | 로봇 위 정위치 | (나) **통과** | 잠금 직전 실측: 1회 x −0.00 mm, y +0.02 mm, yaw 0.000° / 2회 x −0.00, y −0.04 mm, yaw 0.000°. 스토퍼에 닿기 전(SEATING 시작)에는 y −0.8 ~ −1.0 mm, yaw −0.10 ~ −0.17° |
+| — | 가지 A 상자 yaw | (나) −30.20° / −30.10° (목표 −30.0°) | |
+| 4 | 잠금 관절 (덱 벨트 ↔ 상자) | (나) **동작함, 경고 있음**. PhysX 오류는 없다 | 잠글 때마다 `CreateJoint - found a joint with disjointed body transforms … /World/Robot/Lock` 경고. 기준점 z 가 `lane_z + 0.003` 인데 상자는 벨트 위 약 0.75 mm 에 앉아 있어, 잠그면 상자가 **약 2.3 mm 들린다** (처음 찬 상자는 풀 때 3.0 mm 내려앉음). x·y·yaw 는 끌려가지 않는다 |
+| — | PhysX 오류 | (나) 실행마다 1건 | `Parse collision - triangle mesh collision … cannot be a part of a dynamic body, falling back to convexHull: /World/Crates/full_0/Model/FillCollision`. 이 prim 은 `collisionEnabled=False` 로 꺼져 있는데도 뜬다. 볼록 껍질이 실제로 충돌에 참여하는지는 **확인하지 못했다** (교환은 정상) |
+| — | 참조 경로 | (나) 문제 없음 | 상자 `../../../../../world/box/harvest_box_050_00.usd`, 로봇 차체 `urdf`. 원본 충돌체 끔: 찬 상자 6개, 빈 상자 5개. 켜진 충돌체 15조각 |
+| 5 | 클립 4곳만 잡을 때 들림·기울기 | (나) 수치로는 **통과**, 화면 확인 대기 | 교환 2회 동안 상자 최대 기울기 0.04° (벨트 사이 틈을 건널 때), 높이 변화는 잠금으로 인한 +2.3 / −3.0 mm 뿐 |
+| 6 | 기운 벽이 깔때기·피벗 가이드에 끼는가 | (나) 멈춤 없음, 화면 확인 대기 | 피벗 회전 구간 소요 시간이 scripted 와 같다 (1.79 s, 3.13 s) |
+| 7·8 | 팀 상자 모양, 충돌 조각과 겹침 | 화면 확인 대기 | |
+| 9 | MiR250 차체가 가만히 있는가 | (나) **실패** | 시작 후 0.7 s 사이에 차체가 y +54 ~ +58 mm, yaw −2.7 ~ −4.8° 움직인 뒤 멈춘다 (실행마다 다름, z 는 ±3 mm 흔들림). 그 뒤 교환 2회 동안은 1 mm·0.1° 안. 덱 모듈은 차체의 자식이 아니라 교환에는 영향이 없지만 차체와 모듈이 어긋나 보인다. 원인(바퀴가 바닥에 묻힌 채 시작 / 캐스터 정렬 / 다른 접촉)은 **확인하지 못했다** |
+| — | `--mode scripted --headless` | (나) 순서 정상, 31.4 s | UNLOCK → OUT_TO_PIVOT → PIVOT_TO_A → OUT_TO_A → VERIFY_FULL → PIVOT_TO_B → IN_TO_PIVOT → PIVOT_TO_STEM → IN_TO_ROBOT → SEATING → VERIFY_LOCK → REFILL |
+
+- 데모가 찍는 "로봇 위 상자 오차"는 **잠근 뒤** 값이라 항상 0.0 mm 로 나온다. 위 3번 값은 계측 사본으로 잠금 직전에 잰 것이다.
+- (가) 상태로는 Isaac 데모를 돌리지 않았다 (예전 판 장면이라 이번 확인 대상이 아니다).
+- 7.2 (추가 설계)는 아직 시작하지 않았다.
+- GUI 실행 (나): 창이 떠서 교환 1회가 끝났고(가지 A yaw −30.21°) 약 25 s 뒤 창이 닫혔다. 화면 항목(5 ~ 9)의 눈 확인 결과는 아직 받지 못했다.
+  GUI 에서는 `world.step(render=True)` 한 번에 물리가 2번(1/120 s × 2) 도는데 데모는 시간을 1/120 s 만 더한다 → 제어기 한 주기에 상자가
+  2배 움직이고 표시 시간은 절반(18.5 s)으로 나온다. 교환은 끝났지만 **GUI 의 시간·타이밍은 headless 와 같지 않다.**
+
+### 7.5 값 조정 결과 (2026-12-13, `world/y_station`)
+
+| # | 조정 | 결과 | 확인 |
+|---|---|---|---|
+| 1 | 잠금 기준점 z 여유 0.003 → 0.001 | **적용하지 못했다. 0.003 으로 되돌림** (`mir_deck_conveyor.LOCK_Z_OFFSET`) | 0.001 · 0.002 로 낮추면 교환 1회가 `CONVEYOR_JAM` (멈춘 단계 `OUT_TO_PIVOT`, 찬 상자 x −0.358). 잠금을 풀자마자 상자가 **덱 벨트를 뚫고** 0.3 s 만에 MiR 윗면(z 0.298)까지 떨어진다. 놓는 높이와는 무관하고 잠금 높이만으로 갈린다 (조합 4가지 실험) |
+| 2 | 꺼 둔 팀 상자 메시 충돌체(`FillCollision`)를 볼록 껍질 근사로 덮어씀 (`crate_asset.add_crate`) | **적용.** `Parse collision - triangle mesh …` 오류가 사라졌다 | headless 교환 2회 로그에 `[Error]` 0건. `test_usd_scene_if_pxr_available` 이 꺼진 메시 충돌체도 검사하도록 조였다 |
+| 3 | GUI 시간 | **적용 (방법 변경).** 렌더 주기를 물리 주기(1/120 s)와 같게 두고 화면은 2칸에 한 번 그린다 (`isaac_y_station_demo.py`) | 렌더를 켠 실행: 29.5 s / 27.2 s, 가지 A yaw −30.20° / −30.10° — headless 와 같다. 물리 시계와도 맞는다 (29.47 + 준비 1 s = 30.49 s) |
+
+- 1번의 원인: 잠금 관절(덱 벨트 ↔ 상자)은 묶인 두 강체 사이의 충돌을 끈다 (관절 `collisionEnabled` 기본값 False). 상자가 벨트에
+  가까이(1 ~ 2 mm) 붙은 채 잠겨 있으면 관절을 꺼도 그 쌍의 충돌이 되살아나지 않는다. 3 mm 에서 되는 것은 우연에 가깝다
+  (떨어져 있다가 새로 닿기 때문으로 추정, PhysX 내부는 **확인하지 못했다**).
+- 1번의 다음 안 (실험만 함, 저장소에는 넣지 않음): 잠금 관절에 `physics:collisionEnabled = True` 를 주고 z 여유를 0.001 로 →
+  교환 2회 29.5 s / 27.2 s 완료, 관절 경고 0건, 오류 0건, 가지 A yaw −30.22° / −30.10°. world ↔ 상자 잠금으로 되돌려도 같은 문제는
+  없지만 덱을 MiR 에 붙이면 쓸 수 없다.
+- 3번에서 처음 시도한 방법(렌더 1회 = 물리 2칸을 그대로 두고 제어 주기만 1/60 s 로)은 시간은 맞지만 피벗이 2칸에 한 번만
+  움직여 가지 A 상자 yaw 가 −26.5° 로 어긋났다. 그래서 버렸다. 같은 이유로 **조정 전 GUI 실행은 headless 와 물리가 달랐다.**
+- 단독 테스트 19개 통과 (`test_control_dt_matches_isaac_step` 추가), `--isaac` 19개 통과.
+- 실제 GUI 창으로는 조정 뒤에 다시 돌려 보지 않았다 (렌더를 켠 headless 로 확인).
+
+### 7.6 잠금 관절 A안 적용 (2026-12-13, `world/y_station`)
+
+- 적용: 잠금 관절에 `physics:collisionEnabled = True` (`mir_deck_conveyor.LOCK_COLLISION_ENABLED`), z 여유 0.003 → 0.001
+  (`LOCK_Z_OFFSET`). 로봇 위에 처음 놓이는 상자도 같은 높이에 놓는다. 7.5 의 1번("적용하지 못했다")은 이것으로 해결됐다.
+- headless 교환 2회: 29.5 s / 27.2 s 완료, 가지 A yaw −30.22° / −30.10°. `[Error]` 0건, 관절 경고(`disjointed body transforms`) 0건.
+- 잠글 때 들림: 잠금 직전 벨트 위 +0.75 mm → 잠긴 뒤 +1.00 mm, 즉 **0.25 mm** (조정 전 2.3 mm).
+- 잠금 직전 정위치 오차: 1회 x −0.00 mm, y +0.11 mm, yaw 0.000° / 2회 x −0.00 mm, y −0.14 mm, yaw 0.000° (±5 mm, ±1° 안).
+- 단독 테스트 19개 통과, `--isaac` 19개 통과. USD 테스트가 관절 충돌 속성, 기준점 높이, 처음 잠긴 상자의 높이를 확인한다.
+- ⚠ `LOCK_COLLISION_ENABLED` 를 끄고 `LOCK_Z_OFFSET` 을 0.003 미만으로 두면 풀린 상자가 덱 벨트를 뚫고 떨어진다 (7.5).
+- 확인하지 못한 것: 실제 GUI 창에서의 모습, 교환 3회 이상 반복, 덱이 움직이는 상태(7.2 의 1번)에서의 잠금.
+
+### 7.7 MiR250 차체가 시작 직후 밀리는 원인 (2026-12-13, 조사만, 코드 수정 없음)
+
+증상: 시작 후 0.7 s 사이에 `base_link` 가 y +53 mm, yaw −2.6° 움직이고 멈춘다. 첫 물리 칸부터 차체가 1 ~ 4 mm 가라앉았다
+튀기를 되풀이하고(최대 기울기 1.46°), 캐스터 4개가 같은 방향으로 44 ~ 95° 돌아간다.
+
+**원인: 바퀴 6개의 원통 충돌체.** `mir250_asset.py` 는 URDF 의 `<cylinder>` 를 USD `Cylinder` 충돌체로 만들고, Isaac 5.1 은
+기본 설정(`/physics/collisionApproximateCylinders = False`)에서 이것을 "정확한 원통"으로 푼다. 이 조합에서만 밀린다.
+왜 정확한 원통이 바닥에서 튀는지(PhysX 내부)는 **확인하지 못했다.**
+
+MiR 과 바닥만 남긴 장면에서 2 s 뒤 `base_link` 이동 (덱·상자·교환대는 끔. 켠 상태와 값이 같다):
+
+| 조건 | dy [mm] | dyaw [°] | 판정 |
+|---|---|---|---|
+| 그대로 | +53.3 | −2.64 | 기준 |
+| 바퀴 6개 충돌체를 같은 반지름의 구로 | 0.0 | −0.01 | **멈춤** |
+| 구동바퀴 2개만 구로 | 0.0 | 0.00 | **멈춤** |
+| 캐스터 바퀴 4개만 구로 | 0.0 | 0.00 | **멈춤** |
+| 설정 `collisionApproximateCylinders = True` (원통을 볼록 껍질로 근사) | 0.0 | 0.00 | **멈춤** |
+| 5 mm 띄워 놓기 | +73.6 | −5.35 | 아님 |
+| 캐스터 회전축 잠금 | +118.6 | −6.32 | 아님 |
+| 구동바퀴 드라이브 끔 | +138.3 | −7.91 | 아님 |
+| 캐스터 받침 충돌 끔 / 차체 충돌 끔 | +53.3 | −2.64 | 무관 (기준과 같음) |
+| 캐스터 바퀴 충돌 끔 | −16.3 | +9.38 | 아님 |
+| 구동바퀴 충돌 끔 | +129.4 | −18.44 | 아님 |
+| 캐스터 마찰 0.3 → 1.0 | +150.1 | −7.10 | 아님 |
+| 구동바퀴 마찰 1.0 → 0.3 | +115.1 | −0.53 | 아님 |
+
+- 덱 모듈과는 무관하다 (7.4 의 9번: 덱을 꺼도 같은 값).
+- 구동바퀴 쌍이나 캐스터 쌍 중 한쪽만 구로 바꿔도 멈춘다. 여섯 개가 모두 정확한 원통일 때만 생긴다.
+- 확인하지 못한 것: 구·근사 원통으로 바꾼 뒤의 주행(직진·제자리 회전) 거동, `formation_drive.py` 등 다른 장면에서의 같은 증상.
+
+### 7.8 MiR250 캐스터 바퀴 충돌체를 구로 (A안 적용, 2026-12-13)
+
+- 적용: `strawberry_sim/mir250_asset.py` 에 `collision_geom()` 추가. 캐스터 바퀴 4개의 충돌체만 같은 반지름(62.5 mm)·같은 중심의
+  구로 만든다. 보이는 모양과 구동 바퀴·차체 충돌체는 URDF 그대로. `DriveConfig.caster_sphere = False` 로 끌 수 있다.
+- `ensure_usd()` 가 URDF 뿐 아니라 `mir250_asset.py` 보다 오래된 USD 도 다시 만든다 (코드만 바뀌면 예전 USD 를 계속 쓰던 문제).
+  다른 장면의 `out/mir250.usd` 도 다음 실행 때 새로 만들어진다.
+- 단독 테스트 `strawberry_sim/test_mir250_wheels.py` 3개: `python3` 통과(USD 1개 건너뜀), `--isaac` 3개 통과.
+- 교환대 장면 (`world/y_station`, `--build --headless --cycles 2`): MiR `base_link` 가 시작 → 1 s 뒤 → 교환 2회 뒤(약 58 s)
+  모두 x −0.3955, y 0.0000, yaw 0.000° 로 **움직이지 않는다** (조정 전 y +53 mm, yaw −2.6°).
+  교환 29.5 s / 27.2 s, 가지 A yaw −30.17° / −30.10°, `[Error]` 0건, 관절 경고 0건. `test_y_station.py` 19개 통과(`--isaac` 포함).
+
+MiR 과 바닥만 있는 빈 장면에서의 주행 비교 (바퀴 속도 명령, 4 s):
+
+| 동작 | 전 (원통 6개) | 후 (캐스터 구) | 이상값 |
+|---|---|---|---|
+| 정지 2 s | dy +16.3 mm, yaw +0.78°, z −4.4 ~ +0.9 mm | dy +1.3 mm, yaw +0.01°, z 0.0 mm | 0 |
+| 직진 0.5 m/s | x +1650 mm, dy −43 mm, yaw −31.3° | x +1899 mm, dy −30 mm, yaw −1.3° | x +2000 mm |
+| 제자리 회전 (바퀴 ±2 rad/s) | yaw +125.9° | yaw +190.3° | yaw +227.5° |
+| 후진 0.5 m/s | x −1737 mm, dy +125 mm, yaw −0.3° | x −1825 mm, dy −55 mm, yaw +3.8° | x −2000 mm |
+
+- 후: 뒤 절반 평균 속도는 직진 0.495 m/s, 후진 0.480 m/s, 회전 50.0 °/s (이상값 56.9 °/s 보다 12 % 느리다).
+- **남은 것 / 확인하지 못한 것**
+  - 출발할 때 캐스터가 돌아 정렬되는 동안 옆으로 30 ~ 55 mm, yaw 1 ~ 4° 가 생긴다. 도킹 정지 오차(7.2 의 3번)에서 다시 재야 한다.
+  - 제자리 회전이 이상값보다 12 % 느린 이유 (바퀴 미끄럼인지, 유효 바퀴 간격인지).
+  - 빈 장면의 정지 시험에서는 약 1 mm/s 로 천천히 움직였다 (교환대 장면에서는 0). 두 장면의 차이가 무엇인지.
+  - `formation_drive.py`, `crate_scene.py`, `robot_a_conveyor.py` 장면은 다시 돌려 보지 않았다.
+- 이번 변경과 무관하게 `strawberry_sim/test_scene_paths.py` 가 1개 실패한다 (`nova_carter_drive.py` 가 `ros_ws` 로 옮겨져 없음).

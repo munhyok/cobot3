@@ -69,6 +69,7 @@ class DriveConfig:
     caster_damping: float = 0.0
     wheel_friction: float = 1.0  # 구동 바퀴 고무
     caster_friction: float = 0.3
+    caster_sphere: bool = True  # 캐스터 바퀴 충돌체를 구로 (collision_geom 참고). False = URDF 그대로 원통
 
 
 # ============================================================
@@ -391,6 +392,18 @@ def _define_geom(stage, path: str, g: Geom, collider: bool, mesh_cache: dict):
     return prim
 
 
+def collision_geom(link_name: str, g: Geom, caster_sphere: bool = True) -> Geom:
+    """충돌체로 쓸 형상. 캐스터 바퀴의 원통은 같은 반지름의 구로 바꾼다 (보이는 모양은 원통 그대로).
+
+    Isaac Sim 5.1 은 USD Cylinder 충돌체를 "정확한 원통"으로 푼다 (/physics/collisionApproximateCylinders = False).
+    바퀴 6개가 모두 원통이면 가만히 세워 둔 차체가 시작 0.7 s 사이에 옆으로 약 53 mm, 2.6° 밀린다 (2026-12-13 실측).
+    캐스터 4개만 구로 바꿔도 멈추고, 구동 바퀴는 폭이 있는 원통으로 남는다.
+    """
+    if caster_sphere and "caster_wheel" in link_name and g.kind == "cylinder":
+        return Geom("sphere", g.tf, (g.size[0],), color=g.color)
+    return g
+
+
 def _physics_material(stage, path: str, friction: float):
     from pxr import UsdPhysics, UsdShade
 
@@ -448,7 +461,7 @@ def write_robot_usd(stage, root_path: str, robot: UrdfRobot, drive: DriveConfig 
         for k, g in enumerate(link.visuals):
             _define_geom(stage, f"{lp}/visual_{k}", g, False, mesh_cache)
         for k, g in enumerate(link.collisions):
-            c = _define_geom(stage, f"{lp}/collision_{k}", g, True, mesh_cache)
+            c = _define_geom(stage, f"{lp}/collision_{k}", collision_geom(name, g, drive.caster_sphere), True, mesh_cache)
             if "wheel" in name and "caster" not in name:
                 _bind_physics_material(c.GetPrim(), wheel_mat)
             elif "caster_wheel" in name:
@@ -510,9 +523,10 @@ def build_usd(out: Path = DEFAULT_USD, urdf: Path = URDF_PATH, drive: DriveConfi
 
 
 def ensure_usd(path: Path = DEFAULT_USD) -> Path:
-    """USD 가 없거나 URDF 보다 오래됐으면 새로 만든다."""
+    """USD 가 없거나 URDF·이 코드보다 오래됐으면 새로 만든다 (코드가 바뀌면 만드는 내용도 바뀐다)."""
     path = project_path(path)
-    if not path.exists() or path.stat().st_mtime < URDF_PATH.stat().st_mtime:
+    newest = max(URDF_PATH.stat().st_mtime, Path(__file__).stat().st_mtime)
+    if not path.exists() or path.stat().st_mtime < newest:
         build_usd(path)
     return path
 

@@ -2,6 +2,9 @@
 
     python3 y_station_usd.py --out out/y_station.usd
     ~/isaacsim/python.sh y_station_usd.py --out out/y_station.usd --dock 0 0 0
+    # 팀 월드에 올리기: 원본 월드는 그대로 두고, 그것을 하위 레이어로 부르는 새 파일에 교환대를 얹는다
+    python3 y_station_usd.py --into ../1m_test_v2.usd --out ../1m_test_v2_ystation.usd \
+        --dock -4.8 1.5 0 --dock-yaw -90 --pad -6.5 -3.5 -3.0 3.5
 
 출력
     <out>.usd        : 교환대 + 도킹한 적재 로봇(MiR250 + 덱 컨베이어 모듈) + 상자들 (찬 상자 1, 빈 상자 n)
@@ -29,6 +32,11 @@ prim 구조 (/World/YStation 아래는 모두 교환대 좌표계)
 
 표면 속도는 **강체 로컬 좌표** 기준이고 로컬 +X 가 벨트 방향이다. 선속도만 쓴다.
 (surfaceAngularVelocity 는 쓰지 않는다. 단위가 deg/s 라서 예전 분기 패드가 rad/s 값을 넣고 직진했던 속성이다)
+
+--into 로 월드에 올릴 때 달라지는 점 (build_into_world)
+    - 물리 씬·조명·바닥은 만들지 않는다 (월드 것을 쓴다). 대신 --pad 로 교환대 밑 바닥판 /World/YStationPad 를 깐다
+    - 겉보기 재질은 /World/YStationLooks 에 둔다 (월드의 /World/Looks 와 섞이지 않게)
+    - MiR250 USD 는 이 폴더의 assets/ 에 만든다 (out/ 은 git 에 안 올라가므로)
 
 표면 속도 자체는 눈에 보이지 않는다 (판은 가만히 있고 접촉면 속도만 생긴다). 그래서 시각용 가로줄을 따로 둔다.
 """
@@ -59,6 +67,10 @@ BELT_T = 0.02  # 벨트 판 두께
 SLAT_PITCH = 0.10  # 가로줄 간격
 PLATE_T = 0.006  # 데드플레이트 두께
 PLATE_DROP = 0.001  # 데드플레이트 윗면을 벨트보다 이만큼 낮춘다 (상자 모서리가 걸리지 않게)
+LOOKS_ROOT = "/World/Looks"  # 겉보기 재질을 두는 곳. 월드에 올릴 때는 WORLD_LOOKS_ROOT 로 바꾼다
+WORLD_LOOKS_ROOT = "/World/YStationLooks"
+PAD_PATH = "/World/YStationPad"
+PAD_T = 0.02  # 바닥판 두께. 윗면 = 도킹 높이 (팀 월드의 Ground 윗면이 온실 바닥보다 20 mm 낮다)
 
 # 겉보기 재질 (UsdPreviewSurface): (색, 거칠기, 금속성)
 LOOKS = {
@@ -81,7 +93,7 @@ LOOKS = {
 # 헬퍼
 # ---------------------------------------------------------------------------
 def _look(stage, name):
-    path = f"/World/Looks/{name}"
+    path = f"{LOOKS_ROOT}/{name}"
     if stage.GetPrimAtPath(path).IsValid():
         return UsdShade.Material(stage.GetPrimAtPath(path))
     color, rough, metal = LOOKS[name]
@@ -321,40 +333,24 @@ def build_robot_placeholder(stage, root: str, layout: YStationLayout, dock_pos=(
     return {"root": root, "deck": deck}
 
 
-def build_demo_stage(out_path: str, cfg: YStationConfig | None = None, dock_pos=(0, 0, 0), dock_yaw_deg=0.0,
-                     mir: str = "auto", box_dir: str | None = None) -> dict:
-    layout = YStationLayout(cfg or YStationConfig())
+def _populate(stage, layout: YStationLayout, layer_dir: str, dock_pos, dock_yaw_deg, mir: str, box_dir, asset_dir=None) -> dict:
+    """교환대 + 적재 로봇 + 상자 + 잠금 관절을 stage 의 /World 아래에 만든다 (물리 씬·조명·바닥은 만들지 않는다)."""
     cfg = layout.cfg
-    layer_dir = os.path.dirname(os.path.abspath(out_path))
-    os.makedirs(layer_dir, exist_ok=True)
-    stage = Usd.Stage.CreateNew(out_path)
-    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
-    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
-    UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
-    stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/World").GetPrim())
-    scene = UsdPhysics.Scene.Define(stage, "/World/physicsScene")
-    scene.CreateGravityDirectionAttr(Gf.Vec3f(0, 0, -1))
-    scene.CreateGravityMagnitudeAttr(9.81)
-    UsdLux.DomeLight.Define(stage, "/World/Lights/Sky").CreateIntensityAttr(800.0)
-    sun = UsdLux.DistantLight.Define(stage, "/World/Lights/Sun")
-    sun.CreateIntensityAttr(2000.0)
-    UsdGeom.Xformable(sun).AddRotateXYZOp().Set(Gf.Vec3f(-40, 15, 0))
-    gc = _to_world(dock_pos, dock_yaw_deg, (1.5, 0.0))
-    _box(stage, "/World/Ground", (gc[0], gc[1], dock_pos[2] - 0.01), (9, 7, 0.02), "floor")
-
     mats = {  # 벨트는 잘 붙고(상자를 끌고 감), 벽은 미끄럽게(상자가 걸려 멈추지 않게)
         "belt": _physics_material(stage, "/World/PhysMat/Belt", 1.0, 0.9),
         "wall": _physics_material(stage, "/World/PhysMat/Wall", 0.1, 0.05),
         "crate": _physics_material(stage, "/World/PhysMat/Crate", 0.6, 0.5),
     }
     station = build_station(stage, "/World/YStation", layout, dock_pos, dock_yaw_deg, mats)
-    robot = mir_deck_conveyor.build_robot(stage, "/World/Robot", layout, dock_pos, dock_yaw_deg, mats, mir=mir, layer_dir=layer_dir)
+    robot = mir_deck_conveyor.build_robot(stage, "/World/Robot", layout, dock_pos, dock_yaw_deg, mats, mir=mir,
+                                          layer_dir=layer_dir, asset_dir=asset_dir)
 
     crates_state, b_queue = initial_crates(layout)
     crates, crate_models = {}, {}
     for cid, (cx, cy, cyaw) in crates_state.items():
         full = cid.startswith("full")
-        pos = _to_world(dock_pos, dock_yaw_deg, (cx, cy), cfg.lane_z + 0.003)
+        # 로봇 위 상자는 처음부터 잠겨 있으므로 잠금 기준점과 같은 높이에 놓는다
+        pos = _to_world(dock_pos, dock_yaw_deg, (cx, cy), cfg.lane_z + mir_deck_conveyor.LOCK_Z_OFFSET)
         path = f"/World/Crates/{cid}"
         made = crate_asset.add_crate(stage, path, pos, dock_yaw_deg + float(np.rad2deg(cyaw)),
                                      cfg.crate_mass + (cfg.full_extra_mass if full else 0.0), full, layer_dir,
@@ -373,12 +369,94 @@ def build_demo_stage(out_path: str, cfg: YStationConfig | None = None, dock_pos=
     lock.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
     lock.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
     lock.CreateJointEnabledAttr(True)
+    lock.CreateCollisionEnabledAttr(mir_deck_conveyor.LOCK_COLLISION_ENABLED)  # 끄면 풀린 상자가 벨트를 뚫는다
     robot["lock"] = "/World/Robot/Lock"
 
-    stage.GetRootLayer().Save()
     station["belts"]["deck"] = robot["deck"]
-    return {"usd": os.path.basename(out_path), "station": station, "robot": robot, "crates": crates, "b_queue": b_queue,
+    return {"station": station, "robot": robot, "crates": crates, "b_queue": b_queue,
             "crate_models": crate_models, "full_on_robot": "full_0", "layout": layout.to_dict()}
+
+
+def build_demo_stage(out_path: str, cfg: YStationConfig | None = None, dock_pos=(0, 0, 0), dock_yaw_deg=0.0,
+                     mir: str = "auto", box_dir: str | None = None) -> dict:
+    """교환대만 있는 단독 씬 (물리 씬·조명·바닥 포함)."""
+    layout = YStationLayout(cfg or YStationConfig())
+    layer_dir = os.path.dirname(os.path.abspath(out_path))
+    os.makedirs(layer_dir, exist_ok=True)
+    stage = Usd.Stage.CreateNew(out_path)
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+    UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
+    stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/World").GetPrim())
+    scene = UsdPhysics.Scene.Define(stage, "/World/physicsScene")
+    scene.CreateGravityDirectionAttr(Gf.Vec3f(0, 0, -1))
+    scene.CreateGravityMagnitudeAttr(9.81)
+    UsdLux.DomeLight.Define(stage, "/World/Lights/Sky").CreateIntensityAttr(800.0)
+    sun = UsdLux.DistantLight.Define(stage, "/World/Lights/Sun")
+    sun.CreateIntensityAttr(2000.0)
+    UsdGeom.Xformable(sun).AddRotateXYZOp().Set(Gf.Vec3f(-40, 15, 0))
+    gc = _to_world(dock_pos, dock_yaw_deg, (1.5, 0.0))
+    _box(stage, "/World/Ground", (gc[0], gc[1], dock_pos[2] - 0.01), (9, 7, 0.02), "floor")
+
+    info = _populate(stage, layout, layer_dir, dock_pos, dock_yaw_deg, mir, box_dir)
+    stage.GetRootLayer().Save()
+    return {"usd": os.path.basename(out_path), **info}
+
+
+def build_into_world(out_path: str, world_usd: str, cfg: YStationConfig | None = None, dock_pos=(0, 0, 0), dock_yaw_deg=0.0,
+                     mir: str = "auto", box_dir: str | None = None, pad=None) -> dict:
+    """팀 월드 위에 교환대를 올린 새 USD 를 만든다. 원본 월드 파일은 읽기만 한다.
+
+    out_path 의 루트 레이어가 world_usd 를 하위 레이어(상대경로)로 부르고, 그 위에 교환대·로봇·상자를 정의한다.
+    물리 씬·조명·바닥은 월드 것을 쓴다. pad = (x0, y0, x1, y1) 이면 윗면이 도킹 높이인 바닥판(충돌체)을 깐다.
+    월드의 기본 prim 은 /World, Z-up, 1 m 단위여야 한다.
+    """
+    global LOOKS_ROOT
+    layout = YStationLayout(cfg or YStationConfig())
+    out_path, world_usd = os.path.abspath(out_path), os.path.abspath(world_usd)
+    assert out_path != world_usd, "--out 이 원본 월드와 같다 (원본을 덮어쓰지 않는다)"
+    layer_dir = os.path.dirname(out_path)
+    os.makedirs(layer_dir, exist_ok=True)
+    src = Usd.Stage.Open(world_usd)
+    assert src, f"월드를 열 수 없다: {world_usd}"
+    dp = src.GetDefaultPrim()
+    assert dp and str(dp.GetPath()) == "/World", f"월드의 기본 prim 이 /World 가 아니다: {dp.GetPath() if dp else None}"
+    assert UsdGeom.GetStageUpAxis(src) == UsdGeom.Tokens.z and abs(UsdGeom.GetStageMetersPerUnit(src) - 1.0) < 1e-9, "월드가 Z-up · 1 m 단위가 아니다"
+    clash = [p for p in ("/World/YStation", "/World/Robot", "/World/Crates", "/World/PhysMat", WORLD_LOOKS_ROOT, PAD_PATH)
+             if src.GetPrimAtPath(p).IsValid()]
+    assert not clash, f"월드에 같은 이름의 prim 이 이미 있다: {clash}"
+    has_scene = any(p.IsA(UsdPhysics.Scene) for p in src.Traverse())
+    tcps, fps = src.GetTimeCodesPerSecond(), src.GetFramesPerSecond()
+    del src
+
+    if os.path.exists(out_path):
+        os.remove(out_path)  # CreateNew 는 있는 파일을 덮어쓰지 못한다
+    stage = Usd.Stage.CreateNew(out_path)
+    rel = os.path.relpath(world_usd, layer_dir).replace(os.sep, "/")
+    stage.GetRootLayer().subLayerPaths.append(rel if rel.startswith(".") else "./" + rel)
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+    UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
+    stage.SetTimeCodesPerSecond(tcps)
+    stage.SetFramesPerSecond(fps)
+    stage.SetDefaultPrim(stage.GetPrimAtPath("/World"))
+    if not has_scene:
+        scene = UsdPhysics.Scene.Define(stage, "/World/physicsScene")
+        scene.CreateGravityDirectionAttr(Gf.Vec3f(0, 0, -1))
+        scene.CreateGravityMagnitudeAttr(9.81)
+
+    old_looks, LOOKS_ROOT = LOOKS_ROOT, WORLD_LOOKS_ROOT
+    try:
+        if pad is not None:
+            x0, y0, x1, y1 = map(float, pad)
+            assert x1 > x0 and y1 > y0, f"--pad 는 X0 Y0 X1 Y1 (작은 쪽 먼저): {pad}"
+            _box(stage, PAD_PATH, ((x0 + x1) / 2, (y0 + y1) / 2, dock_pos[2] - PAD_T / 2), (x1 - x0, y1 - y0, PAD_T), "floor")
+        info = _populate(stage, layout, layer_dir, dock_pos, dock_yaw_deg, mir, box_dir, asset_dir=os.path.join(HERE, "assets"))
+    finally:
+        LOOKS_ROOT = old_looks
+    stage.GetRootLayer().Save()
+    return {"usd": os.path.basename(out_path), "world": stage.GetRootLayer().subLayerPaths[0],
+            "pad": {"prim": PAD_PATH, "rect": list(map(float, pad))} if pad is not None else None, **info}
 
 
 def main(argv=None):
@@ -390,6 +468,10 @@ def main(argv=None):
     ap.add_argument("--n-empty", type=int, default=None, help="처음 빈 상자 수 (기본 3)")
     ap.add_argument("--mir", choices=("auto", "urdf", "box"), default="auto", help="차체: 팀 MiR250 USD / 치수만 맞춘 상자")
     ap.add_argument("--box-dir", default=None, help="팀 수확상자 폴더 (기본 <저장소>/world/box)")
+    ap.add_argument("--into", default=None, metavar="WORLD_USD",
+                    help="이 월드 위에 교환대를 올린 새 파일을 --out 에 만든다 (원본은 그대로). 상대경로는 이 코드 폴더 기준")
+    ap.add_argument("--pad", type=float, nargs=4, default=None, metavar=("X0", "Y0", "X1", "Y1"),
+                    help="--into 일 때 교환대 밑에 까는 바닥판 범위 (월드 좌표). 윗면 = 도킹 높이")
     a = ap.parse_args(argv)
     out = a.out if os.path.isabs(a.out) else os.path.join(HERE, a.out)
     cfg = YStationConfig()
@@ -397,12 +479,17 @@ def main(argv=None):
         cfg.branch_angle_deg = a.angle
     if a.n_empty is not None:
         cfg.n_empty = a.n_empty
-    info = build_demo_stage(out, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir)
+    if a.into is not None:
+        world = a.into if os.path.isabs(a.into) else os.path.join(HERE, a.into)
+        info = build_into_world(out, world, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir, pad=a.pad)
+    else:
+        assert a.pad is None, "--pad 는 --into 와 같이 쓴다"
+        info = build_demo_stage(out, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir)
     info_path = os.path.splitext(out)[0] + "_info.json"
     with open(info_path, "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
     fp = info["layout"]["footprint"]
-    print(f"[y_station_usd] {out}")
+    print(f"[y_station_usd] {out}" + (f"  (월드 {info['world']} 위에 올림)" if a.into is not None else ""))
     print(f"  교환대 크기: 깊이 {fp['depth_m']:.2f} m × 폭 {fp['width_m']:.2f} m, 벨트 높이 {cfg.lane_z:.2f} m")
     print(f"  찬 상자 자리 {info['layout']['a_capacity']}개, 빈 상자 자리 {info['layout']['b_capacity']}개 → {info_path}")
     print(f"  로봇 차체: {info['robot']['mir']}, 상자 모델: {info['crate_models']['full_0'] or '단순 상자'}")
