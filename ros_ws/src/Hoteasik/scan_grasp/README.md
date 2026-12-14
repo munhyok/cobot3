@@ -127,6 +127,37 @@ ros2 launch launch/scan_grasp.launch.py 2>&1 | tee ~/Desktop/cobot3/logs/scan_gr
 .venv/bin/python grasp_point_server.py --ros-args -p use_sim_time:=true
 ```
 
+### v2 (꼭지에서 고정 거리 파지점)
+
+줄기가 3개 이상 갈라진 송이에서는 가운데 과육의 줄기 점이 분기점에 찍혀, v1 파지점 (꼭지와 줄기 점의 가운데) 이
+분기점 쪽으로 끌려가는 일이 있다. v2 는 줄기 점을 **방향으로만** 쓰고 꼭지에서 **1.5 cm** (`grasp_v2.py` 의
+`GRASP_DIST_M`) 떨어진 곳을 파지점으로 한다. 줄기 점이 1.5 cm 보다 가까우면 줄기 점에서 멈춘다. 깊이 처리는 v1 과 같다.
+
+| v2 파일 | 내용 |
+|---|---|
+| `grasp_v2.py` | 고정 거리 파지점 계산 |
+| `pipeline_v2.py` | `add_grasps` 만 v2, 나머지는 `pipeline.py` 그대로 |
+| `grasp_point_server_v2.py` | `grasp_point_server.py` 의 `add_grasps` 를 v2 로 바꿔 끼워 같은 노드를 띄운다 |
+| `launch/scan_grasp_v2.launch.py` | `scan_grasp.launch.py` 복사본, 파지점 서버만 v2 |
+
+v1 파일은 고치지 않았다. v2 는 노드 이름·파라미터·서비스·토픽이 v1 과 같으므로 **v1 과 동시에 띄우지 않는다**.
+Isaac Sim (터미널 1)·가짜 TF (터미널 2) 는 v1 과 같고, 터미널 3 만 바꾼다:
+
+```bash
+# 터미널 3: "준비" 를 마친 터미널
+cd ~/Desktop/cobot3/ros_ws/src/Hoteasik/scan_grasp
+ros2 launch launch/scan_grasp_v2.launch.py 2>&1 | tee ~/Desktop/cobot3/logs/scan_grasp_v2_plants.log
+# 인자는 v1 과 같다: ros2 launch launch/scan_grasp_v2.launch.py min_ripeness:=0.6 push_enabled:=true
+```
+
+노드를 하나씩 띄울 때는 파지점 서버만 바꾼다:
+
+```bash
+.venv/bin/python grasp_point_server_v2.py --ros-args -p use_sim_time:=true
+```
+
+확인 명령 ("확인" 절) 도 그대로 쓴다 (노드 이름이 `/grasp_point_server` 로 같다). v2 테스트는 `tests/test_grasp_v2.py`, `tests/test_pipeline_v2.py`.
+
 ## 파라미터
 
 | 노드 | 파라미터 | 기본값 | 설명 |
@@ -191,7 +222,7 @@ ros2 param set /grasp_point_server min_ripeness 0.6
 
 ## 단위 테스트
 
-"준비" 를 마친 터미널에서 (13 passed):
+"준비" 를 마친 터미널에서 (30 passed, v2 테스트 포함):
 
 ```bash
 .venv/bin/python -m pytest tests -q
