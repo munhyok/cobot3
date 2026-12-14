@@ -32,6 +32,7 @@ STATE_STOPPING = 'NAV_STOPPING'
 STATE_STOPPED_BY_TARGET = 'NAV_STOPPED_BY_TARGET'
 STATE_ROW_COMPLETED = 'NAV_ROW_COMPLETED'
 STATE_ERROR_STOP = 'ERR_STOP'
+STATE_MANUAL = 'NAV_MANUAL'
 
 DEFAULT_CONTROL_HZ = 20.0  # Hz
 DEFAULT_NORMAL_SPEED_MPS = 0.50  # m/s
@@ -156,6 +157,7 @@ class Nav2PatrolNode(Node):
             Detection2DArray, 'vision/strawberry_1st_det', self._on_detections, 10
         )
         self.create_subscription(String, 'arm/scan_side', self._on_scan_side, 10)
+        self.create_subscription(Bool, 'nav/manual_override', self._on_manual_override, 10)
 
         self._resume_srv = self.create_service(
             Trigger, 'nav/resume_patrol', self._on_resume_patrol
@@ -282,7 +284,34 @@ class Nav2PatrolNode(Node):
             limit_msg.speed_limit = float(self._speed_limit_mps)
             self._speed_limit_pub.publish(limit_msg)
 
-    def _on_scan_side(self, msg: String) -> None:
+    def _realign_waypoint_index(self, x_m: float, y_m: float) -> None:
+        """수동 조작 후 현재 위치에서 가장 가까운 경로 Waypoint부터 재개하도록 보정한다."""
+        if not self._waypoints:
+            return
+        nearest_i = min(
+            range(len(self._waypoints)),
+            key=lambda i: math.hypot(
+                x_m - float(self._waypoints[i].pose.position.x),
+                y_m - float(self._waypoints[i].pose.position.y),
+            ),
+        )
+        wp = self._waypoints[nearest_i].pose.position
+        if (
+            math.hypot(x_m - float(wp.x), y_m - float(wp.y)) <= self._wp_pass_radius_m
+            and nearest_i < len(self._waypoints) - 1
+        ):
+            self._next_wp_idx = nearest_i + 1
+        else:
+            self._next_wp_idx = nearest_i
+
+    def _on_manual_override(self, msg: Bool) -> None:
+        """웹 HMI 수동 조작(JOG/E-STOP) 시 Nav2 Goal을 취소하고 수동 모드로 전환한다."""
+        if not msg.data:
+            return
+        if self._state != STATE_MANUAL:
+            self._cancel_nav2_goal()
+            self._state = STATE_MANUAL
+            self.get_logger().info('수동 조작 전환 -> Nav2 자율주행 일시 중지')
         """현재 매니퓰레이터 스캔 방향(left/right/home)을 갱신한다."""
         self._latest_scan_side = str(msg.data).strip().lower()
 
@@ -302,17 +331,32 @@ class Nav2PatrolNode(Node):
             self._cancel_nav2_goal()
             self.get_logger().info('완숙 딸기 확정 수신 -> 정지 시퀀스 진입')
 
+    def _on_scan_side(self, msg: String) -> None:
+        """현재 매니퓰레이터 스캔 방향(left/right/home)을 갱신한다."""
+        self._latest_scan_side = str(msg.data).strip().lower()
+
     def _on_resume_patrol(
         self, _request: Trigger.Request, response: Trigger.Response
     ) -> Trigger.Response:
-        """6~12단계 수확/적재 완료 후 주행 재개 요청을 처리한다."""
+        """6~12단계 수확/적재 완료 또는 수동 조작 후 주행 재개 요청을 처리한다."""
         if self._latest_scan_side == 'right':
             response.success = False
             response.message = '팔이 우측(right) 상태입니다. 좌측/Home 복귀 후 재개하세요'
             self.get_logger().warn('/nav/resume_patrol 보류: 팔이 아직 right 스캔 상태')
             return response
-        if self._state in (STATE_STOPPED_BY_TARGET, STATE_STOPPING, STATE_ERROR_STOP):
+        if self._state in (
+            STATE_STOPPED_BY_TARGET,
+            STATE_STOPPING,
+            STATE_ERROR_STOP,
+            STATE_MANUAL,
+            STATE_MOVING,
+        ):
+            was_manual = self._state == STATE_MANUAL
+            self._cancel_nav2_goal()
             self._exception_handler.clear_nav_blocked()
+            if was_manual and self._use_nav2_action and self._latest_odom is not None:
+                pos = self._latest_odom.pose.pose.position
+                self._realign_waypoint_index(float(pos.x), float(pos.y))
             self._state = STATE_MOVING
             self._world_pose_sent = False
             self._nav2_goal_sent = False
