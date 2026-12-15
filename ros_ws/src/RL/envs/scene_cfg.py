@@ -29,9 +29,9 @@ ASSETS_DIR = RL_DIR / "assets"
 
 # 배치 (로봇 base_link 기준, m) — 제안값. 베드 앞면이 로봇 +X 쪽, 딸기는 베드 앞 가장자리에서 매달린다.
 BED_SIZE = (0.30, 1.00, 0.05)           # (x 폭, y 길이, z 두께)
-BED_TOP_Z = 0.55
-BED_FRONT_X = 0.45                       # 베드 앞 가장자리 x
-CHAIN_ANCHOR = (BED_FRONT_X + 0.01, 0.0, BED_TOP_Z)  # 목표 체인 기본 고정점 (리셋에서 옮김)
+BED_TOP_Z = 0.45                         # Substrate 윗면 높이 (0.4557 m)에 맞춤
+BED_FRONT_X = 0.65                       # 실제 프로젝트 1.30m 통로 기준 로봇 중심↔베드 작업 거리 (0.65 m)
+CHAIN_ANCHOR = (BED_FRONT_X - 0.02, 0.0, BED_TOP_Z)  # 벽 앞쪽(-X 2 cm)에서 줄기가 아래로 매달림
 OBSTACLE_SPACING_Y = 0.04                # 장애물 체인 y 간격 기준 (주차 시 2.5배, 실제 배치는 리셋에서)
 # 쓰지 않는 장애물 체인을 치워 두는 곳: 지면 위(고정점 높이 = 베드 윗면), 로봇 뒤쪽(-X) 팔 도달 범위(~0.9 m) 밖.
 # 지면(PhysX 반공간) 아래에 두면 링크·과실이 지면을 파고들어 스폰·주차 때 튄다. 환경 간격(env_spacing)은 이 거리보다 넉넉히 (Task 9).
@@ -110,20 +110,29 @@ class HarvestSceneCfg(InteractiveSceneCfg):
 
     replicate_physics: bool = False  # 환경마다 다른 체인 USD 를 쓰므로 필요
 
-    ground = AssetBaseCfg(prim_path="/World/ground", spawn=sim_utils.GroundPlaneCfg())
+    ground = AssetBaseCfg(
+        prim_path="/World/ground",
+        spawn=sim_utils.GroundPlaneCfg(),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -0.5543)),
+    )
     light = AssetBaseCfg(
         prim_path="/World/light", spawn=sim_utils.DomeLightCfg(intensity=2000.0, color=(0.9, 0.9, 0.9))
     )
+    mir250_base = AssetBaseCfg(
+        prim_path="{ENV_REGEX_NS}/MiR250",
+        spawn=sim_utils.UsdFileCfg(usd_path=str(ASSETS_DIR / "mir250_pedestal.usd")),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(0.0, 0.0, -0.5543)),
+    )
     robot: ArticulationCfg = ROBOT_CFG
-    bed = AssetBaseCfg(  # 정적 충돌체 (rigid_props 없음)
+    bed = AssetBaseCfg(
         prim_path="{ENV_REGEX_NS}/Bed",
         spawn=sim_utils.CuboidCfg(
-            size=BED_SIZE,
+            size=(BED_SIZE[0], BED_SIZE[1], BED_TOP_Z + 0.5543),
             collision_props=sim_utils.CollisionPropertiesCfg(),
-            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.35, 0.25, 0.15)),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.75, 0.75, 0.75)),
         ),
         init_state=AssetBaseCfg.InitialStateCfg(
-            pos=(BED_FRONT_X + 0.5 * BED_SIZE[0], 0.0, BED_TOP_Z - 0.5 * BED_SIZE[2])
+            pos=(BED_FRONT_X + 0.5 * BED_SIZE[0], 0.0, 0.5 * (BED_TOP_Z - 0.5543))
         ),
     )
     target_chain: ArticulationCfg | None = None
