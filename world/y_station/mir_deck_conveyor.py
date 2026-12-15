@@ -75,7 +75,7 @@ def check_fit(layout, spec: DeckModuleSpec = DeckModuleSpec()) -> dict:
     side = (spec.body_wid - guide_outer) / 2
     assert side >= 0.0, f"가이드(바깥 폭 {guide_outer:.3f} m)가 차체 폭 {spec.body_wid} m 를 넘는다"
     behind = layout.stopper_x - c.wall_t - (-spec.body_len)  # 스토퍼 뒤 ~ 차체 뒤 끝
-    front = -c.dock_gap - (layout.rest_x + c.crate[0] / 2)  # 상자 앞 ~ 덱 앞 끝
+    front = layout.deck_front - (layout.rest_x + c.crate[0] / 2)  # 상자 앞 ~ 덱 앞 끝
     assert behind >= 0.0 and front >= 0.0, "상자·스토퍼가 덱 밖으로 나간다"
     return {"module_h": h, "guide_outer": guide_outer, "side_margin": side, "behind_stopper": behind, "front_of_crate": front}
 
@@ -190,13 +190,16 @@ def find_base_link(stage, mir_path: str) -> str:
 
 
 def build_robot(stage, root: str, layout, dock_pos=(0, 0, 0), dock_yaw_deg=0.0, mats=None, mir: str = "auto",
-                layer_dir: str | None = None, spec: DeckModuleSpec = DeckModuleSpec(), asset_dir: str | None = None) -> dict:
+                layer_dir: str | None = None, spec: DeckModuleSpec = DeckModuleSpec(), asset_dir: str | None = None,
+                deck_style: str = "nvidia", belt_physics: str = "nvidia") -> dict:
     """적재 로봇: MiR250 차체 + 덱 컨베이어 모듈. 처음 자세 = 도킹 자세.
 
     mir = "urdf" (팀 MiR250 USD 참조) / "box" (차체 치수의 상자) / "auto" (USD 를 만들 수 있으면 urdf).
     prim: <root>/MiR250, Module/<조각>, Module/Walls/<deck_guide_*, deck_flare_*, stopper>, Belts/deck, Belts/deck/Visual
           urdf 일 때만: <root>/Mount, <root>/DeckMount (고정 관절 base_link ↔ 모듈 / 덱 벨트)
     MiR250 USD 는 asset_dir (없으면 layer_dir) 에 만들고, layer_dir 기준 상대경로로 참조한다.
+    deck_style = "nvidia" 면 덱 벨트의 겉모습만 NVIDIA 에셋으로 바꾼다 (물리는 같다, nvidia_conveyor.py).
+    belt_physics = "nvidia" 면 벨트 충돌체·마찰·프레임 충돌체를 원본 A06 것으로 쓴다.
     """
     from pxr import Gf, UsdGeom, UsdPhysics
 
@@ -238,10 +241,18 @@ def build_robot(stage, root: str, layout, dock_pos=(0, 0, 0), dock_yaw_deg=0.0, 
     yu._wall(stage, f"{module}/Walls/stopper", s["p0"], s["p1"], cfg.lane_z, cfg.wall_h, cfg.wall_t, "stop", mats["wall"])
     deck = yu._add_straight_belt(stage, root, layout.belts["deck"], cfg, mats, legs=False,
                                  mass=spec.belt_mass if mounted else None, visual_in_body=True)
+    if deck_style != "legacy":
+        import nvidia_conveyor
+
+        nvidia_conveyor.set_deck_style(stage, deck, deck_style, layout.belts["deck"].length, layout.belts["deck"].width, cfg.lane_z, layer_dir)
 
     info = {"root": root, "deck": deck, "mir": "urdf" if mounted else "box", "mir_prim": mir_path, "module_prim": module,
             "mounted": mounted, "module": {k: float(v) for k, v in fit.items()},
             "base_docked": [float(v) for v in base_pose_docked(dock_pos, dock_yaw_deg, spec)]}
+    if belt_physics != "legacy":
+        import nvidia_conveyor
+
+        nvidia_conveyor.set_deck_physics(stage, info, layout, belt_physics, layer_dir)
     if mounted:
         UsdPhysics.RigidBodyAPI.Apply(mp).CreateKinematicEnabledAttr(False)
         h = module_height(layout, spec)

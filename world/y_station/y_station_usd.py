@@ -320,7 +320,7 @@ def build_station(stage, root: str, layout: YStationLayout, dock_pos=(0, 0, 0), 
     x.AddTranslateOp().Set(Gf.Vec3d(*map(float, dock_pos)))
     x.AddRotateZOp().Set(float(dock_yaw_deg))
     info = {"root": root, "dock_pos": list(map(float, dock_pos)), "dock_yaw_deg": float(dock_yaw_deg), "belts": {}}
-    for name in ("stem", "a_out", "b_feed", "b_store"):
+    for name in [n for n in layout.belts if n not in ("deck", "pivot")]:
         info["belts"][name] = _add_straight_belt(stage, root, layout.belts[name], cfg, mats)
     info["belts"]["pivot"] = _add_pivot(stage, root, layout, mats)
     for w in layout.walls:
@@ -353,17 +353,53 @@ def build_robot_placeholder(stage, root: str, layout: YStationLayout, dock_pos=(
     return {"root": root, "deck": deck}
 
 
-def _populate(stage, layout: YStationLayout, layer_dir: str, dock_pos, dock_yaw_deg, mir: str, box_dir, asset_dir=None) -> dict:
-    """교환대 + 적재 로봇 + 상자 + 잠금 관절을 stage 의 /World 아래에 만든다 (물리 씬·조명·바닥은 만들지 않는다)."""
-    cfg = layout.cfg
-    mats = {  # 벨트는 잘 붙고(상자를 끌고 감), 벽은 미끄럽게(상자가 걸려 멈추지 않게)
+def physics_materials(stage) -> dict:
+    """벨트는 잘 붙고(상자를 끌고 감), 벽은 미끄럽게(상자가 걸려 멈추지 않게)."""
+    return {
         "belt": _physics_material(stage, "/World/PhysMat/Belt", 1.0, 0.9),
         "wall": _physics_material(stage, "/World/PhysMat/Wall", 0.1, 0.05),
         "crate": _physics_material(stage, "/World/PhysMat/Crate", 0.6, 0.5),
     }
+
+
+def new_stage(out_path: str, ground_xy, ground_size=(9, 7), ground_z: float = 0.0) -> tuple:
+    """빈 단독 씬: 물리 씬 + 조명 + 바닥(윗면 = ground_z). 반환: (stage, 저장 폴더)."""
+    layer_dir = os.path.dirname(os.path.abspath(out_path))
+    os.makedirs(layer_dir, exist_ok=True)
+    stage = Usd.Stage.CreateNew(out_path)
+    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+    UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
+    stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/World").GetPrim())
+    scene = UsdPhysics.Scene.Define(stage, "/World/physicsScene")
+    scene.CreateGravityDirectionAttr(Gf.Vec3f(0, 0, -1))
+    scene.CreateGravityMagnitudeAttr(9.81)
+    UsdLux.DomeLight.Define(stage, "/World/Lights/Sky").CreateIntensityAttr(800.0)
+    sun = UsdLux.DistantLight.Define(stage, "/World/Lights/Sun")
+    sun.CreateIntensityAttr(2000.0)
+    UsdGeom.Xformable(sun).AddRotateXYZOp().Set(Gf.Vec3f(-40, 15, 0))
+    _box(stage, "/World/Ground", (ground_xy[0], ground_xy[1], ground_z - 0.01), (*ground_size, 0.02), "floor")
+    return stage, layer_dir
+
+
+def _populate(stage, layout: YStationLayout, layer_dir: str, dock_pos, dock_yaw_deg, mir: str, box_dir, asset_dir=None,
+              deck_style: str = "nvidia", station_style: str = "nvidia",
+              belt_physics: str = "nvidia") -> dict:
+    """교환대 + 적재 로봇 + 상자 + 잠금 관절을 stage 의 /World 아래에 만든다 (물리 씬·조명·바닥은 만들지 않는다)."""
+    cfg = layout.cfg
+    mats = physics_materials(stage)
     station = build_station(stage, "/World/YStation", layout, dock_pos, dock_yaw_deg, mats)
+    if station_style != "legacy":
+        import nvidia_conveyor
+
+        nvidia_conveyor.set_station_style(stage, station, layout, station_style, layer_dir)
+    if belt_physics != "legacy":
+        import nvidia_conveyor
+
+        nvidia_conveyor.set_station_physics(stage, station, layout, belt_physics, layer_dir)
     robot = mir_deck_conveyor.build_robot(stage, "/World/Robot", layout, dock_pos, dock_yaw_deg, mats, mir=mir,
-                                          layer_dir=layer_dir, asset_dir=asset_dir)
+                                          layer_dir=layer_dir, asset_dir=asset_dir, deck_style=deck_style,
+                                          belt_physics=belt_physics)
 
     crates_state, b_queue = initial_crates(layout)
     crates, crate_models = {}, {}
@@ -401,33 +437,20 @@ def _populate(stage, layout: YStationLayout, layer_dir: str, dock_pos, dock_yaw_
 
 
 def build_demo_stage(out_path: str, cfg: YStationConfig | None = None, dock_pos=(0, 0, 0), dock_yaw_deg=0.0,
-                     mir: str = "auto", box_dir: str | None = None) -> dict:
+                     mir: str = "auto", box_dir: str | None = None, deck_style: str = "nvidia", station_style: str = "nvidia",
+              belt_physics: str = "nvidia", layout: YStationLayout | None = None) -> dict:
     """교환대만 있는 단독 씬 (물리 씬·조명·바닥 포함)."""
-    layout = YStationLayout(cfg or YStationConfig())
-    layer_dir = os.path.dirname(os.path.abspath(out_path))
-    os.makedirs(layer_dir, exist_ok=True)
-    stage = Usd.Stage.CreateNew(out_path)
-    UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
-    UsdGeom.SetStageMetersPerUnit(stage, 1.0)
-    UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
-    stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/World").GetPrim())
-    scene = UsdPhysics.Scene.Define(stage, "/World/physicsScene")
-    scene.CreateGravityDirectionAttr(Gf.Vec3f(0, 0, -1))
-    scene.CreateGravityMagnitudeAttr(9.81)
-    UsdLux.DomeLight.Define(stage, "/World/Lights/Sky").CreateIntensityAttr(800.0)
-    sun = UsdLux.DistantLight.Define(stage, "/World/Lights/Sun")
-    sun.CreateIntensityAttr(2000.0)
-    UsdGeom.Xformable(sun).AddRotateXYZOp().Set(Gf.Vec3f(-40, 15, 0))
-    gc = _to_world(dock_pos, dock_yaw_deg, (1.5, 0.0))
-    _box(stage, "/World/Ground", (gc[0], gc[1], dock_pos[2] - 0.01), (9, 7, 0.02), "floor")
-
-    info = _populate(stage, layout, layer_dir, dock_pos, dock_yaw_deg, mir, box_dir)
+    layout = layout or YStationLayout(cfg or YStationConfig())
+    stage, layer_dir = new_stage(out_path, _to_world(dock_pos, dock_yaw_deg, (1.5, 0.0)), ground_z=dock_pos[2])
+    info = _populate(stage, layout, layer_dir, dock_pos, dock_yaw_deg, mir, box_dir, deck_style=deck_style,
+                     station_style=station_style, belt_physics=belt_physics)
     stage.GetRootLayer().Save()
     return {"usd": os.path.basename(out_path), **info}
 
 
 def build_into_world(out_path: str, world_usd: str, cfg: YStationConfig | None = None, dock_pos=(0, 0, 0), dock_yaw_deg=0.0,
-                     mir: str = "auto", box_dir: str | None = None, pad=None) -> dict:
+                     mir: str = "auto", box_dir: str | None = None, pad=None, deck_style: str = "nvidia", station_style: str = "nvidia",
+              belt_physics: str = "nvidia") -> dict:
     """팀 월드 위에 교환대를 올린 새 USD 를 만든다. 원본 월드 파일은 읽기만 한다.
 
     out_path 의 루트 레이어가 world_usd 를 하위 레이어(상대경로)로 부르고, 그 위에 교환대·로봇·상자를 정의한다.
@@ -474,7 +497,8 @@ def build_into_world(out_path: str, world_usd: str, cfg: YStationConfig | None =
             x0, y0, x1, y1 = map(float, pad)
             assert x1 > x0 and y1 > y0, f"--pad 는 X0 Y0 X1 Y1 (작은 쪽 먼저): {pad}"
             _box(stage, PAD_PATH, ((x0 + x1) / 2, (y0 + y1) / 2, dock_pos[2] - PAD_T / 2), (x1 - x0, y1 - y0, PAD_T), "floor")
-        info = _populate(stage, layout, layer_dir, dock_pos, dock_yaw_deg, mir, box_dir, asset_dir=os.path.join(HERE, "assets"))
+        info = _populate(stage, layout, layer_dir, dock_pos, dock_yaw_deg, mir, box_dir, asset_dir=os.path.join(HERE, "assets"),
+                         deck_style=deck_style, station_style=station_style, belt_physics=belt_physics)
     finally:
         LOOKS_ROOT = old_looks
     stage.GetRootLayer().Save()
@@ -490,6 +514,12 @@ def main(argv=None):
     ap.add_argument("--angle", type=float, default=None, help="가지 각도 [deg] (기본 30)")
     ap.add_argument("--n-empty", type=int, default=None, help="처음 빈 상자 수 (기본 3)")
     ap.add_argument("--mir", choices=("auto", "urdf", "box"), default="auto", help="차체: 팀 MiR250 USD / 치수만 맞춘 상자")
+    ap.add_argument("--deck", choices=("legacy", "nvidia"), default="nvidia",
+                    help="로봇 덱 벨트의 겉모습: 기존 / NVIDIA ConveyorBelt_A06 (물리는 같다, nvidia_conveyor.py)")
+    ap.add_argument("--station", choices=("legacy", "nvidia"), default="nvidia", help="교환대 벨트 5개의 겉모습 (--deck 과 같은 방식)")
+    ap.add_argument("--belt-physics", choices=("legacy", "nvidia"), default="nvidia",
+                    help="벨트 충돌체·마찰·프레임 충돌체: 기존 / 원본 A06 것 (덱과 교환대 모두)")
+    ap.add_argument("--gap", type=float, default=None, help="벨트 사이를 이만큼 [m] 벌린 교환대 (belt_gap.py, 단독 씬 전용)")
     ap.add_argument("--box-dir", default=None, help="팀 수확상자 폴더 (기본 <저장소>/world/box)")
     ap.add_argument("--into", default=None, metavar="WORLD_USD",
                     help="이 월드 위에 교환대를 올린 새 파일을 --out 에 만든다 (원본은 그대로). 상대경로는 이 코드 폴더 기준")
@@ -502,12 +532,20 @@ def main(argv=None):
         cfg.branch_angle_deg = a.angle
     if a.n_empty is not None:
         cfg.n_empty = a.n_empty
+    layout = None
+    if a.gap is not None:
+        from belt_gap import GapLayout
+
+        assert a.into is None, "--gap 은 단독 씬에서만 쓴다"
+        layout = GapLayout(cfg, gap=a.gap)
     if a.into is not None:
         world = a.into if os.path.isabs(a.into) else os.path.join(HERE, a.into)
-        info = build_into_world(out, world, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir, pad=a.pad)
+        info = build_into_world(out, world, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir, pad=a.pad,
+                                deck_style=a.deck, station_style=a.station, belt_physics=a.belt_physics)
     else:
         assert a.pad is None, "--pad 는 --into 와 같이 쓴다"
-        info = build_demo_stage(out, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir)
+        info = build_demo_stage(out, cfg, tuple(a.dock), a.dock_yaw, mir=a.mir, box_dir=a.box_dir, deck_style=a.deck, station_style=a.station, belt_physics=a.belt_physics,
+                                layout=layout)
     info_path = os.path.splitext(out)[0] + "_info.json"
     with open(info_path, "w", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
