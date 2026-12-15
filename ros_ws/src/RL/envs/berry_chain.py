@@ -139,7 +139,7 @@ def _joint_frames(joint, body0: str, body1: str, pos0, pos1):
     joint.CreateCollisionEnabledAttr().Set(False)
 
 
-def write_chain_usd(p: ChainParams, out: Path) -> Path:
+def write_chain_usd(p: ChainParams, out: Path, fruit_usd: Path | None = None) -> Path:
     """ChainParams 1개 -> USD 파일 1개."""
     from pxr import Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics
 
@@ -200,14 +200,20 @@ def write_chain_usd(p: ChainParams, out: Path) -> Path:
         drv.CreateMaxForceAttr().Set(2.0)  # strawberry_rig 값
         prev, prev_pos = link, (0.0, 0.0, -0.5 * L)
 
-    # 과실: 타원체 (시각용 구 + 비균등 스케일), 충돌은 캡슐 근사 (PhysX 는 비균등 스케일 구 충돌을 지원하지 않음)
+    # 과실: real_berry_c70/c80/c90.usd (없으면 real_berry_fruit.usd) 우선 사용, 없으면 타원체 구 폴백
     fruit = f"{CHAIN_ROOT}/fruit"
     half = 0.5 * p.fruit_length
     _rigid_body(stage, fruit, d * (p.stem_length + half), q, mass=p.fruit_mass)
-    vis = UsdGeom.Sphere.Define(stage, f"{fruit}/visual")
-    vis.CreateRadiusAttr().Set(1.0)
-    vis.AddScaleOp().Set(Gf.Vec3f(float(p.fruit_radius), float(p.fruit_radius), float(half)))
-    vis.CreateDisplayColorAttr().Set([Gf.Vec3f(*FRUIT_COLOR)])
+    real_fruit_usd = fruit_usd if fruit_usd is not None else (out.parent / "real_berry_fruit.usd")
+    if real_fruit_usd.exists():
+        vis = UsdGeom.Xform.Define(stage, f"{fruit}/visual")
+        vis.GetPrim().GetReferences().AddReference(str(real_fruit_usd))
+        vis.AddTranslateOp().Set(Gf.Vec3d(0.0, 0.0, 0.0))
+    else:
+        vis = UsdGeom.Sphere.Define(stage, f"{fruit}/visual")
+        vis.CreateRadiusAttr().Set(1.0)
+        vis.AddScaleOp().Set(Gf.Vec3f(float(p.fruit_radius), float(p.fruit_radius), float(half)))
+        vis.CreateDisplayColorAttr().Set([Gf.Vec3f(*FRUIT_COLOR)])
     col = UsdGeom.Capsule.Define(stage, f"{fruit}/collision")
     col.CreateAxisAttr().Set("Z")
     col.CreateRadiusAttr().Set(float(p.fruit_radius))
@@ -222,8 +228,23 @@ def write_chain_usd(p: ChainParams, out: Path) -> Path:
 
 
 def build_berry_chain_usd(out_dir: Path, n_variants: int, stats: dict, seed: int) -> list[Path]:
+    out_dir = Path(out_dir)
+    fruit_variants = [
+        out_dir / name
+        for name in ("real_berry_c70.usd", "real_berry_c80.usd", "real_berry_c90.usd")
+        if (out_dir / name).exists()
+    ]
+    if not fruit_variants and (out_dir / "real_berry_fruit.usd").exists():
+        fruit_variants = [out_dir / "real_berry_fruit.usd"]
     params = sample_chain_variants(stats, n_variants, seed)
-    return [write_chain_usd(p, Path(out_dir) / f"berry_chain_{i:03d}.usd") for i, p in enumerate(params)]
+    return [
+        write_chain_usd(
+            p,
+            out_dir / f"berry_chain_{i:03d}.usd",
+            fruit_usd=(fruit_variants[i % len(fruit_variants)] if fruit_variants else None),
+        )
+        for i, p in enumerate(params)
+    ]
 
 
 # ----------------------------------------------------------------------------

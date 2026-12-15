@@ -44,7 +44,7 @@ from strawberry_zone_harvest_v2.zone_config import roll_about_tool_z
 MODES = ("observe", "push", "approach", "retract", "oc")
 TCP_OFFSET = 0.244                            # link_6 → 그리퍼 중심 (m0609_kinematics)
 CAM_OFFSET = (-0.0115, -0.0550, 0.0526)       # link_6 → 카메라 (zones_v2.yaml camera_offset_link6_m)
-HARVEST_ROLL_DEG = 180.0                      # zones_v2.yaml harvest_tool_roll_deg (카메라를 그리퍼 위로)
+HARVEST_ROLL_DEG = 0.0                        # 카메라(angle_bracket)와 칼날(blade)이 모두 스펀지(grip_pad) 위쪽에 위치하도록 0° 유지
 
 
 @configclass
