@@ -71,6 +71,12 @@ def real_ripe_fraction(dist: dict) -> float:
     return float(c["ripe"]) / float(c["ripe"] + c["unripe"])
 
 
+def size_scale_at(ripeness: float, curve) -> float:
+    """--size-curve (r0, f0, r1, f1): 숙도 r0 이하 f0, r1 이상 f1, 사이는 선형."""
+    r0, f0, r1, f1 = map(float, curve)
+    return float(np.interp(float(ripeness), [r0, r1], [f0, f1]))
+
+
 def berry_record(name: str, seed: list, ripe: bool, ripeness: float, shape: BerryShape, mesh, extra: dict | None) -> dict:
     """berries.json 한 줄. 기존 10개 필드는 그대로, 실측 분포로 만들면 pc_scores·d_mm 를 더한다."""
     rec = dict(
@@ -81,6 +87,8 @@ def berry_record(name: str, seed: list, ripe: bool, ripeness: float, shape: Berr
     )
     if extra is not None:
         rec.update(pc_scores=extra["pc_scores"], d_mm=extra["d_mm"])
+        if "size_scale" in extra:
+            rec["size_scale"] = extra["size_scale"]
     return rec
 
 
@@ -105,7 +113,12 @@ def main(argv=None) -> None:
                     help="OmniPBR specular_level (기본 MDL 0.5, 지정 안 함). 반사광이 채도를 낮추면 낮춘다 (색 보정에서 정함)")
     ap.add_argument("--real-dist", type=Path, default=None,
                     help="imanlab 실측 분포 real_dist.json (~/strawberry_ml/berry_real) — 모양·크기를 여기서 뽑는다")
+    ap.add_argument("--size-curve", type=float, nargs=4, default=None, metavar=("R0", "F0", "R1", "F1"),
+                    help="학습 v2: 모양은 모두 ripe 주성분, 길이 · 폭은 숙도로 배율 (R0 이하 F0 → R1 이상 F1 선형). "
+                         "--real-dist · --ripeness-list 와 함께. 예: 0.45 0.70 0.90 1.0")
     args = ap.parse_args(argv)
+    if args.size_curve is not None and not (args.real_dist and args.ripeness_list):
+        ap.error("--size-curve 는 --real-dist 와 --ripeness-list 가 필요하다")
     from usd_berry import MATERIAL_DEFAULTS, write_berry_usd  # pxr 필요 — 숙도·팔레트 함수는 pxr 없이도 쓰게 여기서 읽는다
 
     palette = load_palette(args.palette)
@@ -138,11 +151,17 @@ def main(argv=None) -> None:
         rng = np.random.default_rng([args.seed, i])
         ripe = bool(ripe_flags[i])
         extra = None
-        if real:
+        if real and args.size_curve is not None:
+            ripeness = float(args.ripeness_list[i])
+            scale = size_scale_at(ripeness, args.size_curve)
+            shape, extra = sample_real_shape(rng, real, True, size_scale=scale)
+            extra["size_scale"] = round(scale, 4)
+        elif real:
             shape, extra = sample_real_shape(rng, real, ripe)
         else:
             shape = sample_shape(rng, classes=[class_order[i]])
-        ripeness = float(args.ripeness_list[i]) if args.ripeness_list else sample_ripeness(rng, ripe, rcfg)
+        if not (real and args.size_curve is not None):
+            ripeness = float(args.ripeness_list[i]) if args.ripeness_list else sample_ripeness(rng, ripe, rcfg)
         mesh = make_body_mesh(shape)
         tex = save_textures(make_textures(shape, ripeness, rng, size=args.tex_size, palette=palette),
                             out / "textures", name)
@@ -150,7 +169,7 @@ def main(argv=None) -> None:
         berries.append(berry_record(name, [args.seed, i], ripe, ripeness, shape, mesh, extra))
         print(f"{name}: {'ripe' if ripe else 'unripe'} {ripeness:.2f}, 길이 {shape.length * 1000:.1f} mm, "
               f"지름 {2 * shape.radius * 1000:.1f} mm, "
-              f"모양 {shape.class_name}")
+              f"모양 {shape.class_name}" + (f" (ripe 주성분, 크기 ×{extra['size_scale']:.3f})" if extra and "size_scale" in extra else ""))
 
     meta = dict(seed=args.seed, count=args.count, ripe_fraction=args.ripe_fraction, tex_size=args.tex_size,
                 berries=berries)
@@ -161,6 +180,8 @@ def main(argv=None) -> None:
                     clearcoat=args.clearcoat, clearcoat_roughness=args.clearcoat_roughness, specular=args.specular)
     if real:
         meta.update(real_dist=str(args.real_dist), jitter=real["jitter"])
+    if args.size_curve is not None:
+        meta.update(size_curve=list(args.size_curve))
     (out / "berries.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"{args.count}개 생성: {out}")
 

@@ -151,10 +151,32 @@ python select_model.py --weights A=../models/best.pt B=$R/sim_B_seed0/weights/be
 결과는 `~/strawberry_ml/metrics/sim_adapt/select_<시각>/select.md`. 고른 모델은 `detect_objects.py` 의 `model_path` 파라미터로 바꿔 쓴다.
 `../domain_gap/compare.py --weights <고른 best.pt>` 로 다시 재서 `gap_viewer.py` 로 볼 수도 있다.
 
+### 학습 v2 (착색 7단계) 도메인 차이
+
+v1 도구(`compare.py`, `gap_viewer.py`, `select_model.py`)는 그대로 두고 v2 사본을 쓴다. 모델 순위는 `../ripeness_v2/select_v2.py`.
+
+```bash
+source ../ml/env.sh
+# 고른 모델(select_v2 1위 등)을 정해진 곳에 복사 — compare_v2 의 기본 가중치
+mkdir -p ~/strawberry_ml/models/v2 && cp ~/strawberry_ml/runs/train/v2_B_seed0/weights/best.pt ~/strawberry_ml/models/v2/best.pt
+for m in domestic export; do
+  python compare_v2.py --mode $m 2>&1 | tee ~/Desktop/cobot3/logs/train_v2_gap_$m.log
+done
+# 다른 모델: --weights ~/strawberry_ml/runs/train/v2_C1_seed0/weights/best.pt (결과 이름 = 폴더 이름)
+/usr/bin/python3 gap_viewer_v2.py          # 기본 ~/strawberry_ml/metrics/domain_gap_v2
+```
+
+- 아무 가중치나 받는다: 7단계면 그대로, ripe/unripe(v1)면 ripe → 대상으로 잰다 (클래스 이름으로 자동 판별).
+- `--mode`: 내수 = {c90, c80}, 수출 = {c90, c80, c70} 을 대상으로 보고 대상/비대상 3×3 으로 compare.py 와 같은 매칭 ·
+  묶음 부트스트랩 CI · 판정. 오절단률 = 대상으로 잡은 것 중 비대상 딸기. ripe AP50 은 재지 않는다.
+- 고른 v2 모델 위치: `~/strawberry_ml/models/v2/best.pt` (복사본, 결과 이름 `v2`). 어느 학습에서 왔는지는 복사한 명령(로그)으로 남긴다.
+- 결과: `~/strawberry_ml/metrics/domain_gap_v2/<이름>_<모드>_<시각>/` (+ `stage_confusion.json` 7단계 혼동).
+- `gap_viewer_v2.py`: 요약 · conf 분포 · 이미지(정답 7단계 색) · 모종별 · 단계 혼동 탭.
+
 **테스트** (ml .venv)
 
 ```bash
-for t in tests/test_*.py; do python $t; done
+for t in tests/test_*.py; do python $t; done   # test_gap_viewer_v2.py 는 PyQt5: QT_QPA_PLATFORM=offscreen /usr/bin/python3 tests/test_gap_viewer_v2.py
 ```
 
 ## 파일
@@ -170,4 +192,6 @@ for t in tests/test_*.py; do python $t; done
 | `stats_compare.py` | 합성 vs 실사 분포 KS·Wasserstein |
 | `build_mix.py` | 후보 B/C1/C2 데이터 yaml |
 | `select_model.py` | 후보를 두 시험에서 재고 순위 |
+| `compare_v2.py` | 학습 v2: 수확 모드별 실사 vs 시뮬 차이 (v1 · v2 아무 가중치) |
+| `gap_viewer_v2.py` | compare_v2 결과 뷰어 (시스템 python PyQt5) |
 | `tests/` | 단위 테스트 |

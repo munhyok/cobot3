@@ -70,5 +70,18 @@ def test_load_bounds_rejects_old_file():
         st.load_bounds(p)
 
 
+def test_model_kind():
+    assert st.model_kind({i: n for i, n in enumerate(st.CLASS_NAMES)}) == "v2"
+    assert st.model_kind({0: "ripe", 1: "unripe"}) == "v1"
+    assert st.model_kind(["ripe", "unripe"]) == "v1"
+    with raises(ValueError, "알 수 없는 클래스 이름"):
+        st.model_kind({0: "apple"})
+
+
+def test_target_map():
+    assert st.target_map("v2", "domestic") == {0: 0, 1: 0, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1}
+    assert st.target_map("v2", "export")[2] == 0
+    assert st.target_map("v1", "domestic") == st.target_map("v1", "export") == {0: 0, 1: 1}
+
 if __name__ == "__main__":
     run_all(globals())

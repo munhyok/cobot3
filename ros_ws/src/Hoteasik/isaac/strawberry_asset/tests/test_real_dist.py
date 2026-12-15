@@ -66,6 +66,22 @@ def test_unripe_scaled():
     assert abs(s.length - 0.020) < 1e-12 and rec["d_mm"][0] == 20.0
 
 
+def test_size_scale_replaces_unripe_ratio():
+    # 학습 v2: 크기 배율을 주면 unripe 비(0.5) 대신 그 배율 — 모양은 같고 길이 · 폭만 줄어든다
+    a, ra = rd.sample_real_shape(np.random.default_rng(0), _dist(), True, jitter=0.0)
+    b, rb = rd.sample_real_shape(np.random.default_rng(0), _dist(), True, jitter=0.0, size_scale=0.7)
+    assert abs(b.length - 0.7 * a.length) < 1e-12 and abs(b.radius - 0.7 * a.radius) < 1e-12
+    assert a.profile_r == b.profile_r and ra["pc_scores"] == rb["pc_scores"]
+    c, _ = rd.sample_real_shape(np.random.default_rng(0), _dist(), False, jitter=0.0, size_scale=1.0)
+    assert abs(c.length - 0.040) < 1e-12
+
+
+def test_size_scale_at():
+    curve = (0.45, 0.70, 0.90, 1.0)
+    assert mb.size_scale_at(0.30, curve) == 0.70 and mb.size_scale_at(0.95, curve) == 1.0
+    assert abs(mb.size_scale_at(0.765, curve) - 0.91) < 1e-9
+
+
 def test_negative_profile_retries():
     s, _ = rd.sample_real_shape(np.random.default_rng(0), _dist(jitter=50.0), True)
     t = np.linspace(0.02, 0.98, 200)

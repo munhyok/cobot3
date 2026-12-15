@@ -128,5 +128,25 @@ def test_class_names_by_file_v1_v2():
     assert class_names_by_file(berries, b) == {"a.usd": "c90", "b.usd": "c60"}
 
 
+def test_fixed_variant_files_keeps_world_layout():
+    from pathlib import Path
+    from synth_math import fixed_variant_files
+    refs = [["./variants/v2/strawberry_plant_s1_t1_00.usd"],
+            ["../strawberry_plant.usd", "/abs/variants/v2_realdist_c/strawberry_plant_s3_t2_01.usd"]]
+    out = fixed_variant_files(refs, Path("/w/variants/v2_realdist_c"))
+    assert out == [Path("/w/variants/v2_realdist_c/strawberry_plant_s1_t1_00.usd"),
+                   Path("/w/variants/v2_realdist_c/strawberry_plant_s3_t2_01.usd")]
+
+
+def test_fixed_variant_files_rejects_slot_without_variant():
+    from pathlib import Path
+    from synth_math import fixed_variant_files
+    try:
+        fixed_variant_files([["./other.usd"]], Path("/w"))
+    except ValueError:
+        return
+    raise AssertionError("변형 참조가 없는 자리는 오류여야 한다")
+
+
 if __name__ == "__main__":
     run_all(globals())

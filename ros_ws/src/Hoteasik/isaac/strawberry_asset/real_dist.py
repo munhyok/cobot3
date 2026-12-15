@@ -4,7 +4,7 @@ real_dist.json 은 ~/strawberry_ml/berry_real/build_dist.py 가 만든다 (근�
 - 모양: 클래스별 PCA 3개. 실측 PC 점수 한 줄 + N(0, jitter·점수 표준편차) → 꼭지→끝 30곳 평균 반폭/길이로 되돌림.
   되돌린 폭이 0 이하이면 다시 뽑고, 100번 넘게 실패하면 흔들림 없이 그 점수를 쓴다.
 - 크기: 실측 (d1 길이, d2 폭, d3 두께) mm 한 줄. unripe 는 같은 이미지 unripe/ripe 픽셀 길이 비 하나를 곱한다
-  (실측 크기는 거의 ripe 뿐이라서).
+  (실측 크기는 거의 ripe 뿐이라서). size_scale 을 주면 그 비 대신 이 배율을 곱한다 (학습 v2: 숙도별 크기, --size-curve).
 - 길이–모양 결합: 보고서 4장에서 |ρ_s| ≥ 0.3 (ripe PC1 vs 실측 d1 −0.36) 이면 가우시안 코퓰라로 함께 뽑는다.
   d1 의 실측 분위수 u → z = ρ·Φ⁻¹(u) + √(1−ρ²)·ε → PC1 분위수 Φ(z) 에 해당하는 실측 모양 줄 (PC2·PC3 도 그 줄 값).
   ρ = real_dist.json 의 coupling_rho[클래스] (0 이면 따로 뽑기).
@@ -47,7 +47,8 @@ def load_real_dist(path: Path) -> dict:
     return d
 
 
-def sample_real_shape(rng: np.random.Generator, dist: dict, ripe: bool, jitter: float | None = None) -> tuple[BerryShape, dict]:
+def sample_real_shape(rng: np.random.Generator, dist: dict, ripe: bool, jitter: float | None = None,
+                      size_scale: float | None = None) -> tuple[BerryShape, dict]:
     sh = dist["shape"]["ripe" if ripe else "unripe"]
     mean, comp = np.asarray(sh["mean"], float), np.asarray(sh["components"], float)
     scores, sd = np.asarray(sh["scores"], float), np.asarray(sh["score_std"], float)
@@ -66,7 +67,9 @@ def sample_real_shape(rng: np.random.Generator, dist: dict, ripe: bool, jitter: 
     else:
         s = base
         w = mean + s @ comp
-    if not ripe:
+    if size_scale is not None:
+        d = d * float(size_scale)
+    elif not ripe:
         ratio = np.asarray(dist["unripe_length_ratio"], float)
         d = d * ratio[int(rng.integers(len(ratio)))]
     t, r = real_profile_table(w, dist["t_grid"])

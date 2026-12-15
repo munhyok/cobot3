@@ -1,0 +1,11 @@
+box_side640  n  1761  p5   22.91  p50  101.41  p95  161.37
+ripe         n  1761  p5    0.00  p50    1.00  p95    1.00
+count        n  1107  p5    1.00  p50    1.00  p95    3.00
+axis_deg     n  1481  p5  -19.03  p50   -1.42  p95   14.51
+hue_ripe     n  1355  p5   90.00  p50   92.00  p95   96.00
+sat_ripe     n  1355  p5  179.00  p50  223.00  p95  244.00
+val_ripe     n  1355  p5   71.00  p50  122.00  p95  202.30
+hue_unripe   n   406  p5   97.00  p50  112.00  p95  120.00
+sat_unripe   n   406  p5   81.00  p50  157.00  p95  219.75
+val_unripe   n   406  p5   67.50  p50  133.75  p95  251.00
+저장: /home/rokey/strawberry_ml/metrics/train_v2/real_stats.json

@@ -1,0 +1,5 @@
+경고: 개인정보 제외 목록이 없다 (/home/rokey/strawberry_ml/metrics/sim_adapt/privacy_exclude.txt) — 실사 전부 사용
+R: 학습 1107장 (실사 1107) · val 639 → /home/rokey/strawberry_ml/datasets/sim_mix_v2/R.yaml
+B: 학습 3400장 (실사 0) · val 639 → /home/rokey/strawberry_ml/datasets/sim_mix_v2/B.yaml
+C1: 학습 2214장 (실사 1107) · val 639 → /home/rokey/strawberry_ml/datasets/sim_mix_v2/C1.yaml
+C2: 학습 3321장 (실사 1107) · val 639 → /home/rokey/strawberry_ml/datasets/sim_mix_v2/C2.yaml
