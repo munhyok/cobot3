@@ -123,14 +123,18 @@ class PlaceSequence:
     def __init__(self, arm: ArmModel, services: PlaceServices, executor: ArmExecutor,
                  params: PlaceParams | None = None, world_factory: Any = None, max_replans: int = 2,
                  pose_tol: float = 0.010, pose_rot_tol_deg: float = 2.0, shoot: ShootParams | None = None,
-                 measure_retries: int = 1) -> None:
-        """world_factory(t_arm_crate) → CollisionWorld | None (상자 자세마다 충돌 세계를 만든다)."""
+                 measure_retries: int = 1, on_step: Any = None) -> None:
+        """world_factory(t_arm_crate) → CollisionWorld | None (상자 자세마다 충돌 세계를 만든다).
+
+        on_step(name): 구간 실행·측정·예약·확정을 시작할 때마다 불린다 (노드의 진행 상황 알림용).
+        """
         self.arm, self.services, self.executor = arm, services, executor
         self.params = params or PlaceParams()
         self.shoot = shoot or ShootParams()
         self.world_factory = world_factory
         self.max_replans, self.pose_tol, self.pose_rot_tol_deg = max_replans, pose_tol, pose_rot_tol_deg
         self.measure_retries = measure_retries
+        self.on_step = on_step
         self._opened: dict[str, PlaceOutcome] = {}
 
     # ------------------------------------------------------------------
@@ -138,7 +142,12 @@ class PlaceSequence:
         return PlaceOutcome(ok, run.task_id, code, message, run.zone_id, replans=run.replans, blind=run.blind,
                             steps=tuple(run.steps), **kw)
 
+    def _notify(self, name: str) -> None:
+        if self.on_step is not None:
+            self.on_step(name)
+
     def _execute(self, seg: Segment) -> bool:
+        self._notify(seg.name)
         if seg.kind == LINEAR:
             return bool(self.executor.move_linear(seg.q_path, seg.duration, seg.tcp_speed))
         if seg.kind == JOINT:
@@ -162,6 +171,7 @@ class PlaceSequence:
     def _measure(self, run: _Run) -> bool:
         """측정 성공 여부. 실패가 이어지면 False → 측정 없이 예약한다."""
         for _ in range(self.measure_retries + 1):
+            self._notify("MEASURE")
             try:
                 m = self.services.measure(run.task_id)
             except Exception as e:  # noqa: BLE001  (측정 실패는 놓기 실패가 아님)
@@ -176,6 +186,7 @@ class PlaceSequence:
               measured: bool) -> tuple[Reservation, PlacePlan] | PlaceOutcome:
         last = ""
         while True:
+            self._notify("RESERVE")
             res = self.services.reserve(run.task_id, not measured)
             if not res.success:
                 code = res.error_code or RESERVE_FAILED
@@ -248,6 +259,7 @@ class PlaceSequence:
 
     def _finish(self, run: _Run, res: Reservation, result: str, message: str = "") -> PlaceOutcome:
         """그리퍼를 벌린 뒤의 마무리: 장부에 반영하고 결과를 기억한다."""
+        self._notify("COMMIT")
         self.services.commit(res.token, result)
         run.steps.append(f"COMMIT:{result}")
         ok = result != PLACEMENT_UNCERTAIN

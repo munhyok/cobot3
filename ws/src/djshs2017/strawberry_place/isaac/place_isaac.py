@@ -72,13 +72,17 @@ HOLD_LAYOUT = None
 GRASP_FINGER = 1.165  # 절단·파지할 때 finger_joint 목표
 T_BASE = np.eye(4)  # 월드 ← 팔 베이스
 T_BASE_INV = np.eye(4)
+MORE: list = []  # 적재 로봇이 더 있을 때: [(L.RobotsLayout, 적재 로봇 prim, 상자 prim), ...]. 접촉 집계는 이름 앞부분으로 하므로
+#                    prim 이름은 LOADER · CRATE 로 시작하게 짓는다 (예: /World/LoaderB, /World/CrateB)
 STEP_HOOK = None  # 물리 한 칸을 대신 진행하는 함수 (다른 스크립트의 진행 방식에 맞출 때). None = 직접 진행
 
 
 def configure(args, app, layout, hold_layout=None, robots=None, robot_path: str | None = None, crate_path: str | None = None,
-              loader_path: str | None = None, carter_path: str | None = None, t_base=None, step_hook=None, dt: float | None = None) -> None:
+              loader_path: str | None = None, carter_path: str | None = None, t_base=None, step_hook=None, dt: float | None = None,
+              more=None) -> None:
     """실행 설정을 넣는다. 장면을 만들거나 Sim 을 쓰기 전에 한 번 부른다."""
-    global ARGS, simulation_app, ROBOT, ROBOTS, LAYOUT, HOLD_LAYOUT, GRASP_FINGER, CRATE, LOADER, CARTER, STEP_HOOK, DT
+    global ARGS, simulation_app, ROBOT, ROBOTS, LAYOUT, HOLD_LAYOUT, GRASP_FINGER, CRATE, LOADER, CARTER, STEP_HOOK, DT, MORE
+    MORE = list(more or [])
     ARGS, simulation_app, LAYOUT, ROBOTS = args, app, layout, robots
     HOLD_LAYOUT = hold_layout if hold_layout is not None else layout
     GRASP_FINGER = float(args.grasp_finger)
@@ -182,12 +186,17 @@ def build_stage():
         jp.GetAttribute("drive:angular:physics:damping").Set(damping[name])
 
     build_crate(stage)
+    for robots, _, crate_path in MORE:
+        build_crate(stage, crate_path, robots.demo_layout())
 
     berry_usd = None if ARGS.plain_berry or not BERRY_USD.is_file() else str(BERRY_USD)
+    # 지그의 가지 막대(plant_anchor 의 2.5 × 12 × 2 cm 상자)는 만들지 않는다 (hide_anchor): 줄기 위 3.4 cm 에 혼자 떠 있어서,
+    # 팔 뒤쪽(x < 0)에서 딴 딸기는 촬영 자세로 가면서 손가락이 이 막대를 쳐 딸기를 떨어뜨렸다 (12-14 접촉 기록으로 확인).
+    # 매다는 점(키네마틱 강체)과 남은 줄기(upper_stub)는 그대로 있다.
     rigs = []
     for i, stem in enumerate([] if ARGS.hold else L.stem_positions(LAYOUT, ARGS.berries)):
         rig = StrawberryRig(stage=stage, cut_mode="dynamic_split", stem_center_world=to_world(stem), fruit_mass=ARGS.fruit_mass,
-                            stem_flexibility=ARGS.stem_flexibility, spawn_basket=False, berry_usd_path=berry_usd,
+                            stem_flexibility=ARGS.stem_flexibility, spawn_basket=False, berry_usd_path=berry_usd, hide_anchor=True,  # 가지 막대는 만들지 않는다 (아래 설명)
                             root_path=f"/World/StrawberryRig_{i}")
         rig.build()
         rigs.append(rig)
@@ -333,33 +342,33 @@ def build_robots(stage) -> None:
     base = world_matrix(stage, f"{ROBOT}/base_link")[:3, 3]
     assert np.allclose(base, 0.0, atol=1e-4), f"팔 베이스가 원점이 아니다: {base}"
 
-    cfg = YStationConfig(crate_rest_x=-ROBOTS.crate_rest)
-    assert abs(cfg.lane_z - ROBOTS.lane_z) < 1e-9 and abs(cfg.robot_len - ROBOTS.loader_len) < 1e-9, "world/y_station 치수가 바뀜"
-    layout = YStationLayout(cfg)
     mats = {"belt": yu._physics_material(stage, "/World/PhysMat/Belt", 1.0, 0.9),
             "wall": yu._physics_material(stage, "/World/PhysMat/Wall", 0.1, 0.05)}
     out_dir = HERE / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
-    info = mir_deck_conveyor.build_robot(stage, LOADER, layout, ROBOTS.loader_dock_xyz, ROBOTS.loader_yaw_deg, mats,
-                                         mir="auto", layer_dir=str(out_dir), asset_dir=str(out_dir))
-    for _ in range(10):
-        simulation_app.update()
-    n_loader = freeze(stage, LOADER)
     bc = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render"])
     cx = bc.ComputeWorldBound(stage.GetPrimAtPath(f"{CARTER}/chassis_link")).ComputeAlignedRange()
     wx = max(bc.ComputeWorldBound(stage.GetPrimAtPath(f"{CARTER}/{w}")).ComputeAlignedRange().GetMax()[0] for w in ("wheel_left", "wheel_right"))
-    lx = bc.ComputeWorldBound(stage.GetPrimAtPath(info["mir_prim"])).ComputeAlignedRange()
-    mx = bc.ComputeWorldBound(stage.GetPrimAtPath(f"{LOADER}/Module")).ComputeAlignedRange()
-    print(f"장면 확인 (팔 기준 x, m): 수확 로봇 차체 {cx.GetMin()[0]:.3f} ~ {cx.GetMax()[0]:.3f}, 바퀴 앞 끝 {wx:.3f} | "
-          f"적재 로봇 차체 {lx.GetMin()[0]:.3f} ~ {lx.GetMax()[0]:.3f}, 덱 모듈 {mx.GetMin()[0]:.3f} ~ {mx.GetMax()[0]:.3f} "
-          f"(높이 {mx.GetMin()[2] - ROBOTS.ground_z:.3f} ~ {mx.GetMax()[2] - ROBOTS.ground_z:.3f})")
-    print(f"두 로봇: 수확 로봇 차체 강체 {n_carter}개, 적재 로봇({info['mir']}) 강체 {n_loader}개를 세워 둠. "
-          f"로봇 간격 {ROBOTS.robot_gap * 100:.1f} cm + 상자가 덱 안쪽으로 {ROBOTS.crate_inset * 100:.1f} cm "
-          f"= 상자까지 간격 {ROBOTS.crate_gap * 100:.1f} cm")
+    print(f"장면 확인 (팔 기준 x, m): 수확 로봇 차체 {cx.GetMin()[0]:.3f} ~ {cx.GetMax()[0]:.3f}, 바퀴 앞 끝 {wx:.3f} (세워 둔 강체 {n_carter}개)")
+    for robots, loader in [(ROBOTS, LOADER)] + [(r, lp) for r, lp, _ in MORE]:
+        cfg = YStationConfig(crate_rest_x=-robots.crate_rest)
+        assert abs(cfg.lane_z - robots.lane_z) < 1e-9 and abs(cfg.robot_len - robots.loader_len) < 1e-9, "world/y_station 치수가 바뀜"
+        info = mir_deck_conveyor.build_robot(stage, loader, YStationLayout(cfg), robots.loader_dock_xyz, robots.loader_yaw_deg, mats,
+                                             mir="auto", layer_dir=str(out_dir), asset_dir=str(out_dir))
+        for _ in range(10):
+            simulation_app.update()
+        n_loader = freeze(stage, loader)
+        bc = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["default", "render"])
+        lx = bc.ComputeWorldBound(stage.GetPrimAtPath(info["mir_prim"])).ComputeAlignedRange()
+        mx = bc.ComputeWorldBound(stage.GetPrimAtPath(f"{loader}/Module")).ComputeAlignedRange()
+        print(f"적재 로봇 {loader} ({'앞' if robots.side > 0 else '뒤'}, {'수확 로봇을 등짐' if robots.facing_out else '마주 봄'}, {info['mir']}, 강체 {n_loader}개): "
+              f"차체 x {lx.GetMin()[0]:.3f} ~ {lx.GetMax()[0]:.3f}, 덱 모듈 높이 {mx.GetMin()[2] - robots.ground_z:.3f} ~ {mx.GetMax()[2] - robots.ground_z:.3f} | "
+              f"로봇 간격 {robots.robot_gap * 100:.1f} cm + 상자가 덱 안쪽으로 {robots.crate_inset * 100:.1f} cm = 상자까지 {robots.crate_gap * 100:.1f} cm")
 
 
-def build_crate(stage) -> None:
-    """호태식 빈 상자 + crate_asset 충돌 조각. 덱에 잠긴 상태로 보고 키네마틱으로 둔다."""
+def build_crate(stage, path: str | None = None, layout=None) -> None:
+    """호태식 빈 상자 + crate_asset 충돌 조각. 덱에 잠긴 상태로 보고 키네마틱으로 둔다. 기본 = CRATE 를 LAYOUT 자리에."""
+    CRATE, LAYOUT = path or globals()["CRATE"], layout or globals()["LAYOUT"]  # noqa: N806
     crate_asset.add_crate(stage, CRATE, L.crate_bottom_xyz(LAYOUT), 0.0, mass=0.6, full=False,
                           layer_dir=str(HERE / "out") if ROBOTS else str(BOX_DIR), box_dir=BOX_DIR)
     root = stage.GetPrimAtPath(CRATE)
@@ -710,6 +719,26 @@ class SettledCutter:
         return self.event
 
 
+def harvest_reach(stem) -> str:
+    """이 자리의 줄기를 딸 수 있는지 미리 본다 (시뮬레이션 없이). 딸 수 있으면 "", 아니면 이유.
+
+    수확 자세 IK(harvest 와 같은 계산)와, 자른 뒤 촬영 자세까지의 길(후퇴 + 식물 쪽 금지 영역)을 확인한다. 상자 충돌은 보지 않는다.
+    """
+    from strawberry_place.core.place_path import PlanError, plan_approach
+    from strawberry_place.core.reachability import ShootParams
+
+    poses = L.harvest_poses(stem, LAYOUT)
+    found = [r.q for r in (solve_ik(ARM, poses[0], [seed]) for seed in L.harvest_seeds(stem, LAYOUT.approach_yaw)) if r.success]
+    path = ik_path(ARM, poses[1:], L.least_wrist_twist(found)) if found else None
+    if path is None:
+        return "수확 자세 IK 실패"
+    try:
+        plan_approach(ARM, L.crate_seat_pose(LAYOUT), path[-1], ShootParams(eyes=L.LONG_SHOOT_EYES))
+    except PlanError as e:
+        return f"{e.code}: {e.message}"
+    return ""
+
+
 def harvest(sim: Sim, rig, stem) -> dict:
     poses = L.harvest_poses(stem, LAYOUT)
     found = [r.q for r in (solve_ik(ARM, poses[0], [seed]) for seed in L.harvest_seeds(stem, LAYOUT.approach_yaw)) if r.success]
@@ -763,8 +792,9 @@ def harvest(sim: Sim, rig, stem) -> dict:
     return {"ok": True, "cut": sim.cut_event, **info, "hang_after_cut": {k: round(v, 4) for k, v in hang.items()}}
 
 
-def hold(sim: Sim, berry: HeldBerry) -> dict:
-    """수확 대신: 자르는 자세와 같은 손 자세에서 딸기를 패드 사이에 두고 닫는다."""
+def hold(sim: Sim, berry: HeldBerry, layout=None) -> dict:
+    """수확 대신: 자르는 자세와 같은 손 자세에서 딸기를 패드 사이에 두고 닫는다. layout = 쥐는 자리 (기본 HOLD_LAYOUT)."""
+    HOLD_LAYOUT = layout or globals()["HOLD_LAYOUT"]  # noqa: N806
     stem = L.stem_positions(HOLD_LAYOUT, 1)[0]
     pose = L.cut_grasp_pose(stem, HOLD_LAYOUT.approach_dir)
     found = [r.q for r in (solve_ik(ARM, pose, [seed]) for seed in L.harvest_seeds(stem, HOLD_LAYOUT.approach_yaw)) if r.success]

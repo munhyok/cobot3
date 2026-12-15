@@ -80,22 +80,15 @@ python3 test_crate_fill_monitor.py
 ```
 
 - `out/house_dev.usd`(하우스)와 `out/house_dev_gt.json`(딸기 위치·수확 가능 여부)이 생깁니다.
-- `--x-range 0 10`: 딸기 포기를 0~10 m 구간에만 심는 개발용 옵션입니다. 빼면 하우스 1동 전체(약 600 MB)를 만듭니다.
+- `--x-range 0 10`: 딸기 포기를 0~10 m 구간에만 심는 개발용 옵션입니다. 빼면 하우스 1동 전체를 만듭니다.
 - Isaac Sim 없이 `pip install usd-core numpy`를 했다면 `~/isaacsim/python.sh` 대신 `python3`로 실행해도 됩니다.
 - `out/`은 `.gitignore`에 들어 있어서 커밋되지 않습니다. 각자 컴퓨터에서 한 번 만들어야 합니다.
 
 D4 형상 199개와 출처 문서는 `strawberry_sim/third_party/d4_profiles/`에 포함되어 있습니다. Git으로 이 폴더를 받으면 원본 ZIP을 다시 내려받거나 이전 컴퓨터의 Codex 작업 폴더를 복사할 필요 없이 사용할 수 있습니다. 프로파일은 코드 파일 위치를 기준으로 읽습니다.
 
-생육에 따른 크기·중량·충돌체를 확인하는 작은 씬은 다음 명령으로 생성합니다.
+포기와 딸기는 태호님이 만든 모종 변형 USD(`world/variants/v2`)를 자리마다 참조로 심습니다. 자세한 내용은 [strawberry_sim/README.md](strawberry_sim/README.md)의 "모종" 절을 보세요. D4 형상으로 딸기를 직접 만들던 방식은 이전 임시 구현이라 씬에는 더 이상 들어가지 않습니다.
 
-```bash
-# 가상환경 Python; Isaac Sim에서는 python3 대신 설치 폴더의 python.sh 사용
-python3 build_scene.py --out out/d4_growth.usd --rows 1 --length 2 --shape-source d4 --fruit-mode growth --day 65 --physics all
-```
-
-기본 형상은 `d4`이며, 기존 무작위 형상은 `--shape-source procedural`로 선택합니다. `--fruit-mode growth --day N`은 날짜별 생육, 기본 `mature`는 성숙과/미숙과 혼합입니다. 밀도는 `--fruit-density`로 설정합니다. D4 파생 형상에는 원본의 비상업 조건이 적용됩니다. 자세한 내용은 [형상 출처](strawberry_sim/third_party/d4_profiles/SOURCE.md)를 보세요.
-
-생성한 씬을 다른 곳으로 옮길 때는 `.usd`, `_gt.json`, `_beds/` 폴더를 함께 복사합니다. 원본 코드만 Git으로 공유할 경우에는 `out/` 없이 새 컴퓨터에서 다시 생성하면 됩니다.
+생성한 씬은 저장소의 `world/variants/v2`를 상대경로로 참조하므로, 저장소 밖으로 옮길 때는 주행 스크립트의 `--save` 묶음을 사용합니다. 원본 코드만 Git으로 공유할 경우에는 `out/` 없이 새 컴퓨터에서 다시 생성하면 됩니다.
 
 USD 또는 GT가 없으면 주행 스크립트가 Isaac 앱 시작 전에 누락 파일을 알려줍니다. 저장소에 올라간 `house_dev_1m_02.usd`에는 대응 GT가 포함되어 있지 않으므로, 위 준비 명령으로 새 USD와 GT를 함께 만든 후 사용하세요.
 

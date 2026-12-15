@@ -125,8 +125,10 @@ class ReturnController:
 
     def __init__(self, robot_id: str, graph: RoadGraph, traffic: TrafficManager, dock_node: str = "D", approach_node: str = "S",
                  plan_cfg: rp.PlanConfig | None = None, follow_cfg: FollowConfig | None = None,
-                 transport_cfg: TransportConfig | None = None, cfg: ReturnConfig | None = None):
+                 transport_cfg: TransportConfig | None = None, cfg: ReturnConfig | None = None, stop_node: str = STOP_NODE):
+        """stop_node: 복귀 자리 정지점의 id. 로봇 여러 대가 장부 하나를 같이 쓰면 로봇마다 다른 이름을 준다."""
         self.robot_id = robot_id
+        self.stop_node = stop_node
         self.base_graph = graph
         self.traffic = traffic
         base = plan_cfg or rp.PlanConfig()
@@ -248,13 +250,13 @@ class ReturnController:
     def _retarget(self, slot: Slot, why: str):
         """복귀 자리를 지도에 정지점으로 넣고 그곳으로 가는 주행을 새로 시작한다."""
         self.slot = slot
-        self.graph = self.base_graph.with_stop(STOP_NODE, slot.edge, slot.s, self.cfg.min_end)
+        self.graph = self.base_graph.with_stop(self.stop_node, slot.edge, slot.s, self.cfg.min_end)
         self.traffic.register(list(self.graph.nodes) + list(self.graph.edges))
         self.traffic.release(self.robot_id, list(self.traffic.held_by(self.robot_id)))  # 지금 자리는 새 주행이 다시 잡는다
         if self.transport is not None:
             self.max_lateral_seen = max(self.max_lateral_seen, self.transport.max_lateral_seen)
         self.transport = TransportController(self.robot_id, self.graph, self.traffic, self.plan_cfg, self.follow_cfg, self.transport_cfg)
-        self.transport.start(STOP_NODE, self.heading)
+        self.transport.start(self.stop_node, self.heading)
         self._n_tlog = 0
         self._note(f"{why}: 통로 {slot.edge} 의 ({slot.x:+.3f}, {slot.y:+.3f})")
 

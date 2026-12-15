@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>딸기농장 관제 | HARVEST-AMR-01 HMI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="hmi-chassis">
+    <!-- 상단 실버 HMI 바: 좌측은 1번(딸기농장 관제), 우측은 2번(다이얼 LED + 해저드 E-STOP + RESUME + 시계) -->
+    <header class="silver-panel top-bar">
+      <div class="brand-area">
+        <div class="leaf-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="34" height="34">
+            <path d="M6 28 C6 14, 18 6, 31 7 C30 20, 22 29, 9 29 Z" fill="#175c39"/>
+            <path d="M6 29 C13 22, 21 15, 29 9" stroke="#e7f3ec" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>딸기농장 관제</h1>
+          <p>스마트 농장 통합 대시보드 &nbsp;|&nbsp; <span class="mono">HARVEST-AMR-01 (MiR250 + M0609)</span></p>
+        </div>
+      </div>
+
+      <div class="status-controls">
+        <div class="hw-indicator">
+          <span id="led-ready" class="dome-led led-green"></span>
+          <span id="txt-ready" class="hw-label">READY</span>
+        </div>
+        <div class="hw-indicator">
+          <span id="led-outrigger" class="dome-led led-amber"></span>
+          <span class="hw-label">OUTRIGGER LOCK</span>
+        </div>
+
+        <!-- 2번 해저드 빗금 E-STOP -->
+        <div class="hazard-plate">
+          <button id="btn-estop" class="estop-btn" title="긴급 정지">
+            <span class="estop-cap"></span>
+            <span class="estop-text">E-STOP</span>
+          </button>
+        </div>
+
+        <!-- 2번 메탈 베젤 RESUME -->
+        <div class="recessed-plate">
+          <button id="btn-resume" class="resume-btn" title="작업 재개 (/nav/resume_patrol)">
+            RESUME
+          </button>
+        </div>
+
+        <div class="v-divider"></div>
+        <div id="clock-time" class="digital-clock">19:27:00</div>
+      </div>
+    </header>
+
+    <!-- 메인 본문: 좌측(1번 온실 주행 맵 + 2번 하단 LCD 텔레메트리) / 우측(2번 카메라 모니터 + 2번 조그/프리셋 콘솔) -->
+    <main class="console-body">
+      <!-- 좌측 큰 실버 패널 -->
+      <section class="silver-panel map-console-panel">
+        <div class="map-card">
+          <div class="map-card-header">
+            <div>
+              <h2>Isaac Sim 3D 디지털 트윈 (Greenhouse A-2)</h2>
+              <p>실시간 3D 온실 시뮬레이션 · 4베드 · W = 1.30 m · 3통로 S자</p>
+            </div>
+            <div class="mini-kpis">
+              <div class="mini-kpi">오늘 수확 <strong id="kpi-harvest">142개</strong></div>
+              <div class="mini-kpi">진행률 <strong id="kpi-progress">65%</strong></div>
+              <div class="view-tabs">
+                <button class="view-btn active" data-view="iso">3D 쿼터뷰</button>
+                <button class="view-btn" data-view="top">3D 탑뷰</button>
+                <button class="view-btn" data-view="follow">로봇 추종</button>
+                <button class="view-btn" data-view="2d">2D 맵</button>
+              </div>
+              <button id="btn-demo-toggle" class="demo-chip active" title="데모 주행 ON/OFF">DEMO ON</button>
+            </div>
+          </div>
+
+          <div class="canvas-holder">
+            <div id="isaac-3d-wrap" class="isaac-3d-wrap">
+              <img id="isaac-3d-stream" alt="Isaac Sim 3D Greenhouse" style="display:none;" />
+              <div id="isaac-3d-placeholder" class="isaac-3d-placeholder">
+                <span class="stream-dot"></span>
+                <div>
+                  <strong>Isaac Sim 3D 스트림 연결 대기 중...</strong>
+                  <p><code>sim_bridge_node.py</code>가 실행되면 실제 3D 온실 화면이 자동 표시됩니다. (우측 상단 [2D 맵]으로 전환 가능)</p>
+                </div>
+              </div>
+            </div>
+            <canvas id="greenhouse-map" width="920" height="430" style="display:none;"></canvas>
+          </div>
+
+          <div class="map-legend-bar">
+            <span><i class="lg-box lg-path"></i> 주행 경로</span>
+            <span><i class="lg-box lg-done"></i> 고설 베드 (딸기)</span>
+            <span><i class="lg-box lg-zone"></i> 작업 Zone (저속)</span>
+            <span><i class="lg-box lg-wait"></i> 작업 대기</span>
+          </div>
+        </div>
+
+        <!-- 2번 하단 다크 LCD 텔레메트리 창 -->
+        <div class="lcd-telemetry">
+          <div class="lcd-top">
+            <div class="lcd-pose">
+              <span>X: <strong id="val-x">2.45m</strong></span>
+              <span>Y: <strong id="val-y">0.00m</strong></span>
+              <span>Yaw: <strong id="val-yaw">180°</strong></span>
+              <span class="lcd-vel">Vel: <strong id="val-vel">0.25m/s</strong></span>
+            </div>
+            <div class="lcd-title">
+              <span id="exc-status" class="exc-tag">TELEMETRY &amp; JOINT ANGLES</span>
+            </div>
+          </div>
+          <div class="lcd-joints">
+            <span>J1: <b id="j1">+78.0°</b></span>
+            <span>J2: <b id="j2">-25.0°</b></span>
+            <span>J3: <b id="j3">+95.0°</b></span>
+            <span>J4: <b id="j4">0.0°</b></span>
+            <span>J5: <b id="j5">+50.0°</b></span>
+            <span>J6: <b id="j6">+90.0°</b></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측 컬럼: 상단 다크 카메라 모니터 + 하단 실버 물리 버튼 콘솔 -->
+      <section class="right-column">
+        <!-- 2번 다크 카메라 모니터 -->
+        <div class="dark-monitor-panel">
+          <div class="monitor-header">
+            <span class="monitor-title">CAM-01 RGB FEED [<span id="cam-mode">LIVE - 25 FPS</span>]</span>
+            <span id="exc-pill" class="monitor-pill">NORMAL</span>
+          </div>
+          <div class="monitor-screen">
+            <img id="camera-stream" src="cam_placeholder.jpg" alt="CAM-01 RGB FEED" />
+          </div>
+        </div>
+
+        <!-- 2번 실버 물리 버튼 조종 패널 -->
+        <div class="silver-panel tactile-panel">
+          <div class="tactile-layout">
+            <!-- 좌: JOG CONTROL -->
+            <fieldset class="engraved-group jog-group">
+              <legend>JOG CONTROL</legend>
+              <div class="jog-pad">
+                <div></div>
+                <button id="jog-fwd" class="metal-btn sq-btn jog-btn" data-vx="1" data-wz="0" aria-label="전진 (W / 위 화살표)">
+                  <span class="jog-arrow">▲</span>
+                  <span class="key-hint">W / ↑</span>
+                </button>
+                <div></div>
+
+                <button id="jog-left" class="metal-btn sq-btn jog-btn" data-vx="0" data-wz="1" aria-label="좌회전 (A / 왼쪽 화살표)">
+                  <span class="jog-arrow">◀</span>
+                  <span class="key-hint">A / ←</span>
+                </button>
+                <button id="jog-stop" class="metal-btn round-stop-btn jog-btn" data-vx="0" data-wz="0" aria-label="정지 (Space)">
+                  <span>STOP</span>
+                  <span class="key-hint">SPACE</span>
+                </button>
+                <button id="jog-right" class="metal-btn sq-btn jog-btn" data-vx="0" data-wz="-1" aria-label="우회전 (D / 오른쪽 화살표)">
+                  <span class="jog-arrow">▶</span>
+                  <span class="key-hint">D / →</span>
+                </button>
+
+                <div></div>
+                <button id="jog-back" class="metal-btn sq-btn jog-btn" data-vx="-1" data-wz="0" aria-label="후진 (S / 아래 화살표)">
+                  <span class="jog-arrow">▼</span>
+                  <span class="key-hint">S / ↓</span>
+                </button>
+                <div></div>
+              </div>
+              <div class="jog-key-legend">키보드 조작: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · <kbd>Space</kbd> 정지</div>
+            </fieldset>
+
+            <!-- 우: OUTRIGGER / ARM PRESET / GRIPPER -->
+            <div class="right-groups">
+              <fieldset class="engraved-group">
+                <legend>OUTRIGGER</legend>
+                <div class="btn-row-2">
+                  <button id="btn-out-up" class="metal-btn rect-btn">UP</button>
+                  <button id="btn-out-down" class="metal-btn rect-btn active-metal">DOWN</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="engraved-group">
+                <legend>ARM PRESET</legend>
+                <div class="btn-row-3">
+                  <button id="btn-arm-left" class="metal-btn rect-btn active-metal">+78°</button>
+                  <button id="btn-arm-home" class="metal-btn rect-btn">0°</button>
+                  <button id="btn-arm-right" class="metal-btn rect-btn">-78°</button>
+                </div>
+              </fieldset>
+
+              <fieldset class="engraved-group">
+                <legend>GRIPPER</legend>
+                <div class="btn-row-2">
+                  <button id="btn-grip-open" class="metal-btn rect-btn">OPEN</button>
+                  <button id="btn-grip-cut" class="metal-btn rect-btn">CUT</button>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

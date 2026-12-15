@@ -1,0 +1,86 @@
+# config/zones_1m_ystation.yaml
+# world/1m_test_v2_ystation.usd (0.88m 좁은 통로 + Nova Carter + Y-스테이션 + MiR250 적재 로봇) 풀 사이클 설정.
+
+zone_harvest:
+  frame_id: 'map'
+
+  segments:
+    berry_x_min_m: -0.13
+    berry_x_max_m: 1.11
+    zones_per_aisle: 2
+  zone_half_width_m: 0.45
+
+  aisles:
+    - id: 'aisle0'
+      y_m: -3.06
+      heading_deg: 0.0
+      sides: ['left']
+    - id: 'aisle1'
+      y_m: -1.56
+      heading_deg: 180.0
+      sides: ['left', 'right']
+    - id: 'aisle2'
+      y_m: -0.06
+      heading_deg: 0.0
+      sides: ['left', 'right']
+    - id: 'aisle3'
+      y_m: 1.44
+      heading_deg: 180.0
+      sides: ['left', 'right']
+    - id: 'aisle4'
+      y_m: 3.00
+      heading_deg: 0.0
+      sides: ['right']
+
+  arm:
+    home_pose_deg: [88.32, -64.69, 96.39, 1.61, 80.30, 89.11]
+    scan_pose_left_deg: [88.32, -64.69, 96.39, 1.61, 80.30, 89.11]
+    scan_poses_left_deg:
+      - [73.35, -64.68, 96.39, 1.58, 80.30, 89.12]
+      - [88.32, -64.69, 96.39, 1.61, 80.30, 89.11]
+      - [103.32, -64.69, 96.39, 1.61, 80.30, 89.11]
+      - [103.28, -60.55, 90.99, 1.48, 91.56, 89.14]
+      - [88.31, -60.55, 90.99, 1.46, 91.55, 89.15]
+      - [73.31, -60.55, 90.99, 1.46, 91.55, 89.15]
+    harvest_tool_roll_deg: 0.0
+    camera_offset_link6_m: [-0.0115, 0.0450, 0.0526]
+    min_camera_above_m: 0.02
+    right_j1_offset_deg: -180.0
+    scan_j1_offsets_deg: [0.0, 15.0, -15.0]
+    joint_tolerance_deg: 1.5
+    move_timeout_s: 20.0
+    settle_s: 0.6
+    arm_speed_deg_s: 18.0
+    command_hz: 50.0
+    harvest_motion:
+      pre_approach_dist_m: 0.10
+      retreat_dist_m: 0.08
+      grasp_z_offset_m: 0.025
+      cartesian_steps: 10
+
+  loading:
+    enabled: true
+    exchange_threshold: 3
+    loader_center_dist_m: 0.78                # Nova Carter(앞 0.141m) 기준 적재 로봇 선행 간격
+    crate_center_base_m: [0.78, 0.00, 0.06]   # Nova Carter(앞 0.141m) + 간격 0.24m + MiR250 적재 상자 중심
+    slot_grid_rows: 3
+    slot_grid_cols: 3
+    slot_spacing_x_m: 0.075
+    slot_spacing_y_m: 0.075
+    release_height_above_floor_m: 0.060
+    hover_height_above_floor_m: 0.200
+    transit_pose_deg: [0.0, 15.0, 50.0, 0.0, 25.0, 90.0]
+
+  usd:
+    farm_raise_m: 0.3
+    base_usd: ./1m_test_v2_ystation.usd
+    gripper_usd: ../isaac_ws/isaacpjt/M0609/robot/m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd
+
+  map:
+    resolution_m: 0.05
+    x_min_m: -3.0
+    x_max_m: 3.0
+    y_min_m: -3.8
+    y_max_m: 3.8
+    wall_thickness_m: 0.05
+    obstacles: []

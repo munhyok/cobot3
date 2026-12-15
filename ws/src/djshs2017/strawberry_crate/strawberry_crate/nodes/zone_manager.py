@@ -9,6 +9,7 @@
                                 RELEASE final_slot_state = UNREACHABLE: 그 구역을 '팔이 닿지 않음'으로 표시
 구독 (r = robot_a, robot_b)
     /<r>/crate_height_map       CrateHeightMap (Reliable, Transient Local)  최신 높이맵
+                                placement_result = NOT_FOUND(직전에 놓은 딸기가 상자에 없음)이면 적재 수를 하나 줄인다
     /<r>/mir_moved, /<r>/crate_external_placement   std_msgs/Empty  → 그 이전 높이맵으로는 예약 안 함 ⚠ 임시
     /<r>/crate_exchanged        std_msgs/Empty  → 장부 초기화 대기 (새 BASELINE의 crate_id로 시작) ⚠ 임시
 발행
@@ -114,6 +115,8 @@ class ZoneManager(Node):
         book = self.books[robot]
         book.update_map(map_view(_sec(m.header.stamp), m.crate_id, m.reason, m.valid, m.uncertain,
                                  m.zone_height_m, m.zone_mean_height_m, m.zone_state, m.grid_hash))
+        if book.apply_verification(m.request_id, m.crate_id, m.placement_result):
+            self.get_logger().warn(f"{robot}: 직전에 놓은 딸기가 상자에 없음 (측정 {m.request_id}) → 적재 수 {book.loaded}")
         self._drain_warnings(book)
         self._publish(robot)
 

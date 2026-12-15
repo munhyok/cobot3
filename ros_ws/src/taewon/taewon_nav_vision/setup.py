@@ -15,6 +15,7 @@ setup(
         (os.path.join('share', PACKAGE_NAME, 'config'), glob('config/*.yaml')),
         (os.path.join('share', PACKAGE_NAME, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', PACKAGE_NAME, 'maps'), glob('maps/*')),
+        (os.path.join('share', PACKAGE_NAME, 'rviz'), glob('rviz/*.rviz')),
     ],
     install_requires=['setuptools', 'PyYAML'],
     zip_safe=True,

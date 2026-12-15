@@ -44,6 +44,7 @@ HEIGHTMAP_STALE = "HEIGHTMAP_STALE"
 CRATE_FULL = "CRATE_FULL"
 ZONE_NOT_ELIGIBLE = "ZONE_NOT_ELIGIBLE"
 TOKEN_INVALID = "TOKEN_INVALID"
+NOT_FOUND = "NOT_FOUND"  # MeasureCrate placement_result: 직전에 놓은 딸기가 상자에 없음
 RESERVATION_EXPIRED = "RESERVATION_EXPIRED"
 REQUEST_ID_CONFLICT = "REQUEST_ID_CONFLICT"
 
@@ -137,6 +138,7 @@ class ZoneBook:
         self.grid: ZoneGrid = selector.grid
         self.clock = clock
         self.p = params or BookParams()
+        self._verified_request = ""
         self._token = token_factory or (lambda: uuid.uuid4().hex)
         self.yaw = 0.0 if self.grid.open_axis == "x" else math.pi / 2
         self.crate_id = ""
@@ -353,6 +355,19 @@ class ZoneBook:
         """적재 확인에서 딸기가 상자에 없다고 나온 경우(NOT_FOUND): 상자 전체 개수를 되돌린다."""
         self.loaded = max(self.loaded - int(count), 0)
         self._bump()
+
+    def apply_verification(self, request_id: str, crate_id: str, placement_result: str) -> bool:
+        """측정에 실려 온 '직전에 놓은 딸기 확인' 결과를 반영한다. NOT_FOUND면 적재 수를 하나 줄인다.
+
+        같은 측정(request_id)이 다시 와도 한 번만 반영한다. 다른 상자의 결과는 무시한다. 돌려주는 값 = 줄였는가.
+        """
+        if placement_result != NOT_FOUND or crate_id != self.crate_id or not crate_id:
+            return False
+        if request_id and request_id == self._verified_request:
+            return False
+        self._verified_request = request_id
+        self.report_missing(1)
+        return True
 
     def release(self, token: str, unreachable: bool = False) -> BookReply:
         r = self.reservations.pop(token, None)

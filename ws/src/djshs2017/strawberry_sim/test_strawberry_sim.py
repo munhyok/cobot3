@@ -266,15 +266,56 @@ def test_crate_slots():
     assert s.full
 
 
+def test_plant_slots_pick_variants_reproducibly():
+    """모종 변형 고르기 (pxr 없이): 같은 seed 는 같은 하우스, 부분 생성해도 같은 자리는 같은 모종."""
+    from farm_layout import bed_plant_slots, plant_slots, row_center_y
+
+    files = [f"strawberry_plant_{k:02d}.usd" for k in range(32)]
+    full = FarmConfig(n_rows=2, row_length=6.0, seed=3)
+    a, b = plant_slots(full, 1, files, 100), plant_slots(full, 1, files, 100)
+    assert a == b and [s.id for s in a] == list(range(100, 100 + len(a)))
+    assert [(s.line, s.index) for s in a] == [(ln, i) for ln, i, _, _ in bed_plant_slots(full, 1)]
+    y0 = row_center_y(full, 1)
+    for s in a:  # 딸기가 통로 쪽을 보게: -1 줄은 그대로, +1 줄은 180° 회전
+        assert np.sign(s.position[1] - y0) == s.line and s.yaw_deg == (0.0 if s.line < 0 else 180.0)
+        assert abs(s.position[2] - (full.gutter_height + full.plant_z_offset)) < 1e-12
+    assert len({s.variant for s in a}) > 10  # 60 자리에 32종을 고르게 쓴다
+    assert [s.variant for s in plant_slots(FarmConfig(n_rows=2, row_length=6.0, seed=4), 1, files)] != [s.variant for s in a]
+    assert [s.variant for s in plant_slots(full, 0, files)] != [s.variant for s in a]
+    part = plant_slots(FarmConfig(n_rows=2, row_length=6.0, seed=3, populate_x=(2.0, 4.0)), 1, files)
+    whole = {(s.line, s.index): s for s in a}
+    assert part and all(2.0 <= s.position[0] < 4.0 for s in part)
+    assert all(whole[(s.line, s.index)].variant == s.variant and whole[(s.line, s.index)].position == s.position for s in part)
+
+
+def test_load_variants_matches_asset_manifest():
+    """실제 world/variants/v2 의 variants.json·berries.json 을 읽는다 (에셋이 없으면 건너뜀)."""
+    from farm_layout import load_variants
+
+    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "world", "variants", "v2")
+    if not os.path.isfile(os.path.join(d, "variants.json")):
+        print("  (world/variants/v2 없음 → 건너뜀)")
+        return
+    vs = load_variants(d)
+    assert len(vs) >= 20 and [v["file"] for v in vs] == sorted(v["file"] for v in vs)
+    for v in vs:
+        assert len(v["fruits"]) == v["n"] and len({f["truss"] for f in v["fruits"]}) == v["k"]
+        assert all(0.0 < f["ripeness"] <= 1.0 and f["length"] > 0 and f["max_radius"] > 0 for f in v["fruits"])
+        assert any(f["ripe"] for f in v["fruits"])
+
+
 def test_build_scene_if_pxr_available():
     try:
         import pxr  # noqa: F401
     except ImportError:
         print("  (pxr 없음 → 씬 빌드 테스트 건너뜀)")
         return
-    from build_scene import main
-    from pxr import Usd, UsdGeom, UsdPhysics
+    from build_scene import DEFAULT_VARIANTS, main
+    from pxr import Usd, UsdGeom
 
+    if not (DEFAULT_VARIANTS / "variants.json").is_file():
+        print("  (world/variants/v2 없음 → 씬 빌드 테스트 건너뜀)")
+        return
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "farm.usd")
         main(["--out", out, "--rows", "2", "--length", "2", "--seed", "1"])
@@ -282,16 +323,31 @@ def test_build_scene_if_pxr_available():
         gt = json.load(open(os.path.join(d, "farm_gt.json"), encoding="utf-8"))
         assert len(gt["bed_files"]) == 2 and not st.GetPrimAtPath("/World/Station").IsValid()  # 수거 구역 없음
         assert st.GetPrimAtPath("/World/Farm/Row_01").HasPayload() and st.GetPrimAtPath("/World/House/Frame").IsValid()
-        assert all(st.GetPrimAtPath(p["prim"]).IsValid() for p in gt["plants"])
+        assert len(gt["plants"]) == 2 * 20 and gt["berries"]
         closed = Usd.Stage.Open(out, Usd.Stage.LoadNone)  # 베드를 안 불러오면 포기도 없음
         assert not closed.GetPrimAtPath(gt["plants"][0]["prim"]).IsValid()
+        for p in gt["plants"]:  # 포기 = 태호님 모종 변형 참조 (잎·화방이 실제로 불러와짐)
+            prim = st.GetPrimAtPath(p["prim"])
+            assert prim.IsValid() and prim.GetAttribute("strawberry:variant").Get() == p["variant"]
+            assert st.GetPrimAtPath(p["prim"] + "/Strawberry/Plant/Foliage").IsA(UsdGeom.Mesh)
+            assert np.allclose(list(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0).ExtractTranslation()), p["crown"])
+        assert sorted(b["id"] for b in gt["berries"]) == list(range(len(gt["berries"])))
+        assert sorted(i for p in gt["plants"] for i in p["berry_ids"]) == list(range(len(gt["berries"])))
+        house = gt["config"]
         for b in gt["berries"]:
-            p = UsdGeom.Xformable(st.GetPrimAtPath(b["fruit_prim"])).ComputeLocalToWorldTransform(0)
-            assert np.allclose(list(p.ExtractTranslation()), b["cut_point"], atol=1e-6)
-            if b["physics"]:
-                j = st.GetPrimAtPath(b["cut_joint"])
-                assert j.IsA(UsdPhysics.FixedJoint) and j.GetAttribute("physics:jointEnabled").Get()
-                assert st.GetPrimAtPath(b["fruit_prim"]).GetAttribute("physics:kinematicEnabled").IsValid()
+            fruit = st.GetPrimAtPath(b["fruit_prim"])
+            assert st.GetPrimAtPath(b["body_prim"]).IsA(UsdGeom.Mesh)  # 딸기 과육 (world/strawberries) 까지 불러와짐
+            assert fruit.GetAttribute("strawberry:id").Get() == b["id"]
+            assert fruit.GetAttribute("strawberry:harvestable").Get() == b["harvestable"]
+            assert abs(fruit.GetAttribute("strawberry:ripeness").Get() - b["ripeness"]) < 1e-6
+            m = UsdGeom.Xformable(fruit).ComputeLocalToWorldTransform(0)
+            assert np.allclose(list(m.ExtractTranslation()), b["calyx_point"], atol=1e-9)
+            # 꼭지는 꽃받침 위쪽(과실 끝 반대쪽)에 있고, 과실은 자기 줄의 통로 쪽에 달린다
+            up = np.subtract(b["cut_point"], b["calyx_point"])
+            assert 0.002 < np.linalg.norm(up) < 0.03 and np.dot(up, b["direction"]) < 0
+            y0 = (b["row"] - (house["n_rows"] - 1) / 2) * house["row_pitch"]
+            assert (b["calyx_point"][1] - y0) * b["line"] > 0
+            assert 0.5 < b["calyx_point"][2] < 1.5
 
 
 if __name__ == "__main__":

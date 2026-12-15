@@ -15,7 +15,7 @@ from strawberry_place.core.collision_world import CollisionWorld, crate_boxes  #
 from strawberry_place.core.error_codes import ARM_IK_FAILED, PATH_BLOCKED  # noqa: E402
 from strawberry_place.core.place_path import (  # noqa: E402
     ASCEND, DESCEND_FAST, DESCEND_SLOW, GRIP_OPEN, GRIP_RELEASE, OPEN_FULL, RELEASE, RETREAT, SETTLE, SHOOT_SETTLE,
-    TO_SHOOT, TRANSFER, PlaceParams, PlanError, plan_approach, plan_place)
+    SHOOT_TURN, TO_SHOOT, TRANSFER, PlaceParams, PlanError, plan_approach, plan_place)
 from strawberry_place.core.reachability import ShootParams, camera_height  # noqa: E402
 
 WORLD = CollisionWorld(ARM, crate_boxes(CRATE_POSE, INNER_X, INNER_Y, DEPTH))
@@ -189,6 +189,50 @@ def test_fixed_yaw_and_params_validation():
             continue
         raise AssertionError("잘못된 파라미터를 받아들임")
 
+
+# 2026-12-14 Isaac 기록: 줄기 x = +0.07 / 0 / −0.07 에서 자른 직후 관절각 (도). 베드는 +y 쪽.
+CUT_Q = {+0.07: (63, -24, 138, -51, -35, 135), 0.0: (88, -27, 140, -6, -23, 96), -0.07: (112, -24, 138, 45, -33, 50)}
+
+
+def _max_into_plant(q_cut, plan):
+    """후퇴 뒤 구간에서 손(딸기 구 제외)·팔이 자른 점의 면(자른 자세 z)을 넘어 들어간 최대 깊이. 음수 = 못 미침."""
+    cut = ARM.fk(q_cut)
+    world = CollisionWorld(ARM, [])
+    tp, tr, _ = world.tool.spheres(False)
+    deepest = -1.0
+    for seg in plan.segments[1:]:
+        for q in seg.q_path:
+            tcp = ARM.fk(q)
+            c, r = ARM.sphere_world(q)
+            pts = np.vstack([c[world._keep], tp @ tcp[:3, :3].T + tcp[:3, 3]])
+            rad = np.concatenate([r[world._keep], tr])
+            deepest = max(deepest, float(((pts - cut[:3, 3]) @ cut[:3, 2] + rad).max()))
+    return deepest
+
+
+def test_plant_zone_forces_turn_first_behind_the_shoulder():
+    shoot = ShootParams(eyes=LONG_SHOOT_EYES)
+    for x, q in CUT_Q.items():
+        q = np.radians(q)
+        plan = plan_approach(ARM, LONG, q, shoot, world=LONG_WORLD)
+        names = [s.name for s in plan.segments]
+        depth = _max_into_plant(q, plan)
+        assert depth < -P.plant_clearance, (x, depth)  # 금지 면(자른 점에서 5 cm 앞)을 넘지 않는다
+        assert names[0] == RETREAT and names[-2:] == [TO_SHOOT, SHOOT_SETTLE]
+        assert plan.info["turn_first"] == (SHOOT_TURN in names)
+        if SHOOT_TURN in names:  # 1번 관절만 돈다
+            turn = plan.segment(SHOOT_TURN)
+            assert np.allclose(turn.q_end[1:], plan.segment(RETREAT).q_end[1:]) and np.isclose(turn.q_end[0], plan.q_shoot[0])
+    # 팔 뒤쪽(x < 0)에서 딴 딸기: 바로 가면 식물 쪽으로 들어간다 → 먼저 돌아야 한다
+    q = np.radians(CUT_Q[-0.07])
+    free = plan_approach(ARM, LONG, q, shoot, PlaceParams(plant_clearance=None), world=LONG_WORLD)
+    assert [s.name for s in free.segments] == [RETREAT, TO_SHOOT, SHOOT_SETTLE] and _max_into_plant(q, free) > 0.0
+    assert plan_approach(ARM, LONG, q, shoot, world=LONG_WORLD).info["turn_first"]
+
+
+def test_plant_zone_skipped_when_tool_points_down():
+    plan = plan_approach(ARM, CRATE_POSE, QS, world=WORLD)  # 촬영 자세(손끝 아래)에서 다시 시작: 자른 자세가 아니다
+    assert not plan.info["turn_first"]
 
 if __name__ == "__main__":
     sys.exit(run_all(globals()))
