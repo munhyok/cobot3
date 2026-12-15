@@ -1,53 +1,52 @@
-# 태원님 4베드 장면 (world/taewon_part_test/longbed_mir250_test.usd) + Y자 교환대 = world/longbed_4bed_ystation.usd 용 도로 지도.
+# 자동 생성: ws/src/djshs2017/strawberry_sim/build_longbed.py (손으로 고치지 말고 다시 만든다)
+# 장면: world/longbed_4bed_ystation.usd (기준 = 통합 월드 베이스 longbed_mir250_integration, zones_mir250_4bed.yaml)
 # frame: map = Isaac world, SI 단위 (m). 좌표는 적재 로봇 base_link 가 지나는 자리다.
-# 통로 y 와 동·서 도로 x 는 바닥의 검은 S자 길과 같은 값이다 (taewon_nav_vision/config/nav_waypoints_4bed_130cm.yaml).
-#
-#  y= 3.00  S ────── N
-#           │ dock   │
-#  y= 1.92  D        P ─ W2 ════ aisle2 (태원님 통로1) ════ E2
-#  y= 1.44 [교환대]      ┊                                  ║
-#  y= 0.00               W1 ════ aisle1 (태원님 통로2) ════ E1
-#                        ║                                  ┊
-#  y=-1.92               W0 ════ aisle0 (태원님 통로3) ════ E0
-#         x=-4.8  x=-1.5 x=-0.9                           x=5.85
-#  ═ ║ = 바닥에 그려진 길,  ─ │ ┊ = 그려져 있지 않지만 교환대를 오가려면 필요한 길
-# 모퉁이는 그려진 곡선 대신 직선 + 제자리 회전이다.
-
+# 수확 로봇 길(통로 y +1.92, -1.92)에 가운데 통로, 서쪽 끝·바깥 도로,
+# 교환대로 가는 길(C → N → S → D)을 더한 격자. 모퉁이는 직선 + 제자리 회전.
 road_graph:
-  frame_id: 'map'
-
-  footprint:            # MiR250 + 덱 모듈 (USD 실측). 제자리 회전 반경 0.51 m
-    length_m: 0.84
-    width_m: 0.58
-
-  speed_m_s:            # ⚠ 가정값 (roads_1m_test_v2.yaml 과 같다)
-    aisle: 0.30
-    road: 0.50
-    dock: 0.25
-
+  frame_id: map
+  footprint: {length_m: 0.84, width_m: 0.58}
+  speed_m_s: {aisle: 0.3, road: 0.5, dock: 0.25}
   aisles:
-    y_m: [-1.92, 0.0, 1.92]
-    west_x_m: -0.90     # 베드 서쪽 끝 x -0.19 에서 0.71 m
-    east_x_m: 5.85      # 베드 동쪽 끝 x 5.17 에서 0.68 m
-
+    y_m: [-1.92, 0.01, 1.92]
+    west_x_m: -0.9
+    east_x_m: 5.85
   nodes:
-    - {id: 'P', x: -1.5, y: 1.92}                       # 바닥 길의 출발점 (Waypoint_00)
-    - {id: 'N', x: -1.5, y: 3.0}
-    - {id: 'S', x: -4.8, y: 3.0}                        # 도킹 접근 시작점
-    - {id: 'D', x: -4.8, y: 1.8955, can_turn: false}    # 도킹한 base_link 자리
-
+  - {id: C0, x: -2.2, y: -1.92}
+  - {id: C1, x: -2.2, y: 0.01}
+  - {id: C2, x: -2.2, y: 1.92}
+  - {id: N, x: -2.2, y: 3.0}
+  - {id: S, x: -4.8, y: 3.0}
+  - {id: D, x: -4.8, y: 2.315515, can_turn: false}
   edges:
-    - {id: 'entry', a: 'W2', b: 'P', kind: 'road'}
-    - {id: 'north', a: 'P', b: 'N', kind: 'road'}
-    - {id: 'link', a: 'N', b: 'S', kind: 'road'}
-    - {id: 'dock', a: 'S', b: 'D', kind: 'dock'}
-
-  # 차체가 닿으면 안 되는 곳 (USD 실측 범위: 잎과 열매 포함)
+  - {id: spur0, a: W0, b: C0, kind: road}
+  - {id: spur1, a: W1, b: C1, kind: road}
+  - {id: spur2, a: W2, b: C2, kind: road}
+  - {id: outer01, a: C0, b: C1, kind: road}
+  - {id: outer12, a: C1, b: C2, kind: road}
+  - {id: outerN, a: C2, b: N, kind: road}
+  - {id: link, a: N, b: S, kind: road}
+  - {id: dock, a: S, b: D, kind: dock}
   keepouts:
-    - {id: 'Row_00', x: [-0.08, 5.16], y: [-3.20, -2.56]}
-    - {id: 'Row_01', x: [-0.12, 5.14], y: [-1.27, -0.65]}
-    - {id: 'Row_02', x: [-0.19, 5.10], y: [0.66, 1.26]}
-    - {id: 'Row_03', x: [-0.15, 5.17], y: [2.57, 3.19]}
-    - {id: 'YStation', x: [-5.80, -3.46], y: [-1.61, 1.51], allow_kinds: ['dock']}
-    - {id: 'House_W_corner_N', x: [-3.02, -2.90], y: [3.79, 3.82]}
-    - {id: 'House_W_corner_S', x: [-3.02, -2.90], y: [-3.82, -3.79]}
+  - id: Row_00
+    x: [-0.12, 5.12]
+    y: [-3.337, -2.417]
+  - id: Row_01
+    x: [-0.12, 5.12]
+    y: [-1.417, -0.497]
+  - id: Row_02
+    x: [-0.12, 5.12]
+    y: [0.509, 1.429]
+  - id: Row_03
+    x: [-0.12, 5.12]
+    y: [2.417, 3.337]
+  - id: YStation
+    x: [-5.805, -3.458]
+    y: [-1.193, 1.939]
+    allow_kinds: [dock]
+  - id: House_W_corner_N
+    x: [-3.02, -2.9]
+    y: [3.79, 3.82]
+  - id: House_W_corner_S
+    x: [-3.02, -2.9]
+    y: [-3.82, -3.79]

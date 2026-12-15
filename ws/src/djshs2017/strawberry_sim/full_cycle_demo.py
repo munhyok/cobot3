@@ -11,7 +11,7 @@
 
 옵션: --harvester X Y [YAW] (기본 0 -0.06 = 통로2), --harvest all|N (출발 전 딸기 수, 기본 all = 팔이 닿는 딸기 전부. 다 땄거나 상자가 가득 차면 출발),
 --harvest-after M (복귀 뒤 딸 수, 기본 auto = 닿는 딸기의 1/3).
---scene 4bed: 태원님 4베드 장면(world/longbed_4bed_ystation.usd)에서, 바닥에 그려진 길에 맞춘 도로 지도로 달린다 (기본 1m).
+--scene 4bed: 4베드 5 m 하우스(world/longbed_4bed_ystation.usd, build_longbed.py 로 생성)에서, 수확 로봇 길을 격자로 넓힌 도로 지도로 달린다 (기본 1m).
 --loaders 2: 적재 로봇 2대(수확 로봇 앞 A, 뒤 B)가 교대로 교환하러 다녀온다 (팔은 쉬지 않고 남은 쪽 상자에 놓는다).
 --style matte-black: 로봇을 무광 블랙 + 포인트 색으로 칠한다 (이 실행에서만).
 그 밖의 옵션은 isaac_y_station_demo.py 로 그대로 넘어간다.
@@ -29,9 +29,11 @@ DEMO = REPO / "world" / "y_station" / "isaac_y_station_demo.py"
 ROADS = REPO / "ws" / "src" / "djshs2017" / "strawberry_transport" / "config"
 SCENES = {
     "1m": [("--usd", [str(REPO / "world" / "1m_test_v2_ystation.usd")]), ("--harvester", ["0", "-0.06"])],
-    # 태원님 4베드 장면 + 교환대. 수확 로봇은 바닥 길의 통로2 가운데 웨이포인트에 선다. 줄기는 베드 앞면(y 0.819)에서 0.081 m 앞 (1m 장면과 같은 간격)
-    "4bed": [("--usd", [str(REPO / "world" / "longbed_4bed_ystation.usd")]), ("--harvester", ["2.5", "0"]),
-             ("--roads", [str(ROADS / "roads_longbed_4bed.yaml")]), ("--stem-reach", ["0.738"])],
+    # 4베드 5 m 하우스 + 교환대 (build_longbed.py 가 만든다. 기준 = 문혁님 통합 월드 베이스, zones_mir250_4bed.yaml).
+    # 수확 로봇은 통합 구역 aisle1_z3 의 정지점 (2.117, 1.92) 에서 동쪽(+X)을 본다 → 팔 왼쪽 = Row_03.
+    # 줄기는 베드 앞면(y 2.7265)에서 0.0813 앞 = 팔에서 0.725 (1m 장면과 같은 간격)
+    "4bed": [("--usd", [str(REPO / "world" / "longbed_4bed_ystation.usd")]), ("--harvester", ["2.117", "1.92"]),
+             ("--roads", [str(ROADS / "roads_longbed_4bed.yaml")]), ("--stem-reach", ["0.725"])],
 }
 
 argv = sys.argv[1:]

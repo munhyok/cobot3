@@ -45,7 +45,7 @@
 | `transport_bridge.py` | 노드에서 ROS 가 필요 없는 부분: 자세 보관(`OdomHolder`), 상태 글자, 결과 값 | |
 | `nodes/transport_controller.py` | ROS 노드. 액션 `/<r>/exchange_crate` 를 받아 `ExchangeMission` 을 odom · cmd_vel 에 잇는다 | `transport_controller.py` |
 | `config/roads_1m_test_v2.yaml` | `1m_test_v2.usd` + Y자 교환대용 도로 지도 | |
-| `config/roads_longbed_4bed.yaml` | 태원님 4베드 장면 + Y자 교환대용 도로 지도 (바닥의 검은 길과 같은 좌표) | |
+| `config/roads_longbed_4bed.yaml` | 4베드 5 m 하우스 + Y자 교환대용 도로 지도. `strawberry_sim/build_longbed.py` 가 만든다 (수확 로봇 길 + 적재 로봇 격자) | |
 | `test/_common.py` | 테스트 공통: 경로 설정, 시험 지도, 여러 대를 같이 굴리는 도구, 실행 도구 | |
 | `test/test_<기능>.py` | 기능별 단독 테스트 (아래 표) | |
 | `test/ros_smoke_transport_controller.py` | 노드 시험 (ROS 필요, Isaac 불필요) | |
@@ -66,7 +66,7 @@ for t in test/test_*.py; do python3 $t; done
 | 파일 | 개수 | 확인하는 것 |
 |---|---|---|
 | `test_road_graph.py` | 6 | 지도 구성, 통로 y = 수확 구역 설정, 차체와 베드 사이 틈(가장 좁은 통로0 에서 9 cm), 잘못된 지도 검출 |
-| `test_longbed_roads.py` | 3 | 4베드 지도: 태원님 웨이포인트가 전부 도로 위에 있다, 베드·교환대·온실과 여유, 수확 로봇 앞·뒤에서 교환대까지 도착 |
+| `test_longbed_roads.py` | 3 | 4베드 지도: 통합 수확 구역 정지점 12곳이 전부 통로 위에 있다, 베드·교환대·온실과 여유, 수확 로봇 앞·뒤에서 교환대까지 도착 |
 | `test_route_planner.py` | 7 | 대표 경로와 손으로 계산한 비용, **240가지 경우에서 A\* 비용 = 따로 짠 확인 계산**, 막힌 통로 우회, 통로 안 회전 없음 |
 | `test_traffic.py` | 5 | 충돌·전부 아니면 전무·기한·들어간 구간은 기한이 지나도 유지 |
 | `test_path_follower.py` | 7 | 옆 5 cm · 방향 4° 에서 출발해 선으로 수렴(전진·후진), 구간별 제한 속도, 실제로 멈춘 뒤에 완료, 제자리 회전 ±0.5° |

@@ -740,7 +740,11 @@ def drive_return(crate_id, start_pose) -> bool:
         rcfg = rt.ReturnConfig()
         print(f"[return] 수확 로봇 좌표 없음 → 출발했던 자리 ({start_slot.x:+.3f}, {start_slot.y:+.3f}) 로 돌아간다")
     # 정지점 id 는 로봇마다 다르게 둔다: 서 있는 로봇이 자기 자리를 예약한 채로 있어서, 같은 이름이면 다른 로봇의 복귀가 막힌다
-    rc = rt.ReturnController(ACT.name, graph, traffic, cfg=rcfg, stop_node=f"{rt.STOP_NODE}.{ACT.name}")
+    from strawberry_transport.core.transport import TransportConfig
+
+    # 가는 길과 같이: 수확 로봇이 서 있어 기다려도 막힌 길이 열리지 않으므로 멀리 도는 길이라도 바로 간다
+    rc = rt.ReturnController(ACT.name, graph, traffic, cfg=rcfg, stop_node=f"{rt.STOP_NODE}.{ACT.name}",
+                             transport_cfg=TransportConfig(detour_patience_s=0.0))
     # 출발 전 확인 (LE20): 빈 상자가 덱 자리에 있다 · 잠금이 걸려 있다 · 벨트가 멈췄다
     p = read_poses().get(crate_id) if crate_id else None
     on_deck = p is not None and abs(p[0] - L.rest_x) < 0.02 and abs(p[1]) < 0.02
