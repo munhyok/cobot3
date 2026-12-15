@@ -29,13 +29,13 @@ zone_harvest:
     # 카메라 y≈+0.42~0.43m (딸기까지 약 22~25cm, 기존보다 22cm 근접), 그리퍼 끝 y≈0.58~0.61m (베드 안전 여유)
     home_pose_deg: [90.0, -52.0, 118.0, 0.0, 36.0, 90.0]
     scan_pose_left_deg: [90.0, -52.0, 118.0, 0.0, 36.0, 90.0]
-    # +Y 상단 장착 D455 카메라 기준 6방향 근접 관측 자세 (상단 -12°, 하단 -22° 스윕)
+    # +Y 상단 장착 D455 카메라 기준 6방향 근접 관측 자세 (정면 90° 우선 -> 좌우 75°/105°, 상단 -> 하단)
     scan_poses_left_deg:
-      - [75.0, -52.0, 118.0, 0.0, 36.0, 90.0]
       - [90.0, -52.0, 118.0, 0.0, 36.0, 90.0]
+      - [75.0, -52.0, 118.0, 0.0, 36.0, 90.0]
       - [105.0, -52.0, 118.0, 0.0, 36.0, 90.0]
-      - [105.0, -52.0, 120.0, 0.0, 44.0, 90.0]
       - [90.0, -52.0, 120.0, 0.0, 44.0, 90.0]
+      - [105.0, -52.0, 120.0, 0.0, 44.0, 90.0]
       - [75.0, -52.0, 120.0, 0.0, 44.0, 90.0]
     harvest_tool_roll_deg: 0.0
     camera_offset_link6_m: [-0.0115, 0.0450, 0.0526]
@@ -53,32 +53,43 @@ zone_harvest:
       grasp_z_offset_m: 0.025
       cartesian_steps: 10
 
-  # 적재 로봇(robot_a: MiR250 + 덱 컨베이어 + 525x330x80 수확상자) 슬롯 배치
-  # 수확 로봇 앞 5~10 cm 마주보는 대형 기준, m0609_base 좌표계 (m)
+  # 적재 로봇 2대 (front: 전방 +X / back: 후방 -X, 각각 MiR250 + 덱 컨베이어 + 빈 수확상자) 슬롯 배치
+  # 수확 로봇 앞/뒤 18 cm 간격(중심거리 0.98 m) 정방향 편대 기준, m0609_base 좌표계 (m)
   loading:
     enabled: true
-    exchange_threshold: 3          # 상자에 N개 적재되면 Y-스테이션 상자 교환 실행 (데모 기본 3개, 최대 9개)
-    crate_center_base_m: [0.94, 0.00, 0.06]   # m0609_base 기준 초록 상자 실측 중심 (x=0.865~1.015 m, 스토퍼 너머 상자 중앙)
+    loaders: ['front', 'back']
+    loader_center_dist_m: 0.98
+    exchange_threshold: 3          # 상자에 N개 적재되면 해당 로더를 Y-스테이션으로 보내고 반대쪽 로더로 교대 적재
+    crate_center_base_m: [0.94, 0.00, 0.06]         # 기본(front) 상자 중심
+    crate_center_front_base_m: [0.94, 0.00, 0.06]   # 전방(front, +X) 적재 로봇 상자 중심
+    crate_center_back_base_m: [-0.94, 0.00, 0.06]   # 후방(back,  -X) 적재 로봇 상자 중심
     slot_grid_rows: 3              # X축(전후) 3열 (간격 0.075 m)
     slot_grid_cols: 3              # Y축(좌우) 3행 (간격 0.075 m)
     slot_spacing_x_m: 0.075
     slot_spacing_y_m: 0.075
-    release_height_above_floor_m: 0.060       # 상자 바닥 위 파지점 놓기 높이 (m)
-    hover_height_above_floor_m: 0.200         # 상자 림(0.08 m) + 딸기(0.065 m) + 여유 상공 대기 높이 (m)
-    transit_pose_deg: [0.0, 15.0, 50.0, 0.0, 25.0, 90.0]  # 끝까지 수평 유지(j2+j3+j5=90°, x≈0.81m) 상자 상공 경유 자세
+    release_height_above_floor_m: 0.055       # 측정된 표면(바닥/기존 딸기) 위 부드러운 방출 TCP 높이 (줄기~딸기끝 ~5 cm + 0.5 cm 여유)
+    hover_height_above_floor_m: 0.220         # 상자 림(0.08 m) + 딸기(0.065 m) + 여유 상공 대기 높이 (m)
+    carry_speed_deg_s: 9.0                    # 딸기 파지 이송 속도 (관성 탈락 방지용 저속 S-커브)
+    descent_speed_deg_s: 7.0                  # Depth 측정 동반 부드러운 하강 속도
+    return_speed_deg_s: 28.0                  # 방출 후 빈손 복귀 속도
+    place_tilt_deg: 45.0                      # 하강 시 최대 하향각 우선(가까운 열 하향 45° -> 먼 열 하향 30° 자동 선택, 9/9셀 도달)
+    transit_pose_deg: [0.0, -5.0, 55.0, 0.0, 85.0, 90.0]          # front(+X) 하향 45° 상자 Depth 스캔 경유 자세 (시선 x=+0.966m)
+    transit_pose_front_deg: [0.0, -5.0, 55.0, 0.0, 85.0, 90.0]    # front(+X) 하향 45° 상자 Depth 스캔 경유 자세
+    transit_pose_back_deg: [180.0, -5.0, 55.0, 0.0, 85.0, 90.0]   # back(-X)  하향 45° 상자 Depth 스캔 경유 자세 (시선 x=-0.966m)
+    exchange_park_pose_deg: [0.0, -45.0, 115.0, 0.0, 20.0, 90.0]  # 양쪽 로더 모두 교환 대기 중일 때 차체 중앙 안전 수납 자세
 
   usd:
-    base_usd: ./taewon_part_test/longbed_mir250_test.usd
+    base_usd: ./integration/final_test.usd
     gripper_usd: ../isaac_ws/isaacpjt/M0609/robot/m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd
     variants_dir: ../world/variants/v2
     plant_spacing_m: 0.45          # 4베드 전체 양면에 클러스터 딸기 배치 간격 (m)
-    y_station_dock_xyz: [-4.8, 1.92, 0.0]
+    y_station_dock_xyz: [-4.5, 1.30, 0.0]
     y_station_dock_yaw_deg: -90.0
 
   map:
     resolution_m: 0.05
-    x_min_m: -3.0
-    x_max_m: 7.0
+    x_min_m: -6.15
+    x_max_m: 7.5
     y_min_m: -3.85
     y_max_m: 3.85
     wall_thickness_m: 0.05

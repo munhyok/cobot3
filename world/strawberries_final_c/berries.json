@@ -1,0 +1,2873 @@
+{
+  "seed": 2,
+  "count": 105,
+  "ripe_fraction": 0.7438955139125497,
+  "tex_size": 1024,
+  "berries": [
+    {
+      "name": "berry_000",
+      "file": "berry_000.usd",
+      "seed": [
+        2,
+        0
+      ],
+      "ripe": false,
+      "ripeness": 0.893,
+      "shape_class": "real",
+      "length": 0.04499,
+      "mean_radius": 0.01599,
+      "max_radius": 0.01733,
+      "n_achenes": 166,
+      "pc_scores": [
+        -0.130628,
+        -0.181385,
+        0.030696
+      ],
+      "d_mm": [
+        44.989,
+        34.665,
+        29.309
+      ],
+      "size_scale": 0.9953
+    },
+    {
+      "name": "berry_001",
+      "file": "berry_001.usd",
+      "seed": [
+        2,
+        1
+      ],
+      "ripe": false,
+      "ripeness": 0.899,
+      "shape_class": "real",
+      "length": 0.02608,
+      "mean_radius": 0.00959,
+      "max_radius": 0.00989,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.081865,
+        0.104119,
+        0.003922
+      ],
+      "d_mm": [
+        26.083,
+        19.796,
+        18.553
+      ],
+      "size_scale": 0.9993
+    },
+    {
+      "name": "berry_002",
+      "file": "berry_002.usd",
+      "seed": [
+        2,
+        2
+      ],
+      "ripe": true,
+      "ripeness": 0.972,
+      "shape_class": "real",
+      "length": 0.03675,
+      "mean_radius": 0.01499,
+      "max_radius": 0.0154,
+      "n_achenes": 136,
+      "pc_scores": [
+        0.162883,
+        0.075691,
+        0.022013
+      ],
+      "d_mm": [
+        36.75,
+        30.793,
+        29.156
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_003",
+      "file": "berry_003.usd",
+      "seed": [
+        2,
+        3
+      ],
+      "ripe": false,
+      "ripeness": 0.869,
+      "shape_class": "real",
+      "length": 0.05181,
+      "mean_radius": 0.01735,
+      "max_radius": 0.01792,
+      "n_achenes": 208,
+      "pc_scores": [
+        -0.183649,
+        -0.010947,
+        0.061311
+      ],
+      "d_mm": [
+        51.807,
+        35.842,
+        33.546
+      ],
+      "size_scale": 0.9793
+    },
+    {
+      "name": "berry_004",
+      "file": "berry_004.usd",
+      "seed": [
+        2,
+        4
+      ],
+      "ripe": true,
+      "ripeness": 0.942,
+      "shape_class": "real",
+      "length": 0.0445,
+      "mean_radius": 0.01671,
+      "max_radius": 0.01689,
+      "n_achenes": 173,
+      "pc_scores": [
+        -0.030678,
+        -0.039433,
+        -0.00414
+      ],
+      "d_mm": [
+        44.5,
+        33.788,
+        33.049
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_005",
+      "file": "berry_005.usd",
+      "seed": [
+        2,
+        5
+      ],
+      "ripe": true,
+      "ripeness": 0.96,
+      "shape_class": "real",
+      "length": 0.043,
+      "mean_radius": 0.01537,
+      "max_radius": 0.01541,
+      "n_achenes": 153,
+      "pc_scores": [
+        -0.100761,
+        -0.00249,
+        0.02315
+      ],
+      "d_mm": [
+        43.0,
+        30.845,
+        30.64
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_006",
+      "file": "berry_006.usd",
+      "seed": [
+        2,
+        6
+      ],
+      "ripe": false,
+      "ripeness": 0.883,
+      "shape_class": "real",
+      "length": 0.04308,
+      "mean_radius": 0.01547,
+      "max_radius": 0.01619,
+      "n_achenes": 149,
+      "pc_scores": [
+        -0.149349,
+        0.024715,
+        -0.031136
+      ],
+      "d_mm": [
+        43.076,
+        32.378,
+        29.498
+      ],
+      "size_scale": 0.9887
+    },
+    {
+      "name": "berry_007",
+      "file": "berry_007.usd",
+      "seed": [
+        2,
+        7
+      ],
+      "ripe": false,
+      "ripeness": 0.864,
+      "shape_class": "real",
+      "length": 0.04069,
+      "mean_radius": 0.016,
+      "max_radius": 0.01736,
+      "n_achenes": 151,
+      "pc_scores": [
+        0.021529,
+        -0.093417,
+        -0.045597
+      ],
+      "d_mm": [
+        40.689,
+        34.73,
+        29.267
+      ],
+      "size_scale": 0.976
+    },
+    {
+      "name": "berry_008",
+      "file": "berry_008.usd",
+      "seed": [
+        2,
+        8
+      ],
+      "ripe": false,
+      "ripeness": 0.895,
+      "shape_class": "real",
+      "length": 0.04199,
+      "mean_radius": 0.01947,
+      "max_radius": 0.01955,
+      "n_achenes": 213,
+      "pc_scores": [
+        0.435359,
+        -0.075761,
+        0.008866
+      ],
+      "d_mm": [
+        41.99,
+        39.1,
+        38.784
+      ],
+      "size_scale": 0.9967
+    },
+    {
+      "name": "berry_009",
+      "file": "berry_009.usd",
+      "seed": [
+        2,
+        9
+      ],
+      "ripe": true,
+      "ripeness": 0.95,
+      "shape_class": "real",
+      "length": 0.0529,
+      "mean_radius": 0.0196,
+      "max_radius": 0.02024,
+      "n_achenes": 232,
+      "pc_scores": [
+        -0.09904,
+        -0.055567,
+        -0.048562
+      ],
+      "d_mm": [
+        52.9,
+        40.492,
+        37.898
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_010",
+      "file": "berry_010.usd",
+      "seed": [
+        2,
+        10
+      ],
+      "ripe": true,
+      "ripeness": 0.936,
+      "shape_class": "real",
+      "length": 0.0368,
+      "mean_radius": 0.01458,
+      "max_radius": 0.01485,
+      "n_achenes": 130,
+      "pc_scores": [
+        0.09113,
+        -0.096875,
+        0.018504
+      ],
+      "d_mm": [
+        36.8,
+        29.719,
+        28.611
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_011",
+      "file": "berry_011.usd",
+      "seed": [
+        2,
+        11
+      ],
+      "ripe": false,
+      "ripeness": 0.877,
+      "shape_class": "real",
+      "length": 0.04386,
+      "mean_radius": 0.01713,
+      "max_radius": 0.01718,
+      "n_achenes": 178,
+      "pc_scores": [
+        0.048208,
+        -0.077183,
+        -0.003079
+      ],
+      "d_mm": [
+        43.857,
+        34.354,
+        34.182
+      ],
+      "size_scale": 0.9847
+    },
+    {
+      "name": "berry_012",
+      "file": "berry_012.usd",
+      "seed": [
+        2,
+        12
+      ],
+      "ripe": true,
+      "ripeness": 0.918,
+      "shape_class": "real",
+      "length": 0.04306,
+      "mean_radius": 0.01722,
+      "max_radius": 0.01774,
+      "n_achenes": 172,
+      "pc_scores": [
+        0.047294,
+        0.029834,
+        -0.053799
+      ],
+      "d_mm": [
+        43.06,
+        35.488,
+        33.385
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_013",
+      "file": "berry_013.usd",
+      "seed": [
+        2,
+        13
+      ],
+      "ripe": true,
+      "ripeness": 0.952,
+      "shape_class": "real",
+      "length": 0.038,
+      "mean_radius": 0.01366,
+      "max_radius": 0.01376,
+      "n_achenes": 121,
+      "pc_scores": [
+        -0.085193,
+        -0.049834,
+        0.030119
+      ],
+      "d_mm": [
+        38.0,
+        27.536,
+        27.085
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_014",
+      "file": "berry_014.usd",
+      "seed": [
+        2,
+        14
+      ],
+      "ripe": true,
+      "ripeness": 0.916,
+      "shape_class": "real",
+      "length": 0.0421,
+      "mean_radius": 0.01372,
+      "max_radius": 0.01387,
+      "n_achenes": 132,
+      "pc_scores": [
+        -0.229065,
+        -0.087915,
+        0.068715
+      ],
+      "d_mm": [
+        42.1,
+        27.735,
+        27.139
+      ],
+      "size_scale": 1.0
+    },
+    {
+      "name": "berry_015",
+      "file": "berry_015.usd",
+      "seed": [
+        2,
+        15
+      ],
+      "ripe": false,
+      "ripeness": 0.838,
+      "shape_class": "real",
+      "length": 0.04525,
+      "mean_radius": 0.01592,
+      "max_radius": 0.01645,
+      "n_achenes": 174,
+      "pc_scores": [
+        -0.092449,
+        0.21661,
+        0.111405
+      ],
+      "d_mm": [
+        45.249,
+        32.898,
+        30.798
+      ],
+      "size_scale": 0.9587
+    },
+    {
+      "name": "berry_016",
+      "file": "berry_016.usd",
+      "seed": [
+        2,
+        16
+      ],
+      "ripe": false,
+      "ripeness": 0.853,
+      "shape_class": "real",
+      "length": 0.04017,
+      "mean_radius": 0.01768,
+      "max_radius": 0.01878,
+      "n_achenes": 176,
+      "pc_scores": [
+        0.24241,
+        0.310744,
+        0.001885
+      ],
+      "d_mm": [
+        40.171,
+        37.578,
+        33.125
+      ],
+      "size_scale": 0.9687
+    },
+    {
+      "name": "berry_017",
+      "file": "berry_017.usd",
+      "seed": [
+        2,
+        17
+      ],
+      "ripe": false,
+      "ripeness": 0.84,
+      "shape_class": "real",
+      "length": 0.03946,
+      "mean_radius": 0.01617,
+      "max_radius": 0.01677,
+      "n_achenes": 158,
+      "pc_scores": [
+        0.175805,
+        -0.014948,
+        0.021927
+      ],
+      "d_mm": [
+        39.456,
+        33.557,
+        31.113
+      ],
+      "size_scale": 0.96
+    },
+    {
+      "name": "berry_018",
+      "file": "berry_018.usd",
+      "seed": [
+        2,
+        18
+      ],
+      "ripe": false,
+      "ripeness": 0.828,
+      "shape_class": "real",
+      "length": 0.04086,
+      "mean_radius": 0.016,
+      "max_radius": 0.01656,
+      "n_achenes": 155,
+      "pc_scores": [
+        0.055567,
+        -0.007719,
+        -0.004218
+      ],
+      "d_mm": [
+        40.86,
+        33.115,
+        30.867
+      ],
+      "size_scale": 0.952
+    },
+    {
+      "name": "berry_019",
+      "file": "berry_019.usd",
+      "seed": [
+        2,
+        19
+      ],
+      "ripe": false,
+      "ripeness": 0.819,
+      "shape_class": "real",
+      "length": 0.04389,
+      "mean_radius": 0.01611,
+      "max_radius": 0.01737,
+      "n_achenes": 161,
+      "pc_scores": [
+        -0.097304,
+        -0.058614,
+        -0.026103
+      ],
+      "d_mm": [
+        43.894,
+        34.748,
+        29.675
+      ],
+      "size_scale": 0.946
+    },
+    {
+      "name": "berry_020",
+      "file": "berry_020.usd",
+      "seed": [
+        2,
+        20
+      ],
+      "ripe": false,
+      "ripeness": 0.826,
+      "shape_class": "real",
+      "length": 0.04286,
+      "mean_radius": 0.01778,
+      "max_radius": 0.01873,
+      "n_achenes": 184,
+      "pc_scores": [
+        0.135095,
+        -0.18711,
+        -0.014418
+      ],
+      "d_mm": [
+        42.856,
+        37.463,
+        33.647
+      ],
+      "size_scale": 0.9507
+    },
+    {
+      "name": "berry_021",
+      "file": "berry_021.usd",
+      "seed": [
+        2,
+        21
+      ],
+      "ripe": false,
+      "ripeness": 0.833,
+      "shape_class": "real",
+      "length": 0.04333,
+      "mean_radius": 0.01425,
+      "max_radius": 0.01456,
+      "n_achenes": 130,
+      "pc_scores": [
+        -0.331724,
+        0.037141,
+        -0.04752
+      ],
+      "d_mm": [
+        43.334,
+        29.12,
+        27.899
+      ],
+      "size_scale": 0.9553
+    },
+    {
+      "name": "berry_022",
+      "file": "berry_022.usd",
+      "seed": [
+        2,
+        22
+      ],
+      "ripe": false,
+      "ripeness": 0.849,
+      "shape_class": "real",
+      "length": 0.03289,
+      "mean_radius": 0.01269,
+      "max_radius": 0.01311,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.008863,
+        -0.090986,
+        -0.017324
+      ],
+      "d_mm": [
+        32.892,
+        26.228,
+        24.551
+      ],
+      "size_scale": 0.966
+    },
+    {
+      "name": "berry_023",
+      "file": "berry_023.usd",
+      "seed": [
+        2,
+        23
+      ],
+      "ripe": false,
+      "ripeness": 0.844,
+      "shape_class": "real",
+      "length": 0.02936,
+      "mean_radius": 0.01141,
+      "max_radius": 0.01149,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.067419,
+        -0.022143,
+        0.027043
+      ],
+      "d_mm": [
+        29.361,
+        22.994,
+        22.626
+      ],
+      "size_scale": 0.9627
+    },
+    {
+      "name": "berry_024",
+      "file": "berry_024.usd",
+      "seed": [
+        2,
+        24
+      ],
+      "ripe": false,
+      "ripeness": 0.825,
+      "shape_class": "real",
+      "length": 0.0427,
+      "mean_radius": 0.01597,
+      "max_radius": 0.01658,
+      "n_achenes": 161,
+      "pc_scores": [
+        -0.013701,
+        0.026267,
+        0.024026
+      ],
+      "d_mm": [
+        42.703,
+        33.164,
+        30.703
+      ],
+      "size_scale": 0.95
+    },
+    {
+      "name": "berry_025",
+      "file": "berry_025.usd",
+      "seed": [
+        2,
+        25
+      ],
+      "ripe": false,
+      "ripeness": 0.851,
+      "shape_class": "real",
+      "length": 0.03995,
+      "mean_radius": 0.01753,
+      "max_radius": 0.01758,
+      "n_achenes": 175,
+      "pc_scores": [
+        0.287907,
+        -0.083169,
+        -0.011994
+      ],
+      "d_mm": [
+        39.951,
+        35.186,
+        34.945
+      ],
+      "size_scale": 0.9673
+    },
+    {
+      "name": "berry_026",
+      "file": "berry_026.usd",
+      "seed": [
+        2,
+        26
+      ],
+      "ripe": false,
+      "ripeness": 0.831,
+      "shape_class": "real",
+      "length": 0.03445,
+      "mean_radius": 0.01289,
+      "max_radius": 0.0129,
+      "n_achenes": 103,
+      "pc_scores": [
+        -0.041213,
+        0.077493,
+        0.002748
+      ],
+      "d_mm": [
+        34.449,
+        25.812,
+        25.732
+      ],
+      "size_scale": 0.954
+    },
+    {
+      "name": "berry_027",
+      "file": "berry_027.usd",
+      "seed": [
+        2,
+        27
+      ],
+      "ripe": false,
+      "ripeness": 0.841,
+      "shape_class": "real",
+      "length": 0.02911,
+      "mean_radius": 0.01106,
+      "max_radius": 0.01301,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.014277,
+        -0.018138,
+        -0.012401
+      ],
+      "d_mm": [
+        29.108,
+        26.019,
+        18.214
+      ],
+      "size_scale": 0.9607
+    },
+    {
+      "name": "berry_028",
+      "file": "berry_028.usd",
+      "seed": [
+        2,
+        28
+      ],
+      "ripe": false,
+      "ripeness": 0.816,
+      "shape_class": "real",
+      "length": 0.04536,
+      "mean_radius": 0.0136,
+      "max_radius": 0.01427,
+      "n_achenes": 143,
+      "pc_scores": [
+        -0.321848,
+        0.064547,
+        0.121997
+      ],
+      "d_mm": [
+        45.359,
+        28.547,
+        25.85
+      ],
+      "size_scale": 0.944
+    },
+    {
+      "name": "berry_029",
+      "file": "berry_029.usd",
+      "seed": [
+        2,
+        29
+      ],
+      "ripe": false,
+      "ripeness": 0.815,
+      "shape_class": "real",
+      "length": 0.03569,
+      "mean_radius": 0.01519,
+      "max_radius": 0.01559,
+      "n_achenes": 142,
+      "pc_scores": [
+        0.319369,
+        0.09661,
+        0.083657
+      ],
+      "d_mm": [
+        35.686,
+        31.189,
+        29.56
+      ],
+      "size_scale": 0.9433
+    },
+    {
+      "name": "berry_030",
+      "file": "berry_030.usd",
+      "seed": [
+        2,
+        30
+      ],
+      "ripe": false,
+      "ripeness": 0.775,
+      "shape_class": "real",
+      "length": 0.04263,
+      "mean_radius": 0.01464,
+      "max_radius": 0.01535,
+      "n_achenes": 136,
+      "pc_scores": [
+        -0.238556,
+        0.04584,
+        -0.03276
+      ],
+      "d_mm": [
+        42.625,
+        30.706,
+        27.86
+      ],
+      "size_scale": 0.9167
+    },
+    {
+      "name": "berry_031",
+      "file": "berry_031.usd",
+      "seed": [
+        2,
+        31
+      ],
+      "ripe": false,
+      "ripeness": 0.804,
+      "shape_class": "real",
+      "length": 0.0381,
+      "mean_radius": 0.01577,
+      "max_radius": 0.01639,
+      "n_achenes": 151,
+      "pc_scores": [
+        0.214542,
+        0.0279,
+        0.037515
+      ],
+      "d_mm": [
+        38.105,
+        32.79,
+        30.294
+      ],
+      "size_scale": 0.936
+    },
+    {
+      "name": "berry_032",
+      "file": "berry_032.usd",
+      "seed": [
+        2,
+        32
+      ],
+      "ripe": false,
+      "ripeness": 0.795,
+      "shape_class": "real",
+      "length": 0.04087,
+      "mean_radius": 0.01378,
+      "max_radius": 0.01413,
+      "n_achenes": 121,
+      "pc_scores": [
+        -0.263226,
+        -0.012267,
+        -0.029684
+      ],
+      "d_mm": [
+        40.873,
+        28.269,
+        26.85
+      ],
+      "size_scale": 0.93
+    },
+    {
+      "name": "berry_033",
+      "file": "berry_033.usd",
+      "seed": [
+        2,
+        33
+      ],
+      "ripe": false,
+      "ripeness": 0.803,
+      "shape_class": "real",
+      "length": 0.03438,
+      "mean_radius": 0.01414,
+      "max_radius": 0.01446,
+      "n_achenes": 114,
+      "pc_scores": [
+        0.090269,
+        0.105095,
+        -0.060681
+      ],
+      "d_mm": [
+        34.383,
+        28.934,
+        27.619
+      ],
+      "size_scale": 0.9353
+    },
+    {
+      "name": "berry_034",
+      "file": "berry_034.usd",
+      "seed": [
+        2,
+        34
+      ],
+      "ripe": false,
+      "ripeness": 0.794,
+      "shape_class": "real",
+      "length": 0.03783,
+      "mean_radius": 0.01482,
+      "max_radius": 0.01541,
+      "n_achenes": 134,
+      "pc_scores": [
+        0.055021,
+        -0.098145,
+        0.003099
+      ],
+      "d_mm": [
+        37.833,
+        30.823,
+        28.476
+      ],
+      "size_scale": 0.9293
+    },
+    {
+      "name": "berry_035",
+      "file": "berry_035.usd",
+      "seed": [
+        2,
+        35
+      ],
+      "ripe": false,
+      "ripeness": 0.783,
+      "shape_class": "real",
+      "length": 0.03043,
+      "mean_radius": 0.01332,
+      "max_radius": 0.01346,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.223086,
+        0.239564,
+        -0.033921
+      ],
+      "d_mm": [
+        30.426,
+        26.917,
+        26.353
+      ],
+      "size_scale": 0.922
+    },
+    {
+      "name": "berry_036",
+      "file": "berry_036.usd",
+      "seed": [
+        2,
+        36
+      ],
+      "ripe": false,
+      "ripeness": 0.788,
+      "shape_class": "real",
+      "length": 0.035,
+      "mean_radius": 0.01303,
+      "max_radius": 0.01404,
+      "n_achenes": 101,
+      "pc_scores": [
+        -0.13777,
+        0.080426,
+        -0.080799
+      ],
+      "d_mm": [
+        34.996,
+        28.093,
+        24.041
+      ],
+      "size_scale": 0.9253
+    },
+    {
+      "name": "berry_037",
+      "file": "berry_037.usd",
+      "seed": [
+        2,
+        37
+      ],
+      "ripe": false,
+      "ripeness": 0.792,
+      "shape_class": "real",
+      "length": 0.0477,
+      "mean_radius": 0.01639,
+      "max_radius": 0.01689,
+      "n_achenes": 185,
+      "pc_scores": [
+        -0.165895,
+        0.261843,
+        0.106896
+      ],
+      "d_mm": [
+        47.699,
+        33.795,
+        31.765
+      ],
+      "size_scale": 0.928
+    },
+    {
+      "name": "berry_038",
+      "file": "berry_038.usd",
+      "seed": [
+        2,
+        38
+      ],
+      "ripe": false,
+      "ripeness": 0.803,
+      "shape_class": "real",
+      "length": 0.0346,
+      "mean_radius": 0.01411,
+      "max_radius": 0.01422,
+      "n_achenes": 116,
+      "pc_scores": [
+        0.113932,
+        0.091167,
+        -0.023171
+      ],
+      "d_mm": [
+        34.598,
+        28.435,
+        28.003
+      ],
+      "size_scale": 0.9353
+    },
+    {
+      "name": "berry_039",
+      "file": "berry_039.usd",
+      "seed": [
+        2,
+        39
+      ],
+      "ripe": false,
+      "ripeness": 0.785,
+      "shape_class": "real",
+      "length": 0.02685,
+      "mean_radius": 0.01087,
+      "max_radius": 0.01106,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.060578,
+        -0.152898,
+        -0.055713
+      ],
+      "d_mm": [
+        26.851,
+        22.139,
+        21.345
+      ],
+      "size_scale": 0.9233
+    },
+    {
+      "name": "berry_040",
+      "file": "berry_040.usd",
+      "seed": [
+        2,
+        40
+      ],
+      "ripe": false,
+      "ripeness": 0.804,
+      "shape_class": "real",
+      "length": 0.03956,
+      "mean_radius": 0.01409,
+      "max_radius": 0.01507,
+      "n_achenes": 128,
+      "pc_scores": [
+        -0.122488,
+        -0.042393,
+        0.006831
+      ],
+      "d_mm": [
+        39.555,
+        30.163,
+        26.203
+      ],
+      "size_scale": 0.936
+    },
+    {
+      "name": "berry_041",
+      "file": "berry_041.usd",
+      "seed": [
+        2,
+        41
+      ],
+      "ripe": false,
+      "ripeness": 0.792,
+      "shape_class": "real",
+      "length": 0.04415,
+      "mean_radius": 0.01731,
+      "max_radius": 0.01822,
+      "n_achenes": 183,
+      "pc_scores": [
+        0.06625,
+        -0.054796,
+        0.007519
+      ],
+      "d_mm": [
+        44.154,
+        36.443,
+        32.79
+      ],
+      "size_scale": 0.928
+    },
+    {
+      "name": "berry_042",
+      "file": "berry_042.usd",
+      "seed": [
+        2,
+        42
+      ],
+      "ripe": false,
+      "ripeness": 0.802,
+      "shape_class": "real",
+      "length": 0.04521,
+      "mean_radius": 0.01668,
+      "max_radius": 0.01739,
+      "n_achenes": 179,
+      "pc_scores": [
+        -0.030345,
+        -0.120992,
+        0.048081
+      ],
+      "d_mm": [
+        45.21,
+        34.785,
+        31.922
+      ],
+      "size_scale": 0.9347
+    },
+    {
+      "name": "berry_043",
+      "file": "berry_043.usd",
+      "seed": [
+        2,
+        43
+      ],
+      "ripe": false,
+      "ripeness": 0.787,
+      "shape_class": "real",
+      "length": 0.04851,
+      "mean_radius": 0.01924,
+      "max_radius": 0.02173,
+      "n_achenes": 226,
+      "pc_scores": [
+        0.078367,
+        0.052751,
+        -0.003471
+      ],
+      "d_mm": [
+        48.508,
+        43.462,
+        33.483
+      ],
+      "size_scale": 0.9247
+    },
+    {
+      "name": "berry_044",
+      "file": "berry_044.usd",
+      "seed": [
+        2,
+        44
+      ],
+      "ripe": false,
+      "ripeness": 0.796,
+      "shape_class": "real",
+      "length": 0.0306,
+      "mean_radius": 0.01248,
+      "max_radius": 0.01291,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.143309,
+        0.09649,
+        0.005394
+      ],
+      "d_mm": [
+        30.6,
+        25.826,
+        24.111
+      ],
+      "size_scale": 0.9307
+    },
+    {
+      "name": "berry_045",
+      "file": "berry_045.usd",
+      "seed": [
+        2,
+        45
+      ],
+      "ripe": false,
+      "ripeness": 0.736,
+      "shape_class": "real",
+      "length": 0.02066,
+      "mean_radius": 0.00934,
+      "max_radius": 0.00979,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.353189,
+        -0.126925,
+        -0.003481
+      ],
+      "d_mm": [
+        20.663,
+        19.589,
+        17.787
+      ],
+      "size_scale": 0.8907
+    },
+    {
+      "name": "berry_046",
+      "file": "berry_046.usd",
+      "seed": [
+        2,
+        46
+      ],
+      "ripe": false,
+      "ripeness": 0.743,
+      "shape_class": "real",
+      "length": 0.04006,
+      "mean_radius": 0.01588,
+      "max_radius": 0.01607,
+      "n_achenes": 151,
+      "pc_scores": [
+        0.070483,
+        -0.067719,
+        -0.012012
+      ],
+      "d_mm": [
+        40.057,
+        32.132,
+        31.372
+      ],
+      "size_scale": 0.8953
+    },
+    {
+      "name": "berry_047",
+      "file": "berry_047.usd",
+      "seed": [
+        2,
+        47
+      ],
+      "ripe": false,
+      "ripeness": 0.73,
+      "shape_class": "real",
+      "length": 0.0168,
+      "mean_radius": 0.00805,
+      "max_radius": 0.00853,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.559485,
+        0.090758,
+        0.034282
+      ],
+      "d_mm": [
+        16.802,
+        17.063,
+        15.145
+      ],
+      "size_scale": 0.8867
+    },
+    {
+      "name": "berry_048",
+      "file": "berry_048.usd",
+      "seed": [
+        2,
+        48
+      ],
+      "ripe": false,
+      "ripeness": 0.725,
+      "shape_class": "real",
+      "length": 0.03596,
+      "mean_radius": 0.01533,
+      "max_radius": 0.01593,
+      "n_achenes": 131,
+      "pc_scores": [
+        0.160148,
+        0.137736,
+        -0.066169
+      ],
+      "d_mm": [
+        35.96,
+        31.877,
+        29.451
+      ],
+      "size_scale": 0.8833
+    },
+    {
+      "name": "berry_049",
+      "file": "berry_049.usd",
+      "seed": [
+        2,
+        49
+      ],
+      "ripe": false,
+      "ripeness": 0.723,
+      "shape_class": "real",
+      "length": 0.03519,
+      "mean_radius": 0.01455,
+      "max_radius": 0.01461,
+      "n_achenes": 116,
+      "pc_scores": [
+        0.016872,
+        0.209836,
+        -0.11015
+      ],
+      "d_mm": [
+        35.192,
+        29.227,
+        28.957
+      ],
+      "size_scale": 0.882
+    },
+    {
+      "name": "berry_050",
+      "file": "berry_050.usd",
+      "seed": [
+        2,
+        50
+      ],
+      "ripe": false,
+      "ripeness": 0.751,
+      "shape_class": "real",
+      "length": 0.03667,
+      "mean_radius": 0.01346,
+      "max_radius": 0.01398,
+      "n_achenes": 117,
+      "pc_scores": [
+        -0.043526,
+        0.109773,
+        0.045088
+      ],
+      "d_mm": [
+        36.666,
+        27.978,
+        25.848
+      ],
+      "size_scale": 0.9007
+    },
+    {
+      "name": "berry_051",
+      "file": "berry_051.usd",
+      "seed": [
+        2,
+        51
+      ],
+      "ripe": false,
+      "ripeness": 0.741,
+      "shape_class": "real",
+      "length": 0.04921,
+      "mean_radius": 0.01694,
+      "max_radius": 0.01762,
+      "n_achenes": 181,
+      "pc_scores": [
+        -0.249343,
+        0.116696,
+        -0.031191
+      ],
+      "d_mm": [
+        49.206,
+        35.248,
+        32.51
+      ],
+      "size_scale": 0.894
+    },
+    {
+      "name": "berry_052",
+      "file": "berry_052.usd",
+      "seed": [
+        2,
+        52
+      ],
+      "ripe": false,
+      "ripeness": 0.76,
+      "shape_class": "real",
+      "length": 0.0299,
+      "mean_radius": 0.01197,
+      "max_radius": 0.01205,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.086742,
+        -0.05511,
+        -0.017303
+      ],
+      "d_mm": [
+        29.902,
+        24.105,
+        23.76
+      ],
+      "size_scale": 0.9067
+    },
+    {
+      "name": "berry_053",
+      "file": "berry_053.usd",
+      "seed": [
+        2,
+        53
+      ],
+      "ripe": false,
+      "ripeness": 0.757,
+      "shape_class": "real",
+      "length": 0.03422,
+      "mean_radius": 0.01431,
+      "max_radius": 0.01469,
+      "n_achenes": 118,
+      "pc_scores": [
+        0.152561,
+        0.14727,
+        -0.027547
+      ],
+      "d_mm": [
+        34.224,
+        29.383,
+        27.848
+      ],
+      "size_scale": 0.9047
+    },
+    {
+      "name": "berry_054",
+      "file": "berry_054.usd",
+      "seed": [
+        2,
+        54
+      ],
+      "ripe": false,
+      "ripeness": 0.738,
+      "shape_class": "real",
+      "length": 0.03596,
+      "mean_radius": 0.01348,
+      "max_radius": 0.01352,
+      "n_achenes": 113,
+      "pc_scores": [
+        -0.033421,
+        0.016875,
+        -0.000839
+      ],
+      "d_mm": [
+        35.957,
+        27.057,
+        26.844
+      ],
+      "size_scale": 0.892
+    },
+    {
+      "name": "berry_055",
+      "file": "berry_055.usd",
+      "seed": [
+        2,
+        55
+      ],
+      "ripe": false,
+      "ripeness": 0.763,
+      "shape_class": "real",
+      "length": 0.04221,
+      "mean_radius": 0.01571,
+      "max_radius": 0.01646,
+      "n_achenes": 147,
+      "pc_scores": [
+        -0.111451,
+        -0.042631,
+        -0.069762
+      ],
+      "d_mm": [
+        42.208,
+        32.941,
+        29.907
+      ],
+      "size_scale": 0.9087
+    },
+    {
+      "name": "berry_056",
+      "file": "berry_056.usd",
+      "seed": [
+        2,
+        56
+      ],
+      "ripe": false,
+      "ripeness": 0.746,
+      "shape_class": "real",
+      "length": 0.04732,
+      "mean_radius": 0.01597,
+      "max_radius": 0.01688,
+      "n_achenes": 170,
+      "pc_scores": [
+        -0.209478,
+        -0.082132,
+        0.022286
+      ],
+      "d_mm": [
+        47.316,
+        33.774,
+        30.115
+      ],
+      "size_scale": 0.8973
+    },
+    {
+      "name": "berry_057",
+      "file": "berry_057.usd",
+      "seed": [
+        2,
+        57
+      ],
+      "ripe": false,
+      "ripeness": 0.754,
+      "shape_class": "real",
+      "length": 0.03098,
+      "mean_radius": 0.0113,
+      "max_radius": 0.01156,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.060833,
+        0.004596,
+        0.023837
+      ],
+      "d_mm": [
+        30.98,
+        23.123,
+        22.089
+      ],
+      "size_scale": 0.9027
+    },
+    {
+      "name": "berry_058",
+      "file": "berry_058.usd",
+      "seed": [
+        2,
+        58
+      ],
+      "ripe": false,
+      "ripeness": 0.739,
+      "shape_class": "real",
+      "length": 0.03678,
+      "mean_radius": 0.01409,
+      "max_radius": 0.01477,
+      "n_achenes": 123,
+      "pc_scores": [
+        0.011694,
+        0.136749,
+        0.019346
+      ],
+      "d_mm": [
+        36.778,
+        29.558,
+        26.797
+      ],
+      "size_scale": 0.8927
+    },
+    {
+      "name": "berry_059",
+      "file": "berry_059.usd",
+      "seed": [
+        2,
+        59
+      ],
+      "ripe": false,
+      "ripeness": 0.729,
+      "shape_class": "real",
+      "length": 0.03587,
+      "mean_radius": 0.01352,
+      "max_radius": 0.01374,
+      "n_achenes": 106,
+      "pc_scores": [
+        -0.13992,
+        0.101788,
+        -0.101586
+      ],
+      "d_mm": [
+        35.874,
+        27.491,
+        26.59
+      ],
+      "size_scale": 0.886
+    },
+    {
+      "name": "berry_060",
+      "file": "berry_060.usd",
+      "seed": [
+        2,
+        60
+      ],
+      "ripe": false,
+      "ripeness": 0.683,
+      "shape_class": "real",
+      "length": 0.02432,
+      "mean_radius": 0.01045,
+      "max_radius": 0.01084,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.294946,
+        0.102621,
+        0.037181
+      ],
+      "d_mm": [
+        24.317,
+        21.674,
+        20.139
+      ],
+      "size_scale": 0.8553
+    },
+    {
+      "name": "berry_061",
+      "file": "berry_061.usd",
+      "seed": [
+        2,
+        61
+      ],
+      "ripe": false,
+      "ripeness": 0.684,
+      "shape_class": "real",
+      "length": 0.02001,
+      "mean_radius": 0.00848,
+      "max_radius": 0.0088,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.225921,
+        0.126909,
+        0.007249
+      ],
+      "d_mm": [
+        20.013,
+        17.602,
+        16.338
+      ],
+      "size_scale": 0.856
+    },
+    {
+      "name": "berry_062",
+      "file": "berry_062.usd",
+      "seed": [
+        2,
+        62
+      ],
+      "ripe": false,
+      "ripeness": 0.702,
+      "shape_class": "real",
+      "length": 0.03055,
+      "mean_radius": 0.01189,
+      "max_radius": 0.01203,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.060262,
+        0.120344,
+        -0.085503
+      ],
+      "d_mm": [
+        30.554,
+        24.068,
+        23.489
+      ],
+      "size_scale": 0.868
+    },
+    {
+      "name": "berry_063",
+      "file": "berry_063.usd",
+      "seed": [
+        2,
+        63
+      ],
+      "ripe": false,
+      "ripeness": 0.681,
+      "shape_class": "real",
+      "length": 0.03568,
+      "mean_radius": 0.01513,
+      "max_radius": 0.01529,
+      "n_achenes": 131,
+      "pc_scores": [
+        0.202374,
+        -0.000859,
+        -0.032683
+      ],
+      "d_mm": [
+        35.68,
+        30.583,
+        29.948
+      ],
+      "size_scale": 0.854
+    },
+    {
+      "name": "berry_064",
+      "file": "berry_064.usd",
+      "seed": [
+        2,
+        64
+      ],
+      "ripe": false,
+      "ripeness": 0.677,
+      "shape_class": "real",
+      "length": 0.03466,
+      "mean_radius": 0.0134,
+      "max_radius": 0.01393,
+      "n_achenes": 108,
+      "pc_scores": [
+        0.010405,
+        -0.032689,
+        -0.023981
+      ],
+      "d_mm": [
+        34.658,
+        27.86,
+        25.74
+      ],
+      "size_scale": 0.8513
+    },
+    {
+      "name": "berry_065",
+      "file": "berry_065.usd",
+      "seed": [
+        2,
+        65
+      ],
+      "ripe": false,
+      "ripeness": 0.712,
+      "shape_class": "real",
+      "length": 0.03717,
+      "mean_radius": 0.01459,
+      "max_radius": 0.01537,
+      "n_achenes": 129,
+      "pc_scores": [
+        0.060286,
+        -0.04718,
+        -0.002675
+      ],
+      "d_mm": [
+        37.173,
+        30.755,
+        27.613
+      ],
+      "size_scale": 0.8747
+    },
+    {
+      "name": "berry_066",
+      "file": "berry_066.usd",
+      "seed": [
+        2,
+        66
+      ],
+      "ripe": false,
+      "ripeness": 0.68,
+      "shape_class": "real",
+      "length": 0.03601,
+      "mean_radius": 0.01338,
+      "max_radius": 0.0139,
+      "n_achenes": 107,
+      "pc_scores": [
+        -0.112489,
+        -0.027954,
+        -0.066323
+      ],
+      "d_mm": [
+        36.011,
+        27.822,
+        25.714
+      ],
+      "size_scale": 0.8533
+    },
+    {
+      "name": "berry_067",
+      "file": "berry_067.usd",
+      "seed": [
+        2,
+        67
+      ],
+      "ripe": false,
+      "ripeness": 0.695,
+      "shape_class": "real",
+      "length": 0.02849,
+      "mean_radius": 0.01057,
+      "max_radius": 0.01101,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.042511,
+        -0.005917,
+        0.008462
+      ],
+      "d_mm": [
+        28.49,
+        22.03,
+        20.245
+      ],
+      "size_scale": 0.8633
+    },
+    {
+      "name": "berry_068",
+      "file": "berry_068.usd",
+      "seed": [
+        2,
+        68
+      ],
+      "ripe": false,
+      "ripeness": 0.697,
+      "shape_class": "real",
+      "length": 0.03389,
+      "mean_radius": 0.01453,
+      "max_radius": 0.0159,
+      "n_achenes": 123,
+      "pc_scores": [
+        0.245059,
+        -0.018846,
+        -0.010732
+      ],
+      "d_mm": [
+        33.895,
+        31.799,
+        26.308
+      ],
+      "size_scale": 0.8647
+    },
+    {
+      "name": "berry_069",
+      "file": "berry_069.usd",
+      "seed": [
+        2,
+        69
+      ],
+      "ripe": false,
+      "ripeness": 0.703,
+      "shape_class": "real",
+      "length": 0.0423,
+      "mean_radius": 0.01797,
+      "max_radius": 0.01838,
+      "n_achenes": 189,
+      "pc_scores": [
+        0.233958,
+        -0.020087,
+        -0.000857
+      ],
+      "d_mm": [
+        42.304,
+        36.773,
+        35.107
+      ],
+      "size_scale": 0.8687
+    },
+    {
+      "name": "berry_070",
+      "file": "berry_070.usd",
+      "seed": [
+        2,
+        70
+      ],
+      "ripe": false,
+      "ripeness": 0.698,
+      "shape_class": "real",
+      "length": 0.03764,
+      "mean_radius": 0.01414,
+      "max_radius": 0.01512,
+      "n_achenes": 127,
+      "pc_scores": [
+        -0.00411,
+        0.032663,
+        0.024432
+      ],
+      "d_mm": [
+        37.642,
+        30.244,
+        26.326
+      ],
+      "size_scale": 0.8653
+    },
+    {
+      "name": "berry_071",
+      "file": "berry_071.usd",
+      "seed": [
+        2,
+        71
+      ],
+      "ripe": false,
+      "ripeness": 0.716,
+      "shape_class": "real",
+      "length": 0.0306,
+      "mean_radius": 0.01223,
+      "max_radius": 0.01227,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.097562,
+        -0.057007,
+        -0.001979
+      ],
+      "d_mm": [
+        30.601,
+        24.539,
+        24.373
+      ],
+      "size_scale": 0.8773
+    },
+    {
+      "name": "berry_072",
+      "file": "berry_072.usd",
+      "seed": [
+        2,
+        72
+      ],
+      "ripe": false,
+      "ripeness": 0.708,
+      "shape_class": "real",
+      "length": 0.03592,
+      "mean_radius": 0.01402,
+      "max_radius": 0.01447,
+      "n_achenes": 114,
+      "pc_scores": [
+        -0.02091,
+        -0.173364,
+        -0.057514
+      ],
+      "d_mm": [
+        35.918,
+        28.958,
+        27.107
+      ],
+      "size_scale": 0.872
+    },
+    {
+      "name": "berry_073",
+      "file": "berry_073.usd",
+      "seed": [
+        2,
+        73
+      ],
+      "ripe": false,
+      "ripeness": 0.701,
+      "shape_class": "real",
+      "length": 0.04475,
+      "mean_radius": 0.01388,
+      "max_radius": 0.01427,
+      "n_achenes": 141,
+      "pc_scores": [
+        -0.295436,
+        0.013036,
+        0.085152
+      ],
+      "d_mm": [
+        44.754,
+        28.554,
+        26.948
+      ],
+      "size_scale": 0.8673
+    },
+    {
+      "name": "berry_074",
+      "file": "berry_074.usd",
+      "seed": [
+        2,
+        74
+      ],
+      "ripe": false,
+      "ripeness": 0.703,
+      "shape_class": "real",
+      "length": 0.03822,
+      "mean_radius": 0.01558,
+      "max_radius": 0.01586,
+      "n_achenes": 137,
+      "pc_scores": [
+        0.049406,
+        0.112035,
+        -0.079463
+      ],
+      "d_mm": [
+        38.221,
+        31.732,
+        30.585
+      ],
+      "size_scale": 0.8687
+    },
+    {
+      "name": "berry_075",
+      "file": "berry_075.usd",
+      "seed": [
+        2,
+        75
+      ],
+      "ripe": false,
+      "ripeness": 0.653,
+      "shape_class": "real",
+      "length": 0.0383,
+      "mean_radius": 0.01262,
+      "max_radius": 0.01349,
+      "n_achenes": 110,
+      "pc_scores": [
+        -0.228482,
+        -0.083933,
+        0.048037
+      ],
+      "d_mm": [
+        38.3,
+        26.978,
+        23.503
+      ],
+      "size_scale": 0.8353
+    },
+    {
+      "name": "berry_076",
+      "file": "berry_076.usd",
+      "seed": [
+        2,
+        76
+      ],
+      "ripe": false,
+      "ripeness": 0.672,
+      "shape_class": "real",
+      "length": 0.03066,
+      "mean_radius": 0.01205,
+      "max_radius": 0.01249,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.025003,
+        0.138421,
+        -0.019929
+      ],
+      "d_mm": [
+        30.664,
+        24.985,
+        23.22
+      ],
+      "size_scale": 0.848
+    },
+    {
+      "name": "berry_077",
+      "file": "berry_077.usd",
+      "seed": [
+        2,
+        77
+      ],
+      "ripe": false,
+      "ripeness": 0.641,
+      "shape_class": "real",
+      "length": 0.03615,
+      "mean_radius": 0.01371,
+      "max_radius": 0.01415,
+      "n_achenes": 114,
+      "pc_scores": [
+        -0.035318,
+        -0.047409,
+        -0.030001
+      ],
+      "d_mm": [
+        36.154,
+        28.304,
+        26.535
+      ],
+      "size_scale": 0.8273
+    },
+    {
+      "name": "berry_078",
+      "file": "berry_078.usd",
+      "seed": [
+        2,
+        78
+      ],
+      "ripe": false,
+      "ripeness": 0.661,
+      "shape_class": "real",
+      "length": 0.02964,
+      "mean_radius": 0.0114,
+      "max_radius": 0.0115,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.061012,
+        0.026499,
+        0.041369
+      ],
+      "d_mm": [
+        29.642,
+        23.013,
+        22.576
+      ],
+      "size_scale": 0.8407
+    },
+    {
+      "name": "berry_079",
+      "file": "berry_079.usd",
+      "seed": [
+        2,
+        79
+      ],
+      "ripe": false,
+      "ripeness": 0.655,
+      "shape_class": "real",
+      "length": 0.03347,
+      "mean_radius": 0.01231,
+      "max_radius": 0.01252,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.043844,
+        0.031014,
+        0.027654
+      ],
+      "d_mm": [
+        33.467,
+        25.045,
+        24.181
+      ],
+      "size_scale": 0.8367
+    },
+    {
+      "name": "berry_080",
+      "file": "berry_080.usd",
+      "seed": [
+        2,
+        80
+      ],
+      "ripe": false,
+      "ripeness": 0.633,
+      "shape_class": "real",
+      "length": 0.03099,
+      "mean_radius": 0.01243,
+      "max_radius": 0.01266,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.07469,
+        -0.027162,
+        -0.037124
+      ],
+      "d_mm": [
+        30.989,
+        25.32,
+        24.39
+      ],
+      "size_scale": 0.822
+    },
+    {
+      "name": "berry_081",
+      "file": "berry_081.usd",
+      "seed": [
+        2,
+        81
+      ],
+      "ripe": false,
+      "ripeness": 0.644,
+      "shape_class": "real",
+      "length": 0.03761,
+      "mean_radius": 0.01429,
+      "max_radius": 0.01456,
+      "n_achenes": 125,
+      "pc_scores": [
+        -0.010353,
+        -0.05885,
+        -0.005614
+      ],
+      "d_mm": [
+        37.61,
+        29.136,
+        28.005
+      ],
+      "size_scale": 0.8293
+    },
+    {
+      "name": "berry_082",
+      "file": "berry_082.usd",
+      "seed": [
+        2,
+        82
+      ],
+      "ripe": false,
+      "ripeness": 0.671,
+      "shape_class": "real",
+      "length": 0.03843,
+      "mean_radius": 0.01404,
+      "max_radius": 0.01432,
+      "n_achenes": 122,
+      "pc_scores": [
+        -0.110238,
+        0.043266,
+        -0.024598
+      ],
+      "d_mm": [
+        38.427,
+        28.641,
+        27.528
+      ],
+      "size_scale": 0.8473
+    },
+    {
+      "name": "berry_083",
+      "file": "berry_083.usd",
+      "seed": [
+        2,
+        83
+      ],
+      "ripe": false,
+      "ripeness": 0.665,
+      "shape_class": "real",
+      "length": 0.03394,
+      "mean_radius": 0.01221,
+      "max_radius": 0.01242,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.051524,
+        0.077228,
+        0.067946
+      ],
+      "d_mm": [
+        33.944,
+        24.848,
+        24.008
+      ],
+      "size_scale": 0.8433
+    },
+    {
+      "name": "berry_084",
+      "file": "berry_084.usd",
+      "seed": [
+        2,
+        84
+      ],
+      "ripe": false,
+      "ripeness": 0.632,
+      "shape_class": "real",
+      "length": 0.02374,
+      "mean_radius": 0.01001,
+      "max_radius": 0.01039,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.241986,
+        0.020879,
+        0.023077
+      ],
+      "d_mm": [
+        23.745,
+        20.787,
+        19.262
+      ],
+      "size_scale": 0.8213
+    },
+    {
+      "name": "berry_085",
+      "file": "berry_085.usd",
+      "seed": [
+        2,
+        85
+      ],
+      "ripe": false,
+      "ripeness": 0.644,
+      "shape_class": "real",
+      "length": 0.03263,
+      "mean_radius": 0.01268,
+      "max_radius": 0.01328,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.054071,
+        0.049231,
+        0.014757
+      ],
+      "d_mm": [
+        32.626,
+        26.569,
+        24.143
+      ],
+      "size_scale": 0.8293
+    },
+    {
+      "name": "berry_086",
+      "file": "berry_086.usd",
+      "seed": [
+        2,
+        86
+      ],
+      "ripe": false,
+      "ripeness": 0.631,
+      "shape_class": "real",
+      "length": 0.02478,
+      "mean_radius": 0.00993,
+      "max_radius": 0.01001,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.123468,
+        -0.024797,
+        0.018533
+      ],
+      "d_mm": [
+        24.784,
+        20.029,
+        19.681
+      ],
+      "size_scale": 0.8207
+    },
+    {
+      "name": "berry_087",
+      "file": "berry_087.usd",
+      "seed": [
+        2,
+        87
+      ],
+      "ripe": false,
+      "ripeness": 0.667,
+      "shape_class": "real",
+      "length": 0.03649,
+      "mean_radius": 0.01362,
+      "max_radius": 0.01378,
+      "n_achenes": 114,
+      "pc_scores": [
+        -0.055648,
+        -0.150163,
+        -0.000609
+      ],
+      "d_mm": [
+        36.49,
+        27.574,
+        26.895
+      ],
+      "size_scale": 0.8447
+    },
+    {
+      "name": "berry_088",
+      "file": "berry_088.usd",
+      "seed": [
+        2,
+        88
+      ],
+      "ripe": false,
+      "ripeness": 0.636,
+      "shape_class": "real",
+      "length": 0.02497,
+      "mean_radius": 0.01027,
+      "max_radius": 0.01047,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.177909,
+        0.009295,
+        0.014301
+      ],
+      "d_mm": [
+        24.967,
+        20.954,
+        20.112
+      ],
+      "size_scale": 0.824
+    },
+    {
+      "name": "berry_089",
+      "file": "berry_089.usd",
+      "seed": [
+        2,
+        89
+      ],
+      "ripe": false,
+      "ripeness": 0.633,
+      "shape_class": "real",
+      "length": 0.0315,
+      "mean_radius": 0.01263,
+      "max_radius": 0.01289,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.050923,
+        -0.235145,
+        -0.003162
+      ],
+      "d_mm": [
+        31.499,
+        25.776,
+        24.738
+      ],
+      "size_scale": 0.822
+    },
+    {
+      "name": "berry_090",
+      "file": "berry_090.usd",
+      "seed": [
+        2,
+        90
+      ],
+      "ripe": false,
+      "ripeness": 0.447,
+      "shape_class": "real",
+      "length": 0.03761,
+      "mean_radius": 0.01156,
+      "max_radius": 0.01202,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.408463,
+        0.001576,
+        -0.013616
+      ],
+      "d_mm": [
+        37.611,
+        24.046,
+        22.206
+      ],
+      "size_scale": 0.7
+    },
+    {
+      "name": "berry_091",
+      "file": "berry_091.usd",
+      "seed": [
+        2,
+        91
+      ],
+      "ripe": false,
+      "ripeness": 0.367,
+      "shape_class": "real",
+      "length": 0.03004,
+      "mean_radius": 0.01106,
+      "max_radius": 0.01145,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.004508,
+        -0.049205,
+        0.067589
+      ],
+      "d_mm": [
+        30.044,
+        22.896,
+        21.341
+      ],
+      "size_scale": 0.7
+    },
+    {
+      "name": "berry_092",
+      "file": "berry_092.usd",
+      "seed": [
+        2,
+        92
+      ],
+      "ripe": false,
+      "ripeness": 0.348,
+      "shape_class": "real",
+      "length": 0.02599,
+      "mean_radius": 0.01085,
+      "max_radius": 0.01089,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.093372,
+        0.019903,
+        -0.102615
+      ],
+      "d_mm": [
+        25.991,
+        21.797,
+        21.597
+      ],
+      "size_scale": 0.7
+    },
+    {
+      "name": "berry_093",
+      "file": "berry_093.usd",
+      "seed": [
+        2,
+        93
+      ],
+      "ripe": false,
+      "ripeness": 0.307,
+      "shape_class": "real",
+      "length": 0.02647,
+      "mean_radius": 0.01096,
+      "max_radius": 0.01181,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.204639,
+        0.030016,
+        0.026069
+      ],
+      "d_mm": [
+        26.474,
+        23.626,
+        20.218
+      ],
+      "size_scale": 0.7
+    },
+    {
+      "name": "berry_094",
+      "file": "berry_094.usd",
+      "seed": [
+        2,
+        94
+      ],
+      "ripe": false,
+      "ripeness": 0.358,
+      "shape_class": "real",
+      "length": 0.01326,
+      "mean_radius": 0.00481,
+      "max_radius": 0.00509,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.11709,
+        0.046465,
+        -0.015442
+      ],
+      "d_mm": [
+        13.265,
+        10.19,
+        9.044
+      ],
+      "size_scale": 0.7
+    },
+    {
+      "name": "berry_095",
+      "file": "berry_095.usd",
+      "seed": [
+        2,
+        95
+      ],
+      "ripe": false,
+      "ripeness": 0.355,
+      "shape_class": "real",
+      "length": 0.02926,
+      "mean_radius": 0.01161,
+      "max_radius": 0.01169,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.070041,
+        0.01124,
+        -0.016112
+      ],
+      "d_mm": [
+        29.26,
+        23.398,
+        23.032
+      ],
+      "size_scale": 0.7
+    },
+    {
+      "name": "berry_096",
+      "file": "berry_096.usd",
+      "seed": [
+        2,
+        96
+      ],
+      "ripe": false,
+      "ripeness": 0.379,
+      "shape_class": "real",
+      "length": 0.02345,
+      "mean_radius": 0.00993,
+      "max_radius": 0.01003,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.23509,
+        -0.115527,
+        0.029564
+      ],
+      "d_mm": [
+        23.45,
+        20.071,
+        19.645
+      ],
+      "size_scale": 0.7
+    },
+    {
+      "name": "berry_097",
+      "file": "berry_097.usd",
+      "seed": [
+        2,
+        97
+      ],
+      "ripe": false,
+      "ripeness": 0.452,
+      "shape_class": "real",
+      "length": 0.02805,
+      "mean_radius": 0.01106,
+      "max_radius": 0.01123,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.074336,
+        -0.085189,
+        0.008618
+      ],
+      "d_mm": [
+        28.053,
+        22.471,
+        21.757
+      ],
+      "size_scale": 0.7013
+    },
+    {
+      "name": "berry_098",
+      "file": "berry_098.usd",
+      "seed": [
+        2,
+        98
+      ],
+      "ripe": false,
+      "ripeness": 0.477,
+      "shape_class": "real",
+      "length": 0.03591,
+      "mean_radius": 0.01258,
+      "max_radius": 0.01335,
+      "n_achenes": 102,
+      "pc_scores": [
+        -0.160951,
+        -0.009539,
+        0.001792
+      ],
+      "d_mm": [
+        35.907,
+        26.716,
+        23.585
+      ],
+      "size_scale": 0.718
+    },
+    {
+      "name": "berry_099",
+      "file": "berry_099.usd",
+      "seed": [
+        2,
+        99
+      ],
+      "ripe": false,
+      "ripeness": 0.488,
+      "shape_class": "real",
+      "length": 0.0243,
+      "mean_radius": 0.00994,
+      "max_radius": 0.01005,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.136824,
+        -0.025788,
+        -0.016534
+      ],
+      "d_mm": [
+        24.299,
+        20.099,
+        19.672
+      ],
+      "size_scale": 0.7253
+    },
+    {
+      "name": "berry_100",
+      "file": "berry_100.usd",
+      "seed": [
+        2,
+        100
+      ],
+      "ripe": false,
+      "ripeness": 0.529,
+      "shape_class": "real",
+      "length": 0.03159,
+      "mean_radius": 0.01153,
+      "max_radius": 0.0122,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.08333,
+        -0.083683,
+        0.001124
+      ],
+      "d_mm": [
+        31.589,
+        24.404,
+        21.733
+      ],
+      "size_scale": 0.7527
+    },
+    {
+      "name": "berry_101",
+      "file": "berry_101.usd",
+      "seed": [
+        2,
+        101
+      ],
+      "ripe": false,
+      "ripeness": 0.505,
+      "shape_class": "real",
+      "length": 0.03071,
+      "mean_radius": 0.01289,
+      "max_radius": 0.01398,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.206443,
+        -0.033786,
+        1.4e-05
+      ],
+      "d_mm": [
+        30.712,
+        27.972,
+        23.572
+      ],
+      "size_scale": 0.7367
+    },
+    {
+      "name": "berry_102",
+      "file": "berry_102.usd",
+      "seed": [
+        2,
+        102
+      ],
+      "ripe": false,
+      "ripeness": 0.56,
+      "shape_class": "real",
+      "length": 0.03549,
+      "mean_radius": 0.01131,
+      "max_radius": 0.01164,
+      "n_achenes": 100,
+      "pc_scores": [
+        -0.278444,
+        -0.074437,
+        0.055807
+      ],
+      "d_mm": [
+        35.488,
+        23.28,
+        21.946
+      ],
+      "size_scale": 0.7733
+    },
+    {
+      "name": "berry_103",
+      "file": "berry_103.usd",
+      "seed": [
+        2,
+        103
+      ],
+      "ripe": false,
+      "ripeness": 0.502,
+      "shape_class": "real",
+      "length": 0.03159,
+      "mean_radius": 0.01306,
+      "max_radius": 0.01337,
+      "n_achenes": 101,
+      "pc_scores": [
+        0.178508,
+        0.0512,
+        0.005206
+      ],
+      "d_mm": [
+        31.591,
+        26.749,
+        25.496
+      ],
+      "size_scale": 0.7347
+    },
+    {
+      "name": "berry_104",
+      "file": "berry_104.usd",
+      "seed": [
+        2,
+        104
+      ],
+      "ripe": false,
+      "ripeness": 0.613,
+      "shape_class": "real",
+      "length": 0.02466,
+      "mean_radius": 0.00935,
+      "max_radius": 0.00942,
+      "n_achenes": 100,
+      "pc_scores": [
+        0.007416,
+        0.085259,
+        0.025675
+      ],
+      "d_mm": [
+        24.664,
+        18.842,
+        18.54
+      ],
+      "size_scale": 0.8087
+    }
+  ],
+  "palette": "/home/rokey/strawberry_ml/metrics/train_v2/palette_v2train.json",
+  "ripeness_cfg": {
+    "ripe_min": 0.9,
+    "ripe": [
+      0.85,
+      1.0
+    ],
+    "unripe_pale": [
+      0.1,
+      0.6
+    ],
+    "unripe_turning": [
+      0.45,
+      0.89
+    ],
+    "turning_fraction": 0.0
+  },
+  "ripeness_list": [
+    0.893,
+    0.899,
+    0.972,
+    0.869,
+    0.942,
+    0.96,
+    0.883,
+    0.864,
+    0.895,
+    0.95,
+    0.936,
+    0.877,
+    0.918,
+    0.952,
+    0.916,
+    0.838,
+    0.853,
+    0.84,
+    0.828,
+    0.819,
+    0.826,
+    0.833,
+    0.849,
+    0.844,
+    0.825,
+    0.851,
+    0.831,
+    0.841,
+    0.816,
+    0.815,
+    0.775,
+    0.804,
+    0.795,
+    0.803,
+    0.794,
+    0.783,
+    0.788,
+    0.792,
+    0.803,
+    0.785,
+    0.804,
+    0.792,
+    0.802,
+    0.787,
+    0.796,
+    0.736,
+    0.743,
+    0.73,
+    0.725,
+    0.723,
+    0.751,
+    0.741,
+    0.76,
+    0.757,
+    0.738,
+    0.763,
+    0.746,
+    0.754,
+    0.739,
+    0.729,
+    0.683,
+    0.684,
+    0.702,
+    0.681,
+    0.677,
+    0.712,
+    0.68,
+    0.695,
+    0.697,
+    0.703,
+    0.698,
+    0.716,
+    0.708,
+    0.701,
+    0.703,
+    0.653,
+    0.672,
+    0.641,
+    0.661,
+    0.655,
+    0.633,
+    0.644,
+    0.671,
+    0.665,
+    0.632,
+    0.644,
+    0.631,
+    0.667,
+    0.636,
+    0.633,
+    0.447,
+    0.367,
+    0.348,
+    0.307,
+    0.358,
+    0.355,
+    0.379,
+    0.452,
+    0.477,
+    0.488,
+    0.529,
+    0.505,
+    0.56,
+    0.502,
+    0.613
+  ],
+  "clearcoat": 0.0,
+  "clearcoat_roughness": null,
+  "specular": 0.15,
+  "real_dist": "/home/rokey/strawberry_ml/metrics/berry_real/real_dist.json",
+  "jitter": 0.2,
+  "size_curve": [
+    0.45,
+    0.7,
+    0.9,
+    1.0
+  ]
+}

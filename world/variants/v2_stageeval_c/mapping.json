@@ -1,0 +1,250 @@
+{
+ "berries": "/home/rokey/Desktop/cobot3/world/strawberries_stageeval_c",
+ "seed": 1,
+ "variants": {
+  "strawberry_plant_s10_t3_00.usd": {
+   "../../strawberries/berry_002.usd": "berry_032.usd",
+   "../../strawberries/berry_003.usd": "berry_045.usd",
+   "../../strawberries/berry_005.usd": "berry_083.usd",
+   "../../strawberries/berry_007.usd": "berry_003.usd",
+   "../../strawberries/berry_008.usd": "berry_097.usd",
+   "../../strawberries/berry_011.usd": "berry_049.usd",
+   "../../strawberries/berry_012.usd": "berry_014.usd",
+   "../../strawberries/berry_016.usd": "berry_074.usd",
+   "../../strawberries/berry_018.usd": "berry_094.usd",
+   "../../strawberries/berry_019.usd": "berry_025.usd"
+  },
+  "strawberry_plant_s10_t3_01.usd": {
+   "../../strawberries/berry_000.usd": "berry_063.usd",
+   "../../strawberries/berry_002.usd": "berry_029.usd",
+   "../../strawberries/berry_006.usd": "berry_041.usd",
+   "../../strawberries/berry_007.usd": "berry_010.usd",
+   "../../strawberries/berry_008.usd": "berry_080.usd",
+   "../../strawberries/berry_009.usd": "berry_082.usd",
+   "../../strawberries/berry_013.usd": "berry_025.usd",
+   "../../strawberries/berry_014.usd": "berry_009.usd",
+   "../../strawberries/berry_015.usd": "berry_046.usd",
+   "../../strawberries/berry_016.usd": "berry_034.usd"
+  },
+  "strawberry_plant_s10_t3_02.usd": {
+   "../../strawberries/berry_000.usd": "berry_080.usd",
+   "../../strawberries/berry_004.usd": "berry_059.usd",
+   "../../strawberries/berry_005.usd": "berry_088.usd",
+   "../../strawberries/berry_006.usd": "berry_017.usd",
+   "../../strawberries/berry_007.usd": "berry_077.usd",
+   "../../strawberries/berry_008.usd": "berry_008.usd",
+   "../../strawberries/berry_011.usd": "berry_004.usd",
+   "../../strawberries/berry_013.usd": "berry_018.usd",
+   "../../strawberries/berry_014.usd": "berry_009.usd",
+   "../../strawberries/berry_019.usd": "berry_023.usd"
+  },
+  "strawberry_plant_s10_t3_03.usd": {
+   "../../strawberries/berry_000.usd": "berry_091.usd",
+   "../../strawberries/berry_001.usd": "berry_094.usd",
+   "../../strawberries/berry_003.usd": "berry_101.usd",
+   "../../strawberries/berry_007.usd": "berry_063.usd",
+   "../../strawberries/berry_010.usd": "berry_069.usd",
+   "../../strawberries/berry_011.usd": "berry_047.usd",
+   "../../strawberries/berry_014.usd": "berry_008.usd",
+   "../../strawberries/berry_016.usd": "berry_098.usd",
+   "../../strawberries/berry_017.usd": "berry_050.usd",
+   "../../strawberries/berry_018.usd": "berry_086.usd"
+  },
+  "strawberry_plant_s11_t3_00.usd": {
+   "../../strawberries/berry_000.usd": "berry_029.usd",
+   "../../strawberries/berry_001.usd": "berry_102.usd",
+   "../../strawberries/berry_002.usd": "berry_002.usd",
+   "../../strawberries/berry_003.usd": "berry_104.usd",
+   "../../strawberries/berry_004.usd": "berry_005.usd",
+   "../../strawberries/berry_006.usd": "berry_100.usd",
+   "../../strawberries/berry_007.usd": "berry_063.usd",
+   "../../strawberries/berry_009.usd": "berry_077.usd",
+   "../../strawberries/berry_011.usd": "berry_079.usd",
+   "../../strawberries/berry_014.usd": "berry_051.usd",
+   "../../strawberries/berry_015.usd": "berry_046.usd"
+  },
+  "strawberry_plant_s11_t3_01.usd": {
+   "../../strawberries/berry_000.usd": "berry_038.usd",
+   "../../strawberries/berry_001.usd": "berry_036.usd",
+   "../../strawberries/berry_004.usd": "berry_042.usd",
+   "../../strawberries/berry_006.usd": "berry_051.usd",
+   "../../strawberries/berry_008.usd": "berry_033.usd",
+   "../../strawberries/berry_009.usd": "berry_102.usd",
+   "../../strawberries/berry_010.usd": "berry_050.usd",
+   "../../strawberries/berry_012.usd": "berry_046.usd",
+   "../../strawberries/berry_013.usd": "berry_019.usd",
+   "../../strawberries/berry_014.usd": "berry_093.usd",
+   "../../strawberries/berry_016.usd": "berry_066.usd"
+  },
+  "strawberry_plant_s11_t3_02.usd": {
+   "../../strawberries/berry_001.usd": "berry_057.usd",
+   "../../strawberries/berry_003.usd": "berry_066.usd",
+   "../../strawberries/berry_004.usd": "berry_060.usd",
+   "../../strawberries/berry_005.usd": "berry_084.usd",
+   "../../strawberries/berry_006.usd": "berry_022.usd",
+   "../../strawberries/berry_007.usd": "berry_005.usd",
+   "../../strawberries/berry_008.usd": "berry_077.usd",
+   "../../strawberries/berry_010.usd": "berry_087.usd",
+   "../../strawberries/berry_012.usd": "berry_089.usd",
+   "../../strawberries/berry_013.usd": "berry_029.usd",
+   "../../strawberries/berry_014.usd": "berry_031.usd"
+  },
+  "strawberry_plant_s11_t3_03.usd": {
+   "../../strawberries/berry_001.usd": "berry_005.usd",
+   "../../strawberries/berry_002.usd": "berry_080.usd",
+   "../../strawberries/berry_004.usd": "berry_031.usd",
+   "../../strawberries/berry_005.usd": "berry_064.usd",
+   "../../strawberries/berry_006.usd": "berry_090.usd",
+   "../../strawberries/berry_010.usd": "berry_068.usd",
+   "../../strawberries/berry_012.usd": "berry_022.usd",
+   "../../strawberries/berry_013.usd": "berry_065.usd",
+   "../../strawberries/berry_014.usd": "berry_096.usd",
+   "../../strawberries/berry_016.usd": "berry_099.usd",
+   "../../strawberries/berry_018.usd": "berry_017.usd"
+  },
+  "strawberry_plant_s1_t1_00.usd": {
+   "../../strawberries/berry_014.usd": "berry_044.usd"
+  },
+  "strawberry_plant_s1_t1_01.usd": {
+   "../../strawberries/berry_011.usd": "berry_081.usd"
+  },
+  "strawberry_plant_s1_t1_02.usd": {
+   "../../strawberries/berry_005.usd": "berry_014.usd"
+  },
+  "strawberry_plant_s1_t1_03.usd": {
+   "../../strawberries/berry_014.usd": "berry_064.usd"
+  },
+  "strawberry_plant_s2_t1_00.usd": {
+   "../../strawberries/berry_007.usd": "berry_093.usd",
+   "../../strawberries/berry_012.usd": "berry_090.usd"
+  },
+  "strawberry_plant_s2_t1_01.usd": {
+   "../../strawberries/berry_013.usd": "berry_015.usd",
+   "../../strawberries/berry_014.usd": "berry_087.usd"
+  },
+  "strawberry_plant_s2_t2_02.usd": {
+   "../../strawberries/berry_013.usd": "berry_096.usd",
+   "../../strawberries/berry_016.usd": "berry_072.usd"
+  },
+  "strawberry_plant_s2_t2_03.usd": {
+   "../../strawberries/berry_000.usd": "berry_056.usd",
+   "../../strawberries/berry_019.usd": "berry_059.usd"
+  },
+  "strawberry_plant_s3_t1_00.usd": {
+   "../../strawberries/berry_011.usd": "berry_087.usd",
+   "../../strawberries/berry_014.usd": "berry_011.usd",
+   "../../strawberries/berry_018.usd": "berry_076.usd"
+  },
+  "strawberry_plant_s3_t1_01.usd": {
+   "../../strawberries/berry_000.usd": "berry_092.usd",
+   "../../strawberries/berry_008.usd": "berry_041.usd",
+   "../../strawberries/berry_018.usd": "berry_022.usd"
+  },
+  "strawberry_plant_s3_t1_02.usd": {
+   "../../strawberries/berry_004.usd": "berry_043.usd",
+   "../../strawberries/berry_007.usd": "berry_060.usd",
+   "../../strawberries/berry_014.usd": "berry_037.usd"
+  },
+  "strawberry_plant_s3_t2_03.usd": {
+   "../../strawberries/berry_002.usd": "berry_091.usd",
+   "../../strawberries/berry_013.usd": "berry_027.usd",
+   "../../strawberries/berry_016.usd": "berry_029.usd"
+  },
+  "strawberry_plant_s4_t1_03.usd": {
+   "../../strawberries/berry_003.usd": "berry_063.usd",
+   "../../strawberries/berry_009.usd": "berry_030.usd",
+   "../../strawberries/berry_011.usd": "berry_040.usd",
+   "../../strawberries/berry_012.usd": "berry_080.usd"
+  },
+  "strawberry_plant_s4_t2_01.usd": {
+   "../../strawberries/berry_006.usd": "berry_037.usd",
+   "../../strawberries/berry_016.usd": "berry_068.usd",
+   "../../strawberries/berry_017.usd": "berry_078.usd",
+   "../../strawberries/berry_018.usd": "berry_020.usd"
+  },
+  "strawberry_plant_s4_t2_02.usd": {
+   "../../strawberries/berry_001.usd": "berry_043.usd",
+   "../../strawberries/berry_002.usd": "berry_067.usd",
+   "../../strawberries/berry_012.usd": "berry_003.usd",
+   "../../strawberries/berry_017.usd": "berry_071.usd"
+  },
+  "strawberry_plant_s4_t3_00.usd": {
+   "../../strawberries/berry_001.usd": "berry_078.usd",
+   "../../strawberries/berry_003.usd": "berry_039.usd",
+   "../../strawberries/berry_005.usd": "berry_034.usd",
+   "../../strawberries/berry_011.usd": "berry_042.usd"
+  },
+  "strawberry_plant_s5_t2_01.usd": {
+   "../../strawberries/berry_005.usd": "berry_000.usd",
+   "../../strawberries/berry_006.usd": "berry_050.usd",
+   "../../strawberries/berry_008.usd": "berry_024.usd",
+   "../../strawberries/berry_014.usd": "berry_088.usd",
+   "../../strawberries/berry_019.usd": "berry_016.usd"
+  },
+  "strawberry_plant_s5_t2_02.usd": {
+   "../../strawberries/berry_001.usd": "berry_041.usd",
+   "../../strawberries/berry_004.usd": "berry_024.usd",
+   "../../strawberries/berry_006.usd": "berry_057.usd",
+   "../../strawberries/berry_011.usd": "berry_050.usd",
+   "../../strawberries/berry_014.usd": "berry_087.usd"
+  },
+  "strawberry_plant_s5_t2_03.usd": {
+   "../../strawberries/berry_001.usd": "berry_071.usd",
+   "../../strawberries/berry_002.usd": "berry_032.usd",
+   "../../strawberries/berry_008.usd": "berry_102.usd",
+   "../../strawberries/berry_011.usd": "berry_021.usd",
+   "../../strawberries/berry_016.usd": "berry_000.usd"
+  },
+  "strawberry_plant_s5_t3_00.usd": {
+   "../../strawberries/berry_001.usd": "berry_086.usd",
+   "../../strawberries/berry_005.usd": "berry_022.usd",
+   "../../strawberries/berry_006.usd": "berry_067.usd",
+   "../../strawberries/berry_008.usd": "berry_087.usd",
+   "../../strawberries/berry_015.usd": "berry_092.usd"
+  },
+  "strawberry_plant_s9_t3_00.usd": {
+   "../../strawberries/berry_000.usd": "berry_050.usd",
+   "../../strawberries/berry_006.usd": "berry_052.usd",
+   "../../strawberries/berry_007.usd": "berry_023.usd",
+   "../../strawberries/berry_013.usd": "berry_067.usd",
+   "../../strawberries/berry_014.usd": "berry_060.usd",
+   "../../strawberries/berry_015.usd": "berry_059.usd",
+   "../../strawberries/berry_016.usd": "berry_090.usd",
+   "../../strawberries/berry_017.usd": "berry_027.usd",
+   "../../strawberries/berry_018.usd": "berry_004.usd"
+  },
+  "strawberry_plant_s9_t3_01.usd": {
+   "../../strawberries/berry_000.usd": "berry_040.usd",
+   "../../strawberries/berry_001.usd": "berry_074.usd",
+   "../../strawberries/berry_003.usd": "berry_009.usd",
+   "../../strawberries/berry_005.usd": "berry_042.usd",
+   "../../strawberries/berry_006.usd": "berry_025.usd",
+   "../../strawberries/berry_007.usd": "berry_010.usd",
+   "../../strawberries/berry_009.usd": "berry_065.usd",
+   "../../strawberries/berry_010.usd": "berry_023.usd",
+   "../../strawberries/berry_011.usd": "berry_061.usd"
+  },
+  "strawberry_plant_s9_t3_02.usd": {
+   "../../strawberries/berry_004.usd": "berry_048.usd",
+   "../../strawberries/berry_005.usd": "berry_049.usd",
+   "../../strawberries/berry_007.usd": "berry_057.usd",
+   "../../strawberries/berry_008.usd": "berry_006.usd",
+   "../../strawberries/berry_012.usd": "berry_037.usd",
+   "../../strawberries/berry_013.usd": "berry_088.usd",
+   "../../strawberries/berry_015.usd": "berry_053.usd",
+   "../../strawberries/berry_017.usd": "berry_068.usd",
+   "../../strawberries/berry_018.usd": "berry_008.usd"
+  },
+  "strawberry_plant_s9_t3_03.usd": {
+   "../../strawberries/berry_002.usd": "berry_085.usd",
+   "../../strawberries/berry_003.usd": "berry_015.usd",
+   "../../strawberries/berry_004.usd": "berry_057.usd",
+   "../../strawberries/berry_006.usd": "berry_033.usd",
+   "../../strawberries/berry_009.usd": "berry_038.usd",
+   "../../strawberries/berry_014.usd": "berry_042.usd",
+   "../../strawberries/berry_017.usd": "berry_068.usd",
+   "../../strawberries/berry_018.usd": "berry_098.usd",
+   "../../strawberries/berry_019.usd": "berry_029.usd"
+  }
+ }
+}

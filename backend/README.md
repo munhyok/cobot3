@@ -30,7 +30,8 @@ backend/
 │   │   ├── perception.py
 │   │   ├── harvest.py
 │   │   ├── mlops.py
-│   │   └── analytics.py
+│   │   ├── analytics.py
+│   │   └── hmi.py               # HMI 제어 명령·텔레메트리 스키마
 │   ├── repository/              # MongoDB CRUD, Aggregation, GridFS 입출력
 │   │   ├── navigation_repo.py
 │   │   ├── perception_repo.py
@@ -38,13 +39,14 @@ backend/
 │   │   ├── mlops_repo.py
 │   │   ├── image_repo.py
 │   │   └── analytics_repo.py
-│   ├── service/                 # 트랜잭션, 멱등성, 앱 레벨 데이터 검증
+│   ├── service/                 # 트랜잭션, 멱등성, 앱 레벨 데이터 검증, ROS 2 브리지
 │   │   ├── data_validator.py
 │   │   ├── navigation_service.py
 │   │   ├── perception_service.py
 │   │   ├── harvest_service.py
 │   │   ├── mlops_service.py
-│   │   └── image_service.py
+│   │   ├── image_service.py
+│   │   └── ros_bridge.py        # ROS 2 UiBridgeNode + 스레드 안전 TelemetryStore + 온디맨드 JPEG 인코딩
 │   └── route/                   # FastAPI APIRouter (/api/v1)
 │       ├── health.py
 │       ├── images.py
@@ -52,7 +54,8 @@ backend/
 │       ├── perception.py
 │       ├── harvest.py
 │       ├── mlops.py
-│       └── analytics.py
+│       ├── analytics.py
+│       └── hmi.py               # /api/v1/hmi/* (제어, MJPEG 스트림, WS 텔레메트리)
 └── requirements.txt
 ```
 
@@ -82,6 +85,9 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
+> **주의**: ROS 2 브리지(`UiBridgeNode`)와 인메모리 텔레메트리가 프로세스 내부에서 동작하므로 단일 워커(`--workers 1`, 기본값)로 실행하세요.
+
+- 관제 HMI 대시보드: `http://localhost:8000/`
 - Swagger UI: `http://localhost:8000/docs`
 - 헬스체크: `GET http://localhost:8000/api/v1/health`
 
@@ -92,6 +98,11 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | `MONGO_DB_NAME` | `strawberry_robot` | 데이터베이스 이름 |
 | `GRIDFS_BUCKET_NAME` | `images` | GridFS 버킷 이름 |
 | `INIT_COLLECTIONS_ON_STARTUP` | `true` | 기동 시 컬렉션 validator/인덱스 자동 동기화 여부 |
+| `REQUIRE_MONGO_ON_STARTUP` | `false` | `false`이면 MongoDB 미기동 시에도 degraded 모드(HMI/ROS 활성, DB API 503)로 기동 |
+| `MONGO_CONNECT_TIMEOUT_MS` | `2000` | 기동 시 MongoDB 연결 확인 타임아웃(ms) |
+| `ENABLE_ROS_BRIDGE` | `true` | ROS 2 `ui_bridge_node` 백그라운드 브리지 활성화 여부 |
+| `ENABLE_FRONTEND_SERVING` | `true` | `/` 경로에서 `frontend/` 정적 HMI 서빙 여부 |
+| `FRONTEND_DIR` | `<repo>/frontend` | 정적 프론트엔드 디렉터리 경로 |
 
 ---
 
@@ -168,3 +179,12 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | Method | Endpoint | 설명 | 대상 컬렉션 |
 |---|---|---|---|
 | `GET` | `/api/v1/analytics/damage-rate` | 세션·원인(`damage_source`)별 손상률 집계 | `harvest_results`, `harvest_logs` |
+
+### G. HMI & Real-time ROS 2 Bridge
+| Method | Endpoint | 설명 |
+|---|---|---|
+| `GET` | `/` | 딸기농장 관제 HMI 정적 웹 UI (`frontend/index.html`) |
+| `POST` | `/api/v1/hmi/command` | 수동 조그/E-STOP/주행 재개/팔 프리셋/그리퍼/3D 뷰 제어 명령 발행 |
+| `GET` | `/api/v1/hmi/camera.mjpeg` | 로봇 RGB 카메라 실시간 MJPEG 스트림 (온디맨드 JPEG 인코딩) |
+| `GET` | `/api/v1/hmi/overview.mjpeg` | Isaac Sim 3D 오버뷰 실시간 MJPEG 스트림 (온디맨드 JPEG 인코딩) |
+| `WS` | `/api/v1/hmi/ws/telemetry` | 실시간 포즈·관절각·예외코드·카메라/MongoDB 상태 WebSocket 푸시 |

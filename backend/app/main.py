@@ -1,17 +1,35 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import mongo_manager
-from app.route import analytics, harvest, health, images, mlops, navigation, perception
+from app.route import analytics, harvest, health, hmi, images, mlops, navigation, perception
+from app.service.ros_bridge import ros_bridge_service
+
+logger = logging.getLogger(__name__)
+
+
+class FrontendStaticFiles(StaticFiles):
+    """Serve frontend static assets without exposing legacy Python server files."""
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        if path.endswith(".py"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        return await super().get_response(path, scope)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await mongo_manager.connect()
+    ros_bridge_service.start()
     try:
         yield
     finally:
+        ros_bridge_service.stop()
         await mongo_manager.close()
 
 
@@ -25,3 +43,15 @@ app.include_router(perception.router, prefix=prefix)
 app.include_router(harvest.router, prefix=prefix)
 app.include_router(mlops.router, prefix=prefix)
 app.include_router(analytics.router, prefix=prefix)
+app.include_router(hmi.router, prefix=prefix)
+
+if settings.ENABLE_FRONTEND_SERVING:
+    if settings.FRONTEND_DIR.is_dir():
+
+        @app.get("/", include_in_schema=False)
+        async def frontend_index() -> FileResponse:
+            return FileResponse(settings.FRONTEND_DIR / "index.html")
+
+        app.mount("/", FrontendStaticFiles(directory=settings.FRONTEND_DIR), name="frontend")
+    else:
+        logger.warning("FRONTEND_DIR does not exist (%s); skipping static mount.", settings.FRONTEND_DIR)
