@@ -27,3 +27,10 @@ class ValidationConflictError(AppError):
 
     def __init__(self, detail: str) -> None:
         super().__init__(status.HTTP_422_UNPROCESSABLE_ENTITY, "DATA_VALIDATION_ERROR", detail)
+
+
+class ServiceUnavailableError(AppError):
+    """Raised when a required backing service (e.g. MongoDB) is currently unavailable."""
+
+    def __init__(self, detail: str = "Backing service is currently unavailable") -> None:
+        super().__init__(status.HTTP_503_SERVICE_UNAVAILABLE, "DATABASE_UNAVAILABLE", detail)

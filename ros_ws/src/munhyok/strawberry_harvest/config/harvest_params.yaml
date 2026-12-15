@@ -29,14 +29,20 @@ strawberry_motion_node:
   ros__parameters:
     control_hz: 60.0
     approach_finger_rad: 0.90
+    cut_finger_rad: 1.165
+    cut_angle_threshold_rad: 1.130
     pre_approach_dist_m: 0.10     # Straight-line lead-in distance before grasp target
     retreat_dist_m: 0.08          # Straight-line horizontal retreat after cut
     grasp_z_offset_m: 0.025       # Lift sponge center +25 mm above AI grasp_point (calyx/top) squarely onto green stem
-    grasp_forward_offset_m: 0.010 # Advance +10 mm deeper along gripper approach axis
+    grasp_forward_offset_m: 0.0   # Extra forward depth along gripper approach axis (0 = exact grasp point)
     cartesian_steps: 10           # 1 cm steps along 10 cm straight line
-    move_to_pre_duration_sec: 1.5
-    approach_duration_sec: 1.25
-    retreat_duration_sec: 1.0
+    move_to_pre_duration_sec: 2.6
+    pre_approach_max_speed_deg_s: 15.0  # pre_approach 관절 최대 속도 제한 (차체 흔들림 방지)
+    approach_duration_sec: 1.8
+    retreat_duration_sec: 1.6
+    wall_contact_open_drop_rad: 0.04    # 접근 중 finger_joint가 이만큼 강제 개방되면 베드 벽 접촉 판정
+    wall_flush_retract_step_m: 0.002    # 벽 밀착 닫기 1스텝 후퇴량 (2 mm)
+    wall_flush_retract_max_m: 0.022     # 벽 밀착 닫기 최대 후퇴량 (22 mm)
     # Default harvest_test unit-test target (m0609_base frame, m)
     unit_test_target_xyz: [0.46, 0.00, 0.36]
     unit_test_carry_xyz: [0.36, -0.22, 0.44]
