@@ -1,0 +1,26 @@
+# HRL 수치 단일 출처 (키 = HrlConfig 필드). 길이 m, 각도 rad 별도 표기 없으면 rad.
+d_min: 0.45               # 카메라-목표 최소 거리 [m]
+d_max: 1.0                # 카메라-목표 최대 거리 [m]
+min_camera_above: 0.02    # 카메라가 목표보다 위에 있어야 하는 최소 높이 [m]
+capture_max_speed: 0.02   # 촬영 시 EE 속도 한계 [m/s]
+roi_radius: 0.05          # ROI 반경 [m]
+approach_tol: 0.01        # 접근 성공 위치 오차 [m]
+approach_yaw_tol_deg: 10.0  # 접근 성공 자세 오차 [deg]
+pre_approach_dist: 0.10   # 사전 접근 거리 [m]
+nipper_open_rad: 0.90     # 니퍼 접근 개방각
+pregrasp_rad: 1.06        # 예비 파지각
+pregrasp_hold_s: 0.2      # 예비 파지 유지 시간 [s]
+cut_rad: 1.165            # 절단각
+cut_threshold_rad: 1.130  # 절단 판정 finger_joint 하한
+grade_bounds: [0.0, 0.30, 0.60]  # 가림 등급 경계 (0 % / 30 % / 60 %)
+corridor_margin: 0.01     # 통로 반지름 = 니퍼 반폭 + 이 값 [m]
+nipper_half_width: 0.015  # 0.015 (제안값, 그리퍼 USD 실측 필요) [m]
+obs_obstacles_k: 4
+action_dim: 5
+obs_dim: 40
+vg_a_max: 0.9             # VG 비율 상한 (제안값)
+vg_a_min: 0.1             # VG 비율 하한 (제안값)
+vg_k: 0.1                 # 로지스틱 기울기 (제안값)
+vg_tau0: 50               # 로지스틱 중심 epoch (제안값)
+vg_lam: 2.0               # 성공률 EMA 감쇠 계수 (제안값)
+vg_ema_alpha: 0.1         # 성공률 EMA 평활 계수 (제안값)
