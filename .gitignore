@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 
 .venv
+# scan_grasp image_saver 저장 이미지
+ros_ws/src/Hoteasik/scan_grasp/images/

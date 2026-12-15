@@ -74,14 +74,34 @@ ros2 run rqt_image_view rqt_image_view /zone/harvest_order_image
   끄려면 두 노드에 `follow_sim_state:=false`를, Isaac 쪽에 `--no-sim-state`를 줍니다.
 - **한계**: 문혁 `strawberry_motion_node`는 수정하지 않았습니다. 이미 시작된 수확 동작(접근 → 절단 → 후퇴, 약 4초)은 Pause·Stop 중에도 명령을 끝까지 보냅니다. Isaac이 멈춰 있으면 팔은 움직이지 않습니다.
 
+### 6. 카메라 기울어짐 수정, 관측 6방향, 자세마다 3번 탐지
+
+- **카메라 기울어짐**: 공용 맵 `world/1m_test_v2.usd`의 `/World/M0609/angle_bracket/realsense_d455`
+  `xformOp:rotateZYX`가 `(-90, -25, -90)`이었습니다. 이 -25°는 카메라를 시선 축 기준으로 25° 돌려서,
+  사진이 기울어져 찍혔습니다. `(-90, 0, -90)`으로 고쳤습니다(맵에서 바뀐 것은 이 한 줄).
+  - 고친 뒤 link_6 기준 카메라: 위치 `(-0.0115, -0.0550, 0.0526)` m, 시선 = 툴 +Z, 영상 위쪽 = 툴 +Y.
+    `zones_v2.yaml`의 `camera_offset_link6_m`도 이 값으로 바꿨습니다.
+  - 공용 맵이라 v1과 다른 팀원 작업에도 영향이 있습니다. v1 관측 자세(J6 58.9°)는 -25°에 맞춰 정한 값이라
+    v1에서는 이제 사진이 25° 기울어 보입니다.
+- **관측 6방향**: 쪽마다 베드를 좌우 3 × 위아래 2 = 6방향으로 봅니다(`arm.scan_poses_left_deg`).
+  - 카메라 위치 m0609_base `(0, 0, 0.60)` m 고정, 방위 -15° / 0° / +15°, 아래로 22° / 32°.
+  - 6자세 모두 영상 위쪽 = 월드 위쪽, 카메라가 그리퍼보다 21 mm(22°) / 55 mm(32°) 위, 자세 사이 이동 중에도 21 mm 이상.
+  - 팔은 +Y 0.25 m까지만 나갑니다(베드 가장자리 0.38 m).
+  - 계산으로 aisle0_z1·z2 딸기 98개가 모두 시야 안에 들고 그 자세에서 수확 계획이 됩니다. 잎·거터 가림은 계산하지 않았습니다.
+  - 순서는 22° 줄 -15 → 0 → +15, 32° 줄 +15 → 0 → -15 (지그재그). 오른쪽 베드는 J1만 -180°.
+  - `scan_poses_left_deg`를 지우면 v1처럼 `scan_pose_left_deg` + `scan_j1_offsets_deg`를 씁니다.
+- **자세마다 3번 탐지**: 한 장만 보면 같은 자세에서도 탐지가 0개 ↔ 3개로 바뀌어 딸기를 놓쳤습니다.
+  관측 자세마다 `/vision/get_grasp_point`를 0.3초 간격으로 3번 부르고, 같은 딸기(`duplicate_tol_m` 안)는 하나로 합칩니다.
+  로그 예: `탐지 3회 파지점 [0, 2, 1] -> 합쳐서 2개`. 순서 이미지는 첫 응답 이미지에 합친 점을 모두 그립니다.
+
 ## 흐름
 
 ```
 harvest_coordinator_v2: 팔 -> Home (카메라 위) -> /zone/arm_ready
 zone_patrol: arm_ready 대기 -> 구역 정지 위치로 NavigateToPose
   -> 미세 정렬 (cmd_vel) -> 정지 안정화 -> /zone/active_id, /robot/world_pose
-harvest_coordinator_v2: 쪽(left/right)마다 관측 자세 3개
-  -> /vision/get_grasp_point -> 순서 이미지 발행
+harvest_coordinator_v2: 쪽(left/right)마다 관측 자세 6개 (좌우 3 x 위아래 2)
+  -> /vision/get_grasp_point 3번 -> 같은 딸기 합치기 -> 순서 이미지 발행
   -> 새 딸기마다: 카메라-위 경로 계획 -> #n 표시 -> /motion/harvest_stem -> 관측 자세 복귀
   -> Home -> /nav/resume_patrol
 ```
@@ -148,6 +168,9 @@ harvest_coordinator_v2
 | `camera_info_topic` | `/camera/color/camera_info` | 투영용 K |
 | `order_image_topic` | `/zone/harvest_order_image` | 순서 이미지 출력 |
 | `service_image_wait_s` | `1.0` | 응답과 같은 시각의 이미지를 기다리는 시간 |
+| `captures_per_pose` | `3` | 관측 자세마다 탐지 서비스 호출 횟수 (결과를 합침) |
+| `capture_interval_s` | `0.3` | 탐지 호출 사이 대기 (새 카메라 프레임) |
+| `follow_sim_state` | `true` | `/sim/state`로 Pause·Stop 따라가기 (zone_patrol도 같음) |
 
 zone_patrol
 
@@ -170,8 +193,9 @@ source /opt/ros/jazzy/setup.bash && source ../../../install/setup.bash
 python3 -m pytest test -q
 ```
 
-37개 테스트가 있습니다. 경로 전체 카메라 높이, v1 계획이 카메라를 내리는 경우(회귀 확인),
-순서 라벨 위치·색, 시작 자세 후 arm_ready, arm_ready 전 출발 안 함, 차동 구동 정렬 수렴을 확인합니다.
+56개 테스트가 있습니다. 경로 전체 카메라 높이, v1 계획이 카메라를 내리는 경우(회귀 확인),
+순서 라벨 위치·색, 시작 자세 후 arm_ready, arm_ready 전 출발 안 함, 차동 구동 정렬 수렴,
+Pause·Stop 따라가기, 관측 6방향(영상 똑바로·카메라 위), 탐지가 깜빡여도 3번 합쳐 수확하는지를 확인합니다.
 
 ## 아직 확인 안 된 것
 
@@ -179,3 +203,5 @@ python3 -m pytest test -q
 - 실행 중에 `disableGravity`를 바꾸는 게 PhysX에 바로 반영되는지 확인해야 합니다.
   `딸기 처짐 최대` 로그와 잘린 딸기가 떨어지는지 보세요.
 - 수확 중 로봇 몸체가 밀리는 것은 다루지 않습니다. 정렬은 구역 도착 때만 합니다.
+- 카메라 기울기 수정과 관측 6방향은 FK·시야 계산으로만 확인했습니다. Isaac에서 실제 영상이 똑바른지,
+  잎·거터에 가리지 않는지, 3번 탐지로 관측 시간이 얼마나 늘어나는지 확인해야 합니다.

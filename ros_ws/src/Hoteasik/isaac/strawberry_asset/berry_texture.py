@@ -128,12 +128,14 @@ def height_to_normal(height: np.ndarray, m_per_px_u: np.ndarray, m_per_px_v) -> 
     return np.clip(np.round((n * 0.5 + 0.5) * 255), 0, 255).astype(np.uint8)
 
 
-def make_textures(shape: BerryShape, ripeness: float, rng: np.random.Generator, size: int = 1024) -> BerryTextures:
+def make_textures(shape: BerryShape, ripeness: float, rng: np.random.Generator, size: int = 1024,
+                  palette: dict | None = None) -> BerryTextures:
+    """palette: berry_shape.load_palette 결과 (None 이면 기본 팔레트)."""
     H = W = size
     v_rows = (np.arange(H) + 0.5) / H
     u_cols = (np.arange(W) + 0.5) / W
     V, U = np.meshgrid(v_rows, u_cols, indexing="ij")
-    base, _ = ripeness_colors(V, 2 * np.pi * U, ripeness, shape.sun_dir)  # (H,W,3) linear
+    base, _ = ripeness_colors(V, 2 * np.pi * U, ripeness, shape.sun_dir, palette)  # (H,W,3) linear
 
     n = achene_count(shape)
     uv = achene_uv(shape, n)
@@ -160,7 +162,8 @@ def make_textures(shape: BerryShape, ripeness: float, rng: np.random.Generator, 
     stamp_ellipses(bump, uv, half, angles, lambda d, k: SEED_BUMP * np.sqrt(np.clip(1 - d * d, 0, 1)))
     height = pit + bump
 
-    seed_col = ACHENE_UNRIPE + (ACHENE_RIPE - ACHENE_UNRIPE) * float(np.clip(ripeness, 0, 1))
+    a_un, a_ri = (palette["achene_unripe"], palette["achene_ripe"]) if palette else (ACHENE_UNRIPE, ACHENE_RIPE)
+    seed_col = a_un + (a_ri - a_un) * float(np.clip(ripeness, 0, 1))
     seed_rgb = seed_col[None, None, :] * seed_b[..., None]
     lin = base * (1 - seed_w[..., None]) + seed_rgb * seed_w[..., None]
     albedo = np.clip(np.round(np.clip(lin, 0, 1) ** (1 / GAMMA) * 255), 0, 255).astype(np.uint8)
