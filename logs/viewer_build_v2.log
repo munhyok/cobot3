@@ -1,0 +1,63 @@
+29 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+29 INFO: Python: 3.12.3
+30 INFO: Platform: Linux-6.14.0-27-generic-x86_64-with-glibc2.39
+30 INFO: Python environment: /tmp/viewer_build
+30 INFO: wrote /tmp/viewer_build/strawberry_viewer.spec
+31 INFO: Module search paths (PYTHONPATH):
+['/home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/ml',
+ '/home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/ml/models',
+ '/usr/lib/python312.zip',
+ '/usr/lib/python3.12',
+ '/usr/lib/python3.12/lib-dynload',
+ '/tmp/viewer_build/lib/python3.12/site-packages',
+ '/usr/local/lib/python3.12/dist-packages',
+ '/usr/lib/python3/dist-packages',
+ '/home/rokey/strawberry_ml/evaluation']
+141 INFO: checking Analysis
+141 INFO: Building Analysis because Analysis-00.toc is non existent
+141 INFO: Looking for Python shared library...
+158 INFO: Using Python shared library: /lib/x86_64-linux-gnu/libpython3.12.so.1.0
+158 INFO: Running Analysis Analysis-00.toc
+158 INFO: Target bytecode optimization level: 0
+158 INFO: Initializing module dependency graph...
+159 INFO: Initializing module graph hook caches...
+163 INFO: Analyzing modules for base_library.zip ...
+445 INFO: Processing standard module hook 'hook-heapq.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+480 INFO: Processing standard module hook 'hook-encodings.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+985 INFO: Processing standard module hook 'hook-math.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+1101 INFO: Processing standard module hook 'hook-pickle.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+1570 INFO: Caching module dependency graph...
+1584 INFO: Analyzing /home/rokey/strawberry_ml/evaluation/viewer.py
+1815 INFO: Processing standard module hook 'hook-PyQt5.QtCore.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+1882 INFO: Processing standard module hook 'hook-PyQt5.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+2148 INFO: Processing standard module hook 'hook-PyQt5.QtWidgets.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+2440 INFO: Processing standard module hook 'hook-PyQt5.QtGui.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+2715 INFO: Processing module hooks (post-graph stage)...
+2735 INFO: Performing binary vs. data reclassification (135 entries)
+2790 INFO: Looking for ctypes DLLs
+2792 INFO: Analyzing run-time hooks ...
+2793 INFO: Including run-time hook 'pyi_rth_inspect.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+2794 INFO: Including run-time hook 'pyi_rth_pyqt5.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+2795 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks/pre_find_module_path'
+2795 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks'
+2796 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '/tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/hooks/rthooks'
+2800 INFO: Creating base_library.zip...
+2808 INFO: Looking for dynamic libraries
+3437 INFO: Warnings written to /tmp/viewer_build/work/strawberry_viewer/warn-strawberry_viewer.txt
+3443 INFO: Graph cross-reference written to /tmp/viewer_build/work/strawberry_viewer/xref-strawberry_viewer.html
+3448 INFO: checking PYZ
+3448 INFO: Building PYZ because PYZ-00.toc is non existent
+3448 INFO: Building PYZ (ZlibArchive) /tmp/viewer_build/work/strawberry_viewer/PYZ-00.pyz
+3524 INFO: Building PYZ (ZlibArchive) /tmp/viewer_build/work/strawberry_viewer/PYZ-00.pyz completed successfully.
+3533 INFO: checking PKG
+3533 INFO: Building PKG because PKG-00.toc is non existent
+3533 INFO: Building PKG (CArchive) strawberry_viewer.pkg
+14173 INFO: Building PKG (CArchive) strawberry_viewer.pkg completed successfully.
+14174 INFO: Bootloader /tmp/viewer_build/lib/python3.12/site-packages/PyInstaller/bootloader/Linux-64bit-intel/run
+14174 INFO: checking EXE
+14174 INFO: Building EXE because EXE-00.toc is non existent
+14174 INFO: Building EXE from EXE-00.toc
+14176 INFO: Copying bootloader EXE to /home/rokey/strawberry_ml/strawberry_viewer
+14176 INFO: Appending PKG archive to custom ELF section in EXE
+14255 INFO: Building EXE from EXE-00.toc completed successfully.
+14256 INFO: Build complete! The results are available in: /home/rokey/strawberry_ml

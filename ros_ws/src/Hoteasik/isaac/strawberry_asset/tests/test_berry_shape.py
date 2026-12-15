@@ -174,3 +174,93 @@ def test_seam_matches_with_cross_section():
     u0 = u0[np.argsort(m.st[u0, 1], kind="stable")]
     u1 = u1[np.argsort(m.st[u1, 1], kind="stable")]
     np.testing.assert_allclose(m.points[u0], m.points[u1], atol=1e-7)
+
+
+# --- 팔레트 설정 (색 보정, 2026-12-14) ---
+import json  # noqa: E402
+
+import berry_shape as bs  # noqa: E402
+
+
+def test_default_palette_matches_constants(tmp_path):
+    p = bs.load_palette(None)
+    assert np.allclose(p["white"], bs.WHITE) and np.allclose(p["deep_red"], bs.DEEP_RED)
+    assert np.allclose(bs.load_palette(tmp_path / "없음.json")["green"], bs.GREEN)
+
+
+def test_ripeness_colors_default_unchanged():
+    t = np.linspace(0, 1, 50)
+    phi = np.linspace(0, 6, 50)
+    for r in (0.1, 0.4, 0.7, 0.97):
+        a, wa = bs.ripeness_colors(t, phi, r, 0.3)
+        b, wb = bs.ripeness_colors(t, phi, r, 0.3, palette=bs.load_palette(None))
+        assert np.allclose(a, b) and np.allclose(wa, wb)
+
+
+def test_palette_override_changes_white(tmp_path):
+    f = tmp_path / "p.json"
+    f.write_text(json.dumps({"white": [0.9, 0.7, 0.2]}))
+    p = bs.load_palette(f)
+    assert np.allclose(p["deep_red"], bs.DEEP_RED)  # 안 적은 키는 기본값
+    c, w = bs.ripeness_colors(np.array([0.2]), np.array([0.0]), 0.44, 0.0, palette=p)
+    assert np.allclose(c[0], [0.9, 0.7, 0.2], atol=0.02) and w[0] == 0
+
+
+# --- 실측 분포 (real_dist) 확장 ---
+from berry_shape import BerryShape, cross_section, ellipse_xs, real_profile_table  # noqa: E402
+
+
+def test_default_unchanged():
+    s = class_shape("conic", 0.04, warp=1.05)
+    got = profile_radius(s, np.array([0.1, 0.4, 0.8]))
+    assert np.allclose(got, [0.011802116, 0.018299866, 0.010192323], atol=1e-9)
+
+
+def _real_profile():
+    tg = np.linspace(0.03, 0.97, 30)
+    w = 0.40 * np.sqrt(np.clip(1 - ((tg - 0.35) / 0.68) ** 2, 0, None)) + 0.02  # 어깨 넓고 끝 좁은 모양
+    return w, tg
+
+
+def test_real_profile_table_ends():
+    t, r = real_profile_table(*_real_profile())
+    assert len(t) == 101 and t[0] == 0.0 and t[-1] == 1.0
+    assert r[0] == 0.0 and r[-1] == 0.0 and abs(r.max() - 1.0) < 1e-12
+    assert np.isfinite(r).all() and (r >= 0).all()
+
+
+def test_ellipse_xs_widths():
+    a, b = ellipse_xs(33.0, 30.0)
+    s = BerryShape(length=0.04, radius=0.01, class_name="real", warp=1.0, sun_dir=0.0, xs_a=a, xs_b=b)
+    phi = np.linspace(0, 2 * np.pi, 3600, endpoint=False)
+    c = cross_section(s, phi)
+    assert abs(c.max() / c.min() - 33.0 / 30.0) < 0.011
+
+
+def test_mesh_dims():
+    d1, d2, d3 = 42.0, 32.5, 30.5
+    t, r = real_profile_table(*_real_profile())
+    a, b = ellipse_xs(d2, d3)
+    s = BerryShape(length=d1 / 1000, radius=(d2 + d3) / 4 / 1000, class_name="real", warp=1.0, sun_dir=0.0,
+                   xs_a=a, xs_b=b, profile_t=tuple(t), profile_r=tuple(r))
+    p = make_body_mesh(s, n_rings=96, n_seg=128).points * 1000
+    assert abs(p[:, 2].max() - p[:, 2].min() - d1) < 0.5  # 첫 고리가 t = 1/(n+1) 에서 시작
+    assert abs(p[:, 0].max() - p[:, 0].min() - d2) < 0.7, p[:, 0].ptp()
+    assert abs(p[:, 1].max() - p[:, 1].min() - d3) < 0.7, p[:, 1].ptp()
+
+
+def test_ripe_profile_colors_along_axis(tmp_path):
+    # 실측 ripe 는 꼭지→끝 10구간 색이 다르다 (꼭지 주황 색상 17.7°, 끝 3.2°). 팔레트 ripe_profile(10×3) 이 있으면
+    # 익은 딸기의 빨강을 구간 중심 (b+0.5)/10 에서 보간한 색으로 칠한다. 없으면 예전과 같다.
+    prof = np.linspace([0.5, 0.2, 0.05], [0.3, 0.01, 0.01], 10)
+    pal = {k: v.tolist() for k, v in bs.load_palette(None).items()}
+    pal["ripe_profile"] = prof.tolist()
+    p = tmp_path / "pal.json"; p.write_text(json.dumps(pal))
+    P = bs.load_palette(p)
+    assert np.allclose(P["ripe_profile"], prof)
+    t = np.array([0.5, 0.95])
+    col, w = bs.ripeness_colors(t, np.zeros(2), 0.93, 0.0, P)
+    assert np.all(w > 0.99)
+    assert np.allclose(col[0], (prof[4] + prof[5]) / 2, atol=1e-6) and np.allclose(col[1], prof[9], atol=1e-6)
+    ref, _ = bs.ripeness_colors(t, np.zeros(2), 0.93, 0.0, bs.load_palette(None))
+    assert not np.allclose(col, ref) and "ripe_profile" not in bs.load_palette(None)

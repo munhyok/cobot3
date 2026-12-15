@@ -1,0 +1,23 @@
+# 도메인 차이 검증 결과: **인식이 다르다** (`different`)
+
+- 실사: 이미지 360장 / 묶음 360
+- 시뮬: 이미지 256장 / 모종 32
+
+| 지표 | 실사 | 시뮬 | Δ (시뮬−실사) | 95% CI | 순열 p | nan 회차 |
+|---|---|---|---|---|---|---|
+| 누락률 | 0.1098 | 0.7207 | 0.6109 | [0.5574, 0.6670] | 0.000 | 0 |
+| 오수확률 | 0.0250 | 0.0000 | -0.0250 | [-0.0399, -0.0118] | 0.108 | 0 |
+| ripe AP50 | 0.9335 | 0.7142 | -0.2194 | - | - | - |
+
+판정 규칙 (여유 0.10): 어느 지표든 CI 하한 > 0.10 이거나 ripe AP50 이 0.10 넘게 떨어지면 '다르다', 모든 CI 상한 < 0.10 이고 AP50 하락 ≤ 0.10 이면 '실용상 같다', 그 밖은 '판단 보류'.
+
+## 10~70 px 딸기만 (점추정)
+
+| 지표 | 실사 | 시뮬 |
+|---|---|---|
+| 누락률 | 0.3099 | 0.7614 |
+| 오수확률 | 0.0357 | 0.0000 |
+
+설정: `{"weights": "/home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt", "real_data": "/home/rokey/strawberry_ml/datasets/s2.yaml", "real_split": "test", "sim_data": "/home/rokey/strawberry_ml/datasets/sim_gap/sim_gap.yaml", "sim_split": "test", "n_boot": 2000, "seed": 0, "imgsz": 640, "batch": 16, "device": "0", "out": "/home/rokey/strawberry_ml/metrics/domain_gap/20261214_1302"}`
+
+결과 폴더: /home/rokey/strawberry_ml/metrics/domain_gap/20261214_1302

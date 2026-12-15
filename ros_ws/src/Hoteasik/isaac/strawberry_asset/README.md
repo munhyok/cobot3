@@ -32,6 +32,20 @@ cd strawberry_asset && python3 -m pytest tests -q
 
 `isaac_py.sh` 는 Isaac Sim python 에 USD 라이브러리 경로를 **이 프로세스에만** 넣는다 (`~/.bashrc` 수정 없음).
 
+## 실측 분포 딸기 (imanlab, 2026-12-14)
+
+`make_berries.py --real-dist ~/strawberry_ml/metrics/berry_real/real_dist.json` 이면 모양·크기를 imanlab 실측 분포에서 뽑는다
+(`real_dist.py`: 클래스별 폭 변화 PCA 3개 + 실측 (길이, 폭, 두께) mm, 단면은 폭/두께 타원, ripe 비율은 실측 클래스 비).
+`shape_class` 는 `"real"`, berries.json 에 `pc_scores`·`d_mm` 가 더해진다. 옵션 없이 돌리면 예전 8분류 동작 그대로다.
+분포 추출·근거 보고서·검증: `~/strawberry_ml/berry_real/README.md`, 렌더 보정 순서: `color_calib/README.md` "실측 분포 기준".
+재질 기본 반사는 `--specular` (OmniPBR `specular_level`) 로 바꾼다.
+
+## 색 보정 (imanlab 기준, 2026-12-14)
+
+팔레트는 `palette.json`(`make_berries.py --palette`), 숙도 분포는 `ripeness.json`(`--ripeness`)으로 바꿀 수 있다. 둘 다 없으면 예전과 같은 결과가 나온다.
+후보 모드 `--ripeness-list r1 r2 …` 는 정해 준 숙도로 하나씩 만든다 (ripe = 숙도 ≥ 0.9).
+운용 고설 베드에서 렌더해 보정하는 절차는 `color_calib/README.md` 에 있다.
+
 ## 출력
 
 ```text

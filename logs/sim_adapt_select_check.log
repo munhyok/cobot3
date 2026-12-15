@@ -1,0 +1,20 @@
+평가 | A (../models/best.pt)
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,413,137 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 8266.3±2109.1 MB/s, size: 337.3 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/s2/labels/test... 143 images, 0 backgrounds, 0 corrupt: 59% ━━━━━━━───── 143/242 428.9it/s 0.1s<0.2s[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/s2/labels/test... 242 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 242/242 1.6Kit/s 0.2s
+[34m[1mval: [0mNew cache created: /home/rokey/strawberry_ml/datasets/s2/labels/test.cache
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 6% ╸─────────── 1/16 1.4s/it 0.4s<20.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 18% ━━────────── 3/16 5.5it/s 0.5s<2.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 31% ━━━╸──────── 5/16 8.9it/s 0.6s<1.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 43% ━━━━━─────── 7/16 11.3it/s 0.8s<0.8s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 56% ━━━━━━╸───── 9/16 13.0it/s 0.9s<0.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 68% ━━━━━━━━──── 11/16 13.8it/s 1.0s<0.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 81% ━━━━━━━━━╸── 13/16 13.7it/s 1.2s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 93% ━━━━━━━━━━━─ 15/16 13.5it/s 1.3s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 16/16 11.9it/s 1.3s
+                   all        242        387      0.932      0.871      0.917      0.835      0.912       0.85      0.861      0.827
+Speed: 0.2ms preprocess, 2.8ms inference, 0.0ms loss, 0.2ms postprocess per image
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,413,137 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 7423.8±2562.6 MB/s, size: 263.3 KB)
+[K[34m[1mval: [0mScanning /tmp/claude-1000/s/084561474027/scratchpad/syn_test/labels/test.cache... 3 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 3/3 2.5Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 1/1 26.2it/s 0.0s
+                   all          3         69      0.442      0.423      0.449      0.308      0.442      0.425      0.463      0.348
+Speed: 0.1ms preprocess, 6.6ms inference, 0.0ms loss, 0.3ms postprocess per image
+| 순위 | 모델 | 나쁜 쪽 누락률 | 누락률 실사 / 시뮬 | 오수확률 실사 / 시뮬 | ripe AP50 실사 / 시뮬 | 포즈 mAP50 실사 / 시뮬 |
+|---|---|---|---|---|---|---|
+| 1 | A | 0.911 | 0.110 / 0.911 | 0.025 / 0.000 | 0.934 / 0.907 | 0.861 / 0.463 |
+선택: A | 저장: /tmp/claude-1000/s/084561474027/scratchpad/select_check

@@ -1,0 +1,24 @@
+# 도메인 차이 (v2) 결과: **인식이 다르다** (`different`)
+
+- 모델: v2 (v2) `/home/rokey/strawberry_ml/models/v2/best.pt`
+- 수확 모드: 내수 — 대상 {c90, c80}
+- 실사: 이미지 242장 / 묶음 242
+- 시뮬: 이미지 288장 / 모종 16
+
+| 지표 | 실사 | 시뮬 | Δ (시뮬−실사) | 95% CI | 순열 p | nan 회차 |
+|---|---|---|---|---|---|---|
+| 누락률 | 0.0502 | 0.4793 | 0.4292 | [0.3730, 0.4811] | 0.127 | 0 |
+| 오절단률 | 0.0000 | 0.3022 | 0.3022 | [0.2485, 0.3555] | 0.000 | 0 |
+
+판정 규칙 (여유 0.10): 어느 지표든 CI 하한 > 0.10 이면 '다르다', 모든 CI 상한 < 0.10 이면 '실용상 같다', 그 밖은 '판단 보류'. (AP50 은 재지 않음)
+
+## 10~70 px 딸기만 (점추정)
+
+| 지표 | 실사 | 시뮬 |
+|---|---|---|
+| 누락률 | 0.2778 | 0.4575 |
+| 오절단률 | 0.0000 | 0.3022 |
+
+설정: `{"weights": "/home/rokey/strawberry_ml/models/v2/best.pt", "mode": "domestic", "name": null, "real_data": "/home/rokey/strawberry_ml/datasets/s2_v2/s2_v2.yaml", "real_split": "test", "sim_data": "/home/rokey/strawberry_ml/datasets/sim_synth_v2/sim_greenhouse_kpt.yaml", "sim_split": "test", "n_boot": 2000, "seed": 0, "imgsz": 640, "batch": 16, "device": "0", "out": "/home/rokey/strawberry_ml/metrics/domain_gap_v2/v2_domestic_20261215_1331"}`
+
+결과 폴더: /home/rokey/strawberry_ml/metrics/domain_gap_v2/v2_domestic_20261215_1331

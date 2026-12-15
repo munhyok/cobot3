@@ -119,12 +119,45 @@ ros2 launch launch/scan_grasp.launch.py 2>&1 | tee ~/Desktop/cobot3/logs/scan_gr
 | `depth_topic` / `camera_info_topic` | `depth` / `camera_info` | capture_synced (실기 D455 는 여기서 바꾼다) |
 | `trigger_topic` | `arm/scan_pose_reached` | grasp_point_server (⚠ 태원과 합의 필요) |
 
+### 통합 launch (v1·v2 선택 + 이미지 저장)
+
+`launch/scan_grasp_all.launch.py` 하나로 v1·v2 를 고르고, 탐지·파지 이미지를 트리거마다 PNG 로 저장한다 (`image_saver.py`).
+기존 `scan_grasp.launch.py`·`scan_grasp_v2.launch.py` 는 그대로 남아 있다.
+
+```bash
+# 터미널 3: "준비" 를 마친 터미널
+cd ~/Desktop/cobot3/ros_ws/src/Hoteasik/scan_grasp
+ros2 launch launch/scan_grasp_all.launch.py 2>&1 | tee ~/Desktop/cobot3/logs/scan_grasp_all_plants.log   # v2 + 이미지 저장
+ros2 launch launch/scan_grasp_all.launch.py version:=v1                         # v1 파지점 서버
+ros2 launch launch/scan_grasp_all.launch.py rqt:=true                           # rqt 창 2개도 띄움
+```
+
+| 추가 인자 | 기본값 | 내용 |
+|---|---|---|
+| `version` | `v2` | `v1` → `grasp_point_server.py`, `v2` → `grasp_point_server_v2.py` (그 밖의 값은 launch 가 거부) |
+| `save_dir` | `scan_grasp/images` | 이미지 저장 폴더. 실행마다 그 아래 시작 시각 폴더 (`20261214_112942/`) 를 만든다 |
+| `rqt` | `false` | `true` 면 `rqt_image_view` 창 2개: `/detect_service_image` (노드 `rqt_detect`), `/grasp_service_image` (노드 `rqt_grasp`) |
+
+나머지 인자 (`use_sim_time`, `stream_hz`, `min_ripeness`, …) 는 위 표와 같다.
+
+- 저장 파일: `detect_<sec>_<nanosec>.png` (박스·키포인트), `grasp_<sec>_<nanosec>.png` (응답 파지점 주황 원 + base x, y, z.
+  v2 는 응답 딸기마다 줄기 점 초록 `S`·꼭지 분홍 `C` 와 그 사이 노란 선도 그린다. 파지점은 이 선 위에 있다).
+  뒤쪽은 촬영 프레임 stamp 라 같은 트리거의 두 장이 같다. 같은 이름이 이미 있으면 `_1`, `_2` … 를 붙인다 (Isaac Stop/Play 로 sim 시각이 되돌아갈 때).
+  저장할 때마다 로그에 `저장 | detect_….png` 가 나온다. 폴더는 `.gitignore` 에 들어 있다.
+- **촬영·탐지가 실패하면 (`CAPTURE_FAILED`, `DETECT_FAILED`) 이미지가 발행되지 않으므로 저장도 안 된다.** `NO_TARGET` 이면 파지 이미지는 원 없이 사진만 저장된다.
+- 저장 노드·rqt 창은 다른 노드와 함께 뜨므로 트리거보다 먼저 떠 있다 (`*_service_image` 는 트리거마다 한 번만 발행된다).
+  그래도 launch 가 Isaac 의 첫 트리거보다 늦게 뜨면 첫 이미지는 놓친다. 이때는 `ros2 topic pub --once ...` 로 다시 보낸다.
+- 세 launch 파일은 노드·서비스 이름이 같다. **하나만 띄우고, 노드를 하나씩 띄운 터미널이 남아 있지 않은지 확인한다**
+  (`ps aux | grep -E "capture_synced|detect_objects|grasp_point_server"`). 같은 이름의 노드가 두 벌이면 트리거·서비스 요청이 두 벌로 처리된다.
+- 연속 탐지 창 (`/detect_debug_image`) 은 띄우지 않는다. `stream_hz` 를 켤 때 `ros2 run rqt_image_view rqt_image_view /detect_debug_image` 로 따로 띄운다.
+
 노드를 하나씩 띄울 때 (터미널 3개):
 
 ```bash
 .venv/bin/python capture_synced.py     --ros-args -p use_sim_time:=true
 .venv/bin/python detect_objects.py     --ros-args -p use_sim_time:=true
 .venv/bin/python grasp_point_server.py --ros-args -p use_sim_time:=true
+.venv/bin/python image_saver.py        --ros-args -p use_sim_time:=true   # 이미지 저장 (선택)
 ```
 
 ### v2 (꼭지에서 고정 거리 파지점)
@@ -137,8 +170,9 @@ ros2 launch launch/scan_grasp.launch.py 2>&1 | tee ~/Desktop/cobot3/logs/scan_gr
 |---|---|
 | `grasp_v2.py` | 고정 거리 파지점 계산 |
 | `pipeline_v2.py` | `add_grasps` 만 v2, 나머지는 `pipeline.py` 그대로 |
-| `grasp_point_server_v2.py` | `grasp_point_server.py` 의 `add_grasps` 를 v2 로 바꿔 끼워 같은 노드를 띄운다 |
+| `grasp_point_server_v2.py` | `grasp_point_server.py` 의 `add_grasps` 를 v2 로 바꿔 끼워 같은 노드를 띄운다. 파지 이미지 `_draw` 도 바꿔 끼워 줄기 점·꼭지를 더 그린다 |
 | `launch/scan_grasp_v2.launch.py` | `scan_grasp.launch.py` 복사본, 파지점 서버만 v2 |
+| `launch/scan_grasp_all.launch.py` | v1·v2 통합 (`version:=v1\|v2`, 기본 v2) + 이미지 저장 + rqt 창 선택 ("통합 launch" 절) |
 
 v1 파일은 고치지 않았다. v2 는 노드 이름·파라미터·서비스·토픽이 v1 과 같으므로 **v1 과 동시에 띄우지 않는다**.
 Isaac Sim (터미널 1)·가짜 TF (터미널 2) 는 v1 과 같고, 터미널 3 만 바꾼다:
@@ -156,7 +190,7 @@ ros2 launch launch/scan_grasp_v2.launch.py 2>&1 | tee ~/Desktop/cobot3/logs/scan
 .venv/bin/python grasp_point_server_v2.py --ros-args -p use_sim_time:=true
 ```
 
-확인 명령 ("확인" 절) 도 그대로 쓴다 (노드 이름이 `/grasp_point_server` 로 같다). v2 테스트는 `tests/test_grasp_v2.py`, `tests/test_pipeline_v2.py`.
+확인 명령 ("확인" 절) 도 그대로 쓴다 (노드 이름이 `/grasp_point_server` 로 같다). v2 테스트는 `tests/test_grasp_v2.py`, `tests/test_pipeline_v2.py`, `tests/test_grasp_point_server_v2.py`.
 
 ## 파라미터
 
@@ -179,6 +213,8 @@ ros2 launch launch/scan_grasp_v2.launch.py 2>&1 | tee ~/Desktop/cobot3/logs/scan
 | | `capture_timeout_s` / `detect_timeout_s` | 2.0 / 3.0 | 서비스 응답 대기 (s) |
 | | `base_frame` / `tf_timeout_s` | `m0609_base` / 0.2 | |
 | | `service_image_topic` | `grasp_service_image` | 응답 파지점 주황 원 |
+| image_saver | `save_dir` | `scan_grasp/images` | 그 아래 실행마다 시작 시각 폴더 |
+| | `detect_image_topic` / `grasp_image_topic` | `detect_service_image` / `grasp_service_image` | 받아서 PNG 로 저장할 토픽 |
 
 응답 `message`: `OK`, `NO_TARGET`, `CAPTURE_FAILED: …`, `DETECT_FAILED: …`, `TF_FAILED: …`
 
@@ -207,7 +243,7 @@ ros2 param set /grasp_point_server min_ripeness 0.6
 |---|---|---|
 | `/rgb` | Isaac 카메라 원본 | 재생 중 계속 |
 | `/detect_service_image` | 탐지 결과 (박스·키포인트) | 트리거마다 한 번 |
-| `/grasp_service_image` | 응답 파지점 (주황 원 + base x, y, z). 파지점 0 개면 원 없이 사진만 | 트리거마다 한 번 |
+| `/grasp_service_image` | 응답 파지점 (주황 원 + base x, y, z. v2 는 줄기 점 초록 S·꼭지 분홍 C·사이 노란 선 추가). 파지점 0 개면 원 없이 사진만 | 트리거마다 한 번 |
 | `/detect_debug_image` | 연속 탐지 | `stream_hz` > 0 일 때 |
 
 `*_service_image` 는 한 번만 발행되므로 rqt 를 먼저 켠 뒤 트리거를 보낸다. 모종 씬에서는 터미널 1 에서 Enter 를 누를 때마다 두 창이 새 모종 이미지로 바뀐다.
@@ -222,7 +258,7 @@ ros2 param set /grasp_point_server min_ripeness 0.6
 
 ## 단위 테스트
 
-"준비" 를 마친 터미널에서 (30 passed, v2 테스트 포함):
+"준비" 를 마친 터미널에서 (36 passed, v2·image_saver 테스트 포함):
 
 ```bash
 .venv/bin/python -m pytest tests -q

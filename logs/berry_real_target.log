@@ -1,0 +1,6 @@
+ripe            n   582  중앙값 red 0.946 hue 5.53 sat 216 val 132
+unripe          n   107  중앙값 red 0.411 hue 24.8 sat 165 val 117
+unripe_pale     n    41  중앙값 red 0 hue 49.2 sat 140 val 108
+unripe_turning  n    66  중앙값 red 0.676 hue 16.3 sat 196 val 119
+unripe 중 붉은 비율 > 0.5: 0.41
+저장: /home/rokey/strawberry_ml/metrics/berry_real/target_real.json

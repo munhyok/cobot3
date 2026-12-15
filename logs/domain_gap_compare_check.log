@@ -1,0 +1,23 @@
+# 도메인 차이 검증 결과: **인식이 다르다** (`different`)
+
+- 실사: 이미지 359장 / 묶음 359
+- 시뮬: 이미지 8장 / 모종 1
+
+| 지표 | 실사 | 시뮬 | Δ (시뮬−실사) | 95% CI | 순열 p | nan 회차 |
+|---|---|---|---|---|---|---|
+| 누락률 | 0.1370 | 0.8333 | 0.6963 | [0.6627, 0.7320] | 0.020 | 0 |
+| 오수확률 | 0.0262 | 0.0000 | -0.0262 | [-0.0379, -0.0141] | 0.089 | 0 |
+| ripe AP50 | 0.9235 | 0.3557 | -0.5678 | - | - | - |
+
+판정 규칙 (여유 0.10): 어느 지표든 CI 하한 > 0.10 이거나 ripe AP50 이 0.10 넘게 떨어지면 '다르다', 모든 CI 상한 < 0.10 이고 AP50 하락 ≤ 0.10 이면 '실용상 같다', 그 밖은 '판단 보류'.
+
+## 10~70 px 딸기만 (점추정)
+
+| 지표 | 실사 | 시뮬 |
+|---|---|---|
+| 누락률 | 0.3678 | 0.9310 |
+| 오수확률 | 0.0360 | 0.0000 |
+
+설정: `{"weights": "/home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt", "real_data": "/home/rokey/strawberry_ml/datasets/s2.yaml", "real_split": "val", "sim_data": "/tmp/claude-1000/s/084561474027/scratchpad/sim_gap_check/sim_gap.yaml", "sim_split": "test", "n_boot": 100, "seed": 0, "imgsz": 640, "batch": 16, "device": "0", "out": "/tmp/claude-1000/s/084561474027/scratchpad/gap_check"}`
+
+결과 폴더: /tmp/claude-1000/s/084561474027/scratchpad/gap_check
