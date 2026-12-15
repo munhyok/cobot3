@@ -156,3 +156,16 @@ def class_names_by_file(berries: list[dict], bounds: dict | None) -> dict[str, s
         sys.path.insert(0, str(v2))
     from stages import CLASS_NAMES, stage_of_ripeness
     return {b["file"]: CLASS_NAMES[stage_of_ripeness(b["ripeness"], bounds)] for b in berries}
+
+
+def fixed_variant_files(slot_refs: list[list[str]], variants_dir) -> list:
+    """test 모드: 모종 자리마다 원래 참조한 변형 파일 이름을 그대로 variants_dir 에서 고른다 (월드 배치 유지).
+    slot_refs = 자리별 참조 assetPath 목록. 자리에 strawberry_plant_*.usd 참조가 없으면 ValueError."""
+    from pathlib import Path
+    out = []
+    for i, refs in enumerate(slot_refs):
+        names = [Path(r).name for r in refs if Path(r).name.startswith("strawberry_plant_")]
+        if not names:
+            raise ValueError(f"모종 자리 {i} 에 변형 참조가 없다: {refs}")
+        out.append(Path(variants_dir) / names[0])
+    return out

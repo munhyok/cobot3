@@ -71,5 +71,75 @@ def test_collect_with_v2_class_gt():
     assert abs(v["gt"][0][1] - 288) < 1e-6 and sl.stage_confusion(per)[6, 6] == 1
 
 
+def test_collect_candidates(tmp):
+    from pathlib import Path
+    for n in ("v2_R_seed0", "v2_B_seed0", "old"):
+        (tmp / n / "weights").mkdir(parents=True)
+        (tmp / n / "weights" / "best.pt").write_text("")
+    got = sl.collect_candidates(["B=/x/b.pt"], "v2_*", tmp)
+    assert [n for n, _ in got] == ["B", "v2_B_seed0", "v2_R_seed0"]
+    got = sl.collect_candidates(["v2_R_seed0=/x/r.pt"], "v2_*", tmp)
+    assert dict(got)["v2_R_seed0"] == Path("/x/r.pt") and len(got) == 2
+    assert sl.collect_candidates([], "zzz*", tmp) == []
+    assert sl.collect_candidates([], None, tmp) == []
+
+
+def test_run_dir_of(tmp):
+    (tmp / "r" / "weights").mkdir(parents=True)
+    (tmp / "r" / "results.csv").write_text("")
+    assert sl.run_dir_of(tmp / "r" / "weights" / "best.pt") == tmp / "r"
+    assert sl.run_dir_of(tmp / "x.pt") is None
+
+
+def test_unknown_model_skipped():
+    from pathlib import Path
+    item = sl.classify("X", Path("/x.pt"), {0: "apple"})
+    assert item == {"name": "X", "weights": "/x.pt", "reason": "알 수 없는 클래스 이름: ['apple']"}
+    assert sl.classify("A", Path("/a.pt"), {0: "ripe", 1: "unripe"}) == "v1"
+
+
+def _res(name, kind, miss):
+    m = {"miss_rate": miss, "false_harvest_rate": 0.01}
+    r = {"name": name, "kind": kind, "weights": f"/{name}.pt", "run_dir": None,
+         "real": {"domestic": m, "export": m}, "sim": {"domestic": m, "export": m}, "pose": {}, "confusion": {}}
+    if kind == "v2":
+        r["pose"] = {"real": 0.9, "sim": 0.8}
+    return r
+
+
+def test_report_references_and_skipped():
+    ranked = sl.rank_v2([_res("B", "v2", 0.2), _res("C1", "v2", 0.1)])
+    txt = sl.report(ranked, [_res("A", "v1", 0.3), _res("v1", "v1", 0.4)],
+                    [{"name": "X", "weights": "/x.pt", "reason": "알 수 없는 클래스 이름: ['apple']"}])
+    assert ranked[0]["name"] == "C1"
+    assert txt.count("| 참고 |") == 2 and "건너뜀" in txt and "X" in txt
+
+
+def test_one_bad_model_does_not_stop_run(tmp):
+    from pathlib import Path
+    good, bad, det, missing = (tmp / f"{n}.pt" for n in ("good", "bad", "det", "missing"))
+    for w in (good, bad, det):
+        w.write_text("")
+
+    class M:
+        def __init__(self, names):
+            self.names = names
+
+    def load(w):
+        if Path(w) == bad:
+            raise RuntimeError("깨진 파일")
+        return M({i: n for i, n in enumerate(sl.CLASS_NAMES)})
+
+    def ev(w, tests, a, kind, model):
+        if w == det:
+            raise AttributeError("'DetMetrics' object has no attribute 'pose'")
+        return {"weights": str(w), "kind": kind}
+
+    cands = [("G", good), ("X", bad), ("D", det), ("M", missing)]
+    ranked, refs, skipped = sl.run_candidates(cands, {}, None, load=load, evaluate=ev)
+    assert [r["name"] for r in ranked] == ["G"] and refs == []
+    assert [k["name"] for k in skipped] == ["X", "D", "M"]
+    assert "깨진 파일" in skipped[0]["reason"] and "pose" in skipped[1]["reason"] and skipped[2]["reason"] == "파일 없음"
+
 if __name__ == "__main__":
     run_all(globals())

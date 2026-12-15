@@ -1,0 +1,180 @@
+v1 (v1): {"real": {"domestic": {"miss_rate": 0.07692307692307693, "false_harvest_rate": 0.0}, "export": {"miss_rate": 0.08, "false_harvest_rate": 0.0}}, "sim": {"domestic": {"miss_rate": 0.9560723514211886, "false_harvest_rate": 0.3435114503816794}, "export": {"miss_rate": 0.9496589037873442, "false_harvest_rate": 0.17557251908396945}}}
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 8362.7±2717.2 MB/s, size: 306.4 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/s2_v2/labels/test... 152 images, 0 backgrounds, 0 corrupt: 62% ━━━━━━━╸──── 152/242 451.1it/s 0.1s<0.2s[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/s2_v2/labels/test... 242 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 242/242 1.6Kit/s 0.2s
+[34m[1mval: [0mNew cache created: /home/rokey/strawberry_ml/datasets/s2_v2/labels/test.cache
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 6% ╸─────────── 1/16 1.2s/it 0.4s<18.6s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 18% ━━────────── 3/16 6.1it/s 0.5s<2.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 31% ━━━╸──────── 5/16 10.0it/s 0.6s<1.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 43% ━━━━━─────── 7/16 12.8it/s 0.7s<0.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 56% ━━━━━━╸───── 9/16 14.4it/s 0.8s<0.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 68% ━━━━━━━━──── 11/16 14.7it/s 0.9s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 81% ━━━━━━━━━╸── 13/16 15.9it/s 1.0s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 93% ━━━━━━━━━━━─ 15/16 15.7it/s 1.2s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 16/16 13.4it/s 1.2s
+                   all        242        387      0.943      0.292      0.314      0.258      0.935      0.284      0.298       0.29
+Speed: 0.2ms preprocess, 2.3ms inference, 0.0ms loss, 0.3ms postprocess per image
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 8941.8±2262.1 MB/s, size: 286.4 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/sim_synth_v2/labels/test... 164 images, 0 backgrounds, 0 corrupt: 56% ━━━━━━╸───── 164/288 485.6it/s 0.1s<0.3s[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/sim_synth_v2/labels/test... 288 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 288/288 1.7Kit/s 0.2s
+[34m[1mval: [0mNew cache created: /home/rokey/strawberry_ml/datasets/sim_synth_v2/labels/test.cache
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 5% ╸─────────── 1/18 1.1s/it 0.3s<18.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 16% ━━────────── 3/18 5.3it/s 0.4s<2.8s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 27% ━━━───────── 5/18 9.3it/s 0.6s<1.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 38% ━━━━╸─────── 7/18 12.2it/s 0.7s<0.9s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 9/18 13.9it/s 0.8s<0.6s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 61% ━━━━━━━───── 11/18 15.6it/s 0.9s<0.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 72% ━━━━━━━━╸─── 13/18 16.4it/s 1.0s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 83% ━━━━━━━━━━── 15/18 16.9it/s 1.1s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 94% ━━━━━━━━━━━─ 17/18 15.4it/s 1.3s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 18/18 13.5it/s 1.3s
+                   all        288       5385      0.172      0.313      0.128     0.0976      0.175      0.315      0.132      0.112
+Speed: 0.2ms preprocess, 2.3ms inference, 0.0ms loss, 0.3ms postprocess per image
+v2_B_seed0 (v2): {"real": {"domestic": {"miss_rate": 0.05016722408026756, "false_harvest_rate": 0.0}, "export": {"miss_rate": 0.04666666666666667, "false_harvest_rate": 0.0}}, "sim": {"domestic": {"miss_rate": 0.479328165374677, "false_harvest_rate": 0.3021941489361702}, "export": {"miss_rate": 0.4370736297341802, "false_harvest_rate": 0.18028448561032087}}}
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 4788.8±1915.0 MB/s, size: 317.5 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/s2_v2/labels/test.cache... 242 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 242/242 203.0Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 6% ╸─────────── 1/16 1.0s/it 0.3s<15.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 18% ━━────────── 3/16 6.5it/s 0.4s<2.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 31% ━━━╸──────── 5/16 10.2it/s 0.5s<1.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 43% ━━━━━─────── 7/16 12.9it/s 0.6s<0.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 56% ━━━━━━╸───── 9/16 14.9it/s 0.7s<0.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 68% ━━━━━━━━──── 11/16 16.2it/s 0.8s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 87% ━━━━━━━━━━── 14/16 17.3it/s 1.0s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 16/16 15.4it/s 1.0s
+                   all        242        387      0.657      0.633      0.467      0.413      0.639      0.618      0.437      0.423
+Speed: 0.2ms preprocess, 2.1ms inference, 0.0ms loss, 0.1ms postprocess per image
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 6481.5±2164.5 MB/s, size: 278.0 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/sim_synth_v2/labels/test.cache... 288 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 288/288 151.0Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 5% ╸─────────── 1/18 1.0s/it 0.3s<17.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 16% ━━────────── 3/18 6.1it/s 0.4s<2.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 27% ━━━───────── 5/18 9.6it/s 0.5s<1.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 38% ━━━━╸─────── 7/18 12.6it/s 0.6s<0.9s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 9/18 14.0it/s 0.8s<0.6s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 61% ━━━━━━━───── 11/18 15.6it/s 0.9s<0.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 72% ━━━━━━━━╸─── 13/18 16.5it/s 1.0s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 83% ━━━━━━━━━━── 15/18 16.4it/s 1.1s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 94% ━━━━━━━━━━━─ 17/18 15.1it/s 1.3s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 18/18 13.6it/s 1.3s
+                   all        288       5385      0.174      0.351      0.142      0.107      0.176       0.35      0.145      0.127
+Speed: 0.2ms preprocess, 2.3ms inference, 0.0ms loss, 0.3ms postprocess per image
+v2_C1_seed0 (v2): {"real": {"domestic": {"miss_rate": 0.030100334448160536, "false_harvest_rate": 0.0033112582781456954}, "export": {"miss_rate": 0.02666666666666667, "false_harvest_rate": 0.006535947712418301}}, "sim": {"domestic": {"miss_rate": 0.507235142118863, "false_harvest_rate": 0.3022687609075044}, "export": {"miss_rate": 0.4693013408609739, "false_harvest_rate": 0.18330434782608696}}}
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 8709.6±1817.6 MB/s, size: 290.0 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/s2_v2/labels/test.cache... 242 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 242/242 145.0Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 6% ╸─────────── 1/16 1.0s/it 0.3s<15.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 18% ━━────────── 3/16 6.5it/s 0.4s<2.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 31% ━━━╸──────── 5/16 10.2it/s 0.5s<1.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 43% ━━━━━─────── 7/16 13.1it/s 0.6s<0.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 56% ━━━━━━╸───── 9/16 14.8it/s 0.7s<0.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 68% ━━━━━━━━──── 11/16 16.1it/s 0.8s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 87% ━━━━━━━━━━── 14/16 17.2it/s 1.0s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 16/16 15.3it/s 1.0s
+                   all        242        387      0.788      0.638      0.641      0.581      0.777      0.628      0.608      0.594
+Speed: 0.2ms preprocess, 2.1ms inference, 0.0ms loss, 0.2ms postprocess per image
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 5128.3±824.8 MB/s, size: 266.9 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/sim_synth_v2/labels/test.cache... 288 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 288/288 241.6Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 5% ╸─────────── 1/18 1.0s/it 0.3s<17.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 16% ━━────────── 3/18 6.1it/s 0.4s<2.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 27% ━━━───────── 5/18 9.9it/s 0.5s<1.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 38% ━━━━╸─────── 7/18 12.7it/s 0.6s<0.9s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 9/18 14.4it/s 0.7s<0.6s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 61% ━━━━━━━───── 11/18 15.7it/s 0.8s<0.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 72% ━━━━━━━━╸─── 13/18 16.7it/s 0.9s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 83% ━━━━━━━━━━── 15/18 16.6it/s 1.1s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 88% ━━━━━━━━━━╸─ 16/18 14.5it/s 1.2s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 18/18 14.0it/s 1.3s
+                   all        288       5385      0.179      0.306      0.138      0.106       0.18      0.316      0.141      0.123
+Speed: 0.2ms preprocess, 2.3ms inference, 0.0ms loss, 0.2ms postprocess per image
+v2_C2_seed0 (v2): {"real": {"domestic": {"miss_rate": 0.026755852842809364, "false_harvest_rate": 0.0}, "export": {"miss_rate": 0.02, "false_harvest_rate": 0.003278688524590164}}, "sim": {"domestic": {"miss_rate": 0.5232558139534884, "false_harvest_rate": 0.31376811594202897}, "export": {"miss_rate": 0.48247471183251, "false_harvest_rate": 0.188086642599278}}}
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 10137.7±2389.3 MB/s, size: 330.4 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/s2_v2/labels/test.cache... 242 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 242/242 169.2Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 6% ╸─────────── 1/16 1.0s/it 0.3s<15.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 18% ━━────────── 3/16 6.3it/s 0.4s<2.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 31% ━━━╸──────── 5/16 10.1it/s 0.5s<1.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 43% ━━━━━─────── 7/16 12.9it/s 0.6s<0.7s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 56% ━━━━━━╸───── 9/16 14.7it/s 0.7s<0.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 68% ━━━━━━━━──── 11/16 16.3it/s 0.8s<0.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 81% ━━━━━━━━━╸── 13/16 17.3it/s 0.9s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 93% ━━━━━━━━━━━─ 15/16 18.1it/s 1.0s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 16/16 15.3it/s 1.0s
+                   all        242        387      0.424      0.665      0.612       0.56      0.404       0.64      0.579      0.563
+Speed: 0.2ms preprocess, 2.1ms inference, 0.0ms loss, 0.2ms postprocess per image
+Ultralytics 8.4.233 🚀 Python-3.12.3 torch-2.11.0+cu128 CUDA:0 (NVIDIA GeForce RTX 5080 Laptop GPU, 15840MiB)
+YOLOv8s_pose_strawberry summary (fused): 81 layers, 11,415,072 parameters, 0 gradients, 29.4 GFLOPs
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 6259.5±1636.1 MB/s, size: 266.1 KB)
+[K[34m[1mval: [0mScanning /home/rokey/strawberry_ml/datasets/sim_synth_v2/labels/test.cache... 288 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 288/288 172.6Mit/s 0.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 5% ╸─────────── 1/18 1.1s/it 0.3s<18.0s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 16% ━━────────── 3/18 6.1it/s 0.4s<2.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 27% ━━━───────── 5/18 10.1it/s 0.5s<1.3s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 38% ━━━━╸─────── 7/18 12.8it/s 0.6s<0.9s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 55% ━━━━━━╸───── 10/18 14.8it/s 0.8s<0.5s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 66% ━━━━━━━━──── 12/18 16.2it/s 0.9s<0.4s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 77% ━━━━━━━━━─── 14/18 16.7it/s 1.0s<0.2s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 88% ━━━━━━━━━━╸─ 16/18 15.2it/s 1.2s<0.1s[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95)     Pose(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 18/18 13.8it/s 1.3s
+                   all        288       5385       0.27      0.216       0.15      0.101      0.272      0.224      0.154      0.119
+Speed: 0.2ms preprocess, 2.3ms inference, 0.0ms loss, 0.2ms postprocess per image
+v2_R_seed0 (v2): {"real": {"domestic": {"miss_rate": 0.030100334448160536, "false_harvest_rate": 0.003367003367003367}, "export": {"miss_rate": 0.023333333333333334, "false_harvest_rate": 0.009900990099009901}}, "sim": {"domestic": {"miss_rate": 0.8098191214470284, "false_harvest_rate": 0.31358249772105745}, "export": {"miss_rate": 0.7800517525288168, "false_harvest_rate": 0.13217866909753875}}}
+# 학습 v2 후보 고르기 (착색 7단계)
+
+대상: 내수 = {c90, c80} (80 % 이상), 수출 = {c90, c80, c70} (70 % 이상). conf 0.5, IoU 0.5. 실사 정답은 c80 을 c90 으로 합쳤다.
+
+| 순위 | 모델 | 최악 누락률 | 최악 오절단률 | 내수 누락 실사/시뮬 | 수출 누락 실사/시뮬 | 내수 오절단 실사/시뮬 | 수출 오절단 실사/시뮬 | 포즈 mAP50 실사/시뮬 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | v2_B_seed0 | 0.479 | 0.302 | 0.050 / 0.479 | 0.047 / 0.437 | 0.000 / 0.302 | 0.000 / 0.180 | 0.298 / 0.132 |
+| 2 | v2_C1_seed0 | 0.507 | 0.302 | 0.030 / 0.507 | 0.027 / 0.469 | 0.003 / 0.302 | 0.007 / 0.183 | 0.437 / 0.145 |
+| 3 | v2_C2_seed0 | 0.523 | 0.314 | 0.027 / 0.523 | 0.020 / 0.482 | 0.000 / 0.314 | 0.003 / 0.188 | 0.608 / 0.141 |
+| 4 | v2_R_seed0 | 0.810 | 0.314 | 0.030 / 0.810 | 0.023 / 0.780 | 0.003 / 0.314 | 0.010 / 0.132 | 0.579 / 0.154 |
+| 참고 | v1 (v1: ripe → 두 모드 대상) | 0.956 | 0.344 | 0.077 / 0.956 | 0.080 / 0.950 | 0.000 / 0.344 | 0.000 / 0.176 | — |
+
+## v2_B_seed0 · real 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 279 | 5 | 2 | 0 | 2 | 4 | 0 | 7 | 0.933 |
+| c80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c70 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0.000 |
+| c60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0.000 |
+| c50 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 0 | 0 | 0 | 0 | 0 | 0 | 52 | 28 | 0.650 |
+| 배경/놓침 | 41 | 9 | 1 | 1 | 7 | 0 | 71 | 0 |  |
+
+## v2_B_seed0 · sim 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 1559 | 255 | 14 | 0 | 4 | 0 | 236 | 1535 | 0.433 |
+| c80 | 159 | 42 | 0 | 0 | 0 | 0 | 0 | 66 | 0.157 |
+| c70 | 343 | 21 | 0 | 0 | 0 | 0 | 0 | 17 | 0.000 |
+| c60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c50 | 0 | 0 | 0 | 0 | 0 | 0 | 48 | 81 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 476 | 69 | 0 | 0 | 7 | 6 | 79 | 368 | 0.079 |
+| 배경/놓침 | 49 | 35 | 1 | 0 | 0 | 2 | 2 | 0 |  |
+
+## v2_C1_seed0 · real 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 290 | 0 | 2 | 0 | 0 | 0 | 0 | 7 | 0.970 |
+| c80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c70 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0.000 |
+| c60 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0.000 |
+| c50 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 0 | 0 | 0 | 0 | 0 | 0 | 62 | 18 | 0.775 |
+| 배경/놓침 | 11 | 0 | 1 | 0 | 0 | 0 | 20 | 0 |  |
+
+## v2_C1_seed0 · sim 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 1421 | 295 | 10 | 0 | 2 | 0 | 241 | 1634 | 0.394 |
+| c80 | 123 | 68 | 0 | 0 | 0 | 0 | 0 | 76 | 0.255 |
+| c70 | 305 | 34 | 0 | 0 | 0 | 0 | 0 | 42 | 0.000 |
+| c60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c50 | 0 | 0 | 0 | 0 | 0 | 0 | 38 | 91 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 453 | 74 | 0 | 0 | 0 | 0 | 97 | 381 | 0.097 |
+| 배경/놓침 | 49 | 43 | 0 | 0 | 0 | 0 | 40 | 0 |  |
+
+## v2_C2_seed0 · real 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 291 | 0 | 2 | 0 | 0 | 0 | 0 | 6 | 0.973 |
+| c80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c70 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1.000 |
+| c60 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 0.500 |
+| c50 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 0 | 0 | 0 | 0 | 0 | 0 | 65 | 15 | 0.812 |
+| 배경/놓침 | 9 | 0 | 1 | 0 | 0 | 0 | 21 | 0 |  |
+
+## v2_C2_seed0 · sim 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 1443 | 226 | 10 | 0 | 0 | 0 | 220 | 1704 | 0.400 |
+| c80 | 122 | 54 | 0 | 0 | 0 | 0 | 0 | 91 | 0.202 |
+| c70 | 325 | 20 | 0 | 0 | 0 | 0 | 0 | 36 | 0.000 |
+| c60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c50 | 0 | 0 | 0 | 0 | 0 | 0 | 41 | 88 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 452 | 69 | 0 | 0 | 0 | 0 | 51 | 433 | 0.051 |
+| 배경/놓침 | 25 | 24 | 0 | 0 | 0 | 0 | 4 | 0 |  |
+
+## v2_R_seed0 · real 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 290 | 0 | 2 | 0 | 0 | 0 | 0 | 7 | 0.970 |
+| c80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c70 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 1.000 |
+| c60 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0.000 |
+| c50 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 0 | 0 | 0 | 0 | 0 | 0 | 70 | 10 | 0.875 |
+| 배경/놓침 | 6 | 0 | 1 | 0 | 0 | 0 | 23 | 0 |  |
+
+## v2_R_seed0 · sim 단계 혼동 (행 정답, 열 예측; 마지막 = 배경 · 놓침)
+
+| | c90 | c80 | c70 | c60 | c50 | c40 | u40 | 배경/놓침 | 재현율 |
+|---|---|---|---|---|---|---|---|---|---|
+| c90 | 674 | 0 | 0 | 0 | 0 | 0 | 0 | 2929 | 0.187 |
+| c80 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 205 | 0.000 |
+| c70 | 199 | 0 | 0 | 0 | 0 | 0 | 0 | 182 | 0.000 |
+| c60 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| c50 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 129 | 0.000 |
+| c40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | nan |
+| u40 | 145 | 0 | 0 | 0 | 0 | 0 | 1 | 859 | 0.001 |
+| 배경/놓침 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
+
+고른 모델: v2_B_seed0 (/home/rokey/strawberry_ml/runs/train/v2_B_seed0/weights/best.pt) | 저장: /home/rokey/strawberry_ml/metrics/train_v2/select_20261215_1326

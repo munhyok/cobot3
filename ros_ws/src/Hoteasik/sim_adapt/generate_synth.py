@@ -5,7 +5,11 @@
                 운용 관측 자세 주변(위치 ±5 cm, 각도 ±10°)에서 --views 장씩 찍는다. 이름 syn_<split>_<장면>_<시점>.
                 시점의 70 %는 보이는 딸기 하나로 0.07~0.6 m 까지 다가가 찍는다 (실사 박스 크기 분포를 덮기 위해).
                 **운용 시험셋(원래 모종 배치·운용 시점)과 겹치지 않게** 모종 배치는 항상 다시 섞는다.
+                --view-mode aim (학습 v2): 다가가지 않고, 운용 시점에서 줌 전 한 장으로 보이는 딸기(가림 ≤ 0.3, 화면 안)
+                하나를 골라 카메라 위치는 그대로 겨누고 초점거리를 늘려 표준 딸기 축이 --aim-px (로그 균등) 가 되게 찍는다
+                (색 보정 렌더 berry_color/v2_final_render 와 같은 방식). 보이는 딸기가 없으면 운용 시점 그대로.
   test        : 운용 시험셋 288장 (greenhouse_views, 원래 배치, 무작위화 없음) 을 키포인트 포함으로 다시 만든다. 이름 sim_….
+                원래 배치도 train 처럼 새 prim 경로(Strawberry_fixed)에 놓는다 (자리마다 원래 변형 이름을 --variants-dir 에서).
 
 라벨: Ultralytics pose 형식 `cls cx cy w h  sx sy sv  cx cy cv  tx ty tv` (정규화, 보임 0/1/2).
   박스 = Replicator bounding_box_2d_tight (보이는 픽셀, 70 % 넘게 가려지거나 4 px 미만 제외 — sim_capture_math.yolo_rows).
@@ -40,6 +44,10 @@ _parser.add_argument("--stages", default=None, help="v2: stages_v2.json (r40 …
 _parser.add_argument("--berries-json", default=None, help="라벨용 berries.json (기본 world/strawberries/berries.json)")
 _parser.add_argument("--variants-dir", default=None,
                      help="모종 변형 폴더 (기본 world/variants/v2). 주면 월드의 variants/v2 참조도 세션 안에서만 이 폴더로 바꾼다")
+_parser.add_argument("--view-mode", choices=["approach", "aim"], default="approach",
+                     help="train/val 시점: approach = 딸기로 다가감 (v1), aim = 운용 위치에서 겨눠 확대 (색 보정 렌더처럼)")
+_parser.add_argument("--aim-px", type=float, nargs=2, default=[70.0, 180.0],
+                     help="aim: 표준 딸기 축 픽셀 범위 (로그 균등). 실사 ripe 축 중앙값 123 px")
 ARGS, _ = _parser.parse_known_args()
 
 from isaacsim import SimulationApp  # noqa: E402
@@ -58,8 +66,11 @@ sys.path.insert(0, str(HERE.parent / "domain_gap"))
 import isaac_capture_utils as icu  # noqa: E402
 from greenhouse_views import ZONES_YAML, base_pose, build_views, load_zone_plan, scan_poses_rad  # noqa: E402
 from sim_capture_math import ripe_by_berry_file, yolo_rows  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "isaac" / "strawberry_asset" / "color_calib"))
+from calib_math import aim_pose, focal_scale, pick_visible  # noqa: E402
 from synth_math import (APPROACH_AIM_JITTER_M, APPROACH_PROB, MAX_DARK_FRACTION, Randomizer,  # noqa: E402
-                        berry_keypoints_local, class_names_by_file, dark_fraction, intrinsics, kpt_flags, look_at, pose_row, project)
+                        berry_keypoints_local, class_names_by_file, dark_fraction, fixed_variant_files, intrinsics, kpt_flags,
+                        look_at, pose_row, project)
 
 WORLD_USD = icu.COBOT3_DIR / "world" / "1m_test_v2_zones.usda"
 VARIANTS_DIR = Path(ARGS.variants_dir).expanduser().resolve() if ARGS.variants_dir else icu.COBOT3_DIR / "world" / "variants" / "v2"
@@ -81,6 +92,8 @@ if ARGS.label_mode == "v2":
 else:
     BOUNDS = None
     NAMES_YAML = "names:\n  0: ripe\n  1: unripe\n"
+AIM_JITTER_M = 0.01   # aim: 겨누는 점을 딸기 중심에서 이만큼 흔들어 늘 정중앙에 있지 않게
+AIM_MAX_ZOOM = 12.0   # aim: 초점거리 배율 상한 (먼 딸기를 과하게 키우지 않게)
 _LAYOUT_HOLD = []  # 세션 안에서 바꾼 레이어를 붙잡아 둔다 (저장하지 않음)
 
 
@@ -275,6 +288,17 @@ def write_test_yaml(out: Path) -> None:
 # ============================================================
 # 시점
 # ============================================================
+def op_camera(rz: Randomizer, plan, t_link6_cam, fk):
+    """무작위 통로·방향·정지 x(연속)·운용 관측 자세 + 흔들기 → (카메라 자세, 설명)."""
+    zone = rz.choice(list(plan.zones))
+    side = rz.choice(list(zone.sides))
+    seg = plan.raw["segments"]
+    x = rz.uniform(float(seg["berry_x_min_m"]), float(seg["berry_x_max_m"]))
+    q = rz.choice(scan_poses_rad(plan.arm, side))
+    T = rz.camera_jitter(base_pose(x, zone.stop_y, zone.yaw_rad) @ fk(q) @ t_link6_cam)
+    return T, f"{zone.aisle_id}:{side}:x{x:.2f}"
+
+
 def random_camera(rz: Randomizer, plan, t_link6_cam, fk, berry_centers: np.ndarray, K, W, H):
     """무작위 통로·방향·정지 x(연속)·운용 관측 자세 + 흔들기 → (카메라 자세, 설명, 대체 자세 또는 None).
 
@@ -283,13 +307,7 @@ def random_camera(rz: Randomizer, plan, t_link6_cam, fk, berry_centers: np.ndarr
     APPROACH_PROB 확률로, 그 시점에 보이는 딸기 하나를 골라 같은 시선 방향으로 APPROACH_RANGE_M 거리까지 다가간다
     (운용 카메라에서 그 딸기까지 시선이 트여 있으므로 그 선분 위는 비어 있다).
     """
-    zone = rz.choice(list(plan.zones))
-    side = rz.choice(list(zone.sides))
-    seg = plan.raw["segments"]
-    x = rz.uniform(float(seg["berry_x_min_m"]), float(seg["berry_x_max_m"]))
-    q = rz.choice(scan_poses_rad(plan.arm, side))
-    T = rz.camera_jitter(base_pose(x, zone.stop_y, zone.yaw_rad) @ fk(q) @ t_link6_cam)
-    where = f"{zone.aisle_id}:{side}:x{x:.2f}"
+    T, where = op_camera(rz, plan, t_link6_cam, fk)
     if rz.uniform(0, 1) >= APPROACH_PROB or not len(berry_centers):
         return T, where, None
     uv, depth = project(T, K, berry_centers)
@@ -374,12 +392,13 @@ def main() -> None:
         rep.orchestrator.step(rt_subframes=ARGS.rt_subframes, delta_time=0.0)
         return icu.rgba_to_bgr(rgb_ann.get_data())
 
-    def shoot(stem: str, T: np.ndarray, k: int, meta, extra: list, fallback=None):
+    def shoot(stem: str, T: np.ndarray, k: int, meta, extra: list, fallback=None, K_shot=None):
+        K_shot = K if K_shot is None else K_shot
         bgr = render(T)
         if fallback is not None and dark_fraction(bgr) > MAX_DARK_FRACTION:
             T, extra = fallback, [*extra[:1], f"{extra[1]}:dark->op", *extra[2:]]
             bgr = render(T)
-        rows, dropped = labelled_rows(box_ann.get_data(), np.asarray(depth_ann.get_data()), T, K, W, H, stage, geo)
+        rows, dropped = labelled_rows(box_ann.get_data(), np.asarray(depth_ann.get_data()), T, K_shot, W, H, stage, geo)
         icu.write_sample(img_dir, lab_dir, stem, bgr, [])
         (lab_dir / f"{stem}.txt").write_text("".join(" ".join(
             (str(v) if isinstance(v, int) else f"{v:.6f}") for v in r) + "\n" for r in rows))
@@ -389,6 +408,33 @@ def main() -> None:
         meta.writerow([stem, *extra, *np.round(T[:3, 3], 4), len(rows), dropped, n_vis])
         return len(rows)
 
+    focal_attr = cam.GetFocalLengthAttr()
+    f0 = float(focal_attr.Get())
+    h_ap = float(cam.GetHorizontalApertureAttr().Get())
+    fx0 = intrinsics(f0, h_ap, W, H)[0]
+    lengths = [float(b["length"]) for b in json.loads(BERRIES_JSON.read_text())["berries"] if b.get("length")]
+    L_ref = float(np.median(lengths)) if lengths else 0.035
+    if ARGS.view_mode == "aim":
+        print(f"시점 | aim: 표준 딸기 길이 {L_ref * 1000:.1f} mm 축 {ARGS.aim_px[0]:.0f}~{ARGS.aim_px[1]:.0f} px (줌 전 fx {fx0:.1f})")
+
+    def aim_view(rz, T_op, centers, path_idx):
+        """운용 시점 줌 전 한 장 → 보이는 딸기 하나를 겨눠 확대한 (자세, 설명, K). 없으면 운용 시점 그대로."""
+        focal_attr.Set(f0)
+        render(T_op)
+        data = box_ann.get_data()
+        rows = [(str(p), float(b["occlusionRatio"]), int(b["x_min"]), int(b["y_min"]), int(b["x_max"]) + 1, int(b["y_max"]) + 1)
+                for b, p in zip(data["data"], data["info"]["primPaths"])]
+        pick = pick_visible(rows, path_idx, W, H, 1, rz.rng)
+        if not pick:
+            return T_op, ":op", K
+        j = pick[0]
+        depth = float(np.linalg.norm(centers[j] - T_op[:3, 3]))
+        px = float(np.exp(rz.uniform(np.log(ARGS.aim_px[0]), np.log(ARGS.aim_px[1]))))
+        scale = float(np.clip(focal_scale(depth, fx0, L_ref, px), 1.0, AIM_MAX_ZOOM))
+        aim = centers[j] + np.array([rz.uniform(-1, 1) for _ in range(3)]) * AIM_JITTER_M
+        focal_attr.Set(f0 * scale)
+        return aim_pose(T_op, aim), f":aim{px:.0f}px:z{scale:.2f}", intrinsics(f0 * scale, h_ap, W, H)
+
     meta_path = out / f"meta_{split}.csv"
     with open(meta_path, "w", newline="") as fm:
         meta = csv.writer(fm)
@@ -396,7 +442,16 @@ def main() -> None:
         if test:
             write_test_yaml(out)
             meta.writerow(["stem", "zone", "side", "pose", "light", "x", "y", "z", "n_gt", "n_dropped", "n_kpt_visible"])
-            print(f"장면 | 열매 라벨 {prepare_scene()}")
+            # 원래 배치(자리마다 같은 변형 이름)를 새 prim 경로에 다시 놓는다. 같은 경로에서 참조만 바꾸면 렌더러가
+            # 바뀌기 전 딸기를 그려 라벨(새 딸기 세트)과 화면이 어긋난다 (2026-12-15 sim_synth_v2/test 에서 확인).
+            files = fixed_variant_files([[r.assetPath for spec in s.GetPrimStack()
+                                          for r in spec.referenceList.GetAddedOrExplicitItems() if r.assetPath]
+                                         for s in slots], VARIANTS_DIR)
+            missing = sorted({str(f) for f in files if not f.exists()})
+            if missing:
+                raise SystemExit(f"변형 파일이 없다: {missing[:3]} …")
+            assign_plants(stage, slots, files, "fixed")
+            print(f"장면 | 원래 배치 {len(files)}자리 → {VARIANTS_DIR} | 열매 라벨 {prepare_scene()}")
             base = [(a, b) for group in light for a, b in group]
             views = build_views()[:ARGS.limit] if ARGS.limit else build_views()
             for v in views:
@@ -420,10 +475,17 @@ def main() -> None:
                 lz = rz.light()
                 apply_light(light, lz)
                 centers = berry_centers_world(stage, geo)
+                path_idx = {str(b.GetPath()): i for i, b in enumerate(berry_prims(stage))}
                 for vi in range(ARGS.views):
-                    T, where, fallback = random_camera(rz, plan, t_link6_cam, fk, centers, K, W, H)
                     stem = f"syn_{split}_{s:04d}_{vi:02d}"
-                    n = shoot(stem, T, k, meta, [s, where, json.dumps(lz)], fallback)
+                    if ARGS.view_mode == "aim":
+                        T_op, where = op_camera(rz, plan, t_link6_cam, fk)
+                        T, how, K_shot = aim_view(rz, T_op, centers, path_idx)
+                        n = shoot(stem, T, k, meta, [s, where + how, json.dumps(lz)], None, K_shot)
+                        focal_attr.Set(f0)
+                    else:
+                        T, where, fallback = random_camera(rz, plan, t_link6_cam, fk, centers, K, W, H)
+                        n = shoot(stem, T, k, meta, [s, where, json.dumps(lz)], fallback)
                     k += 1
                 print(f"장면 | {s + 1}/{ARGS.scenes} 열매 {n_berries} 마지막 시점 정답 {n}")
     rep.orchestrator.wait_until_complete()

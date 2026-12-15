@@ -101,6 +101,26 @@ def to_mode(cls, mode: str) -> np.ndarray:
     return np.where(np.isin(np.asarray(cls, int), MODES[mode]), 0, 1).astype(int)
 
 
+V1_NAMES = ("ripe", "unripe")
+
+
+def model_kind(names) -> str:
+    """가중치 클래스 이름 → "v2" (7단계) | "v1" (ripe/unripe). dict(번호→이름) 또는 목록."""
+    seq = [names[k] for k in sorted(names)] if isinstance(names, dict) else list(names)
+    if tuple(seq) == CLASS_NAMES:
+        return "v2"
+    if tuple(seq) == V1_NAMES:
+        return "v1"
+    raise ValueError(f"알 수 없는 클래스 이름: {seq}")
+
+
+def target_map(kind: str, mode: str) -> dict[int, int]:
+    """클래스 → 0 대상 / 1 비대상. v1 은 ripe 만 대상 (두 모드 같음)."""
+    if kind == "v1":
+        return {0: 0, 1: 1}
+    return {i: 0 if i in MODES[mode] else 1 for i in range(len(CLASS_NAMES))}
+
+
 def names_yaml() -> str:
     return "names:\n" + "".join(f"  {i}: {n}\n" for i, n in enumerate(CLASS_NAMES))
 
