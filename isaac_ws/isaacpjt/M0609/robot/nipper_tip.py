@@ -1,19 +1,20 @@
-"""Generate left & right 2-stage asymmetric nipper jaw STLs for RG2 cutter fingers (Option A).
+"""Generate left & right rounded-tip nipper jaw STLs for RG2 cutter fingers (Option A - Short Rounded).
 
-Geometry (in jaw local frame, mounted at finger front tip: xyz = (±0.0190, 0.0050, 0.052)):
-  - Z in [0, length_work]          : 26 mm tapered working section (finger Z = 52..78 mm)
-                                     hosts slim Prismatic sponge pad on inner face (Z = 56..78 mm)
+Geometry (in jaw local frame, mounted at finger front tip: xyz = (±0.0175, 0.0050, 0.052)):
+  - Z in [0, length_work]          : 24 mm tapered working section (finger Z = 52..76 mm)
+                                     hosts slim Prismatic sponge pad on inner face (Z = 56..76 mm)
                                      and upper right-triangle blade right above top shoulder
-  - Z in [length_work, length_tot] : 14 mm sharp half-cone wedge nose (finger Z = 78..92 mm)
-                                     parts tangled stems cleanly outward before working section enters
+  - Z in [length_work, length_tot] : 4 mm smooth rounded dome cap (finger Z = 76..80 mm)
+                                     eliminates the 14 mm pointy overhang while gently parting stems
   - Inner face (x = 0)             : flat, vertical, parallel to gripper center plane -> zero left/right
                                      jaw collision at full closure (q = 1.18 rad)
-  - Outer surface (+X left, -X right): strictly convex 3-ring elliptical ogive/wedge so PhysX
-                                       convexHull collider is 100% exact
+  - Outer surface (+X left, -X right): strictly convex multi-ring rounded-D dome so PhysX
+                                       convexHull collider matches the rendered mesh cleanly
 """
 
 import math
 import os
+from pathlib import Path
 import struct
 import numpy as np
 
@@ -21,13 +22,14 @@ import numpy as np
 def generate_nipper_jaw_mesh(
     rx_base: float = 0.0095,    # outward half-width at finger mount (z = 0, finger Z = 52mm)
     ry_base: float = 0.0055,    # half-height in Y at base (Y = 5.0 ± 5.5 -> [-0.5, +10.5] mm)
-    rx_mid: float = 0.0074,     # outward half-width at working-section front (z = 26mm, finger Z = 78mm)
-    ry_mid: float = 0.0050,     # half-height in Y at working-section front (Y = 5.0 ± 5.0 -> [0.0, +10.0] mm)
-    length_work: float = 0.026, # rear working section length (m)
-    length_nose: float = 0.014, # front half-cone wedge nose length (m) -> total length = 40 mm
-    r_tip: float = 0.0012,      # sleek rounded needle-nose radius at tip (m)
+    rx_mid: float = 0.0074,     # outward half-width at sponge front (z = 24mm, finger Z = 76mm)
+    ry_mid: float = 0.0050,     # half-height in Y at sponge front (Y = 5.0 ± 5.0 -> [0.0, +10.0] mm)
+    length_work: float = 0.024, # rear working section length (m) matching sponge end Z = 76mm
+    length_nose: float = 0.004, # short rounded dome cap length (m) -> total length = 28 mm (Z = 80mm)
+    r_tip: float = 0.0008,      # tiny smooth pole radius at dome apex (m) to avoid degenerate triangles
     p_body: float = 0.45,       # superellipse fullness on working section -> encloses compressed sponge with 0 poke-through
     n_arc: int = 20,            # angular resolution of outer profile
+    n_dome: int = 4,            # longitudinal rings for smooth rounded front dome
     flip_x: bool = False,       # False: left finger (+X outward), True: right finger (-X outward)
 ):
     sx = -1.0 if flip_x else 1.0
@@ -35,16 +37,27 @@ def generate_nipper_jaw_mesh(
     angles = np.linspace(-math.pi * 0.5, math.pi * 0.5, n_arc + 1)
     n_ring = n_arc + 1
 
-    # Verify strict convexity along Z so convexHull matches exact mesh
-    assert (rx_base - rx_mid) / length_work < (rx_mid - r_tip) / length_nose, "X profile must be convex"
-    assert (ry_base - ry_mid) / length_work < (ry_mid - r_tip) / length_nose, "Y profile must be convex"
+    # Choose initial dome angle theta_0 so slope at z = length_work is strictly steeper than working-section taper
+    slope_x = (rx_base - rx_mid) / length_work
+    slope_y = (ry_base - ry_mid) / length_work
+    req_tan = max(slope_x * length_nose / rx_mid, slope_y * length_nose / ry_mid)
+    theta_0 = math.atan(req_tan) + 0.08
+    s0, c0 = math.sin(theta_0), math.cos(theta_0)
 
-    # (z, rx, ry, superellipse_exponent): rounded-D body (p_body=0.45) smoothly tapering to circular nose (p=1.0)
+    # Multi-ring strictly convex profile: working section (ring 0->1) + smooth rounded dome (ring 1..1+n_dome)
     rings = [
         (0.0, rx_base, ry_base, p_body),
         (length_work, rx_mid, ry_mid, p_body),
-        (length_tot, r_tip, r_tip, 1.0),
     ]
+    for k in range(1, n_dome + 1):
+        frac = k / float(n_dome)
+        th = theta_0 + frac * (math.pi * 0.5 - theta_0)
+        z_k = length_work + length_nose * (math.sin(th) - s0) / (1.0 - s0)
+        scale_k = max(0.0, math.cos(th) / c0)
+        rx_k = max(r_tip, rx_mid * scale_k)
+        ry_k = max(r_tip, ry_mid * scale_k)
+        p_k = p_body + (1.0 - p_body) * frac
+        rings.append((z_k, rx_k, ry_k, p_k))
 
     verts = []
     for z, rx, ry, p in rings:
@@ -119,7 +132,7 @@ def save_stl(filename: str, verts: np.ndarray, faces):
 
 
 if __name__ == "__main__":
-    base_dir = "/home/ubuntu/cobot3_ws/isaacpjt/M0609/robot/rg2/meshes/visual"
+    base_dir = str(Path(__file__).resolve().parent / "rg2" / "meshes" / "visual")
     lv, lf = generate_nipper_jaw_mesh(flip_x=False)
     rv, rf = generate_nipper_jaw_mesh(flip_x=True)
     l_path = os.path.join(base_dir, "left_nipper_tip.stl")
