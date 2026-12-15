@@ -65,36 +65,32 @@ def wrap_pi(a: float) -> float:
 
 def align_command(pose, goal, xy_tol: float, yaw_tol: float, max_lin: float, max_ang: float,
                   kp_lin: float, kp_ang: float, position_done: bool):
-    """차동 구동 미세 정렬 한 스텝.
+    """통로 안전 미세 정렬 한 스텝 (베드 방향 90° 제자리 회전 금지).
 
     pose, goal = (x, y, yaw). 반환 (v, w, position_done, finished).
-    위치 오차가 xy_tol 보다 크면 목표점을 향해(뒤가 가까우면 후진 방향으로) 돌고 직진,
-    위치가 맞으면 목표 yaw로 제자리 회전. 위치가 맞은 뒤 2*xy_tol 이상 벗어나면 위치부터 다시.
+    통로 진행축(gyaw)을 유지한 채 종방향 위치 오차(ex_aisle)와 헤딩 오차(gyaw - yaw)만
+    부드럽게 보정한다. 횡방향 수 cm 오차는 D455+M0609 IK가 흡수하므로 차체를 90° 꺾지 않는다.
     """
     x, y, yaw = pose
     gx, gy, gyaw = goal
     dx, dy = gx - x, gy - y
-    dist = math.hypot(dx, dy)
-    if position_done and dist > 2.0 * xy_tol:
+    ex_aisle = math.cos(gyaw) * dx + math.sin(gyaw) * dy
+    e_yaw = wrap_pi(gyaw - yaw)
+
+    if position_done and abs(ex_aisle) > 2.0 * xy_tol:
         position_done = False
-    if not position_done and dist <= xy_tol:
+    if not position_done and abs(ex_aisle) <= xy_tol:
         position_done = True
+
+    w = max(-max_ang, min(max_ang, kp_ang * e_yaw))
     if not position_done:
-        heading = math.atan2(dy, dx)
-        err = wrap_pi(heading - yaw)
-        direction = 1.0
-        if abs(err) > math.pi / 2.0:          # 목표가 뒤쪽: 후진
-            err = wrap_pi(err + math.pi)
-            direction = -1.0
-        w = max(-max_ang, min(max_ang, kp_ang * err))
-        if abs(err) > ALIGN_HEADING_TOL_RAD:
+        if abs(e_yaw) > ALIGN_HEADING_TOL_RAD:
             return 0.0, w, False, False
-        v = direction * min(max_lin, kp_lin * dist)
+        v = max(-max_lin, min(max_lin, kp_lin * ex_aisle))
         return v, w, False, False
-    err = wrap_pi(gyaw - yaw)
-    if abs(err) <= yaw_tol:
+
+    if abs(e_yaw) <= yaw_tol:
         return 0.0, 0.0, True, True
-    w = max(-max_ang, min(max_ang, kp_ang * err))
     return 0.0, w, True, False
 
 
@@ -111,9 +107,9 @@ class ZonePatrolNode(Node):
         self.declare_parameter('start_zone_index', 0)
         self.declare_parameter('wait_arm_ready', True)   # /zone/arm_ready(true) 전에는 출발하지 않음
         self.declare_parameter('align_enabled', True)
-        self.declare_parameter('align_xy_tol_m', 0.01)
-        self.declare_parameter('align_yaw_tol_deg', 1.0)
-        self.declare_parameter('align_max_lin_mps', 0.05)
+        self.declare_parameter('align_xy_tol_m', 0.03)
+        self.declare_parameter('align_yaw_tol_deg', 1.5)
+        self.declare_parameter('align_max_lin_mps', 0.08)
         self.declare_parameter('align_max_ang_radps', 0.25)
         self.declare_parameter('align_kp_lin', 1.0)
         self.declare_parameter('align_kp_ang', 1.5)
@@ -162,6 +158,7 @@ class ZonePatrolNode(Node):
         self._pose_pub = self.create_publisher(PoseStamped, 'robot/world_pose', LATCHED_QOS)
         self._zone_pub = self.create_publisher(String, 'zone/active_id', LATCHED_QOS)
         self._loader_goal_pub = self.create_publisher(PoseStamped, '/loader/formation_goal', LATCHED_QOS)
+        self._front_goal_pub = self.create_publisher(PoseStamped, '/loader/front/formation_goal', LATCHED_QOS)
         loading_cfg = self._plan.raw.get('loading', {}) or {}
         self._loader_center_dist = float(loading_cfg.get('loader_center_dist_m', 0.98))
         self._loader_lead_sec = 2.0
@@ -233,8 +230,9 @@ class ZonePatrolNode(Node):
         msg.pose.orientation.z = qz
         msg.pose.orientation.w = qw
         self._loader_goal_pub.publish(msg)
+        self._front_goal_pub.publish(msg)
         self.get_logger().info(
-            f'[선행 출발] 적재 로봇 목표 발행 ({zone.zone_id}): '
+            f'[선행 출발] 전방(front) 적재 로봇 목표 발행 ({zone.zone_id}): '
             f'x={msg.pose.position.x:.2f}, y={msg.pose.position.y:.2f}, yaw={math.degrees(zone.yaw_rad):.0f}°'
         )
 

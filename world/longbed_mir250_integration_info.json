@@ -1,13 +1,21 @@
 {
   "usd": "longbed_mir250_integration.usda",
   "world": "./longbed_mir250_integration_base.usda",
-  "pad": null,
+  "pad": {
+    "prim": "/World/YStationPad",
+    "rect": [
+      -6.5,
+      -3.8,
+      -3.0,
+      3.8
+    ]
+  },
   "station": {
     "root": "/World/YStation",
     "dock_pos": [
       -4.8,
       1.92,
-      0.0
+      -2.2351741811588166e-10
     ],
     "dock_yaw_deg": -90.0,
     "belts": {
@@ -156,7 +164,8 @@
     "full_0": "/World/Crates/full_0",
     "empty_0": "/World/Crates/empty_0",
     "empty_1": "/World/Crates/empty_1",
-    "empty_2": "/World/Crates/empty_2"
+    "empty_2": "/World/Crates/empty_2",
+    "back_0": "/World/Crates/back_0"
   },
   "b_queue": [
     "empty_0",
@@ -167,7 +176,8 @@
     "full_0": "./box/harvest_box_050_00.usd",
     "empty_0": "./box/harvest_box_empty.usd",
     "empty_1": "./box/harvest_box_empty.usd",
-    "empty_2": "./box/harvest_box_empty.usd"
+    "empty_2": "./box/harvest_box_empty.usd",
+    "back_0": "./box/harvest_box_empty.usd"
   },
   "full_on_robot": "full_0",
   "layout": {
@@ -627,6 +637,94 @@
     "footprint": {
       "depth_m": 3.0806777060107464,
       "width_m": 2.262200462583511
+    }
+  },
+  "loaders": {
+    "front": {
+      "role": "front",
+      "root": "/World/Robot",
+      "deck": {
+        "prim": "/World/Robot/Belts/deck",
+        "yaw_deg": 0.0,
+        "kind": "belt",
+        "slats": [
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_00",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_01",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_02",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_03",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_04",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_05",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_06",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_07"
+        ],
+        "slat_span": 0.8,
+        "sv_sign": -1.0
+      },
+      "mir": "urdf",
+      "mir_prim": "/World/Robot/MiR250",
+      "module_prim": "/World/Robot/Module",
+      "mounted": true,
+      "module": {
+        "module_h": 0.2,
+        "guide_outer": 0.41600000000000004,
+        "side_margin": 0.08199999999999996,
+        "behind_stopper": 0.12949999999999995,
+        "front_of_crate": 0.1275
+      },
+      "base_docked": [
+        -4.8,
+        2.315515,
+        -1.5707963267948966
+      ],
+      "base_link": "/World/Robot/MiR250/base_link",
+      "mount": "/World/Robot/Mount",
+      "deck_mount": "/World/Robot/DeckMount",
+      "lock": "/World/Robot/Lock",
+      "crate_id": "full_0",
+      "crate_prim": "/World/Crates/full_0"
+    },
+    "back": {
+      "role": "back",
+      "root": "/World/Robot_back",
+      "deck": {
+        "prim": "/World/Robot_back/Belts/deck",
+        "yaw_deg": 0.0,
+        "kind": "belt",
+        "slats": [
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_00",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_01",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_02",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_03",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_04",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_05",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_06",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_07"
+        ],
+        "slat_span": 0.8,
+        "sv_sign": -1.0
+      },
+      "mir": "urdf",
+      "mir_prim": "/World/Robot_back/MiR250",
+      "module_prim": "/World/Robot_back/Module",
+      "mounted": true,
+      "module": {
+        "module_h": 0.2,
+        "guide_outer": 0.41600000000000004,
+        "side_margin": 0.08199999999999996,
+        "behind_stopper": 0.12949999999999995,
+        "front_of_crate": 0.1275
+      },
+      "base_docked": [
+        -3.395515,
+        3.52,
+        0.0
+      ],
+      "base_link": "/World/Robot_back/MiR250/base_link",
+      "mount": "/World/Robot_back/Mount",
+      "deck_mount": "/World/Robot_back/DeckMount",
+      "lock": "/World/Robot_back/Lock",
+      "crate_id": "back_0",
+      "crate_prim": "/World/Crates/back_0"
     }
   }
 }

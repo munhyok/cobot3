@@ -26,7 +26,7 @@ from isaacsim import SimulationApp
 _app = SimulationApp({"headless": True})
 
 import yaml  # noqa: E402
-from pxr import Gf, Sdf, Usd, UsdGeom  # noqa: E402
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade  # noqa: E402
 
 HERE = Path(__file__).resolve()
 PKG_DIR = HERE.parents[1]
@@ -141,6 +141,16 @@ def main() -> None:
     bed_boxes, old_berry_paths = _discover_beds_and_old_berries(base_stage)
     print(f"[build_mir250_world] Found {len(bed_boxes)} bed(s), {len(old_berry_paths)} legacy berry/plant prim(s)")
 
+    # Measure /World/House/Floor top Z so YStationPad sits 100% flush with greenhouse floor (zero step at x=-3.0)
+    floor_top_z = 0.0
+    floor_prim = base_stage.GetPrimAtPath("/World/House/Floor")
+    if floor_prim and floor_prim.IsValid():
+        _fb_cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.render])
+        _fr = _fb_cache.ComputeWorldBound(floor_prim).ComputeAlignedRange()
+        if not _fr.IsEmpty():
+            floor_top_z = float(_fr.GetMax()[2])
+    print(f"[build_mir250_world] Greenhouse floor top z={floor_top_z:.4f} m")
+
     # Fallback 4-bed geometry (1.30 m aisles at y=+1.92 and y=-1.92) if bed prim names differ
     if not bed_boxes:
         bed_boxes = [
@@ -254,12 +264,14 @@ def main() -> None:
         raise
     del stage, layer
 
-    # 4. Layer Y-station + Loader robot (robot_a: MiR250 + deck conveyor + harvest crate) on top
+    # 4. Layer Y-station + Dual Loader robots (front: /World/Robot, back: /World/Robot_back) on top
     y_station_dir = str((WORLD_DIR / "y_station").resolve())
     if y_station_dir not in sys.path:
         sys.path.insert(0, y_station_dir)
+    import crate_asset  # noqa: E402
     import mir_deck_conveyor  # noqa: E402
-    from y_station_layout import YStationConfig  # noqa: E402
+    import y_station_usd  # noqa: E402
+    from y_station_layout import YStationConfig, YStationLayout  # noqa: E402
     from y_station_usd import build_into_world  # noqa: E402
 
     # Use pre-built world/y_station/assets/mir250.usd directly when present (avoids URDF rebuild fallback to plain box)
@@ -267,17 +279,87 @@ def main() -> None:
     if prebuilt_mir.is_file():
         mir_deck_conveyor.ensure_mir_usd = lambda _out_dir: prebuilt_mir
 
-    dock_xyz = tuple(float(v) for v in usd_cfg.get("y_station_dock_xyz", [-4.8, 1.92, 0.0]))
+    raw_dock_xyz = tuple(float(v) for v in usd_cfg.get("y_station_dock_xyz", [-4.8, 1.92, 0.0]))
+    dock_xyz = (raw_dock_xyz[0], raw_dock_xyz[1], floor_top_z)
     dock_yaw = float(usd_cfg.get("y_station_dock_yaw_deg", -90.0))
+    station_pad = tuple(float(v) for v in usd_cfg.get("y_station_pad", [-6.5, -3.8, -3.0, 3.8]))
+    cfg_ys = YStationConfig()
+    mir_mode = "urdf" if prebuilt_mir.is_file() else "auto"
     info = build_into_world(
         out_path=str(out_path),
         world_usd=str(base_overlay_path),
-        cfg=YStationConfig(),
+        cfg=cfg_ys,
         dock_pos=dock_xyz,
         dock_yaw_deg=dock_yaw,
-        mir="urdf" if prebuilt_mir.is_file() else "auto",
+        mir=mir_mode,
+        pad=station_pad,
     )
-    # Start loader robot with an EMPTY green crate so harvested strawberries visibly accumulate inside
+
+    # 5. Spawn second loader robot ('back': /World/Robot_back + /World/Crates/back_0) using same MiR250 + deck module
+    # Place it away from Y-station dock initially so neither loader overlaps before run_full_cycle_sim aligns formation.
+    back_dock_xyz = (dock_xyz[0] + 1.8, dock_xyz[1] + 1.6, dock_xyz[2])
+    back_dock_yaw = 0.0
+    st2 = Usd.Stage.Open(str(out_path))
+    layout = YStationLayout(cfg_ys)
+    layer_dir = str(out_path.parent)
+    asset_dir = str((WORLD_DIR / "y_station" / "assets").resolve())
+    mats = {
+        "belt": UsdShade.Material(st2.GetPrimAtPath("/World/PhysMat/Belt")),
+        "wall": UsdShade.Material(st2.GetPrimAtPath("/World/PhysMat/Wall")),
+        "crate": UsdShade.Material(st2.GetPrimAtPath("/World/PhysMat/Crate")),
+    }
+    old_looks = y_station_usd.LOOKS_ROOT
+    y_station_usd.LOOKS_ROOT = y_station_usd.WORLD_LOOKS_ROOT
+    try:
+        back_robot = mir_deck_conveyor.build_robot(
+            st2, "/World/Robot_back", layout, back_dock_xyz, back_dock_yaw, mats,
+            mir=mir_mode, layer_dir=layer_dir, asset_dir=asset_dir,
+        )
+        back_crate_pos = (
+            back_dock_xyz[0] + float(layout.rest_x),
+            back_dock_xyz[1],
+            back_dock_xyz[2] + cfg_ys.lane_z + mir_deck_conveyor.LOCK_Z_OFFSET,
+        )
+        back_crate_path = "/World/Crates/back_0"
+        back_made = crate_asset.add_crate(
+            st2, back_crate_path, back_crate_pos, back_dock_yaw,
+            cfg_ys.crate_mass, False, layer_dir,
+            phys=mats["crate"], fallback_color=y_station_usd.LOOKS["empty"][0],
+        )
+        back_lock = UsdPhysics.FixedJoint.Define(st2, "/World/Robot_back/Lock")
+        back_lock.CreateBody0Rel().SetTargets([back_robot["deck"]["prim"]])
+        back_lock.CreateBody1Rel().SetTargets([back_crate_path])
+        back_lock.CreateLocalPos0Attr(Gf.Vec3f(*map(float, mir_deck_conveyor.lock_local_pos(layout))))
+        back_lock.CreateLocalRot0Attr(Gf.Quatf(1, 0, 0, 0))
+        back_lock.CreateLocalPos1Attr(Gf.Vec3f(0, 0, 0))
+        back_lock.CreateLocalRot1Attr(Gf.Quatf(1, 0, 0, 0))
+        back_lock.CreateJointEnabledAttr(True)
+        back_lock.CreateCollisionEnabledAttr(mir_deck_conveyor.LOCK_COLLISION_ENABLED)
+        back_lock.CreateExcludeFromArticulationAttr(True)
+        back_robot["lock"] = "/World/Robot_back/Lock"
+    finally:
+        y_station_usd.LOOKS_ROOT = old_looks
+    st2.GetRootLayer().Save()
+    del st2
+
+    info["crates"]["back_0"] = back_crate_path
+    info["crate_models"]["back_0"] = back_made["model"]
+    info["loaders"] = {
+        "front": {
+            "role": "front",
+            **info["robot"],
+            "crate_id": info["full_on_robot"],
+            "crate_prim": info["crates"][info["full_on_robot"]],
+        },
+        "back": {
+            "role": "back",
+            **back_robot,
+            "crate_id": "back_0",
+            "crate_prim": back_crate_path,
+        },
+    }
+
+    # Start front loader robot with an EMPTY green crate so harvested strawberries visibly accumulate inside
     usda_txt = out_path.read_text(encoding="utf-8")
     if "./box/harvest_box_050_00.usd" in usda_txt:
         usda_txt = usda_txt.replace("./box/harvest_box_050_00.usd", "./box/harvest_box_empty.usd", 1)
@@ -288,7 +370,7 @@ def main() -> None:
     print(
         f"[build_mir250_world] Saved {out_path} ({out_path.stat().st_size} bytes, "
         f"deactivated={len(old_berry_paths)} legacy prims, spawned={total_plants} v2 clustered plants, "
-        f"Y-station+LoaderRobot at dock={dock_xyz} yaw={dock_yaw}deg -> {info_path.name})"
+        f"Y-station + Dual Loaders [front=/World/Robot, back=/World/Robot_back] -> {info_path.name})"
     )
 
 

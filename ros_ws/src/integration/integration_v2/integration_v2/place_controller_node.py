@@ -1,12 +1,14 @@
-"""수확한 딸기를 적재 로봇(robot_a) 상자 슬롯에 부드럽게 내려놓는 제어 노드 (11~12단계).
+"""수확한 딸기를 적재 로봇(front/back) 상자 빈 공간에 Depth 측정 기반 저속 하강으로 부드럽게 내려놓는 제어 노드.
 
 인터페이스:
   - 구독: /motion/place_target (geometry_msgs/PointStamped, frame_id=m0609_base)
   - 서비스: /motion/place_berry (std_srvs/Trigger)
-      1) 상자 위 안전 경유 자세(transit_pose)로 부드럽게 이동
-      2) 슬롯 상공(hover_dz)으로 이동 -> 2단 수직 하강(마지막 6 cm 0.03 m/s)
-      3) /gripper/cut_and_shake (MODE_RELEASE) 호출 -> 0.5 s 자연 낙하 대기
-      4) 상공으로 수직 상승 후 완료 반환
+      0) 통로 중앙 수평 후퇴 (저속 S-커브, 딸기 관성 탈락 방지)
+      1) front(0°)/back(±180°) 회전 후 하향 45° 상자 스캔 자세 이동 -> D455 Depth로 가장 빈 셀 선택
+      2) 하향 30° 틸트(9/9셀 도달 + D455 상자 지속 시야)로 저속 하강하면서 매 스텝 Depth로 바닥/딸기 표면 높이 측정
+         -> 표면 위 release_height(약 1 cm 딸기 끝 여유) 도달 시 즉시 하강 정지 (딸기 손상 방지)
+      3) 그리퍼 0.0 rad 부드럽게 개방 -> 자연 안착 대기
+      4) 빈손 고속 상승 복귀
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.duration import Duration
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import CameraInfo, Image, JointState
 from std_msgs.msg import Float64
 from std_srvs.srv import Trigger
@@ -37,17 +40,26 @@ from strawberry_harvest.unit_converter import quat_xyzw_to_rotmat, rotmat_to_qua
 from tf2_ros import Buffer, TransformException, TransformListener
 import yaml
 
-from integration_v2.crate_depth_finder import decode_depth_image_m, find_emptiest_crate_slot
+from integration_v2.crate_depth_finder import (
+    decode_depth_image_m,
+    decode_rgb_image_bgr,
+    detect_green_crate_pose_3d,
+    find_emptiest_crate_slot,
+    measure_slot_surface_z,
+)
 
 
-def build_downward_place_quat(tilt_deg: float = 0.0) -> np.ndarray:
-    """상자 위 수직 하강(+Z 아래, +Y 앞쪽/카메라 위) 또는 먼 열 기울여 놓기 쿼터니언(xyzw)."""
+def build_downward_place_quat(tilt_deg: float = 60.0, x_dir: float = 1.0) -> np.ndarray:
+    """상자 위 하향 틸트 자세 쿼터니언(xyzw).
+
+    tilt_deg=90 이면 수평(하향 0°), tilt_deg=60 이면 하향 30° (D455가 상자를 보면서 하강).
+    x_dir=+1.0 이면 front(+X), x_dir=-1.0 이면 back(-X) 방향.
+    """
     rad = math.radians(float(tilt_deg))
-    # tool +Z points downward (-Z) tilted forward (+X) by tilt_deg
-    z_axis = np.array([math.sin(rad), 0.0, -math.cos(rad)], dtype=float)
+    sign = 1.0 if float(x_dir) >= 0.0 else -1.0
+    z_axis = np.array([sign * math.sin(rad), 0.0, -math.cos(rad)], dtype=float)
     z_axis /= np.linalg.norm(z_axis)
-    # tool +Y points toward +X/+Z so wrist camera stays above gripper
-    y_ref = np.array([math.cos(rad), 0.0, math.sin(rad)], dtype=float)
+    y_ref = np.array([sign * math.cos(rad), 0.0, math.sin(rad)], dtype=float)
     x_axis = np.cross(y_ref, z_axis)
     x_axis /= np.linalg.norm(x_axis)
     y_axis = np.cross(z_axis, x_axis)
@@ -56,16 +68,20 @@ def build_downward_place_quat(tilt_deg: float = 0.0) -> np.ndarray:
 
 
 class PlaceControllerNode(Node):
-    """수확된 딸기를 적재 로봇 상자 슬롯에 배치하고 방출한다."""
+    """수확된 딸기를 저속 이송 + Depth 측정 기반 부드러운 하강으로 적재한다."""
 
     def __init__(self, **kwargs) -> None:
         super().__init__('place_controller_node', **kwargs)
         self.declare_parameter('zones_file', '')
         self.declare_parameter('control_hz', 50.0)
-        self.declare_parameter('arm_speed_deg_s', 22.0)
-        self.declare_parameter('hover_offset_z_m', 0.14)
-        self.declare_parameter('drop_settle_sec', 0.50)
+        self.declare_parameter('carry_speed_deg_s', 9.0)
+        self.declare_parameter('descent_speed_deg_s', 7.0)
+        self.declare_parameter('return_speed_deg_s', 28.0)
+        self.declare_parameter('hover_offset_z_m', 0.16)
+        self.declare_parameter('drop_settle_sec', 0.55)
         self.declare_parameter('use_depth_empty_finder', True)
+        self.declare_parameter('use_opencv_crate_tracker', True)
+        self.declare_parameter('rgb_topic', '/camera/color/image_raw')
         self.declare_parameter('depth_topic', '/camera/depth/image_raw')
         self.declare_parameter('camera_info_topic', '/camera/color/camera_info')
         self.declare_parameter('base_frame', 'm0609_base')
@@ -76,18 +92,40 @@ class PlaceControllerNode(Node):
             raw = yaml.safe_load(Path(zones_file).read_text(encoding='utf-8')) or {}
             loading = raw.get('zone_harvest', {}).get('loading', {}) or {}
 
-        transit_deg = loading.get('transit_pose_deg', [0.0, 35.0, 40.0, 0.0, 55.0, 90.0])
-        self._transit_rad = np.radians(np.array(transit_deg, dtype=float))
-        self._crate_center = tuple(float(v) for v in loading.get('crate_center_base_m', [0.94, 0.0, 0.06]))
+        transit_front_deg = loading.get(
+            'transit_pose_front_deg', loading.get('transit_pose_deg', [0.0, -5.0, 55.0, 0.0, 85.0, 90.0])
+        )
+        transit_back_deg = loading.get('transit_pose_back_deg', [180.0, -5.0, 55.0, 0.0, 85.0, 90.0])
+        self._transit_by_loader = {
+            'front': np.radians(np.array(transit_front_deg, dtype=float)),
+            'back': np.radians(np.array(transit_back_deg, dtype=float)),
+        }
+        self._transit_rad = self._transit_by_loader['front']
+        front_center = loading.get(
+            'crate_center_front_base_m', loading.get('crate_center_base_m', [0.94, 0.0, 0.06])
+        )
+        back_center = loading.get('crate_center_back_base_m', [-0.94, 0.0, 0.06])
+        self._crate_center_by_loader = {
+            'front': tuple(float(v) for v in front_center),
+            'back': tuple(float(v) for v in back_center),
+        }
+        self._crate_center = self._crate_center_by_loader['front']
         self._grid_rows = int(loading.get('slot_grid_rows', 3))
         self._grid_cols = int(loading.get('slot_grid_cols', 3))
         self._spacing_x = float(loading.get('slot_spacing_x_m', 0.075))
         self._spacing_y = float(loading.get('slot_spacing_y_m', 0.075))
-        self._release_h = float(loading.get('release_height_above_floor_m', 0.060))
+        self._release_h = float(loading.get('release_height_above_floor_m', 0.055))
+        self._place_tilt_deg = float(loading.get('place_tilt_deg', 45.0))
         self._use_depth = bool(self.get_parameter('use_depth_empty_finder').value)
+        self._use_opencv = bool(self.get_parameter('use_opencv_crate_tracker').value)
         self._base_frame = str(self.get_parameter('base_frame').value)
         self._hz = float(self.get_parameter('control_hz').value)
-        self._max_spd_rad = math.radians(max(5.0, float(self.get_parameter('arm_speed_deg_s').value)))
+        carry_deg = float(loading.get('carry_speed_deg_s', self.get_parameter('carry_speed_deg_s').value))
+        desc_deg = float(loading.get('descent_speed_deg_s', self.get_parameter('descent_speed_deg_s').value))
+        ret_deg = float(loading.get('return_speed_deg_s', self.get_parameter('return_speed_deg_s').value))
+        self._carry_spd_rad = math.radians(max(4.0, carry_deg))
+        self._descent_spd_rad = math.radians(max(3.0, desc_deg))
+        self._return_spd_rad = math.radians(max(10.0, ret_deg))
         self._hover_dz = float(self.get_parameter('hover_offset_z_m').value)
         self._drop_settle = float(self.get_parameter('drop_settle_sec').value)
 
@@ -97,6 +135,7 @@ class PlaceControllerNode(Node):
         self._current_arm: Optional[np.ndarray] = None
         self._current_finger: float = 1.165
         self._target_xyz: Optional[np.ndarray] = None
+        self._latest_rgb: Optional[tuple[np.ndarray, float]] = None
         self._latest_depth: Optional[tuple[np.ndarray, str, float]] = None
         self._intrinsics: Optional[tuple[float, float, float, float]] = None
 
@@ -104,8 +143,18 @@ class PlaceControllerNode(Node):
         self._tf_listener = TransformListener(self._tf_buffer, self)
         self._arm_pub = self.create_publisher(JointState, '/adapter/arm_joint_target', 10)
         self._gripper_pub = self.create_publisher(Float64, '/adapter/gripper_joint_target', 10)
+        latched_img_qos = QoSProfile(
+            depth=1,
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+        )
+        self._crate_dbg_pub = self.create_publisher(Image, '/place/crate_debug_image', latched_img_qos)
+        self._crate_dbg_file = Path('/tmp/crate_debug_latest.png')
         self.create_subscription(JointState, '/joint_states', self._on_js, 10, callback_group=self._cb)
         self.create_subscription(PointStamped, '/motion/place_target', self._on_target, 10, callback_group=self._cb)
+        self.create_subscription(
+            Image, str(self.get_parameter('rgb_topic').value), self._on_rgb, 5, callback_group=self._cb
+        )
         self.create_subscription(
             Image, str(self.get_parameter('depth_topic').value), self._on_depth, 5, callback_group=self._cb
         )
@@ -114,7 +163,9 @@ class PlaceControllerNode(Node):
         )
         self.create_service(Trigger, '/motion/place_berry', self._on_place, callback_group=self._cb)
         self.get_logger().info(
-            f'place_controller_node 시작 (service=/motion/place_berry, depth_empty_finder={self._use_depth})'
+            f'place_controller_node 시작 (carry={carry_deg:.1f}°/s, descent={desc_deg:.1f}°/s, '
+            f'return={ret_deg:.1f}°/s, tilt={self._place_tilt_deg:.0f}°, '
+            f'opencv_crate={self._use_opencv}, depth={self._use_depth})'
         )
 
     def _on_js(self, msg: JointState) -> None:
@@ -129,6 +180,12 @@ class PlaceControllerNode(Node):
         with self._lock:
             self._target_xyz = np.array([msg.point.x, msg.point.y, msg.point.z], dtype=float)
 
+    def _on_rgb(self, msg: Image) -> None:
+        bgr = decode_rgb_image_bgr(msg.height, msg.width, msg.step, msg.encoding, bytes(msg.data))
+        if bgr is not None:
+            with self._lock:
+                self._latest_rgb = (bgr, time.monotonic())
+
     def _on_depth(self, msg: Image) -> None:
         arr = decode_depth_image_m(msg.height, msg.width, msg.encoding, bytes(msg.data))
         if arr is not None:
@@ -141,8 +198,7 @@ class PlaceControllerNode(Node):
             with self._lock:
                 self._intrinsics = (float(k[0]), float(k[4]), float(k[2]), float(k[5]))
 
-    def _try_depth_empty_slot(self) -> Optional[np.ndarray]:
-        """Use live D455 Depth + TF at transit pose to pick the lowest (emptiest) spot inside the crate."""
+    def _snapshot_depth_and_tf(self) -> Optional[tuple[np.ndarray, tuple[float, float, float, float], np.ndarray]]:
         if not self._use_depth:
             return None
         with self._lock:
@@ -165,7 +221,81 @@ class PlaceControllerNode(Node):
         T = np.eye(4, dtype=np.float64)
         T[:3, :3] = quat_xyzw_to_rotmat(np.array([q.x, q.y, q.z, q.w], dtype=np.float64))
         T[:3, 3] = [float(tr.x), float(tr.y), float(tr.z)]
-        fx, fy, cx, cy = intr
+        return depth_m, intr, T
+
+    def _publish_debug_bgr(self, bgr: np.ndarray) -> None:
+        """스캔 시점 1프레임을 latched 토픽(/place/crate_debug_image)과 PNG 파일로 저장해 언제든 확인 가능."""
+        dh, dw = bgr.shape[:2]
+        msg = Image()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.height, msg.width = dh, dw
+        msg.encoding = 'bgr8'
+        msg.is_bigendian = 0
+        msg.step = dw * 3
+        msg.data = bgr.tobytes()
+        self._crate_dbg_pub.publish(msg)
+        try:
+            import cv2
+            cv2.imwrite(str(self._crate_dbg_file), bgr)
+        except Exception:
+            pass
+
+    def _try_depth_empty_slot(self, loader_id: str = 'front') -> Optional[tuple[np.ndarray, float]]:
+        """OpenCV 초록 상자 테두리 실시간 검출 + D455 Depth로 실제 상자 내부의 가장 빈 셀을 탐색한다."""
+        snap = self._snapshot_depth_and_tf()
+        if snap is None:
+            return None
+        depth_m, (fx, fy, cx, cy), T = snap
+        crate_center = self._crate_center_by_loader.get(loader_id, self._crate_center)
+        crate_yaw = 0.0
+        inner_size = None
+        detected_via = 'fixed_roi'
+
+        if self._use_opencv:
+            with self._lock:
+                rgb_pack = self._latest_rgb
+            if rgb_pack is not None and (time.monotonic() - rgb_pack[1]) <= 1.5:
+                det = detect_green_crate_pose_3d(
+                    bgr=rgb_pack[0],
+                    depth_m=depth_m,
+                    fx=fx,
+                    fy=fy,
+                    cx=cx,
+                    cy=cy,
+                    T_base_cam=T,
+                    expected_center_xyz=crate_center,
+                    draw_debug=True,
+                )
+                if det is not None:
+                    crate_center = det['center_xyz']
+                    crate_yaw = float(det['yaw_rad'])
+                    inner_size = det['inner_size_xy']
+                    detected_via = 'opencv_rgb_depth'
+                    self.get_logger().info(
+                        f'[PlaceBerry/OpenCV][{loader_id}] 초록 상자 테두리 실시간 검출: '
+                        f'center=({crate_center[0]:.3f},{crate_center[1]:.3f},{crate_center[2]:.3f}) '
+                        f'yaw={math.degrees(crate_yaw):+.1f}° '
+                        f'size={det["size_xy"][0]:.2f}x{det["size_xy"][1]:.2f}m '
+                        f'(내부 안전={inner_size[0]:.2f}x{inner_size[1]:.2f}m)'
+                    )
+                    dbg = det.get('debug_bgr')
+                    if dbg is not None:
+                        self._publish_debug_bgr(dbg)
+                else:
+                    self.get_logger().info(
+                        f'[PlaceBerry/OpenCV][{loader_id}] 초록 상자 미검출 -> 기본 좌표 Depth 탐색 폴백'
+                    )
+                    try:
+                        import cv2
+                        vis = rgb_pack[0].copy()
+                        cv2.putText(
+                            vis, f'NO CRATE DETECTED ({loader_id})', (10, 24),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 255), 2,
+                        )
+                        self._publish_debug_bgr(vis)
+                    except Exception:
+                        pass
+
         found = find_emptiest_crate_slot(
             depth_m=depth_m,
             fx=fx,
@@ -173,22 +303,43 @@ class PlaceControllerNode(Node):
             cx=cx,
             cy=cy,
             T_base_cam=T,
-            crate_center_xyz=self._crate_center,
+            crate_center_xyz=crate_center,
             rows=self._grid_rows,
             cols=self._grid_cols,
             spacing_x_m=self._spacing_x,
             spacing_y_m=self._spacing_y,
             release_height_m=self._release_h,
+            crate_yaw_rad=crate_yaw,
+            inner_size_xy=inner_size,
         )
         if found is None:
             return None
         target, diag = found
+        z_surf = float(diag['z_surface_m'])
         self.get_logger().info(
-            f'[PlaceBerry/Depth] 빈 공간 자동 탐색 성공: cell={diag["cell"]} '
-            f'z_surface={diag["z_surface_m"]:.3f}m ({diag["valid_pts"]}pts, {diag["cells_seen"]}cells) '
+            f'[PlaceBerry/Depth][{loader_id}][{detected_via}] 빈 공간 탐색 성공: cell={diag["cell"]} '
+            f'z_surface={z_surf:.3f}m ({diag["valid_pts"]}pts, {diag["cells_seen"]}cells) '
             f'-> target={np.round(target, 3)}'
         )
-        return target
+        return target, z_surf
+
+    def _measure_live_surface_z(self, slot_xy: tuple[float, float], crate_floor_z: float) -> Optional[tuple[float, int]]:
+        """하강 도중 목표 (x, y) 바로 아래의 실제 표면 높이(상자 바닥 또는 기존 딸기 상단)를 실시간 측정한다."""
+        snap = self._snapshot_depth_and_tf()
+        if snap is None:
+            return None
+        depth_m, (fx, fy, cx, cy), T = snap
+        return measure_slot_surface_z(
+            depth_m=depth_m,
+            fx=fx,
+            fy=fy,
+            cx=cx,
+            cy=cy,
+            T_base_cam=T,
+            slot_xy=slot_xy,
+            z_min_m=crate_floor_z - 0.10,
+            z_max_m=crate_floor_z + 0.16,
+        )
 
     def _publish_arm(self, q: np.ndarray) -> None:
         cmd = JointState()
@@ -197,7 +348,7 @@ class PlaceControllerNode(Node):
         cmd.position = [float(v) for v in q]
         self._arm_pub.publish(cmd)
 
-    def _wait_settled(self, target_q: np.ndarray, tol_rad: float = 0.03, timeout_s: float = 4.0) -> None:
+    def _wait_settled(self, target_q: np.ndarray, tol_rad: float = 0.025, timeout_s: float = 4.0) -> None:
         deadline = time.monotonic() + timeout_s
         while rclpy.ok() and time.monotonic() < deadline:
             with self._lock:
@@ -206,9 +357,17 @@ class PlaceControllerNode(Node):
                 return
             time.sleep(0.02)
 
-    def _ramp(self, q_from: np.ndarray, q_to: np.ndarray, min_dur: float = 1.0) -> None:
+    def _ramp(
+        self,
+        q_from: np.ndarray,
+        q_to: np.ndarray,
+        min_dur: float = 1.0,
+        speed_rad_s: Optional[float] = None,
+        settle: bool = True,
+    ) -> None:
         """Minimum-jerk quintic S-curve interpolation (zero velocity/accel jump -> no berry swing)."""
-        dur = max(min_dur, float(np.max(np.abs(q_to - q_from))) / self._max_spd_rad)
+        spd = self._carry_spd_rad if speed_rad_s is None else float(speed_rad_s)
+        dur = max(min_dur, float(np.max(np.abs(q_to - q_from))) / max(1e-3, spd))
         steps = max(1, int(round(dur * self._hz)))
         dt = dur / float(steps)
         for i in range(1, steps + 1):
@@ -216,13 +375,14 @@ class PlaceControllerNode(Node):
             s = t * t * t * (10.0 + t * (-15.0 + 6.0 * t))  # quintic minimum-jerk
             self._publish_arm(q_from * (1.0 - s) + q_to * s)
             time.sleep(dt)
-        self._wait_settled(q_to)
+        if settle:
+            self._wait_settled(q_to)
 
     def _call_release(self) -> tuple[bool, str]:
         """Smoothly open RG2 gripper to 0.0 rad directly via /adapter/gripper_joint_target and verify opening."""
         with self._lock:
             start_rad = float(self._current_finger)
-        dur = 0.50
+        dur = 0.60
         steps = max(1, int(round(dur * self._hz)))
         dt = dur / float(steps)
         for i in range(1, steps + 1):
@@ -230,8 +390,8 @@ class PlaceControllerNode(Node):
             val = start_rad * (1.0 - frac)
             self._gripper_pub.publish(Float64(data=float(val)))
             time.sleep(dt)
-        # Keep publishing 0.0 rad until finger_joint actually opens (< 0.20 rad, up to 1.5 s)
         deadline = time.monotonic() + 1.5
+        cur_f = start_rad
         while rclpy.ok() and time.monotonic() < deadline:
             self._gripper_pub.publish(Float64(data=0.0))
             with self._lock:
@@ -241,23 +401,35 @@ class PlaceControllerNode(Node):
             time.sleep(0.03)
         return True, f'RELEASED_TO_{cur_f:.2f}_RAD'
 
-    def _plan_place_pair(self, slot_xyz: np.ndarray) -> Optional[tuple[np.ndarray, list[np.ndarray]]]:
-        """Keep gripper strictly horizontal (matching harvest_test) first; fallback to tilted only if needed."""
-        hover_xyz = slot_xyz + np.array([0.0, 0.0, self._hover_dz])
-        quat_h = build_horizontal_approach_quat(slot_xyz)
-        q_hover, ok_h = self._kin.inverse_kinematics(hover_xyz, quat_h, warm_start=self._transit_rad)
-        if ok_h:
-            path, ok_p = self._kin.plan_cartesian_line(hover_xyz, slot_xyz, quat_h, steps=8, warm_start=q_hover)
-            if ok_p:
-                return q_hover, path
-        for tilt in (45.0, 55.0, 65.0, 75.0, 35.0, 25.0):
-            quat = build_downward_place_quat(tilt_deg=tilt)
-            q_hover, ok_h = self._kin.inverse_kinematics(hover_xyz, quat, warm_start=self._transit_rad)
+    def _plan_tilted_descent(
+        self,
+        hover_xyz: np.ndarray,
+        bottom_xyz: np.ndarray,
+        warm_start: np.ndarray,
+        steps: int = 12,
+    ) -> Optional[tuple[np.ndarray, list[np.ndarray], float]]:
+        """가능한 수직에 가까운 하향각(45° 우선 -> 50/55/60°) 순으로 상자 시야를 확보하며 하강 경로를 생성한다."""
+        x_dir = -1.0 if float(hover_xyz[0]) < 0.0 else 1.0
+        # 가까운 열은 하향 45°(tilt=45°), 먼 열은 하향 30°(tilt=60°)로 자동 선택 (전 셀 9/9 도달)
+        tilt_candidates = []
+        for t in (self._place_tilt_deg, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0):
+            if t not in tilt_candidates:
+                tilt_candidates.append(t)
+        for tilt in tilt_candidates:
+            quat = build_downward_place_quat(tilt_deg=tilt, x_dir=x_dir)
+            q_hover, ok_h = self._kin.inverse_kinematics(hover_xyz, quat, warm_start=warm_start)
             if not ok_h:
                 continue
-            path, ok_p = self._kin.plan_cartesian_line(hover_xyz, slot_xyz, quat, steps=8, warm_start=q_hover)
+            path, ok_p = self._kin.plan_cartesian_line(hover_xyz, bottom_xyz, quat, steps=steps, warm_start=q_hover)
             if ok_p:
-                return q_hover, path
+                return q_hover, path, float(tilt)
+        # 최종 폴백: 수평 자세
+        quat_h = build_horizontal_approach_quat(bottom_xyz)
+        q_hover, ok_h = self._kin.inverse_kinematics(hover_xyz, quat_h, warm_start=warm_start)
+        if ok_h:
+            path, ok_p = self._kin.plan_cartesian_line(hover_xyz, bottom_xyz, quat_h, steps=steps, warm_start=q_hover)
+            if ok_p:
+                return q_hover, path, 90.0
         return None
 
     def _on_place(self, _req: Trigger.Request, res: Trigger.Response) -> Trigger.Response:
@@ -269,8 +441,11 @@ class PlaceControllerNode(Node):
             res.message = 'NO_JOINT_STATES_OR_PLACE_TARGET'
             return res
 
-        # 0/4: Pull straight back to aisle center (TCP_y ≈ 0.32 m -> 33 cm clear of bed/stems!)
-        # keeping current joint_1, joint_4, joint_6 unchanged so the wrist NEVER twists!
+        loader_id = 'back' if float(slot_xyz[0]) < 0.0 else 'front'
+        transit_nom = self._transit_by_loader[loader_id]
+        crate_floor_z = float(self._crate_center_by_loader[loader_id][2])
+
+        # 0/4: 저속 S-커브로 통로 중앙 수평 후퇴 (손목 비틀림 0, 원심력 최소화)
         q_pull = np.array(
             [
                 float(q_cur[0]),
@@ -283,46 +458,104 @@ class PlaceControllerNode(Node):
             dtype=float,
         )
         self.get_logger().info(
-            f'[PlaceBerry] 0/4 베드에서 통로 중앙으로 수평 후퇴 (J1={math.degrees(q_cur[0]):.1f}° 유지)'
+            f'[PlaceBerry][{loader_id}] 0/4 저속 수평 후퇴 (J1={math.degrees(q_cur[0]):.1f}° 유지)'
         )
-        self._ramp(q_cur, q_pull, min_dur=1.2)
+        self._ramp(q_cur, q_pull, min_dur=1.8, speed_rad_s=self._carry_spd_rad)
 
-        # 1a/4: Keep gripper level & tucked in aisle center, smoothly rotate ONLY joint_1 shortest-path toward 0 deg
-        j1_goal = float(q_pull[0]) + ((float(self._transit_rad[0]) - float(q_pull[0]) + math.pi) % (2.0 * math.pi) - math.pi)
+        # 1a/4: 통로 중앙에서 최단각 저속 회전 (팔을 접은 상태라 원심력 극소화)
+        j1_goal = float(q_pull[0]) + ((float(transit_nom[0]) - float(q_pull[0]) + math.pi) % (2.0 * math.pi) - math.pi)
         q_turn = q_pull.copy()
         q_turn[0] = j1_goal
         self.get_logger().info(
-            f'[PlaceBerry] 1a/4 통로 중앙에서 정면 회전 (J1 {math.degrees(q_pull[0]):.1f}° -> {math.degrees(j1_goal):.1f}°)'
+            f'[PlaceBerry][{loader_id}] 1a/4 저속 중앙 회전 (J1 {math.degrees(q_pull[0]):.1f}° -> {math.degrees(j1_goal):.1f}°)'
         )
-        self._ramp(q_pull, q_turn, min_dur=1.8)
+        self._ramp(q_pull, q_turn, min_dur=2.6, speed_rad_s=self._carry_spd_rad)
 
-        # 1b/4: Smoothly extend from front-facing pose to high transit pose (keep nearest 2pi equivalent on each joint)
-        q_transit = q_turn + ((self._transit_rad - q_turn + math.pi) % (2.0 * math.pi) - math.pi)
-        self.get_logger().info(f'[PlaceBerry] 1b/4 상자 상공 경유 자세 이동 (기본 슬롯 {np.round(slot_xyz, 3)})')
-        self._ramp(q_turn, q_transit, min_dur=1.4)
+        # 1b/4: 하향 45° 상자 스캔 경유 자세로 부드럽게 전개 -> D455 Depth로 빈 공간 & 표면 높이 탐색
+        q_transit = q_turn + ((transit_nom - q_turn + math.pi) % (2.0 * math.pi) - math.pi)
+        self.get_logger().info(
+            f'[PlaceBerry][{loader_id}] 1b/4 하향 45° 상자 Depth 스캔 자세 이동 (기본 슬롯 {np.round(slot_xyz, 3)})'
+        )
+        self._ramp(q_turn, q_transit, min_dur=2.2, speed_rad_s=self._carry_spd_rad)
+
+        measured_surface_z = crate_floor_z
         if self._use_depth:
-            time.sleep(0.20)
-            depth_xyz = self._try_depth_empty_slot()
-            if depth_xyz is not None:
-                slot_xyz = depth_xyz
+            time.sleep(0.35)
+            found = self._try_depth_empty_slot(loader_id=loader_id)
+            if found is not None:
+                slot_xyz, measured_surface_z = found
             else:
-                self.get_logger().info('[PlaceBerry/Depth] 유효 상자 포인트 부족 -> 예약 슬롯 좌표 사용')
+                self.get_logger().info(
+                    f'[PlaceBerry/Depth][{loader_id}] 상자 스캔 포인트 부족 -> 예약 슬롯 + 하강 중 실시간 Depth 측정'
+                )
 
-        planned = self._plan_place_pair(slot_xyz)
+        # 2/4: 하향 30° 틸트 자세로 호버 -> 매 스텝 실시간 Depth로 표면 높이를 측정하며 부드럽게 하강
+        hover_z = max(float(slot_xyz[2]) + self._hover_dz, crate_floor_z + 0.22)
+        floor_limit_z = crate_floor_z + 0.045
+        hover_xyz = np.array([float(slot_xyz[0]), float(slot_xyz[1]), hover_z], dtype=float)
+        bottom_xyz = np.array([float(slot_xyz[0]), float(slot_xyz[1]), floor_limit_z], dtype=float)
+
+        planned = self._plan_tilted_descent(hover_xyz, bottom_xyz, warm_start=q_transit, steps=12)
         if planned is None:
             res.success = False
             res.message = f'IK_FAIL_PLACE for {np.round(slot_xyz, 3)}'
             self.get_logger().error(f'[PlaceBerry] {res.message}')
             return res
-        q_hover, descend_path = planned
+        q_hover, descend_path, used_tilt = planned
+        self.get_logger().info(
+            f'[PlaceBerry][{loader_id}] 2/4 하향 {90.0 - used_tilt:.0f}° 틸트 호버 이동 '
+            f'({np.round(hover_xyz, 3)}) -> Depth 실시간 측정 하강 시작'
+        )
+        self._ramp(q_transit, q_hover, min_dur=1.8, speed_rad_s=self._carry_spd_rad)
 
-        self._ramp(q_transit, q_hover, min_dur=1.0)
-
-        self.get_logger().info('[PlaceBerry] 2/4 상자 빈 공간 수직 하강')
+        slot_xy = (float(slot_xyz[0]), float(slot_xyz[1]))
+        live_surface_z = measured_surface_z
+        stop_tcp_z = float(np.clip(live_surface_z + self._release_h, floor_limit_z, hover_z - 0.03))
+        depth_locked = False
+        reached_idx = 0
         for k in range(len(descend_path) - 1):
-            self._ramp(descend_path[k], descend_path[k + 1], min_dur=0.14)
+            cur_pos, _ = self._kin.forward_kinematics(descend_path[k])
+            cur_z = float(cur_pos[2])
+            # D455 근거리 사각지대(표면 위 14 cm 이하) 진입 전까지만 실시간 Depth 갱신 후 락인(Lock-in)
+            if self._use_depth and not depth_locked:
+                if cur_z <= live_surface_z + 0.14:
+                    depth_locked = True
+                    self.get_logger().info(
+                        f'[PlaceBerry/Depth][{loader_id}] 근접 구간 진입 -> 표면 높이 락인 '
+                        f'(surface_z={live_surface_z:.3f}m, 목표 방출 TCP z={stop_tcp_z:.3f}m, ~0.5cm 여유)'
+                    )
+                else:
+                    probe = self._measure_live_surface_z(slot_xy, crate_floor_z)
+                    if probe is not None:
+                        z_meas, n_pts = probe
+                        live_surface_z = max(live_surface_z, z_meas)
+                        stop_tcp_z = float(np.clip(live_surface_z + self._release_h, floor_limit_z, hover_z - 0.03))
+                        self.get_logger().info(
+                            f'[PlaceBerry/Depth][{loader_id}] step {k + 1}/{len(descend_path) - 1}: '
+                            f'표면 z={z_meas:.3f}m ({n_pts}pts) -> 목표 정지 TCP z={stop_tcp_z:.3f}m'
+                        )
+            next_pos, _ = self._kin.forward_kinematics(descend_path[k + 1])
+            next_z = float(next_pos[2])
+            self._ramp(
+                descend_path[k],
+                descend_path[k + 1],
+                min_dur=0.35,
+                speed_rad_s=self._descent_spd_rad,
+                settle=False,
+            )
+            reached_idx = k + 1
+            if next_z <= stop_tcp_z:
+                self._wait_settled(descend_path[reached_idx])
+                self.get_logger().info(
+                    f'[PlaceBerry/Depth][{loader_id}] 소프트 착지 높이 도달 '
+                    f'(tcp_z={next_z:.3f}m, surface_z={live_surface_z:.3f}m, 여유={(next_z - live_surface_z) * 1000:.0f}mm) -> 하강 정지'
+                )
+                break
+        else:
+            self._wait_settled(descend_path[reached_idx])
 
-        self.get_logger().info('[PlaceBerry] 3/4 그리퍼 방출 (0.0 rad 개방)')
+        # 3/4: 부드럽게 그리퍼 개방 (딸기 충격 최소화)
+        self.get_logger().info(f'[PlaceBerry][{loader_id}] 3/4 그리퍼 소프트 방출 (0.0 rad 개방)')
         ok_rel, msg_rel = self._call_release()
         if not ok_rel:
             res.success = False
@@ -330,12 +563,14 @@ class PlaceControllerNode(Node):
             return res
         time.sleep(self._drop_settle)
 
-        self.get_logger().info('[PlaceBerry] 4/4 상공 상승 복귀')
-        self._ramp(descend_path[-1], q_hover, min_dur=0.8)
-        self._ramp(q_hover, q_transit, min_dur=0.8)
+        # 4/4: 빈손 고속 상승 복귀
+        self.get_logger().info(f'[PlaceBerry][{loader_id}] 4/4 빈손 상승 복귀')
+        self._ramp(descend_path[reached_idx], q_hover, min_dur=0.6, speed_rad_s=self._return_spd_rad)
+        self._ramp(q_hover, q_transit, min_dur=0.7, speed_rad_s=self._return_spd_rad)
 
+        final_pos, _ = self._kin.forward_kinematics(descend_path[reached_idx])
         res.success = True
-        res.message = f'PLACED at {np.round(slot_xyz, 3).tolist()}'
+        res.message = f'PLACED({loader_id}) at {np.round(final_pos, 3).tolist()} (surf_z={live_surface_z:.3f}m)'
         return res
 
 

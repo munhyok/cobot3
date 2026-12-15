@@ -129,33 +129,37 @@ def test_waits_for_arm_ready_before_first_goal(system) -> None:
 
 
 def _simulate_align(start, goal, steps=4000, dt=0.05):
-    """차동 구동 모형으로 align_command를 돌려 최종 자세와 완료 여부를 낸다."""
+    """차동 구동 모형으로 align_command를 돌려 최종 자세, 완료 여부, 최대 yaw 이탈각을 낸다."""
     import math
     x, y, yaw = start
     done = False
+    max_yaw_dev = abs(math.atan2(math.sin(yaw - goal[2]), math.cos(yaw - goal[2])))
     for _ in range(steps):
         v, w, done, finished = align_command(
             (x, y, yaw), goal, 0.01, math.radians(1.0), 0.05, 0.25, 1.0, 1.5, done)
         if finished:
-            return (x, y, yaw), True
+            return (x, y, yaw), True, max_yaw_dev
         x += v * math.cos(yaw) * dt
         y += v * math.sin(yaw) * dt
         yaw += w * dt
-    return (x, y, yaw), False
+        max_yaw_dev = max(max_yaw_dev, abs(math.atan2(math.sin(yaw - goal[2]), math.cos(yaw - goal[2]))))
+    return (x, y, yaw), False, max_yaw_dev
 
 
 @pytest.mark.parametrize('start', [
     (0.10, -3.02, 0.20),      # Nav2 허용오차 근처: 앞으로, 옆으로, 방향 틀어짐
     (0.26, -3.10, -0.25),     # 목표를 지나침 -> 후진
-    (0.18, -3.04, 0.0),       # 옆으로만 2 cm
+    (0.18, -3.04, 0.0),       # 옆으로만 2 cm -> 베드 쪽 90° 회전 없이 즉시 완료
 ])
 def test_align_command_converges(start) -> None:
     import math
     goal = (0.18, -3.06, 0.0)
-    (x, y, yaw), finished = _simulate_align(start, goal)
+    (x, y, yaw), finished, max_yaw_dev = _simulate_align(start, goal)
     assert finished
-    assert math.hypot(x - goal[0], y - goal[1]) <= 0.02
+    # 통로 진행축(X)과 방향(yaw)만 정밀 정렬하며, 베드 방향으로 90° 꺾지 않음
+    assert abs(x - goal[0]) <= 0.02
     assert abs(math.atan2(math.sin(yaw - goal[2]), math.cos(yaw - goal[2]))) <= math.radians(1.0)
+    assert max_yaw_dev <= math.radians(20.0)
 
 
 @pytest.mark.parametrize('system', ['arm'], indirect=True)

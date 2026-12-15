@@ -119,6 +119,9 @@ class HarvestCoordinatorV2(Node):
         settle = float(self.get_parameter('settle_s').value)
         self._settle_s = settle if settle >= 0.0 else arm.settle_s
         self._home_rad = [math.radians(v) for v in arm.home_pose_deg]
+        loading_cfg = self._plan.raw.get('loading', {}) or {}
+        park_deg = loading_cfg.get('exchange_park_pose_deg', [0.0, -45.0, 115.0, 0.0, 20.0, 90.0])
+        self._park_rad = [math.radians(float(v)) for v in park_deg]
         self._joint_tol = math.radians(arm.joint_tolerance_deg)
         self._move_timeout = arm.move_timeout_s
         speed = float(self.get_parameter('arm_speed_deg_s').value)
@@ -178,6 +181,10 @@ class HarvestCoordinatorV2(Node):
             Trigger, '/motion/place_berry', callback_group=self._cb)
         self._exchange_client = self.create_client(
             Trigger, '/transport/exchange_crate', callback_group=self._cb)
+        self._dispatch_clients = {
+            'front': self.create_client(Trigger, '/transport/dispatch_front', callback_group=self._cb),
+            'back': self.create_client(Trigger, '/transport/dispatch_back', callback_group=self._cb),
+        }
         self._place_target_pub = self.create_publisher(PointStamped, '/motion/place_target', 10)
         self._arm_pub = self.create_publisher(JointState, '/adapter/arm_joint_target', 10)
         self._cmd_vel_pub = self.create_publisher(
@@ -566,8 +573,8 @@ class HarvestCoordinatorV2(Node):
             if ok and 'xyz_base' in data:
                 return int(data['slot_index']), [float(v) for v in data['xyz_base']]
             if data.get('full'):
-                self.get_logger().info('상자 FULL 감지 -> Home 복귀 후 Y-스테이션 상자 교환 실행')
-                self._move_arm(self._home_rad, '상자 교환 대기 Home 자세')
+                self.get_logger().info('상자 FULL 감지 -> 팔 중앙 안전 수납 후 Y-스테이션 우회 상자 교환 실행')
+                self._move_arm(self._park_rad, '상자 교환 대기 안전 수납 자세')
                 ex_ok, ex_msg = self._call_trigger(
                     self._exchange_client, '/transport/exchange_crate', 240.0
                 )
@@ -587,10 +594,24 @@ class HarvestCoordinatorV2(Node):
         pt.point.x, pt.point.y, pt.point.z = (float(v) for v in slot_xyz)
         self._place_target_pub.publish(pt)
         self._gate.sleep(0.05, self._run_epoch)
-        ok, msg = self._call_trigger(self._place_client, '/motion/place_berry', 90.0)
+        ok, msg = self._call_trigger(self._place_client, '/motion/place_berry', 140.0)
         if ok:
-            self._call_trigger(self._commit_client, '/farm/commit_slot', 10.0)
+            c_ok, c_msg = self._call_trigger(self._commit_client, '/farm/commit_slot', 10.0)
             self.get_logger().info(f'상자 적재 완료: {msg}')
+            if c_ok and c_msg.startswith('{'):
+                try:
+                    cdata = json.loads(c_msg)
+                except ValueError:
+                    cdata = {}
+                if cdata.get('loader_just_filled'):
+                    lid = str(cdata.get('loader_id', 'front'))
+                    cli = self._dispatch_clients.get(lid)
+                    if cli is not None:
+                        d_ok, d_msg = self._call_trigger(cli, f'/transport/dispatch_{lid}', 5.0)
+                        self.get_logger().info(
+                            f'[{lid}] 상자 FULL -> 백그라운드 Y-스테이션 우회 출차 '
+                            f'({d_ok}: {d_msg}), 반대쪽 로더로 무정지 교대 적재'
+                        )
         else:
             self.get_logger().warn(f'상자 적재 실패: {msg}')
         return ok
@@ -642,11 +663,12 @@ class HarvestCoordinatorV2(Node):
                             break
                         # 합친 점을 첫 응답의 서비스 이미지에 투영 (모두 같은 팔 자세에서 찍음)
                         canvas = self._order_canvas(res)
-                        # 앞쪽(가까운) 딸기부터 먼저 수확해 뒤쪽 접근 시 앞 딸기 건드림 방지
+                        # 베드 바깥쪽(통로 중심에 가까운 |y|가 작은 얕은 딸기)부터 먼저 수확해 뒤쪽 접근 시 앞 딸기 건드림 방지
                         sorted_indices = sorted(
                             range(len(res.grasp_points)),
-                            key=lambda k: math.hypot(
-                                res.grasp_points[k].point.x, res.grasp_points[k].point.y
+                            key=lambda k: (
+                                round(abs(res.grasp_points[k].point.y), 3),
+                                abs(res.grasp_points[k].point.x),
                             ),
                         )
                         picked_one = False
@@ -677,7 +699,7 @@ class HarvestCoordinatorV2(Node):
                             self._label(canvas, i, f'#{order}', False)
                             self.get_logger().info(
                                 f'자르는 순서 #{order}: [{berry_id}] {np.round(target, 3)} '
-                                f'(r={math.hypot(target[0], target[1]):.3f}m)')
+                                f'(|y|={abs(target[1]):.3f}m, r={math.hypot(target[0], target[1]):.3f}m)')
                             ok = self._harvest(berry_id, target,
                                                pt.header.frame_id or self._base_frame, quat, q)
                             if ok and self._enable_place and reserved is not None:

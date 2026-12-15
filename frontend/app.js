@@ -335,7 +335,7 @@ function refreshUI() {
 
 async function sendCommand(action, payload = {}) {
   try {
-    await fetch("/api/command", {
+    await fetch("/api/v1/hmi/command", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, ...payload }),
@@ -539,7 +539,7 @@ function bindControls() {
 
 function connectWebSocket() {
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const ws = new WebSocket(`${proto}://${location.host}/ws/telemetry`);
+  const ws = new WebSocket(`${proto}://${location.host}/api/v1/hmi/ws/telemetry`);
   ws.onmessage = (ev) => {
     const d = JSON.parse(ev.data);
     state.rosConnected = Boolean(d.ros_connected);
@@ -555,13 +555,13 @@ function connectWebSocket() {
         state.scanSide = d.joints[0] > 25 ? "left" : d.joints[0] < -25 ? "right" : "home";
       }
       if (d.has_camera && !state.liveMjpegActive) {
-        document.getElementById("camera-stream").src = "/api/camera.mjpeg";
+        document.getElementById("camera-stream").src = "/api/v1/hmi/camera.mjpeg";
         document.getElementById("cam-mode").textContent = "ROS2 LIVE";
         state.liveMjpegActive = true;
       }
       if (d.has_overview && !state.liveOverviewActive) {
         const ovImg = document.getElementById("isaac-3d-stream");
-        ovImg.src = "/api/overview.mjpeg";
+        ovImg.src = "/api/v1/hmi/overview.mjpeg";
         ovImg.style.display = "block";
         document.getElementById("isaac-3d-placeholder").style.display = "none";
         state.liveOverviewActive = true;
