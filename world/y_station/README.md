@@ -1,7 +1,9 @@
 # y_station — Y자 상자 교환대 (피벗 벨트)
 
 통로 끝에 고정된 Y자 컨베이어. 적재 로봇이 줄기 끝에 도킹하면 **찬 상자를 받아 가지 A 에 쌓고, 가지 B 의 빈 상자를 로봇에 올려 준다.**
-듀얼 컨베이어(상단 모듈 URDF 를 구하지 못함) 대신 쓰는 구조이며, 벨트는 URDF 없이 박스 + 표면 속도로 만든다.
+듀얼 컨베이어(상단 모듈 URDF 를 구하지 못함) 대신 쓰는 구조이며, 벨트는 URDF 없이 NVIDIA 컨베이어 에셋 + 표면 속도로 만든다.
+
+> **처음 받았다면**: 장면을 만들기 전에 NVIDIA 벨트 에셋을 한 번 만들어야 한다 → [NVIDIA 벨트](#nvidia-벨트-2026-12-15)
 
 ![교환 1회 (위에서 본 모습)](docs_img/y_station_topview.png)
 
@@ -33,14 +35,14 @@
 - 교환이 끝나면 통로로 돌아간다 (`--no-return` 으로 끔): 출발 전 확인 → 후진으로 도킹 해제 → 복귀 자리까지 주행. `--harvester X Y [YAW]` 를 주면 수확 로봇 모델(`world/robot/novacarter_m0609_mounted.usd`)을 그 자리에 세우고, 그 로봇의 실제 좌표 옆 자리로 돌아온다. 12-14 실측: 가는 길 50.8 s → 도킹 7.0 s → 교환 29.5 s → 복귀 57.5 s, 복귀 자리 오차 2.7 mm.
 
   ```bash
-  /media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --route 1.0 -0.06 0 --harvester 0 -0.06
+  ~/isaacsim/python.sh isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --route 1.0 -0.06 0 --harvester 0 -0.06
   ```
 
 ### 전체 흐름: 수확 → 적재 → 이동 → 교환 → 복귀 (2026-12-14)
 
 ```bash
 cd ws/src/djshs2017/strawberry_sim
-/media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh full_cycle_demo.py            # = isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --harvester 0 -0.06 --harvest 3
+~/isaacsim/python.sh full_cycle_demo.py            # = isaac_y_station_demo.py --usd ../1m_test_v2_ystation.usd --harvester 0 -0.06 --harvest 3
 ```
 
 `--harvest N` 을 주면 출발 전에 수확 로봇 팔이 딸기 N개를 잘라 적재 로봇의 상자에 놓고, 복귀한 뒤 새 빈 상자에 `--harvest-after M` (기본 1) 개를 더 놓는다.
@@ -64,6 +66,16 @@ headless 실측 (12-14):
 - **놓치던 딸기 (2026-12-14 해결)**: 자른 뒤 촬영 자세로 가다 손가락이 지그의 가지 막대와 베드 거터를 쳐서 딸기가 빠졌다. 막대는 없애고(`hide_anchor`), 이동 경로는 식물 쪽 금지 영역을 피해 1번 관절을 먼저 돌리도록 고쳤다 (`strawberry_place` README). 수정 뒤 `--harvest 4 --harvest-after 2`: 출발 전 4/4, 교환 뒤 4/4 유지, 복귀 뒤 2/2 → `[전체] 성공`.
 - **딸 수 있는 만큼 따기 (2026-12-14)**: `--harvest all` (`full_cycle_demo.py` 의 기본값). 베드를 따라 7 cm 간격 15곳(`--harvest-row`)을 미리 살펴 수확 자세와 자른 뒤 길이 되는 자리에만 딸기를 달고 전부 딴다. 출발 조건은 "딸 딸기를 다 땀" 또는 "상자 가득 참"(상자 장부 FULL). 닿는 딸기의 1/3 은 복귀 뒤 새 상자용으로 남긴다(`--harvest-after`). 결과: 닿는 곳 10/15 (팔 뒤쪽 x ≤ −0.21 m 5곳은 식물 쪽 금지 영역에 걸려 제외), 출발 전 7/7 (111.8 s), 교환 뒤 7/7 유지, 복귀 뒤 3/3 → `[전체] 성공`. ⚠ "상자 가득 참" 으로 출발하는 분기는 실행으로 확인하지 못했다 (채움 비율 0.040).
 - **적재 로봇 2대 교대 (2026-12-14)**: `--loaders 2` (`full_cycle_demo.py --loaders 2`). 둘째 MiR250(`/World/RobotB`)과 상자 `full_1` 을 이 실행에서만 장면에 넣는다. A 는 수확 로봇 앞, B 는 뒤에 서고 둘 다 덱의 열린 끝이 수확 로봇을 향한다 (후진으로 나가 A 는 동쪽 E2, B 는 서쪽 W2 로). 순서: A 상자에 놓기 → A 출발, 그동안 B 상자에 놓기 → A 복귀하면 B 출발, 그동안 A 의 새 상자에 놓기 → B 복귀. 주행·도킹·교환·복귀는 물리 한 칸마다 한 걸음씩 도는 임무(`trip`, 제너레이터)라 팔과 동시에 움직인다. 임무는 한 번에 한 대만 돈다 (교환대 1곳). 복귀 정지점 id 는 로봇마다 다르다 (`G.loader_A`, `G.loader_B` — 같으면 서 있는 로봇의 예약 때문에 `TRAFFIC_CONFLICT`). 결과: A 4/4 → B 3/3 → A 새 상자 3/3, 교환대까지 4/4 · 3/3 유지, A 왕복 52.2 + 59.1 s, B 왕복 37.4 + 44.6 s, 복귀 자리 오차 3.3 / 3.7 mm, 도킹 재시도 0회, 팔 ↔ 차체 접촉 없음 → `[전체] 성공`. 달리는 로봇의 기록은 줄 앞에 `<A>` · `<B>` 가 붙는다. ⚠ 가지 A 에 찬 상자가 2개까지라 교환은 2번이 한도다.
+- **4베드 5 m 하우스 (2026-12-15)**: `full_cycle_demo.py --scene 4bed [--loaders 2]`. 장면 = `world/longbed_4bed_ystation.usd`,
+  도로 지도 = `strawberry_transport/config/roads_longbed_4bed.yaml`. 둘 다 `strawberry_sim/build_longbed.py` 가 만든다
+  (기준 = 문혁님 통합 월드 베이스. 자세한 것은 `strawberry_sim/README.md`). 수확 로봇은 통합 구역 aisle1_z3 정지점 (2.117, 1.92) 에서 동쪽을 본다.
+  12-14 에 태원님 장면 위에 직접 얹었던 장면·손으로 쓴 지도는 이것으로 바꿨다.
+  - 결과 (headless, 2대, 무광 블랙): 딸 수 있는 줄기 11/15 (못 따는 4곳은 줄기 x −0.28 ~ −0.49, 손끝이 모종에 2 ~ 10 mm 까지 닿음),
+    수확·적재 A 5/5 → B 3/3 → A(새 상자) 3/3, 교환 뒤 상자 안 5/5 · 3/3, 교환대 가는 길 A 89.6 s · B 40.3 s,
+    복귀 A 94.9 s · B 45.6 s, 중심선에서 최대 4.8 mm, 통로 옆 여유 201 mm → `[전체] 성공`.
+  - 가는 길과 복귀 모두 수확 로봇이 통로를 막고 있으면 기다리지 않고 바로 돌아간다 (`detour_patience_s=0`. 서 있는 수확 로봇은 비켜 주지 않는다).
+  - 그림: `docs_img/longbed_4bed_top.png` (위에서, 검정 = 수확 로봇 길, 파랑 = 적재 로봇만 쓰는 길, 노랑 = 수확 구역), `docs_img/longbed_4bed_persp.png`.
+- **겉모습 테마 (2026-12-14)**: `--style matte-black` — 팔·MiR250·Nova Carter 를 무광 블랙으로, 덱 컨베이어 틀·가이드는 알루미늄 은색, 칼날은 금색, 팔 어깨·손목 끝과 적재 로봇 A 의 덱 입구 가이드는 주황, B 는 청록 (`robot_style.py`). 이 실행에서만 재질을 덮어쓰고 모델 파일은 그대로다. 벨트(교환대 + 로봇 덱)는 검은 고무에 얕은 가로줄 (기존 벨트일 때). 손목 카메라·패드·스토퍼·상자·딸기는 그대로 둔다. `--shot PNG` 는 준비된 장면을 그림으로 저장하고 끝낸다 (`--shot-eye` 로 카메라). 테마를 켠 채 전체 흐름(1대)이 같은 숫자로 통과한다. 예: `docs_img/style_matte_black.png`, `docs_img/style_matte_black_station.png`
 - `--harvest-debug`: 팔이 딸기를 옮기는 동안 팔·딸기가 닿은 것을 `[touch]` 줄로 찍는다 (원인 찾기용).
 - 상자가 '가득 참' 이 되어 출발하는 것이 아니라 정한 개수를 놓으면 출발한다.
 
@@ -105,9 +117,72 @@ python3 test_y_station.py test_interlock            # 이름에 이 글자가 �
 ~/isaacsim/python.sh isaac_y_station_demo.py --mode scripted      # 상자를 직접 옮김 (흐름 확인용)
 ~/isaacsim/python.sh isaac_y_station_demo.py --headless           # 화면 없이 물리만 (결과는 터미널 출력)
 
-# 3) USD 만 생성 (usd-core 가 설치된 파이썬에서)
+# 3) USD 만 생성 (usd-core 가 설치된 파이썬에서. 없으면 아래 'NVIDIA 벨트' 의 PYTHONPATH 방법)
 python3 y_station_usd.py --out out/y_station.usd                  # --dock X Y Z --dock-yaw DEG --angle 30 --n-empty 3
 ```
+
+## NVIDIA 벨트 (2026-12-15)
+
+로봇 덱 벨트와 교환대 벨트 5개는 NVIDIA `ConveyorBelt_A06` 의 겉모습과 충돌체를 쓴다 (`nvidia_conveyor.py`). 장면을 새로 만들 때의 기본값이다.
+
+### 처음 한 번: 에셋 만들기
+
+**에셋 파일은 저장소에 없다** (NVIDIA 에셋은 라이선스가 재배포를 제한한다. `assets/nvidia_conveyor/` 를 커밋하지 않는다).
+각자 NVIDIA 서버에서 원본(약 19 MB)을 받아 만든다. 없는 채로 장면을 만들면 `FileNotFoundError: ... deck_belt_a06.usd 가 없다` 로 멈춘다.
+
+```bash
+cd world/y_station
+
+# 1) 원본 받기 (out/ 은 git 에서 제외된다)
+URL=https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Props/Conveyors
+for f in ConveyorBelt_A06.usd Textures/T_ConveyorBelt_A01_Belt_{Albedo,Normal,ORM}.png; do
+  curl -f --create-dirs -o out/nv_a06/$f $URL/$f
+done
+
+# 2) 변환 → assets/nvidia_conveyor/ (ISAAC = Isaac Sim 5.1 설치 폴더)
+ISAAC=~/isaacsim
+LIBS=$(ls -d $ISAAC/extscache/omni.usd.libs-* | head -1)
+PYTHONPATH=$LIBS LD_LIBRARY_PATH=$LIBS/bin $ISAAC/python.sh nvidia_conveyor.py --src out/nv_a06/ConveyorBelt_A06.usd
+```
+
+끝나면 `assets/nvidia_conveyor/` 에 `deck_belt_a06.usd`, `deck_belt_a06_collision.usd`, `textures/` (그림 3장)가 생긴다.
+
+### 쓰기
+
+```bash
+# 교환대 장면을 다시 만들어 교환 (예전에 만든 out/y_station.usd 가 있으면 --build 를 줘야 새 벨트로 바뀐다)
+~/isaacsim/python.sh isaac_y_station_demo.py --build
+
+# 장면 파일만 만들기 (ISAAC, LIBS 는 위와 같다)
+PYTHONPATH=$LIBS LD_LIBRARY_PATH=$LIBS/bin $ISAAC/python.sh y_station_usd.py --out out/y_station.usd
+
+# 기존 자체 제작 벨트로 만들기 (비교용, 에셋이 없어도 된다)
+PYTHONPATH=$LIBS LD_LIBRARY_PATH=$LIBS/bin $ISAAC/python.sh y_station_usd.py --out out/y_station_legacy.usd \
+    --deck legacy --station legacy --belt-physics legacy
+```
+
+- `build_into_world`·`build_demo_stage`·`build_robot` 을 부르는 코드(`build_longbed.py`, `place_isaac.py`, `integration_v2/tools/build_mir250_world.py`, 데모의 `--loaders 2`)도 같은 기본값을 쓴다 → **이 코드들도 에셋이 필요하다.**
+- 이미 저장된 장면 파일(`1m_test_v2_ystation.usd`, `longbed_4bed_ystation.usd` 등)은 다시 만들 때까지 기존 벨트이고, 에셋 없이 열린다.
+
+### 기존 벨트와 다른 점
+
+| | 기존 (`legacy`) | NVIDIA (`nvidia`, 기본) |
+|---|---|---|
+| 벨트 충돌체 | 벨트마다 상자 하나 (`Surface`) | 에셋마다 볼록 충돌체 하나. 가지 A·가지 B 저장 벨트는 에셋 2개이고 **합치지 않는다** (이음매의 실제 충돌을 보려는 것). `Surface` 충돌은 끈다 |
+| 마찰 | 정지 1.0 / 운동 0.9, 상자와 평균 | 0.9 / 0.9, 상자와 비교해 큰 값 (원본 `ConveyorBelt_Mat`) |
+| 옆 프레임·밑판 | 충돌체 없음 | 있음. 교환대 고정 프레임은 `meshSimplification`, 덱과 피벗은 조각마다 볼록 충돌체 |
+| 겉모습 | 벨트 + 가로줄 (벨트가 돌면 흐른다) | A06 벨트·옆 프레임·밑판. 가로줄이 없어 벨트가 돌아도 무늬는 멈춰 보인다 |
+
+- 그대로인 것: 벨트 속도 제어(표면 속도. 원본 A06 에는 구동 설정이 없다), 강체 종류, 질량, 관절, 가이드·스토퍼·데드플레이트·잠금, MiR250 차체. 벨트를 움직이는 코드는 고칠 것이 없다.
+- 크기: A06 원본(벨트 2.00 × 0.90 m)을 벨트마다 맞춰 줄인다 (덱은 길이 0.400배, 폭 0.407배). 벨트·옆 프레임·밑판만 쓰고 원본 다리·볼트는 뺐다. 에셋 하나가 약 4.2만 면이다.
+- 벨트 끝은 원본처럼 둥글어서 이음매와 벨트 사이에 얕은 골이 있다.
+- 프레임 충돌체는 벨트 강체에 넣지 않는다 (넣으면 프레임 면에도 벨트 속도가 걸린다). 피벗 프레임의 강체는 `Visual/pivot` 이다. **피벗을 돌릴 때는 `Belts/pivot` 과 `Visual/pivot` 에 같은 `rotateZ` 를 넣는다** (데모와 `integration_v2` 는 이미 그렇게 한다).
+
+### 확인한 것 (Isaac Sim 5.1 GUI, 2026-12-15)
+
+- 벨트 하나 위에서 상자 오가기 20초: 상자 속도 ÷ 벨트 속도 0.998 ~ 1.000, 높이 흔들림 0.2 mm 아래 (에셋 8개 모두).
+- 벨트 사이를 0.12 m 로 벌린 시험 배치에서 교환 1회: 31.7초에 완료, 높이 변화 0.15 mm 아래, 기울기 0.05°, 걸림 없음.
+- ⚠ 위 시험 뒤 피벗 프레임의 강체를 `Visual/pivot` 으로 옮겼다. 그 뒤의 교환과, NVIDIA 벨트로 만든 팀 월드·통합 장면은 아직 Isaac 에서 돌려 보지 않았다.
 
 ## 팀 월드에 올리기
 
@@ -142,9 +217,11 @@ python3 y_station_usd.py --into ../1m_test_v2.usd --out ../1m_test_v2_ystation.u
 | `isaac_y_station_demo.py` | Isaac Sim 구동 스크립트 (`--drive` = 로봇 주행·도킹 포함) | ✅ Isaac Sim 5.1 headless: surface 2회 연속, `--drive` 2회 연속, scripted 1회 완료 (12-14) |
 | `crate_asset.py` | 팀 수확상자 감싸기: 치수(`box.json`), 충돌 조각, 강체·질량, 모양 참조 | ✅ 테스트 (USD 는 pxr 로 확인, Isaac 물리는 확인 전) |
 | `mir_deck_conveyor.py` | MiR250 위 덱 컨베이어 모듈: 차체 맞춤 확인, 프레임 조각, 로봇 USD(모듈·덱 벨트를 `base_link` 에 고정 관절로 연결), 덱 좌표계, 잠금 기준점 | ✅ 테스트 + Isaac Sim 5.1 headless 주행 |
+| `nvidia_conveyor.py` | NVIDIA A06 원본 → 경량 에셋 만들기, 덱·교환대 벨트의 겉모습과 벨트 물리 붙이기 (기존 ↔ NVIDIA) | ✅ Isaac Sim 5.1 GUI (위 '확인한 것') |
 | `docking.py` | 도킹 제어 `DockingController` (접근·정지·판정·재도킹), 도킹 오차 계산, Isaac 없이 돌려 보는 `DiffDriveModel` | ✅ 테스트 + Isaac Sim 5.1 headless |
-| `test_y_station.py` | 검증 23개 (형상 3, 상자·모듈·도킹 7, 순서 6, 고장 3, 다른 치수 1, 제어 주기 1, USD 2: 단독 씬·팀 월드 합치기) | 23/23 통과 (USD 2개는 pxr 필요) |
+| `test_y_station.py` | 검증 23개 (형상 3, 상자·모듈·도킹 7, 순서 6, 고장 3, 다른 치수 1, 제어 주기 1, USD 2: 단독 씬·팀 월드 합치기) | numpy 21개 통과. USD 2개(pxr 필요) 중 `test_usd_scene` 은 기존 벨트의 가로줄을 검사하므로 NVIDIA 기본값에서는 실패한다 |
 | `plot_y_station.py` | `docs_img` 의 그림·GIF 생성 | 실행 확인 |
+| `assets/nvidia_conveyor/` | NVIDIA 벨트 에셋. **git 에 없다**, 각자 만든다 ('NVIDIA 벨트' 참고) | |
 | `assets/mir250.usd` | 교환대 씬이 불러 쓰는 MiR250 로봇 USD (`strawberry_sim/mir250_asset.py` 로 만든 것) | |
 | `docs_img/` | 위에서 본 그림 `y_station_topview.png`, 교환 1회 GIF `y_station_exchange.gif` | |
 | `out/` | 생성 결과 (`y_station.usd`, `y_station_info.json` 등). `.gitignore` 로 git 에서 제외 | |

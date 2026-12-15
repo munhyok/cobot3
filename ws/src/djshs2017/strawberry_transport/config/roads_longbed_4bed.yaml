@@ -1,0 +1,52 @@
+# 자동 생성: ws/src/djshs2017/strawberry_sim/build_longbed.py (손으로 고치지 말고 다시 만든다)
+# 장면: world/longbed_4bed_ystation.usd (기준 = 통합 월드 베이스 longbed_mir250_integration, zones_mir250_4bed.yaml)
+# frame: map = Isaac world, SI 단위 (m). 좌표는 적재 로봇 base_link 가 지나는 자리다.
+# 수확 로봇 길(통로 y +1.92, -1.92)에 가운데 통로, 서쪽 끝·바깥 도로,
+# 교환대로 가는 길(C → N → S → D)을 더한 격자. 모퉁이는 직선 + 제자리 회전.
+road_graph:
+  frame_id: map
+  footprint: {length_m: 0.84, width_m: 0.58}
+  speed_m_s: {aisle: 0.3, road: 0.5, dock: 0.25}
+  aisles:
+    y_m: [-1.92, 0.01, 1.92]
+    west_x_m: -0.9
+    east_x_m: 5.85
+  nodes:
+  - {id: C0, x: -2.2, y: -1.92}
+  - {id: C1, x: -2.2, y: 0.01}
+  - {id: C2, x: -2.2, y: 1.92}
+  - {id: N, x: -2.2, y: 3.0}
+  - {id: S, x: -4.8, y: 3.0}
+  - {id: D, x: -4.8, y: 2.315515, can_turn: false}
+  edges:
+  - {id: spur0, a: W0, b: C0, kind: road}
+  - {id: spur1, a: W1, b: C1, kind: road}
+  - {id: spur2, a: W2, b: C2, kind: road}
+  - {id: outer01, a: C0, b: C1, kind: road}
+  - {id: outer12, a: C1, b: C2, kind: road}
+  - {id: outerN, a: C2, b: N, kind: road}
+  - {id: link, a: N, b: S, kind: road}
+  - {id: dock, a: S, b: D, kind: dock}
+  keepouts:
+  - id: Row_00
+    x: [-0.12, 5.12]
+    y: [-3.337, -2.417]
+  - id: Row_01
+    x: [-0.12, 5.12]
+    y: [-1.417, -0.497]
+  - id: Row_02
+    x: [-0.12, 5.12]
+    y: [0.509, 1.429]
+  - id: Row_03
+    x: [-0.12, 5.12]
+    y: [2.417, 3.337]
+  - id: YStation
+    x: [-5.805, -3.458]
+    y: [-1.193, 1.939]
+    allow_kinds: [dock]
+  - id: House_W_corner_N
+    x: [-3.02, -2.9]
+    y: [3.79, 3.82]
+  - id: House_W_corner_S
+    x: [-3.02, -2.9]
+    y: [-3.82, -3.79]

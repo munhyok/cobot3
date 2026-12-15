@@ -56,11 +56,17 @@ ap.add_argument("--harvest", default="0", metavar="N",
 ap.add_argument("--harvest-after", default="auto", metavar="M",
                 help="--harvest 와 같이: 복귀한 뒤 새 빈 상자에 놓을 딸기 수. 기본 auto = --harvest all 이면 딸 수 있는 딸기의 1/3, 숫자면 1")
 ap.add_argument("--harvest-row", type=int, default=15, metavar="K", help="--harvest all: 베드를 따라 7 cm 간격으로 살펴볼 줄기 자리 수 (닿는 자리에만 딸기를 단다)")
+ap.add_argument("--stem-reach", type=float, default=None, metavar="R",
+                help="--harvest 와 같이: 팔 베이스에서 딸기 줄기까지 옆으로 떨어진 거리 [m] (기본 0.5187 = 통로가 좁은 1m_test_v2 장면)")
 ap.add_argument("--harvest-debug", action="store_true",
                 help="--harvest 와 같이: 팔이 딸기를 옮기는 동안 팔·딸기가 닿은 것을 기록해 찍는다 (화면에서는 팔 모양 갱신이 어긋날 수 있다)")
 ap.add_argument("--loaders", type=int, choices=[1, 2], default=1,
                 help="--harvest 와 같이: 적재 로봇 수. 2 = 수확 로봇 앞(A)과 뒤(B)에 한 대씩 서서 교대로 교환하러 다녀온다 "
                      "(A 가 간 동안 팔은 B 상자에, B 가 간 동안 A 의 새 상자에 놓는다)")
+ap.add_argument("--style", choices=["none", "matte-black"], default="none",
+                help="로봇 겉모습 테마 (이 실행에서만 덮어쓴다). matte-black = 무광 블랙 + 포인트 색 (A 주황, B 청록)")
+ap.add_argument("--shot", default="", metavar="PNG", help="준비가 끝난 장면을 이 파일로 저장하고 끝낸다 (겉모습 확인용, 움직이지 않는다)")
+ap.add_argument("--shot-eye", type=float, nargs=6, metavar="V", default=None, help="--shot 의 카메라: 눈 x y z, 보는 점 x y z")
 ap.add_argument("--no-return", action="store_true", help="--route 와 같이: 교환 뒤 통로로 돌아가지 않는다")
 ap.add_argument("--headless", action="store_true")
 ap.add_argument("--build", action="store_true", help="씬(USD)을 다시 만든 뒤 실행. 씬이 없으면 자동으로 만든다")
@@ -190,7 +196,7 @@ if args.harvester:
     assert len(args.harvester) in (2, 3), "--harvester X Y [YAW_DEG]"
     args.harvester_usd = os.path.abspath(args.harvester_usd)
     assert os.path.exists(args.harvester_usd), f"수확 로봇 모델이 없다: {args.harvester_usd}"
-    for _old in ("/World/NovaCarter", "/World/M0609", "/World/ROS2_Bridge"):
+    for _old in ("/World/NovaCarter", "/World/MiR250", "/World/M0609", "/World/ROS2_Bridge"):
         if stage.GetPrimAtPath(_old).IsValid():
             stage.GetPrimAtPath(_old).SetActive(False)
     _h = UsdGeom.Xform.Define(stage, HARVESTER_ROOT)
@@ -222,7 +228,8 @@ if args.harvest:
                              stem_flexibility="medium", cut_angle=1.130, grasp_finger=1.165, speed=1.5, track_tol=0.015, trace=False)
     _robots = P.L.RobotsLayout(robot_gap=FACING_GAP, crate_rest=-L.rest_x)
     assert abs(_robots.arm_front - _robots.arm_behind_chassis - HARVESTER_FRONT) < 1e-3, "수확 로봇 치수가 놓기 시험의 값과 다르다"
-    P.configure(_pargs, app, _robots.demo_layout(), robots=_robots, robot_path=HV_ARM, crate_path=INFO["crates"][INFO["full_on_robot"]],
+    _lay = _robots.demo_layout(**({} if args.stem_reach is None else {"stem_reach": args.stem_reach}))
+    P.configure(_pargs, app, _lay, robots=_robots, robot_path=HV_ARM, crate_path=INFO["crates"][INFO["full_on_robot"]],
                 loader_path=INFO["robot"]["root"], carter_path=HV_CARTER, dt=1 / 120)
     # 수확 로봇 차체는 세워 둔다 (이번 흐름에서 움직이지 않는다). 팔은 차체 대신 월드에 묶는다 → 놓기 시험과 같은 고정 베이스 팔
     P.freeze(stage, HV_CARTER)
@@ -274,6 +281,20 @@ if args.harvest:
     print(f"[harvest] 줄기 자리 {len(_cands)}곳 가운데 딸 수 있는 곳 {len(_stems)}곳 (출발 전 {N_BEFORE}개, 복귀 뒤 {args.harvest_after}개)"
           + "".join(f"\n[harvest]   못 따는 자리 x {s[0]:+.3f}: {w}" for s, w in _skipped))
     assert N_BEFORE >= 1, "딸 수 있는 딸기가 없다"
+    # 장면에 원래 달린 딸기(Farm/*/Berries, 충돌체가 있다)가 지그와 겹치는 구간은 이 실행에서만 끈다
+    _xy = np.array([P.to_world(s)[:2] for s in _cands])
+    _lo, _hi = _xy.min(axis=0) - [0.25, 0.20], _xy.max(axis=0) + [0.25, 0.20]
+    _bb, _off = UsdGeom.BBoxCache(0, [UsdGeom.Tokens.default_, UsdGeom.Tokens.render]), []
+    for _row in stage.GetPrimAtPath("/World/Farm").GetChildren():
+        _bs = _row.GetChild("Berries")
+        for _b in (_bs.GetChildren() if _bs.IsValid() else ()):
+            _r = _bb.ComputeWorldBound(_b).ComputeAlignedRange()
+            if not _r.IsEmpty() and all(_lo[k] <= _r.GetMidpoint()[k] <= _hi[k] for k in (0, 1)):
+                _off.append(_b)
+    for _b in _off:
+        _b.SetActive(False)
+    if _off:
+        print(f"[harvest] 장면에 원래 달린 딸기 {len(_off)}개를 이 실행에서만 끔 (x {_lo[0]:+.2f}~{_hi[0]:+.2f}, y {_lo[1]:+.2f}~{_hi[1]:+.2f})")
     for _i, (_stem, _) in enumerate(_stems):
         _rig = P.StrawberryRig(stage=stage, cut_mode="dynamic_split", stem_center_world=P.to_world(_stem), fruit_mass=_pargs.fruit_mass,
                                stem_flexibility=_pargs.stem_flexibility, spawn_basket=False, berry_usd_path=_berry, hide_anchor=True,
@@ -298,6 +319,29 @@ if args.harvest:
         app.update()
     print(f"[harvest] 준비: 팔 베이스 월드 {np.round(_tb[:3, 3], 3)}, 딸기 지그 {len(RIGS)}개 (줄기 월드 y {P.to_world(RIGS[0][1])[1]:+.3f}, z {P.to_world(RIGS[0][1])[2]:.3f}),"
           f" 적재 로봇 출발 자세 ({args.route[0]:+.3f}, {args.route[1]:+.3f}, {args.route[2]:.0f}°)")
+if args.style != "none":
+    import robot_style  # noqa: E402
+
+    _painted = robot_style.apply(stage, args.style, arm=HARVESTER_ROOT + "/M0609" if args.harvester else None,
+                                 carter=HARVESTER_ROOT + "/NovaCarter" if args.harvester else None,
+                                 loaders=[(INFO["robot"]["root"], "orange")] + ([(ROBOT_B["root"], "teal")] if ROBOT_B else []),
+                                 conveyors=["/World/YStation", INFO["robot"]["root"]] + ([ROBOT_B["root"]] if ROBOT_B else []))
+    for _ in range(10):
+        app.update()
+    print(f"[style] {args.style}: 칠한 부품 수 {_painted}")
+    if os.environ.get("STYLE_DEBUG") and args.harvester:
+        from pxr import Usd, UsdShade  # noqa: E402
+
+        for _root in (HARVESTER_ROOT, HARVESTER_ROOT + "/M0609", HARVESTER_ROOT + "/NovaCarter"):
+            print("[style] children of", _root, [c.GetName() for c in stage.GetPrimAtPath(_root).GetChildren()])
+        _seen = set()
+        for _q in Usd.PrimRange(stage.GetPrimAtPath(HARVESTER_ROOT), Usd.TraverseInstanceProxies()):
+            if _q.IsA(UsdGeom.Gprim) and UsdGeom.Imageable(_q).ComputePurpose() != "guide":
+                _m = UsdShade.MaterialBindingAPI(_q).ComputeBoundMaterial()[0]
+                _key = (str(_q.GetPath()).split("/")[3:5], str(_m.GetPath()) if _m else "-")
+                if "StyleLooks" not in _key[1] and str(_key) not in _seen:
+                    _seen.add(str(_key))
+                    print("[style] not painted:", _q.GetPath(), "|", _key[1])
 # 렌더 주기를 물리 주기와 같게 둔다. 1/60 으로 두면 world.step(render=True) 한 번에 물리가 2칸 돌아
 # GUI 에서만 시간이 절반으로 찍히고, 피벗(키네마틱)을 2칸에 한 번만 옮기게 되어 상자가 미끄러진다 (가지 A yaw −26.5°, 12-13 실측)
 PHYS_DT = 1 / 120
@@ -440,6 +484,21 @@ def run(gen):
 for _ in range(int(1.0 / DT)):  # 상자가 벨트 위에 내려앉을 때까지
     step_world()
 
+if args.shot:
+    from isaacsim.core.utils.viewports import set_camera_view  # noqa: E402
+    from omni.kit.viewport.utility import capture_viewport_to_file, get_active_viewport  # noqa: E402
+
+    _hx, _hy2 = (args.harvester[0], args.harvester[1]) if args.harvester else (dock[0], dock[1])
+    _eye = args.shot_eye or [_hx + 2.4, _hy2 - 0.25, 2.1, _hx - 0.2, _hy2 + 0.1, 0.65]
+    set_camera_view(eye=np.array(_eye[:3]), target=np.array(_eye[3:]))
+    for _ in range(90):  # 화면이 다 그려질 때까지
+        world.step(render=True)
+    capture_viewport_to_file(get_active_viewport(), os.path.abspath(args.shot))
+    for _ in range(30):
+        app.update()
+    print(f"[shot] 화면 저장: {os.path.abspath(args.shot)}")
+    app.close()
+    sys.exit(0)
 full_id = INFO["full_on_robot"]
 ctrl = ExchangeController(L, on_robot=full_id, b_queue=list(INFO["b_queue"]))
 
@@ -633,9 +692,10 @@ def load_roads():
 def drive_route(crate_id) -> bool:
     """도로 지도를 따라 도킹 접근점(S)까지 간다. 도착하면 True."""
     graph, traffic = load_roads()
-    from strawberry_transport.core.transport import TransportController
+    from strawberry_transport.core.transport import TransportConfig, TransportController
 
-    tc = TransportController(ACT.name, graph, traffic)
+    # 이 데모의 수확 로봇은 서 있으므로 기다려도 길이 열리지 않는다 → 멀리 도는 길이라도 바로 간다 (기본은 15 s 기다려 본다)
+    tc = TransportController(ACT.name, graph, traffic, cfg=TransportConfig(detour_patience_s=0.0))
     tc.start("S", float(ROBOT["base_docked"][2]))
     n_log, pose = 0, None
     while app.is_running() and not tc.done:
@@ -680,7 +740,11 @@ def drive_return(crate_id, start_pose) -> bool:
         rcfg = rt.ReturnConfig()
         print(f"[return] 수확 로봇 좌표 없음 → 출발했던 자리 ({start_slot.x:+.3f}, {start_slot.y:+.3f}) 로 돌아간다")
     # 정지점 id 는 로봇마다 다르게 둔다: 서 있는 로봇이 자기 자리를 예약한 채로 있어서, 같은 이름이면 다른 로봇의 복귀가 막힌다
-    rc = rt.ReturnController(ACT.name, graph, traffic, cfg=rcfg, stop_node=f"{rt.STOP_NODE}.{ACT.name}")
+    from strawberry_transport.core.transport import TransportConfig
+
+    # 가는 길과 같이: 수확 로봇이 서 있어 기다려도 막힌 길이 열리지 않으므로 멀리 도는 길이라도 바로 간다
+    rc = rt.ReturnController(ACT.name, graph, traffic, cfg=rcfg, stop_node=f"{rt.STOP_NODE}.{ACT.name}",
+                             transport_cfg=TransportConfig(detour_patience_s=0.0))
     # 출발 전 확인 (LE20): 빈 상자가 덱 자리에 있다 · 잠금이 걸려 있다 · 벨트가 멈췄다
     p = read_poses().get(crate_id) if crate_id else None
     on_deck = p is not None and abs(p[0] - L.rest_x) < 0.02 and abs(p[1]) < 0.02

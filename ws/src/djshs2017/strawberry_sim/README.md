@@ -85,6 +85,33 @@ MiR250 기본 USD는 동봉 URDF를 사용하므로 ROS가 필요하지 않습�
 - 이웃 포기끼리 딸기가 겹치는지는 검사하지 않는다 (주간 20 cm 에 화방 폭이 최대 약 20 cm 라 일부 겹친다).
 - `growth_model.py`·`plant_model.py`·`strawberry_mesh.py` 로 포기와 딸기를 직접 만들던 방식은 모종 에셋이 나오기 전의 임시 구현이고, `build_scene.py` 는 더 이상 쓰지 않는다.
 
+### 4베드 5 m 하우스 (`build_longbed.py`, 2026-12-15)
+
+문혁님 통합 코드의 월드 베이스(`world/longbed_mir250_integration.usda`, 설정 `integration_v2/config/zones_mir250_4bed.yaml`)와
+같은 하우스를 코드로 만든다. 그 월드는 태원님 장면을 바탕으로 하고, 태원님 장면은 이 폴더의 `build_scene.py` 가 만든 1 m 하우스를
+Isaac 화면에서 고친 것이라 다시 만들 스크립트가 없었다. 고친 값(베드 y, 1 m 베드 5개 이음, 하우스 길이)은 `longbed_layout.py` 상수로
+옮겼고, 수확 통로·구역·모종 간격·교환대 도킹 자리는 통합 zones yaml 에서 읽는다.
+
+```bash
+/media/djshs2017/isaacsim/isaac-sim-5.1.0/python.sh build_longbed.py   # pxr 만 쓴다 (usd-core 도 된다)
+python3 test_longbed_layout.py                                         # pxr 이 있으면 통합 월드와 베드 치수까지 비교
+```
+
+| 출력 | 내용 |
+|---|---|
+| `world/greenhouse/longbed_4bed.usd` | 하우스·베드(`Row_XX`, `Row_XX_segK`)·모종 80포기(`Row_XX_V2/PlantsV2`, 통합 월드와 같은 자리·변형·방향)·바닥 표시·길 표시점 |
+| `world/greenhouse/longbed_4bed_gt.json` | 설정, 모종, 수확 구역·길, 적재 로봇 도로 |
+| `world/longbed_4bed_ystation.usd` (+ `_info.json`) | 위 하우스 + 교환대(도킹 (−4.8, 1.92), yaw −90°) + 적재 로봇 + 상자 + 바닥판 |
+| `strawberry_transport/config/roads_longbed_4bed.yaml` | 적재 로봇 도로 지도 (자동 생성, 교환대 범위는 USD 에서 잰다) |
+
+길: 수확 로봇 길 = 통합 수확 통로(y +1.92 동쪽 → 동쪽 끝 도로 x 5.85 → y −1.92 서쪽). 적재 로봇은 이 길을 그대로 쓰고,
+가운데 통로(y 0.01), 서쪽 끝 도로(x −0.90), 교환대 쪽 바깥 도로(x −2.20, 서쪽 끝 도로와 1.30 m 떨어져 두 대가 비켜 갈 수 있다),
+교환대로 가는 길(→ (−2.2, 3.0) → 접근점 S (−4.8, 3.0) → 도킹 자리 D)을 더한 격자를 쓴다.
+바닥 표시: 노랑 = 수확 구역 12개, 검정 = 수확 로봇 길(흰 점 = 구역 정지점), 파랑 = 적재 로봇만 쓰는 길(파란 점 = 교차점).
+
+넣지 않은 것: 로봇(태원님 MiR250 + M0609 수확 로봇, ROS2_Bridge 그래프), 물리 딸기, 온실 LED 조명. 데모는 로봇을 실행 중에 넣고,
+자르는 물리도 수확 쪽이 실행 중에 붙인다.
+
 ## 파일 구성
 
 | 파일 | 역할 | 상태 |
@@ -117,6 +144,9 @@ MiR250 기본 USD는 동봉 URDF를 사용하므로 ROS가 필요하지 않습�
 | `test_strawberry_sim.py` | 위 모듈 검증 모음 | ✅ |
 | `docs_img/` | 문서용 그림 | [`ros_ws/src/djshs2017/strawberry_sim/`](../../../../ros_ws/src/djshs2017/strawberry_sim/) 에 있음 |
 | `requirements.txt` | 단독 테스트·USD 생성용 설치 목록 (`numpy`, `usd-core`). Isaac Sim 의 python 에는 설치하지 않는다 | |
+| `longbed_layout.py` | 4베드 하우스 배치·모종 자리·수확 로봇 길·적재 로봇 도로·바닥 선 (pxr 없음) | |
+| `build_longbed.py` | 4베드 하우스 + 교환대 장면 + 도로 지도 생성 | |
+| `test_longbed_layout.py` | 위 둘의 단독 테스트 (통합 월드와 모종·도킹·베드 비교, 도로 여유) | |
 | `house_dev_1m_02.usd`, `house_dev_1m_02_beds/` | 미리 만들어 둔 하우스 씬과 베드별 payload USD (`build_scene.py` 출력물) | |
 | `out/` | 씬 생성 결과(USD, GT json). `out/path_portability_checks/` 는 경로 이동 시험 때의 기준 사본 | |
 
