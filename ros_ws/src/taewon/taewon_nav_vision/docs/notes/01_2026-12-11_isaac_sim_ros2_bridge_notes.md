@@ -1,5 +1,9 @@
 # Isaac Sim 내부 ROS 2 노드 구현 가이드 (내일 작업용)
 
+> **문서 구분**: 특이사항 (`notes`)  
+> **작성일**: 2026-12-11  
+> **관련 개발기록**: [개발기록 01](../dev_log/01_2026-12-11_dev_log.md)
+
 - **작성일**: 2026-12-11
 - **목적**: `sim_scene_1m.usd` 기반 1단계 초기화(`/sim/ready`) 및 Isaac Sim ↔ ROS 2 브리지 Python Standalone 스크립트 구현 기준 정리
 - **참고 규칙**: `docs/code/code-style-prompt.md` (Type A: Isaac Sim 스크립트)

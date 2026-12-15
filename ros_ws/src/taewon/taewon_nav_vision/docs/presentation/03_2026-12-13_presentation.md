@@ -1,5 +1,9 @@
 # 금일 작업 진행 발표: 1~10단계 1차 통합 (2026-12-13)
 
+> **문서 구분**: 발표자료 (`presentation`)  
+> **발표 기준일**: 2026-12-13  
+> **관련 개발기록**: [개발기록 03](../dev_log/03_2026-12-13_dev_log.md)
+
 - **담당 / 브랜치**: 태원 · `taewon_nav-vision` / `integration1`
 - **대상 환경**: Isaac Sim 5.1 + ROS 2 Jazzy (`cobot3-taewon`)
 
