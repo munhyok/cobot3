@@ -1,0 +1,51 @@
+mdl 1.6;
+
+// 딸기 멍 재질: OmniPBR_ClearCoat(원래 열매 재질) + 정점 primvar "damage"(0~1)로 갈색·무광 혼합.
+// harvest_eval(ros_ws/src/Hoteasik/harvest_eval)가 실행 중 열매 Body 메시에 primvars:damage 를 쓰고 이 재질을 바인딩한다.
+//  - diffuse_tint: 1 -> bruise_tint (텍스처 색에 곱해짐 → 붉은 과육이 어두운 갈색으로)
+//  - roughness: 텍스처 -> bruise_roughness (멍든 곳은 광택이 죽음)
+//  - clearcoat: d 만큼 약해짐
+// damage_override >= 0 이면 primvar 대신 그 값을 쓴다 (primvar 조회가 안 될 때 열매 전체 표시용 대체안).
+
+import ::anno::*;
+import ::math::*;
+import ::scene::*;
+import ::OmniPBR_ClearCoat::OmniPBR_ClearCoat;
+
+export material BerryDamage(
+    uniform texture_2d diffuse_texture = texture_2d(),
+    uniform texture_2d reflectionroughness_texture = texture_2d(),
+    float reflection_roughness_texture_influence = 1.0,
+    uniform texture_2d normalmap_texture = texture_2d(),
+    uniform float bump_factor = 1.0,
+    uniform bool enable_clearcoat = true,
+    float clearcoat_weight = 0.5,
+    float clearcoat_reflection_roughness = 0.08,
+    uniform float clearcoat_bump_factor = 1.0,
+    uniform texture_2d clearcoat_normalmap_texture = texture_2d(),
+    float clearcoat_flatten = 0.0,
+    color bruise_tint = color(0.35, 0.20, 0.10)
+        [[ anno::display_name("Bruise tint"), anno::description("d=1 일 때 텍스처에 곱하는 색") ]],
+    float bruise_roughness = 0.85
+        [[ anno::display_name("Bruise roughness") ]],
+    float damage_override = -1.0
+        [[ anno::display_name("Damage override"), anno::description(">= 0 이면 primvar 대신 이 값") ]]
+)
+= let {
+    float d = math::saturate(damage_override >= 0.0 ? damage_override
+                                                    : scene::data_lookup_float("damage", 0.0));
+} in ::OmniPBR_ClearCoat::OmniPBR_ClearCoat(
+    diffuse_texture: diffuse_texture,
+    diffuse_tint: math::lerp(color(1.0), bruise_tint, d),
+    reflection_roughness_constant: bruise_roughness,
+    reflection_roughness_texture_influence: reflection_roughness_texture_influence * (1.0 - d),
+    reflectionroughness_texture: reflectionroughness_texture,
+    normalmap_texture: normalmap_texture,
+    bump_factor: bump_factor,
+    enable_clearcoat: enable_clearcoat,
+    clearcoat_weight: clearcoat_weight * (1.0 - d),
+    clearcoat_reflection_roughness: clearcoat_reflection_roughness,
+    clearcoat_bump_factor: clearcoat_bump_factor,
+    clearcoat_normalmap_texture: clearcoat_normalmap_texture,
+    clearcoat_flatten: clearcoat_flatten
+);

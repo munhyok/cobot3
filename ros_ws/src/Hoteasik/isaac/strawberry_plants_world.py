@@ -3,7 +3,7 @@
 
 - 월드: isaac/world/strawberry_view_world.usd. 원래 모종(/World/Strawberry)은 끄고, /World/Plants/Plant_{i} 에 변형을 참조한다.
 - 배치: 모종 i 는 (PLANT_X, i * PLANT_SPACING_M, PLANT_Z). 로봇 베이스는 (0, i * PLANT_SPACING_M, 0) 으로 순간이동한다
-  (원래 월드의 로봇·모종 상대 위치와 같다). 팔 자세는 VIEW_DEG 그대로.
+  (원래 월드보다 모종이 0.05 m 더 높다). 팔 자세는 VIEW_DEG 그대로.
 - 베이스 -> 카메라 관계가 바뀌지 않으므로 시작할 때 출력하는 static TF 명령 하나로 모든 모종에 맞다.
 - 순간이동 후 SETTLE_FRAMES 프레임 뒤에 트리거를 한 번 발행한다 (새 시점이 렌더된 다음 촬영되게).
 - 3번째 모종 다음은 1번째로 돌아간다.
@@ -75,8 +75,8 @@ PLANTS_PRIM_PATH = "/World/Plants"
 
 # 모종 배치 (원래 월드: 로봇 (0, 0, 0), 모종 (0.85, 0, 0.55). 딸기는 모종의 -x 쪽, 로봇을 향해 달린다)
 PLANT_COUNT = 3
-PLANT_X = 0.85                  # m, 로봇 베이스에서 모종까지 앞쪽 거리
-PLANT_Z = 0.55                  # m, 모종 높이
+PLANT_X = 0.85                  # m, 로봇 베이스에서 모종까지 앞쪽 거리 (1.0·1.15 는 딸기가 작아 신뢰도가 낮다)
+PLANT_Z = 0.6                   # m, 모종 높이 (원래 0.55. 딸기가 카메라보다 낮아 그리퍼에 가려져 0.05 m 올림)
 PLANT_SPACING_M = 0.5           # m, 모종 사이 간격 (y 방향). 모종 폭은 약 0.41 m
 
 # 로봇 자세: 순간이동할 때마다 이 관절값으로 맞춘다

@@ -34,6 +34,22 @@ DEEP_RED = np.array([0.68, 0.04, 0.06])
 OVERRIPE = np.array([0.40, 0.02, 0.04])
 ACHENE_UNRIPE = np.array([0.72, 0.78, 0.30])
 ACHENE_RIPE = np.array([0.92, 0.76, 0.22])
+# 위 상수가 기본 팔레트. palette.json (color_calib/fit_palette.py 결과) 이 있으면 load_palette 로 덮어쓴다.
+_DEFAULT_PALETTE = dict(green=GREEN, white=WHITE, light_red=LIGHT_RED, deep_red=DEEP_RED, overripe=OVERRIPE,
+                        achene_unripe=ACHENE_UNRIPE, achene_ripe=ACHENE_RIPE)
+
+
+def load_palette(path=None) -> dict:
+    """팔레트 (linear RGB). path 가 None 이거나 없으면 기본값, 파일에 없는 키도 기본값."""
+    pal = {k: np.array(v, float) for k, v in _DEFAULT_PALETTE.items()}
+    if path is not None and Path(path).exists():
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        for k in pal:
+            if k in data:
+                pal[k] = np.array(data[k], float)
+        if "ripe_profile" in data:  # 익은 딸기 꼭지→끝 10구간 색 (실측 color_position 으로 맞춤, 없으면 한 색)
+            pal["ripe_profile"] = np.array(data["ripe_profile"], float).reshape(-1, 3)
+    return pal
 
 TOP_DIMPLE = 0.06  # 꽃받침 자리 오목 깊이 (길이 대비, 팀원 값)
 
@@ -57,6 +73,8 @@ class BerryShape:
     sun_dir: float  # 햇빛 받는 방향 [rad]. 이쪽부터 먼저 붉어짐
     xs_a: tuple = ()  # 단면 푸리에 cos 계수 (k = 2..), 가중치·회전 적용 후
     xs_b: tuple = ()  # 단면 푸리에 sin 계수
+    profile_t: tuple = ()  # 개체 폭 변화 (실측 분포): t 표. 비어 있으면 class_name 의 분류 표를 쓴다
+    profile_r: tuple = ()  # 위 t 에서 반경 / 최대 반경 (최대 1)
 
     @property
     def profile_id(self) -> str:
@@ -132,7 +150,31 @@ def with_cross_section(shape: BerryShape, xs_index: int, weight: float, angle: f
     a2 = a * np.cos(k * angle) - b * np.sin(k * angle)
     b2 = a * np.sin(k * angle) + b * np.cos(k * angle)
     return BerryShape(length=shape.length, radius=shape.radius, class_name=shape.class_name, warp=shape.warp,
-                      sun_dir=shape.sun_dir, xs_a=tuple(float(v) for v in a2), xs_b=tuple(float(v) for v in b2))
+                      sun_dir=shape.sun_dir, xs_a=tuple(float(v) for v in a2), xs_b=tuple(float(v) for v in b2),
+                      profile_t=shape.profile_t, profile_r=shape.profile_r)
+
+
+def ellipse_xs(d2: float, d3: float) -> tuple[tuple, tuple]:
+    """폭 d2 · 두께 d3 인 타원에 가까운 단면: s(φ) = 1 + e·cos 2φ, e = (d2 − d3)/(d2 + d3).
+    평균 반경을 (d2 + d3)/4 로 두면 x 방향 지름 = d2, y 방향 지름 = d3 (imanlab 실측 d2/d3 중앙값 1.06)."""
+    return (float((d2 - d3) / (d2 + d3)),), (0.0,)
+
+
+def real_profile_table(half_w_over_len, t_grid) -> tuple[np.ndarray, np.ndarray]:
+    """실측 폭 변화(꼭지→끝 t_grid 에서 평균 반폭/길이) → 101점 (t, r/최대).
+    t_grid[0] 앞은 1/4 타원으로 r(0)=0 까지 둥글게 닫고 (fit_shape_classes 와 같은 가정, 꽃받침이 가리는 어깨),
+    t_grid[-1] 뒤는 r(1)=0 까지 직선."""
+    w = np.asarray(half_w_over_len, float)
+    tg = np.asarray(t_grid, float)
+    t = np.linspace(0.0, 1.0, 101)
+    r = np.interp(t, tg, w)
+    t0 = tg[0]
+    head = t < t0
+    r[head] = w[0] * np.sqrt(np.clip(1.0 - ((t0 - t[head]) / t0) ** 2, 0.0, None))
+    tail = t > tg[-1]
+    r[tail] = w[-1] * (1.0 - t[tail]) / (1.0 - tg[-1])
+    r[0] = r[-1] = 0.0
+    return t, r / r.max()
 
 
 def cross_section(shape: BerryShape, phi: np.ndarray) -> np.ndarray:
@@ -158,8 +200,10 @@ def xs_weight_for_size(size: float) -> float:
 
 def profile_radius(shape: BerryShape, t: np.ndarray) -> np.ndarray:
     """t∈[0,1] (0=꽃받침 쪽, 1=끝) 의 평균 반경 [m] (단면 배율 s(φ) 를 곱하기 전)."""
-    tt, rr = _table(shape.class_name)
     t = np.clip(np.asarray(t, float), 0.0, 1.0)
+    if shape.profile_t:
+        return shape.radius * np.interp(t, shape.profile_t, shape.profile_r)
+    tt, rr = _table(shape.class_name)
     return shape.radius * np.interp(t**shape.warp, tt, rr) / _warp_max(shape.class_name, shape.warp)
 
 
@@ -190,7 +234,8 @@ def _smoothstep(e0: float, e1: float, x) -> np.ndarray:
     return x * x * (3 - 2 * x)
 
 
-def ripeness_colors(t: np.ndarray, phi: np.ndarray, ripeness: float, sun_dir: float) -> tuple[np.ndarray, np.ndarray]:
+def ripeness_colors(t: np.ndarray, phi: np.ndarray, ripeness: float, sun_dir: float,
+                    palette: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
     """(linear RGB 색, 붉은 정도 w) — 팀원 strawberry_mesh.ripeness_colors 이식.
 
     ripeness 0.00~0.25 : 녹색 → 0.25~0.45 : 백색 → 0.45~0.90 : 끝부터 착색 → 0.95~ : 과숙
@@ -198,6 +243,9 @@ def ripeness_colors(t: np.ndarray, phi: np.ndarray, ripeness: float, sun_dir: fl
     t = np.asarray(t, float)
     phi = np.asarray(phi, float)
     ripeness = float(np.clip(ripeness, 0.0, 1.0))
+    P = palette or _DEFAULT_PALETTE
+    GREEN, WHITE, LIGHT_RED, DEEP_RED, OVERRIPE = (P["green"], P["white"], P["light_red"], P["deep_red"],
+                                                   P["overripe"])
     base = GREEN + (WHITE - GREEN) * _smoothstep(0.20, 0.45, ripeness)
     coverage = float(np.clip((ripeness - 0.45) / 0.45, 0.0, 1.0))
     if coverage <= 0.0:
@@ -207,10 +255,16 @@ def ripeness_colors(t: np.ndarray, phi: np.ndarray, ripeness: float, sun_dir: fl
         w = _smoothstep(-0.07, 0.07, t + sun - (1.0 - coverage))
         if coverage >= 1.0:
             w = np.maximum(w, 0.97)
-    red = LIGHT_RED + (DEEP_RED - LIGHT_RED) * _smoothstep(0.55, 0.92, ripeness)
+    deep = DEEP_RED
+    if "ripe_profile" in P:  # 꼭지(t=0)→끝(t=1) 구간 중심 (b+0.5)/n 에서 보간 → (..., 3)
+        prof = np.asarray(P["ripe_profile"], float)
+        centers = (np.arange(len(prof)) + 0.5) / len(prof)
+        deep = np.stack([np.interp(t, centers, prof[:, c]) for c in range(3)], axis=-1)
+    red = LIGHT_RED + (deep - LIGHT_RED) * _smoothstep(0.55, 0.92, ripeness)
     if ripeness > 0.95:
         red = red + (OVERRIPE - red) * (ripeness - 0.95) / 0.05
-    colors = base[None, :] * (1 - w[..., None]) + red[None, :] * w[..., None]
+    red = np.broadcast_to(red, t.shape + (3,))
+    colors = base * (1 - w[..., None]) + red * w[..., None]
     return colors, w
 
 

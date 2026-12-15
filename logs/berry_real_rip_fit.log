@@ -1,0 +1,4 @@
+{"ripe_min": 0.9, "ripe": [0.92, 1.0], "unripe_pale": [0.35, 0.45], "unripe_turning": [0.55, 0.89], "turning_fraction": 0.4}
+ripe    W/IQR red 0.33 hue 1.21 sat 0.82 val 0.22
+unripe  W/IQR red 0.29 hue 0.37 sat 0.09 val 0.36
+저장: /home/rokey/strawberry_ml/metrics/berry_real/ripeness.json

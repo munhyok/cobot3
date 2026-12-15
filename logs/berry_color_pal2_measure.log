@@ -1,0 +1,17 @@
+측정 13659개 (후보 7개, 후보당 중앙값 1950) → /home/rokey/strawberry_ml/berry_color/pal2_render/measurements.csv
+deep_red: 측정 1873 이득 [1.322 3.76  2.812] → [0.237 0.003 0.002] ⇒ [0.104 0.    0.   ]
+white: 측정 1360 이득 [1.285 1.503 1.908] → [0.333 0.234 0.05 ] ⇒ [0.192 0.109 0.016]
+저장: /home/rokey/strawberry_ml/metrics/berry_color/palette_2.json
+| 클래스 | 특징 | 중앙값 실사 → 렌더 | W/IQR | 판단 |
+|---|---|---|---|---|
+| ripe | red | 0.999 → 0.927 | 1.00 | 다르다 |
+| ripe | hue | 4.08 → -5.95 | 2.34 | 다르다 |
+| ripe | sat | 223 → 148 | 2.93 | 다르다 |
+| ripe | val | 123 → 176 | 0.86 | 다르다 |
+| unripe | red | 0 → 0 | 0.12 | 가깝다 |
+| unripe | hue | 39.7 → 49.9 | 0.26 | 다르다 |
+| unripe | sat | 163 → 120 | 0.65 | 다르다 |
+| unripe | val | 130 → 169 | 0.47 | 다르다 |
+
+unripe 착색 비율 (붉은 비율 > 0.5): 실사 0.30 · 렌더 0.23
+저장: /home/rokey/strawberry_ml/berry_color/pal2_render/report

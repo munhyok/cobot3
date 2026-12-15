@@ -1,0 +1,13 @@
+| 클래스 | 특징 | 중앙값 실사 → 렌더 | W/IQR | 판단 |
+|---|---|---|---|---|
+| ripe | red | 0.999 → 0.932 | 0.96 | 다르다 |
+| ripe | hue | 4.08 → -0.118 | 1.23 | 다르다 |
+| ripe | sat | 223 → 171 | 2.06 | 다르다 |
+| ripe | val | 123 → 122 | 0.24 | 가깝다 |
+| unripe | red | 0 → 0 | 0.06 | 가깝다 |
+| unripe | hue | 39.7 → 46.7 | 0.23 | 가깝다 |
+| unripe | sat | 163 → 146 | 0.35 | 다르다 |
+| unripe | val | 130 → 153 | 0.29 | 다르다 |
+
+unripe 착색 비율 (붉은 비율 > 0.5): 실사 0.30 · 렌더 0.26
+저장: /home/rokey/strawberry_ml/berry_color/final2_render/report

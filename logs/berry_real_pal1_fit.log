@@ -1,0 +1,3 @@
+deep_red: 측정 576 이득 [1.00e+00 3.68e+03 3.35e+03] → [0.102 0.    0.   ] ⇒ [0.23 0.   0.  ]
+white: 측정 716 이득 [0.864 0.955 0.744] → [0.168 0.102 0.012] ⇒ [0.153 0.084 0.013]
+저장: /home/rokey/strawberry_ml/metrics/berry_real/palette_1.json
