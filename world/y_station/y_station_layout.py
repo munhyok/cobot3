@@ -195,6 +195,15 @@ class YStationLayout:
             k += 1
         return k
 
+    @property
+    def deck_front(self) -> float:
+        """로봇 덱 가이드가 시작하는 x (덱 앞 끝에서 조금 안쪽)."""
+        return -self.cfg.dock_gap
+
+    def unit_cmd(self, cmd: dict) -> dict:
+        """제어기의 벨트 명령 → 실제 벨트(에셋)별 명령. 벨트를 나눈 배치(belt_gap.GapLayout)에서만 달라진다."""
+        return cmd
+
     # ----- 벨트 -----
     def _build_belts(self):
         c = self.cfg
@@ -233,8 +242,8 @@ class YStationLayout:
                 (f"stem_flare_{br}", (c.dock_gap, sg * wide), (c.dock_gap + fl, y)),
                 (f"stem_guide_{br}", (c.dock_gap + fl, y), (self.stem_x1 - fl, y)),
                 (f"stem_flare_pivot_{br}", (self.stem_x1 - fl, y), (self.stem_x1, sg * wide)),
-                (f"deck_flare_{br}", (-c.dock_gap, sg * wide), (-c.dock_gap - fl, y)),
-                (f"deck_guide_{br}", (-c.dock_gap - fl, y), (-c.robot_len, y)),
+                (f"deck_flare_{br}", (self.deck_front, sg * wide), (self.deck_front - fl, y)),
+                (f"deck_guide_{br}", (self.deck_front - fl, y), (-c.robot_len, y)),
             ]
             for side, lat in (("outer", off), ("inner", -off)):  # 가지: 피벗 쪽 입구가 깔때기
                 lat_wide = lat + np.sign(lat) * c.flare
