@@ -73,6 +73,13 @@ class HarvestRepository:
             {"crate_id": crate_id}, {"$set": updates}, session=session
         )
 
+    async def clear_robot_crates(
+        self, robot_id: str, session: AsyncClientSession | None = None
+    ) -> None:
+        await mongo_manager.get_db()["crates"].update_many(
+            {"robot_id": robot_id}, {"$set": {"robot_id": None}}, session=session
+        )
+
     async def insert_crate_slots(
         self, docs: list[dict[str, Any]], session: AsyncClientSession | None = None
     ) -> None:

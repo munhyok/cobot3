@@ -224,6 +224,7 @@ if ROS_AVAILABLE:
 
             self.create_subscription(Odometry, "/odom", self._on_odom, qos)
             self.create_subscription(Bool, "/zone/active", self._on_zone, 10)
+            self.create_subscription(String, "/zone/active_id", self._on_zone_id, 10)
             self.create_subscription(Int32, "/nav/exception_code", self._on_exc, 10)
             self.create_subscription(JointState, "/joint_states", self._on_joints, qos)
             self.create_subscription(Image, "/camera/color/image_raw", self._on_image, qos)
@@ -243,6 +244,9 @@ if ROS_AVAILABLE:
 
         def _on_zone(self, msg: Bool) -> None:
             self._store.update_zone(bool(msg.data))
+
+        def _on_zone_id(self, msg: String) -> None:
+            self._store.update_zone(bool(msg.data.strip()))
 
         def _on_exc(self, msg: Int32) -> None:
             self._store.update_exception_code(int(msg.data))

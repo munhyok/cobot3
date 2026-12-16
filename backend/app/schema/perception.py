@@ -33,7 +33,7 @@ class DetectionCreate(BaseModel):
     bbox: list[float] | None = None
     class_name: str | None = Field(default=None, alias="class")
     confidence: float = Field(..., ge=0, le=1)
-    ripeness: str | bool | None = None
+    ripeness: float | int | str | bool | None = None
     cut_uv_A: list[float] | None = None
     cut_uv_B: list[float] | None = None
     stem_valid: bool | None = None

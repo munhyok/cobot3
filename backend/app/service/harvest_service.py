@@ -182,15 +182,21 @@ class HarvestService:
             await harvest_repo.insert_exchange_mission(mission_doc, session=session)
 
             if req.success and req.new_crate_id:
-                await harvest_repo.update_crate(req.crate_id, {"robot_id": None}, session=session)
+                await harvest_repo.clear_robot_crates(req.robot_id, session=session)
                 await harvest_repo.update_crate(
-                    req.new_crate_id, {"robot_id": req.robot_id}, session=session
+                    req.crate_id, {"robot_id": None, "status": "AT_STATION"}, session=session
                 )
-                await harvest_repo.upsert_robot(
-                    req.robot_id,
-                    {"active_crate_id": req.new_crate_id, "updated_at": datetime.now(timezone.utc)},
-                    session=session,
+                await harvest_repo.update_crate(
+                    req.new_crate_id, {"robot_id": req.robot_id, "status": "ACTIVE"}, session=session
                 )
+                robot_patch: dict[str, Any] = {
+                    "active_crate_id": req.new_crate_id,
+                    "updated_at": datetime.now(timezone.utc),
+                }
+                if req.assigned_slot in ("front", "back"):
+                    robot_patch["assigned_slot"] = req.assigned_slot
+                    robot_patch["formation_position"] = "FRONT" if req.assigned_slot == "front" else "REAR"
+                await harvest_repo.upsert_robot(req.robot_id, robot_patch, session=session)
 
             return {"duplicate": False, "mission_id": req.mission_id}
 

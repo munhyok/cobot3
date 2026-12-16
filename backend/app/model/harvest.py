@@ -45,6 +45,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                     "robot_id": {"bsonType": "string", "maxLength": 64},
                     "robot_type": {"bsonType": ["string", "null"]},
                     "formation_position": {"enum": ["FRONT", "REAR", None]},
+                    "assigned_slot": {"enum": ["front", "back", None]},
                     "state": {
                         "enum": [
                             "READY", "FOLLOW", "LOADING", "FULL", "GO_STATION",
@@ -193,6 +194,12 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                     "grip_force_n": {"bsonType": ["double", "int", "null"], "minimum": 0},
                     "grip_force_valid": {"bsonType": ["bool", "null"]},
                     "damage_label_by": {"enum": ["SENSOR", "VISION", "HUMAN", None]},
+                    "approach_mode": {"enum": ["wedge", "bottom_up", "straight", None]},
+                    "cut_retry_count": {"bsonType": ["int", "null"], "minimum": 0},
+                    "in_transit_dropped": {"bsonType": ["bool", "null"]},
+                    "loader_slot": {"enum": ["front", "back", None]},
+                    "place_surface_z_m": {"bsonType": ["double", "int", "null"]},
+                    "bed_wall_y_m": {"bsonType": ["double", "int", "null"]},
                 },
             }
         },
@@ -294,6 +301,8 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                             "new_crate_id": {"bsonType": ["string", "null"]},
                             "station_id": {"bsonType": "string"},
                             "formation_position": {"enum": ["FRONT", "REAR"]},
+                            "departed_slot": {"enum": ["front", "back", None]},
+                            "assigned_slot": {"enum": ["front", "back", None]},
                             "exit_direction": {"enum": [-1, 1]},
                             "success": {"bsonType": "bool"},
                             "status": {"enum": ["SUCCESS", "FAILED", "CANCELLED"]},
@@ -314,12 +323,6 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                 {"$or": [{"success": True, "status": "SUCCESS"}, {"success": False, "status": {"$ne": "SUCCESS"}}]},
                 {"$or": [{"success": False}, {"new_crate_id": {"$type": "string"}}]},
                 {"$expr": {"$ne": ["$new_crate_id", "$crate_id"]}},
-                {
-                    "$or": [
-                        {"formation_position": "FRONT", "exit_direction": 1},
-                        {"formation_position": "REAR", "exit_direction": -1},
-                    ]
-                },
             ]
         },
         "indexes": [
