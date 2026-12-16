@@ -26,7 +26,8 @@
 
       <nav class="page-tabs">
         <button class="page-tab active" data-page="overview">종합 현황</button>
-        <button class="page-tab" data-page="console">카메라 · 제어</button>
+        <button class="page-tab" data-page="berry">딸기 정보</button>
+        <button class="page-tab" data-page="camera">카메라</button>
       </nav>
 
       <div class="status-controls">
@@ -121,6 +122,7 @@
             <span><i class="lg-box lg-path"></i> 주행 경로</span>
             <span><i class="lg-box lg-done"></i> 고설 베드 (딸기)</span>
             <span><i class="lg-box lg-zone"></i> 작업 Zone (저속)</span>
+            <span title="ROS 값이 오지 않을 때 DB에 1초마다 기록되는 위치를 씁니다">DB = 실제 위치 (1초 간격)</span>
             <span title="수확 로봇 앞뒤 0.98 m로 계산한 위치">추정 = 편대 계산 위치</span>
             <span title="v3는 상태가 바뀔 때만 위치를 보냅니다">보고 = 마지막 보고 위치</span>
           </div>
@@ -129,134 +131,109 @@
       </section>
     </main>
 
-    <!-- 두 번째 페이지: CCTV + 텔레메트리 + 수동 조작 -->
-    <main id="page-console" class="console-body" hidden>
-      <section class="cctv-column">
-        <!-- CCTV: 수확 카메라 / 온실 전경 카메라 전환 -->
-        <div class="dark-monitor-panel">
-          <div class="monitor-header">
-            <div class="cctv-tabs">
-              <button class="cctv-tab" data-cctv="harvest" title="숫자 키 1"><i class="cctv-dot"></i>CAM 1 수확</button>
-              <button class="cctv-tab" data-cctv="overview" title="숫자 키 2"><i class="cctv-dot"></i>CAM 2 온실 전경</button>
-            </div>
-            <div class="cctv-info">
-              <span id="cctv-status" class="monitor-pill err">NO SIGNAL</span>
-              <span id="exc-pill" class="monitor-pill">NORMAL</span>
-            </div>
-          </div>
-          <div id="cctv-screen" class="monitor-screen">
-            <div id="cctv-harvest" class="cctv-feed">
-              <img alt="수확 카메라 영상" hidden />
-              <span class="cctv-message">NO SIGNAL</span>
-              <span class="cctv-name">CAM 1 수확</span>
-            </div>
-            <div id="cctv-overview" class="cctv-feed">
-              <img alt="온실 전경 카메라 영상" hidden />
-              <span class="cctv-message">NO SIGNAL</span>
-              <span class="cctv-name">CAM 2 온실 전경</span>
-            </div>
-            <div id="cctv-views" class="cctv-views" hidden>
-              <button class="view-btn active" data-overview="iso">쿼터뷰</button>
-              <button class="view-btn" data-overview="top">탑뷰</button>
-              <button class="view-btn" data-overview="follow">로봇 추종</button>
-            </div>
-            <button id="cctv-fullscreen" class="cctv-fullscreen" title="전체 화면" aria-label="CCTV 전체 화면">⛶</button>
-          </div>
-        </div>
-
-      </section>
-
-      <section class="right-column">
-        <!-- 2번 하단 다크 LCD 텔레메트리 창 -->
-        <div class="lcd-telemetry">
-          <div class="lcd-top">
-            <div class="lcd-pose">
-              <span>X: <strong id="val-x">2.45m</strong></span>
-              <span>Y: <strong id="val-y">0.00m</strong></span>
-              <span>Yaw: <strong id="val-yaw">180°</strong></span>
-              <span class="lcd-vel">Vel: <strong id="val-vel">0.25m/s</strong></span>
-            </div>
-            <div class="lcd-title">
-              <span id="exc-status" class="exc-tag">TELEMETRY &amp; JOINT ANGLES</span>
-            </div>
-          </div>
-          <div class="lcd-joints">
-            <span>J1: <b id="j1">+78.0°</b></span>
-            <span>J2: <b id="j2">-25.0°</b></span>
-            <span>J3: <b id="j3">+95.0°</b></span>
-            <span>J4: <b id="j4">0.0°</b></span>
-            <span>J5: <b id="j5">+50.0°</b></span>
-            <span>J6: <b id="j6">+90.0°</b></span>
-          </div>
-        </div>
-
-        <!-- 2번 실버 물리 버튼 조종 패널 -->
-        <div class="silver-panel tactile-panel">
-          <div class="tactile-layout">
-            <!-- JOG CONTROL: app.js 의 JOG_ENABLED 로 켠다 -->
-            <fieldset id="jog-group" class="engraved-group jog-group" hidden>
-              <legend>JOG CONTROL</legend>
-              <div class="jog-pad">
-                <div></div>
-                <button id="jog-fwd" class="metal-btn sq-btn jog-btn" data-vx="1" data-wz="0" aria-label="전진 (W / 위 화살표)">
-                  <span class="jog-arrow">▲</span>
-                  <span class="key-hint">W / ↑</span>
-                </button>
-                <div></div>
-
-                <button id="jog-left" class="metal-btn sq-btn jog-btn" data-vx="0" data-wz="1" aria-label="좌회전 (A / 왼쪽 화살표)">
-                  <span class="jog-arrow">◀</span>
-                  <span class="key-hint">A / ←</span>
-                </button>
-                <button id="jog-stop" class="metal-btn round-stop-btn jog-btn" data-vx="0" data-wz="0" aria-label="정지 (Space)">
-                  <span>STOP</span>
-                  <span class="key-hint">SPACE</span>
-                </button>
-                <button id="jog-right" class="metal-btn sq-btn jog-btn" data-vx="0" data-wz="-1" aria-label="우회전 (D / 오른쪽 화살표)">
-                  <span class="jog-arrow">▶</span>
-                  <span class="key-hint">D / →</span>
-                </button>
-
-                <div></div>
-                <button id="jog-back" class="metal-btn sq-btn jog-btn" data-vx="-1" data-wz="0" aria-label="후진 (S / 아래 화살표)">
-                  <span class="jog-arrow">▼</span>
-                  <span class="key-hint">S / ↓</span>
-                </button>
-                <div></div>
-              </div>
-              <div class="jog-key-legend">키보드 조작: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · <kbd>Space</kbd> 정지</div>
-            </fieldset>
-
-            <!-- OUTRIGGER / ARM PRESET / GRIPPER -->
-            <div class="right-groups">
-              <fieldset class="engraved-group">
-                <legend>OUTRIGGER</legend>
-                <div class="btn-row-2">
-                  <button id="btn-out-up" class="metal-btn rect-btn">UP</button>
-                  <button id="btn-out-down" class="metal-btn rect-btn active-metal">DOWN</button>
-                </div>
-              </fieldset>
-
-              <fieldset class="engraved-group">
-                <legend>ARM PRESET</legend>
-                <div class="btn-row-3">
-                  <button id="btn-arm-left" class="metal-btn rect-btn active-metal">+78°</button>
-                  <button id="btn-arm-home" class="metal-btn rect-btn">0°</button>
-                  <button id="btn-arm-right" class="metal-btn rect-btn">-78°</button>
-                </div>
-              </fieldset>
-
-              <fieldset class="engraved-group">
-                <legend>GRIPPER</legend>
-                <div class="btn-row-2">
-                  <button id="btn-grip-open" class="metal-btn rect-btn">OPEN</button>
-                  <button id="btn-grip-cut" class="metal-btn rect-btn">CUT</button>
-                </div>
-              </fieldset>
-            </div>
-          </div>
+    <!-- 두 번째 페이지: 딸기 한 개의 사진과 기록 -->
+    <main id="page-berry" class="berry-body" hidden>
+      <section class="dark-monitor-panel berry-photo-panel">
+        <div class="berry-photo">
+          <span class="berry-photo-note" data-berry="photo-note"></span>
+          <canvas data-berry="photo" role="img" aria-label="딸기 사진" hidden></canvas>
+          <button class="berry-scan" data-berry="scan-button" title="누르면 크게 봅니다" hidden>
+            <canvas data-berry="scan"></canvas>
+            <span>스캔 사진</span>
+          </button>
         </div>
       </section>
+
+      <section class="silver-panel map-console-panel">
+        <div class="map-card result-card berry-card">
+          <p class="donut-note" data-berry="note" hidden></p>
+          <h2 data-berry="name">-</h2>
+          <dl class="berry-facts">
+            <dt>일련번호</dt>
+            <dd class="berry-id mono" data-berry="id">-</dd>
+            <dt>숙도</dt>
+            <dd><i data-berry="ripeness-key"></i><strong data-berry="ripeness">-</strong></dd>
+            <dt>그리퍼 시도</dt>
+            <dd><strong data-berry="attempts">-</strong><small data-berry="attempts-note"></small></dd>
+            <dt>결과</dt>
+            <dd><span data-berry="result">-</span><small data-berry="result-note"></small></dd>
+          </dl>
+          <div class="berry-list-header">
+            <h3>실패 원인</h3>
+            <span class="fail-total" data-berry="fail-total"></span>
+          </div>
+          <div class="fail-reasons" data-berry="fail-reasons"></div>
+          <div class="berry-list-header">
+            <h3>최근 딸기</h3>
+            <button class="demo-chip" data-berry="latest" title="새 딸기가 나오면 자동으로 바꿔 보여줍니다">최신 딸기 따라가기</button>
+          </div>
+          <div class="berry-list" data-berry="list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 세 번째 페이지: 카메라 + 로봇 위치·관절 값 -->
+    <main id="page-camera" class="camera-body" hidden>
+      <!-- CCTV: 수확 카메라 / 온실 전경 카메라 전환 -->
+      <div class="dark-monitor-panel">
+        <div class="monitor-header">
+          <div class="cctv-tabs">
+            <button class="cctv-tab" data-cctv="harvest" title="숫자 키 1"><i class="cctv-dot"></i>CAM 1 수확</button>
+            <button class="cctv-tab" data-cctv="overview" title="숫자 키 2"><i class="cctv-dot"></i>CAM 2 온실 전경</button>
+            <button class="cctv-tab" data-cctv="exchange" title="숫자 키 3"><i class="cctv-dot"></i>CAM 3 상자 교환</button>
+          </div>
+          <div class="cctv-info">
+            <span id="cctv-status" class="monitor-pill err">NO SIGNAL</span>
+            <span id="exc-pill" class="monitor-pill">NORMAL</span>
+          </div>
+        </div>
+        <div id="cctv-screen" class="monitor-screen">
+          <div id="cctv-harvest" class="cctv-feed">
+            <img alt="수확 카메라 영상" hidden />
+            <span class="cctv-message">NO SIGNAL</span>
+            <span class="cctv-name">CAM 1 수확</span>
+          </div>
+          <div id="cctv-overview" class="cctv-feed">
+            <img alt="온실 전경 카메라 영상" hidden />
+            <span class="cctv-message">NO SIGNAL</span>
+            <span class="cctv-name">CAM 2 온실 전경</span>
+          </div>
+          <div id="cctv-exchange" class="cctv-feed">
+            <div id="exchange-3d" class="exchange-3d"></div>
+            <span class="cctv-message">NO SIGNAL</span>
+            <span class="cctv-name">CAM 3 상자 교환 (3D 가상 카메라)</span>
+          </div>
+          <div id="cctv-views" class="cctv-views" hidden>
+            <button class="view-btn active" data-overview="iso">쿼터뷰</button>
+            <button class="view-btn" data-overview="top">탑뷰</button>
+            <button class="view-btn" data-overview="follow">로봇 추종</button>
+          </div>
+          <button id="cctv-fullscreen" class="cctv-fullscreen" title="전체 화면" aria-label="CCTV 전체 화면">⛶</button>
+        </div>
+      </div>
+
+      <!-- 로봇 위치와 관절 값 -->
+      <div class="lcd-telemetry">
+        <div class="lcd-top">
+          <div class="lcd-pose">
+            <span>X: <strong id="val-x">2.45m</strong></span>
+            <span>Y: <strong id="val-y">0.00m</strong></span>
+            <span>Yaw: <strong id="val-yaw">180°</strong></span>
+            <span class="lcd-vel">Vel: <strong id="val-vel">0.25m/s</strong></span>
+          </div>
+          <div class="lcd-title">
+            <span id="exc-status" class="exc-tag">TELEMETRY &amp; JOINT ANGLES</span>
+          </div>
+        </div>
+        <div class="lcd-joints">
+          <span>J1: <b id="j1">+78.0°</b></span>
+          <span>J2: <b id="j2">-25.0°</b></span>
+          <span>J3: <b id="j3">+95.0°</b></span>
+          <span>J4: <b id="j4">0.0°</b></span>
+          <span>J5: <b id="j5">+50.0°</b></span>
+          <span>J6: <b id="j6">+90.0°</b></span>
+        </div>
+      </div>
     </main>
   </div>
 

@@ -1,4 +1,5 @@
-// 카메라 2대(수확 / 온실 전경)를 전환하며 보는 CCTV 화면. 백엔드의 기존 MJPEG 주소를 그대로 쓴다.
+// 카메라 3대를 전환하며 보는 CCTV 화면. 수확 / 온실 전경은 백엔드의 기존 MJPEG 주소를 그대로 쓰고,
+// 상자 교환은 3D 맵을 스테이션 위에서 그린 가상 카메라다 (시뮬레이션에 그 자리를 찍는 카메라가 없다).
 //
 // <img src="...mjpeg"> 로는 영상이 끊긴 것을 알 수 없어서, fetch 로 직접 읽어 장면마다 받은 시각을 잰다.
 
@@ -121,10 +122,29 @@ class Channel {
   }
 }
 
+// 영상이 아니라 로봇 위치로 그리는 화면. state: { live, text }
+class VirtualChannel {
+  constructor(id) {
+    this.el = document.getElementById(`cctv-${id}`);
+    this.message = this.el.querySelector(".cctv-message");
+    this.state = { live: false, text: "위치 없음" };
+  }
+
+  setAvailable() {}
+
+  refresh() {
+    const { live, text } = this.state;
+    this.el.classList.toggle("no-signal", !live);
+    this.message.textContent = text;
+    return { live, text };
+  }
+}
+
 export class Cctv {
   // onOverviewView(view): 전경 카메라의 시점(iso | top | follow)을 바꾸는 함수
   constructor(onOverviewView) {
     this.channels = Object.fromEntries(CHANNELS.map((c) => [c.id, new Channel(c)]));
+    this.channels.exchange = new VirtualChannel("exchange");
     this.tabs = document.querySelectorAll("[data-cctv]");
     this.tabs.forEach((b) => b.addEventListener("click", () => this.select(b.dataset.cctv)));
     for (const [id, ch] of Object.entries(this.channels)) {
@@ -132,8 +152,8 @@ export class Cctv {
     }
     window.addEventListener("keydown", (ev) => {
       if (ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
-      const ch = CHANNELS[["Digit1", "Digit2"].indexOf(ev.code)];
-      if (ch) this.select(ch.id);
+      const id = Object.keys(this.channels)[["Digit1", "Digit2", "Digit3"].indexOf(ev.code)];
+      if (id) this.select(id);
     });
     const views = document.querySelectorAll("[data-overview]");
     views.forEach((b) =>
@@ -172,19 +192,24 @@ export class Cctv {
   }
 
   setAvailable({ harvest, overview }) {
-    const next = { harvest, overview };
-    for (const [id, ch] of Object.entries(this.channels)) {
-      if (ch.available !== next[id]) ch.setAvailable(next[id]);
+    for (const [id, available] of Object.entries({ harvest, overview })) {
+      const ch = this.channels[id];
+      if (ch.available !== available) ch.setAvailable(available);
     }
+  }
+
+  // 교환 카메라가 쓰는 로봇 위치의 상태
+  setExchangeState(state) {
+    this.channels.exchange.state = state;
   }
 
   refresh() {
     for (const [id, ch] of Object.entries(this.channels)) {
-      const { live, fps } = ch.refresh();
+      const { live, fps, text: label } = ch.refresh();
       document.querySelector(`[data-cctv="${id}"] .cctv-dot`).classList.toggle("live", live);
       if (id !== this.main) continue;
       const text = document.getElementById("cctv-status");
-      text.textContent = live ? `LIVE ${fps.toFixed(0)} FPS` : "NO SIGNAL";
+      text.textContent = label ?? (live ? `LIVE ${fps.toFixed(0)} FPS` : "NO SIGNAL");
       text.className = `monitor-pill ${live ? "" : "err"}`;
     }
   }

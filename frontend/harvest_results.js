@@ -1,34 +1,12 @@
-// 오늘 수확을 시도한 딸기의 결과: 실패 수와, 성공한 딸기의 숙도(70 / 80 / 90)별 수. 백엔드를 GET 으로 읽기만 한다.
-//
-//   시도·성공 수  /analytics/sessions/compare 의 세션별 counts
-//   수확 중       /analytics/sessions/{id}/summary 의 작업 시간 건수(끝난 시도)와 시도 수의 차이. 아직 실패가 아니므로 전체에서 뺀다
-//   숙도          /analytics/sessions/{id}/crates 의 상자 칸마다 적힌 ripeness
-//
-// 상자 칸에서 숙도를 찾지 못한 딸기는 "숙도 미확인"으로 남긴다.
+// 오늘 수확을 시도한 딸기의 결과: 실패 수와, 성공한 딸기의 숙도(70 / 80 / 90)별 수.
+// hmi_server.py 가 harvest_logs 를 세어 준 값을 읽는다. 결과가 아직 없는(따는 중인) 딸기는 전체에서 뺀다.
 
-import { isTodaySession } from "./harvest_stats.js";
+import { todayStamp } from "./harvest_stats.js";
 
-const API = "/api/v1";
 const POLL_MS = 5000;
 const RETRY_MS = 1000;
 const UNSUPPORTED_MS = 30000;
-const SESSION_LIMIT = 50;
 const GRADES = [70, 80, 90];
-
-class HttpError extends Error {
-  constructor(status) {
-    super(`HTTP ${status}`);
-    this.status = status;
-  }
-}
-
-async function get(path) {
-  const res = await fetch(API + path, { signal: AbortSignal.timeout(4000) });
-  if (!res.ok) throw new HttpError(res.status);
-  return (await res.json()).data;
-}
-
-const enc = encodeURIComponent;
 
 // 탐지기의 대표 점수: c70 = 0.75, c80 = 0.85, c90 = 0.95
 export function gradeOf(ripeness) {
@@ -44,13 +22,24 @@ export function summarize(attempts, success, grades, picking = 0) {
   return { attempts, success, picking, failed: Math.max(0, attempts - success), r70, r80, r90, unknown: Math.max(0, success - r70 - r80 - r90) };
 }
 
+// groups: [{ status: SUCCESS | FAIL, ripeness, count }]
+export function countGroups({ groups, picking }) {
+  let attempts = 0;
+  const grades = [];
+  for (const { status, ripeness, count } of groups) {
+    attempts += count;
+    if (status === "SUCCESS") grades.push(...Array(count).fill(gradeOf(ripeness)));
+  }
+  return summarize(attempts, grades.length, grades, picking ? 1 : 0);
+}
+
 export class HarvestResults {
   constructor(onChange) {
     this.onChange = onChange;
     this.set("loading");
   }
 
-  // status: loading | ok | db_off | unsupported(백엔드에 요약 API 없음) | error
+  // status: loading | ok | db_off | unsupported(hmi_server.py 로 켜지 않음) | error
   set(status, data = null) {
     this.status = status;
     this.data = data;
@@ -65,48 +54,16 @@ export class HarvestResults {
         delay = RETRY_MS;
       } else {
         try {
-          this.set("ok", await this.read());
-        } catch (err) {
-          const missing = err.status === 404;
-          this.set(missing ? "unsupported" : "error");
-          if (missing) delay = UNSUPPORTED_MS;
+          const res = await fetch(`/api/v1/ui/harvest-counts?day=${todayStamp()}`, { signal: AbortSignal.timeout(4000) });
+          if (res.ok) this.set("ok", countGroups((await res.json()).data));
+          else this.set(res.status === 404 ? "unsupported" : "error");
+          if (res.status === 404) delay = UNSUPPORTED_MS;
+        } catch (_) {
+          this.set("error");
         }
       }
       setTimeout(poll, delay);
     };
     poll();
-  }
-
-  async read() {
-    const rows = (await get(`/analytics/sessions/compare?limit=${SESSION_LIMIT}`)) ?? [];
-    let attempts = 0;
-    let success = 0;
-    let picking = 0;
-    const grades = [];
-    for (const { session_id: id, status, counts } of rows.filter((r) => isTodaySession(r.session_id))) {
-      attempts += counts.total_attempts;
-      success += counts.harvest_success;
-      if (status === "RUNNING" && counts.total_attempts > counts.harvest_success) picking += await this.sessionPicking(id);
-      if (counts.harvest_success > 0) grades.push(...(await this.sessionGrades(id)));
-    }
-    return summarize(attempts - picking, success, grades, picking);
-  }
-
-  // 로봇은 한 번에 한 개만 딴다. 중간에 꺼진 세션의 기록이 남아 있어도 최대 1개다
-  async sessionPicking(sessionId) {
-    const { counts, details } = await get(`/analytics/sessions/${enc(sessionId)}/summary`);
-    const finished = details.find((d) => d.metric_name === "avg_cycle_time_sec")?.denominator ?? counts.total_attempts;
-    return Math.min(1, Math.max(0, counts.total_attempts - finished));
-  }
-
-  // 숙도를 못 읽어도 시도·실패 수는 보여줄 수 있게 오류를 삼키고 "미확인"으로 남긴다
-  async sessionGrades(sessionId) {
-    try {
-      const crates = (await get(`/analytics/sessions/${enc(sessionId)}/crates`)) ?? [];
-      return crates.flatMap((c) => c.slots ?? []).filter((s) => s.berry_id && s.slot_state === "OCCUPIED").map((s) => gradeOf(s.ripeness));
-    } catch (err) {
-      console.warn("숙도를 읽지 못했습니다:", err.message);
-      return [];
-    }
   }
 }

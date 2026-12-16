@@ -2,7 +2,8 @@
 //
 // v3 는 상태가 바뀔 때만 위치를 보낸다: robot_id, state, formation_position("FRONT" | "REAR" | null), pose {x, y, yaw[rad]} (map 좌표),
 //   state_version(보낸 시각, epoch ms). 앞·뒤 자리는 상자를 교환할 때마다 바뀔 수 있어 로봇은 robot_id 로 구분한다.
-// 그래서 편대를 유지하는 동안에는 수확 로봇 위치에서 계산하고(추정), 그 밖에는 마지막으로 보고한 위치를 보여준다.
+// 그래서 위치는 1초마다 기록되는 nav_logs(robot_positions.js)를 먼저 쓴다. 그 값이 없으면 편대를 유지하는 동안에는
+// 수확 로봇 위치에서 계산하고(추정), 그 밖에는 마지막으로 보고한 위치를 보여준다.
 
 import { FORMATION_DIST, STATION, S_PATH } from "./farm_layout.js";
 
@@ -21,6 +22,12 @@ const STATE_LABELS = {
   WAIT_STATION: "스테이션 대기", DOCK: "도킹 중", TRANSFER: "교환 중", UNDOCK: "도킹 해제",
   RETURN: "복귀 중", ERROR: "오류",
 };
+// nav_logs 의 nav_state_code -> 위 상태. LOADER_FORMATION 은 대기·적재 중·만재를 구분하지 않아 보고된 상태를 쓴다
+const NAV_STATES = {
+  LOADER_FORMATION: "FOLLOW", LOADER_TO_STATION: "GO_STATION", LOADER_WAIT_STATION: "WAIT_STATION",
+  LOADER_DOCKING: "DOCK", LOADER_EXCHANGING: "TRANSFER", LOADER_RETURNING: "RETURN",
+};
+const IN_FORMATION = ["READY", "FOLLOW", "LOADING", "FULL"];
 const FULL_STATES = ["FULL", "GO_STATION", "WAIT_STATION", "DOCK", "TRANSFER"]; // 가득 찬 상자를 싣고 있는 상태
 
 // 로봇 위에 띄울 상태. 편대를 따라가는 동안에는 띄우지 않는다.
@@ -187,10 +194,12 @@ export class LoaderFleet {
   }
 
   // harvester: { pose, source }
-  // source: live(실시간) | est(편대 추정) | report(마지막 보고 위치) | demo | stale(끊김) | none(보고 없음)
-  view(id, harvester, dbOk) {
+  // logged: 지금도 갱신되는 nav_logs 위치 | null
+  // source: live(실시간) | db(1초마다 기록되는 위치) | est(편대 추정) | report(마지막 보고 위치) | demo | stale(끊김) | none(보고 없음)
+  view(id, harvester, dbOk, logged = null) {
     if (harvester.source === "demo") return this.demoView(id);
     const rec = this.records[id];
+    if (logged && dbOk && harvester.source !== "stale") return this.loggedView(rec, logged);
     if (!rec) return { source: "none", pose: null, label: dbOk ? "보고 없음" : "DB 꺼짐", full: false };
 
     const age = Math.max(0, Date.now() + this.clockOffset - rec.version);
@@ -207,6 +216,18 @@ export class LoaderFleet {
       return { ...reported, source: "est", pose: formationPose(harvester.pose, rec.slot), label };
     }
     return { ...reported, source: "report", label: `${label} · ${formatAge(age)}`, status };
+  }
+
+  loggedView(rec, { x, y, yaw, state: code }) {
+    let state = NAV_STATES[code] ?? rec?.state ?? code;
+    if (state === "FOLLOW" && IN_FORMATION.includes(rec?.state)) state = rec.state;
+    return {
+      source: "db",
+      pose: { x, y, yaw },
+      label: describe(rec?.slot, state),
+      full: FULL_STATES.includes(state),
+      status: statusOf(state),
+    };
   }
 
   demoView(id) {
