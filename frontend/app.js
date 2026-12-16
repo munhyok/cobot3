@@ -4,11 +4,13 @@ import { BerryPage } from "./berry_page.js";
 import { Cctv } from "./cctv.js";
 import { Donut } from "./donut.js";
 import { ODOM_ORIGIN, S_PATH } from "./farm_layout.js";
+import { HarvestSpots } from "./harvest_spots.js";
 import { HarvestResults, summarize } from "./harvest_results.js";
 import { ACTIVITY, HarvesterActivity } from "./harvester_activity.js";
 import { LoaderFleet, pathLengthAt } from "./loader_fleet.js";
 import { FarmMap3D, ROBOTS } from "./map3d.js";
 import { RobotPositions } from "./robot_positions.js";
+import { SessionMenu, sessionTime } from "./session_menu.js";
 
 const DEMO_TICK_MS = 260;
 const ESTOP_GRACE_MS = 1500;
@@ -47,6 +49,9 @@ const positions = new RobotPositions(applyLoggedPosition, startSession);
 const donut = new Donut(document.getElementById("harvest-result"));
 const berryPage = new BerryPage(document.getElementById("page-berry"));
 const cctv = new Cctv((view) => sendCommand("set_view", { view }));
+const sessions = new SessionMenu({ onFrame: showReplayFrame, onLive: endReplay });
+let replay = null; // 예전 세션을 재생하는 동안 보여줄 장면 (replay.js 의 at() 값). 평소에는 null
+let beforeReplay = null;
 let map3d = null;
 try {
   map3d = new FarmMap3D(document.getElementById("map-3d"));
@@ -54,6 +59,10 @@ try {
   console.error("3D 맵을 만들지 못했습니다:", err);
   document.getElementById("map-3d-error").hidden = false;
 }
+const spots = new HarvestSpots(document.getElementById("spots-panel"), {
+  mongoOk: () => state.mongoOk,
+  onChange: (list) => map3d?.setSpots(list),
+});
 map3d?.addExchangeView(document.getElementById("exchange-3d"));
 map3d?.ready.catch((err) => {
   console.error("3D 모양을 불러오지 못했습니다:", err);
@@ -62,8 +71,9 @@ map3d?.ready.catch((err) => {
   el.hidden = false;
 });
 
-// live(ROS 실시간) | db(1초마다 기록되는 실제 위치) | stale(연결됐다가 끊김, 마지막 위치) | demo(가짜 주행)
+// replay(예전 세션 재생) | live(ROS 실시간) | db(1초마다 기록되는 실제 위치) | stale(연결됐다가 끊김, 마지막 위치) | demo(가짜 주행)
 function harvesterSource() {
+  if (replay) return "replay";
   if (state.rosConnected) return "live";
   if (positions.fresh("harvester")) return "db";
   return state.everLive ? "stale" : "demo";
@@ -82,6 +92,7 @@ function nearestPathIdx() {
 const sessionStarting = () => performance.now() - state.sessionAt < SESSION_START_MS;
 
 function harvesterStatus(source) {
+  if (source === "replay") return replay.activity;
   if (source === "stale" && sessionStarting()) return { text: "새 세션 준비 중", kind: "waiting" };
   if (source === "stale") return { text: "연결 끊김", kind: "alert" };
   if (estopIgnored()) return { text: "정지 안 됨!", kind: "alert" };
@@ -104,18 +115,19 @@ function demoResults() {
 
 function resultNote({ attempts, picking }) {
   if (picking > 0) return `지금 ${picking}개 수확 중 (결과가 나오면 더해집니다)`;
-  return attempts === 0 ? "이번 세션의 수확 기록이 아직 없습니다" : "";
+  return attempts === 0 ? "이 세션의 수확 기록이 아직 없습니다" : "";
 }
 
 function refreshResults() {
   const demo = harvesterSource() === "demo" && results.status !== "ok"; // 실제 기록이 있으면 로봇이 없어도 그것을 보여준다
   document.getElementById("result-demo").hidden = !demo;
   if (demo) donut.render(demoResults(), "");
+  else if (replay) donut.render(replay.results, resultNote(replay.results));
   else if (results.status === "ok") donut.render(results.data, resultNote(results.data));
   else donut.render(null, RESULT_NOTES[results.status]);
 }
 
-const SOURCE_TEXT = { live: "LIVE", db: "DB", est: "추정", report: "보고", demo: "DEMO", stale: "끊김", none: "-" };
+const SOURCE_TEXT = { replay: "재생", live: "LIVE", db: "DB", est: "추정", report: "보고", demo: "DEMO", stale: "끊김", none: "-" };
 
 // 적재 로봇 위치가 지금 들어오고 있는지를 교환 카메라의 신호 상태로 보여준다
 function exchangeState({ front, back }) {
@@ -138,8 +150,8 @@ function refreshMap() {
   };
   const robots = {
     harvester,
-    front: fleet.view("front", harvester, state.mongoOk, positions.fresh("loader_front")),
-    back: fleet.view("back", harvester, state.mongoOk, positions.fresh("loader_back")),
+    front: replay ? fleet.replayView(replay.front) : fleet.view("front", harvester, state.mongoOk, positions.fresh("loader_front")),
+    back: replay ? fleet.replayView(replay.back) : fleet.view("back", harvester, state.mongoOk, positions.fresh("loader_back")),
   };
   map3d?.update(robots);
   cctv.setExchangeState(exchangeState(robots));
@@ -171,7 +183,7 @@ function refreshUI() {
   });
 
   // KPI
-  const count = results.data?.success ?? (harvesterSource() === "demo" ? state.demoHarvestCount : null);
+  const count = (replay?.results ?? results.data)?.success ?? (harvesterSource() === "demo" ? state.demoHarvestCount : null);
   document.getElementById("kpi-harvest").textContent = count === null ? "-" : `${count}개`;
   document.getElementById("kpi-progress").textContent = `${Math.round((nearestPathIdx() / (S_PATH.length - 1)) * 100)}%`;
 
@@ -184,8 +196,8 @@ function refreshUI() {
   } else {
     const source = harvesterSource();
     const starting = source === "stale" && sessionStarting();
-    ledReady.className = `dome-led ${{ live: "led-green", db: "led-green", demo: "led-off", stale: starting ? "led-amber" : "led-red" }[source]}`;
-    txtReady.textContent = { live: "ROS2 READY", db: "DB 수신", demo: "DEMO", stale: starting ? "새 세션 준비 중" : "연결 끊김" }[source];
+    ledReady.className = `dome-led ${{ replay: "led-amber", live: "led-green", db: "led-green", demo: "led-off", stale: starting ? "led-amber" : "led-red" }[source]}`;
+    txtReady.textContent = { replay: "세션 재생", live: "ROS2 READY", db: "DB 수신", demo: "DEMO", stale: starting ? "새 세션 준비 중" : "연결 끊김" }[source];
   }
 
   const ledOut = document.getElementById("led-outrigger");
@@ -241,6 +253,7 @@ function showPage(page) {
   for (const id of ["overview", "berry", "camera"]) document.getElementById(`page-${id}`).hidden = id !== page;
   berryPage.setShown(page === "berry");
   cctv.setShown(page === "camera");
+  sessions.setSuspended(page === "camera");
 }
 
 function bindControls() {
@@ -254,23 +267,39 @@ function bindControls() {
     });
   });
 
+  // 3D 맵 <-> 수확 위치. 3D 맵으로 돌아오면 보던 시점으로 되돌린다
+  const modeBtns = document.querySelectorAll("[data-map-mode]");
+  modeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const showSpots = btn.dataset.mapMode === "spots";
+      modeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      document.getElementById("view-tabs").classList.toggle("off", showSpots);
+      map3d?.setView(showSpots ? "spots" : document.querySelector(".view-btn[data-view].active").dataset.view);
+      spots.setShown(showSpots);
+    });
+  });
+
   const demoBtn = document.getElementById("btn-demo-toggle");
   demoBtn.addEventListener("click", () => {
+    if (replay) return;
     setDemoMode(!state.demoMode);
     if (state.demoMode) state.everLive = false; // 사용자가 직접 켰을 때만 끊긴 뒤에도 데모로 바꾼다
     refreshUI();
   });
 
+  // 정지와 재개는 실제 로봇에 보내는 명령이라, 예전 세션을 보고 있었으면 먼저 현재 세션으로 돌아온다
   document.getElementById("btn-estop").addEventListener("click", () => {
+    sendCommand("estop");
+    sessions.goLive();
     state.estop = true;
     state.estopAt = performance.now();
     state.vel = 0.0;
     state.outriggerDown = true;
-    sendCommand("estop");
     refreshUI();
   });
 
   document.getElementById("btn-resume").addEventListener("click", () => {
+    sessions.goLive();
     state.estop = false;
     state.exceptionCode = 0;
     state.outriggerDown = false;
@@ -291,27 +320,64 @@ function markLive() {
 
 // 새 시뮬레이션 세션이 시작되면 이전 세션의 값을 모두 지우고 처음부터 보여준다
 function startSession(id, previous) {
-  const [, h, m] = id?.match(/\d{8}_(\d{2})(\d{2})\d{2}/) ?? [];
-  const label = document.getElementById("session-label");
-  label.textContent = h ? `${h}:${m}에 시작한 세션` : "세션 없음";
-  label.title = id ?? "";
+  sessions.setCurrent(id);
   fleet.reset();
   results.restart();
-  berryPage.setSession(id);
+  if (!replay) {
+    showSessionLabel(id);
+    berryPage.setSession(id);
+    spots.setSession(id);
+  }
   if (!previous) return;
 
   activity = new HarvesterActivity();
   state.sessionAt = performance.now();
   state.estop = false;
-  if (!state.rosConnected) Object.assign(state, { ...ODOM_ORIGIN, yawDeg: 0, vel: 0, exceptionCode: 0 });
+  if (!state.rosConnected) Object.assign(replay ? beforeReplay : state, { ...ODOM_ORIGIN, yawDeg: 0, vel: 0, exceptionCode: 0 });
   refreshUI();
+}
+
+function showSessionLabel(id) {
+  const at = sessionTime(id);
+  const label = document.getElementById("session-label");
+  label.textContent = at ? `${at.date} ${at.time}에 시작한 세션` : "세션 없음";
+  label.title = id ?? "";
+}
+
+// 예전 세션의 한 장면을 화면에 놓는다
+function showReplayFrame(view, id) {
+  if (!replay) {
+    const { x, y, yawDeg, vel, outriggerDown, exceptionCode } = state;
+    beforeReplay = { x, y, yawDeg, vel, outriggerDown, exceptionCode };
+    state.exceptionCode = 0;
+  }
+  replay = view;
+  if (view.harvester) {
+    const { x, y, yaw, vel } = view.harvester;
+    Object.assign(state, { x, y, yawDeg: (yaw * 180) / Math.PI, vel: Math.abs(vel), outriggerDown: Math.abs(vel) < 0.01 });
+  }
+  showSessionLabel(id);
+  berryPage.showReplay(id, view.berries);
+  spots.setSession(id, true);
+  refreshUI();
+}
+
+function endReplay() {
+  replay = null;
+  Object.assign(state, beforeReplay);
+  activity = new HarvesterActivity();
+  showSessionLabel(positions.sessionId);
+  berryPage.setSession(positions.sessionId);
+  spots.setSession(positions.sessionId);
+  refreshUI();
+  applyLoggedPosition();
 }
 
 // ROS 값이 오지 않을 때만 DB 위치를 쓴다
 function applyLoggedPosition() {
   berryPage.unsupported = positions.unsupported;
   const r = positions.fresh("harvester");
-  if (state.rosConnected || !r) return;
+  if (replay || state.rosConnected || !r) return;
   markLive();
   state.x = r.x + ODOM_ORIGIN.x;
   state.y = r.y + ODOM_ORIGIN.y;
@@ -332,7 +398,7 @@ function connectWebSocket() {
     state.mongoOk = Boolean(d.mongo_ok);
     cctv.setAvailable({ harvest: Boolean(d.has_camera), overview: Boolean(d.has_overview) });
     if (wasConnected && !state.rosConnected) refreshUI();
-    if (d.ros_connected) {
+    if (d.ros_connected && !replay) {
       markLive();
       state.x = d.x + ODOM_ORIGIN.x;
       state.y = d.y + ODOM_ORIGIN.y;

@@ -224,6 +224,12 @@ export class LoaderFleet {
     return { ...reported, source: "report", label: `${label} · ${formatAge(age)}`, status };
   }
 
+  // 예전 세션을 재생할 때. logged: 그 시각의 위치 | null
+  replayView(logged) {
+    if (!logged) return { source: "none", pose: null, label: "기록 없음", full: false };
+    return { ...this.loggedView(null, logged), source: "replay" };
+  }
+
   loggedView(rec, { x, y, yaw, state: code }) {
     let state = NAV_STATES[code] ?? rec?.state ?? code;
     if (state === "FOLLOW" && IN_FORMATION.includes(rec?.state)) state = rec.state;
