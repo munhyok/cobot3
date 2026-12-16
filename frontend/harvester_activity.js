@@ -1,7 +1,7 @@
 // 수확 로봇이 지금 무엇을 하는지 실시간 텔레메트리로 판정한다.
 //
-// DB 의 nav_state_code 는 첫 구역에 도착한 뒤로는 다음 구역으로 가는 동안에도 계속 HARVESTING 이고, 백엔드에 최신 값을 읽는
-// API 도 없다. 그래서 같은 로봇 값(위치, 속도, 관절)으로 직접 구분한다.
+// DB 의 nav_state_code 는 첫 구역에 도착한 뒤로는 다음 구역으로 가는 동안에도 계속 HARVESTING 이라 쓰지 않는다.
+// 위치와 속도로 이동을, 관절(ROS) 또는 진행 중인 수확 기록(DB)으로 수확을 구분한다.
 
 import { ZONES } from "./farm_layout.js";
 
@@ -30,11 +30,13 @@ export class HarvesterActivity {
     this.armMovedAt = -Infinity;
   }
 
-  // now [ms], x·y 는 map 좌표 [m], joints [deg]
-  update(now, { x, y, vel, joints }) {
+  // now [ms], x·y 는 map 좌표 [m], joints [deg] (DB 위치를 쓸 때는 null), picking: 결과가 아직 없는 수확 기록이 있는지
+  update(now, { x, y, vel, joints, picking = false }) {
     this.anchor ??= { x, y };
     this.stillSince ??= now;
-    if (!this.joints || joints.some((v, i) => Math.abs(v - this.joints[i]) >= ARM_MOVE_DEG)) {
+    if (picking) this.armMovedAt = now;
+    if (!joints) this.joints = null;
+    else if (!this.joints || joints.some((v, i) => Math.abs(v - this.joints[i]) >= ARM_MOVE_DEG)) {
       if (this.joints) this.armMovedAt = now;
       this.joints = [...joints];
     }

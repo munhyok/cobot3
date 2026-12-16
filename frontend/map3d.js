@@ -182,6 +182,9 @@ const VIEWS = {
   iso: { pos: [-6.4, -8.6, 7.6], target: [0.2, -0.5, 0] },
   top: { pos: [0.68, -0.01, 13.5], target: [0.68, 0, 0] },
 };
+// 상자 교환 구역(Y 스테이션, 대기 구역)을 위에서 내려다보는 고정 카메라
+const EXCHANGE_VIEW = { pos: [-3.6, 0.5, 7.0], target: [-3.6, 0.5, 0], fov: 42 };
+const HOUSE_LAYER = 1; // 온실 뼈대. 위에서 볼 때 앞을 가려서 교환 카메라에는 그리지 않는다
 const FOLLOW_OFFSET = new THREE.Vector3(-2.6, -2.8, 2.6);
 
 export class FarmMap3D {
@@ -209,12 +212,14 @@ export class FarmMap3D {
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
     this.camera.up.set(0, 0, 1); // OrbitControls 를 만들기 전에 정해야 한다
+    this.camera.layers.enable(HOUSE_LAYER);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.maxPolarAngle = 86 * DEG; // 바닥 아래로 내려가지 않게
     this.controls.minDistance = 1.5;
     this.controls.maxDistance = 24;
 
     this.labels = [];
+    this.exchange = null;
     for (const b of BEDS) this.addLabel(b.label, "map-label", () => new THREE.Vector3(b.x[1] + 0.35, b.y, b.top));
     this.addLabel(STATION.label, "map-label", () => new THREE.Vector3(...STATION.center, 0.95));
     this.robotLabels = {};
@@ -222,22 +227,15 @@ export class FarmMap3D {
       const robot = this.robots[id];
       // 나란히 설 때 겹치지 않게 수확 로봇은 위에, 적재 로봇은 아래에 붙인다
       const above = id === "harvester";
-      const el = this.addLabel(
-        "", "map-label robot",
-        () => (robot.root.visible ? robot.root.position.clone().setZ(above ? 1.25 : 0) : null),
-        above ? "-100%" : "8px",
-      );
-      const name = document.createElement("span");
-      const status = document.createElement("b");
-      el.append(status, name);
-      this.robotLabels[id] = { name, status };
-      el.style.borderColor = `#${info.color.toString(16).padStart(6, "0")}`;
+      const position = () => (robot.root.visible ? robot.root.position.clone().setZ(above ? 1.25 : 0) : null);
+      this.robotLabels[id] = [this.addRobotLabel(info, position, above ? "-100%" : "8px")];
     }
 
     this.ready = loadShapes().then((shapes) => {
       const house = shapeMesh(this.scene, shapes.house);
       house.material = new THREE.MeshBasicMaterial({ color: 0xb8c7d6, transparent: true, opacity: 0.35, depthWrite: false }); // 안쪽이 가려지지 않게
       house.castShadow = false;
+      house.layers.set(HOUSE_LAYER);
       shapeMesh(this.scene, shapes.station);
       addBeds(this.scene, shapes.row);
       for (const r of Object.values(this.robots)) r.setShapes(shapes);
@@ -250,21 +248,51 @@ export class FarmMap3D {
     this.renderer.setAnimationLoop((t) => this.frame(t));
   }
 
-  addLabel(text, className, position, shiftY = "-50%") {
+  addLabel(text, className, position, shiftY = "-50%", view = this) {
     const el = document.createElement("div");
     el.className = className;
     el.textContent = text;
-    this.container.append(el);
-    this.labels.push({ el, position, shiftY });
+    view.container.append(el);
+    view.labels.push({ el, position, shiftY });
     return el;
   }
 
-  resize() {
-    const { clientWidth: w, clientHeight: h } = this.container;
+  addRobotLabel(info, position, shiftY, view = this) {
+    const el = this.addLabel("", "map-label robot", position, shiftY, view);
+    const name = document.createElement("span");
+    const status = document.createElement("b");
+    el.append(status, name);
+    el.style.borderColor = `#${info.color.toString(16).padStart(6, "0")}`;
+    return { name, status };
+  }
+
+  // 같은 온실을 교환 구역 위에서 한 번 더 그린다
+  addExchangeView(container) {
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.prepend(renderer.domElement);
+    const camera = new THREE.PerspectiveCamera(EXCHANGE_VIEW.fov, 1, 0.1, 80);
+    camera.up.set(0, 1, 0);
+    camera.position.set(...EXCHANGE_VIEW.pos);
+    camera.lookAt(...EXCHANGE_VIEW.target);
+    const view = (this.exchange = { container, renderer, camera, labels: [] });
+    for (const id of ["front", "back"]) {
+      const { root } = this.robots[id];
+      // 상자를 옮기는 모습이 가려지지 않게 로봇의 북쪽에 붙인다
+      const position = () => (root.visible ? root.position.clone().add(new THREE.Vector3(0, 0.5, 0)) : null);
+      this.robotLabels[id].push(this.addRobotLabel(ROBOTS[id], position, "-100%", view));
+    }
+    new ResizeObserver(() => this.resize(view)).observe(container);
+    this.resize(view);
+  }
+
+  resize({ container, renderer, camera } = this) {
+    const { clientWidth: w, clientHeight: h } = container;
     if (!w || !h) return;
-    this.renderer.setSize(w, h);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
   }
 
   setView(view) {
@@ -284,11 +312,12 @@ export class FarmMap3D {
   update(robots) {
     for (const [id, r] of Object.entries(robots)) {
       this.robots[id].set(r);
-      const { name, status } = this.robotLabels[id];
-      name.textContent = ROBOTS[id].name + (r.source === "report" ? " (보고)" : "");
-      status.textContent = r.status?.text ?? "";
-      status.className = `robot-status ${r.status?.kind ?? ""}`;
-      status.hidden = !r.status;
+      for (const { name, status } of this.robotLabels[id]) {
+        name.textContent = ROBOTS[id].name + (r.source === "report" ? " (보고)" : "");
+        status.textContent = r.status?.text ?? "";
+        status.className = `robot-status ${r.status?.kind ?? ""}`;
+        status.hidden = !r.status;
+      }
     }
     const h = robots.harvester.pose;
     this.zones.forEach((mesh, i) => {
@@ -299,13 +328,15 @@ export class FarmMap3D {
   }
 
   frame(now) {
-    if (!this.container.clientWidth) return; // 다른 화면을 보고 있으면 그리지 않는다
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     const k = 1 - Math.exp(-dt / SMOOTH_SEC);
     const hp = this.robots.harvester.root.position;
     const before = hp.clone();
     for (const r of Object.values(this.robots)) r.step(k);
+    // 보고 있지 않은 화면은 그리지 않는다
+    if (this.exchange?.container.clientWidth) this.draw(this.exchange);
+    if (!this.container.clientWidth) return;
     if (this.follow) {
       const moved = hp.clone().sub(before);
       this.controls.target.add(moved);
@@ -316,11 +347,14 @@ export class FarmMap3D {
     this.camera.position.add(clamped.clone().sub(t));
     t.copy(clamped);
     this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    this.draw(this);
+  }
 
-    const { clientWidth: w, clientHeight: h } = this.container;
-    for (const { el, position, shiftY } of this.labels) {
-      const p = position()?.project(this.camera);
+  draw({ container, renderer, camera, labels }) {
+    renderer.render(this.scene, camera);
+    const { clientWidth: w, clientHeight: h } = container;
+    for (const { el, position, shiftY } of labels) {
+      const p = position()?.project(camera);
       const visible = p && p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.05;
       el.style.display = visible ? "" : "none";
       if (visible) el.style.transform = `translate(-50%, ${shiftY}) translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px)`;

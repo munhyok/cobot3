@@ -1,5 +1,6 @@
 // 딸기농장 관제 HMI (3D 온실 맵 + 실버 산업용 HMI 콘솔)
 
+import { BerryPage } from "./berry_page.js";
 import { Cctv } from "./cctv.js";
 import { Donut } from "./donut.js";
 import { ODOM_ORIGIN, S_PATH } from "./farm_layout.js";
@@ -8,10 +9,10 @@ import { HarvestStats } from "./harvest_stats.js";
 import { ACTIVITY, HarvesterActivity } from "./harvester_activity.js";
 import { LoaderFleet, pathLengthAt } from "./loader_fleet.js";
 import { FarmMap3D, ROBOTS } from "./map3d.js";
+import { RobotPositions } from "./robot_positions.js";
 
 const DEMO_TICK_MS = 260;
 const ESTOP_GRACE_MS = 1500;
-const JOG_ENABLED = false;
 
 const state = {
   rosConnected: false,
@@ -24,7 +25,6 @@ const state = {
   yawDeg: 0.0,
   vel: 0.25,
   outriggerDown: true,
-  scanSide: "left", // left(+78) | home(0) | right(-78)
   joints: [78.0, -25.0, 95.0, 0.0, 50.0, 90.0],
   exceptionCode: 0,
   estop: false,
@@ -43,7 +43,9 @@ const fleet = new LoaderFleet();
 const stats = new HarvestStats();
 const activity = new HarvesterActivity();
 const results = new HarvestResults();
+const positions = new RobotPositions(applyLoggedPosition);
 const donut = new Donut(document.getElementById("harvest-result"));
+const berryPage = new BerryPage(document.getElementById("page-berry"));
 const cctv = new Cctv((view) => sendCommand("set_view", { view }));
 let map3d = null;
 try {
@@ -52,6 +54,7 @@ try {
   console.error("3D 맵을 만들지 못했습니다:", err);
   document.getElementById("map-3d-error").hidden = false;
 }
+map3d?.addExchangeView(document.getElementById("exchange-3d"));
 map3d?.ready.catch((err) => {
   console.error("3D 모양을 불러오지 못했습니다:", err);
   const el = document.getElementById("map-3d-error");
@@ -59,15 +62,16 @@ map3d?.ready.catch((err) => {
   el.hidden = false;
 });
 
-// live(실제) | stale(연결됐다가 끊김, 마지막 위치) | demo(가짜 주행)
+// live(ROS 실시간) | db(1초마다 기록되는 실제 위치) | stale(연결됐다가 끊김, 마지막 위치) | demo(가짜 주행)
 function harvesterSource() {
   if (state.rosConnected) return "live";
+  if (positions.fresh("harvester")) return "db";
   return state.everLive ? "stale" : "demo";
 }
 
 // E-STOP 은 정지 속도를 한 번 보낼 뿐이라, v3 의 자율 주행이 속도를 다시 보내면 로봇이 계속 움직일 수 있다
 function estopIgnored() {
-  return state.estop && state.rosConnected && state.vel > 0.02 && performance.now() - state.estopAt > ESTOP_GRACE_MS;
+  return state.estop && ["live", "db"].includes(harvesterSource()) && state.vel > 0.02 && performance.now() - state.estopAt > ESTOP_GRACE_MS;
 }
 
 function nearestPathIdx() {
@@ -86,7 +90,7 @@ function harvesterStatus(source) {
 const RESULT_NOTES = {
   loading: "불러오는 중입니다",
   db_off: "DB에 연결되어 있지 않습니다",
-  unsupported: "이 백엔드에는 수확 시도 수를 읽는 API가 없습니다. 팀 서버와 같은 최신 백엔드가 필요합니다",
+  unsupported: "수확 기록을 읽으려면 서버를 frontend/hmi_server.py 로 켜야 합니다",
   error: "수확 기록을 읽지 못했습니다. 다시 시도합니다",
 };
 
@@ -101,14 +105,24 @@ function resultNote({ attempts, picking }) {
 }
 
 function refreshResults() {
-  const demo = harvesterSource() === "demo";
+  const demo = harvesterSource() === "demo" && results.status !== "ok"; // 실제 기록이 있으면 로봇이 없어도 그것을 보여준다
   document.getElementById("result-demo").hidden = !demo;
   if (demo) donut.render(demoResults(), "");
   else if (results.status === "ok") donut.render(results.data, resultNote(results.data));
   else donut.render(null, RESULT_NOTES[results.status]);
 }
 
-const SOURCE_TEXT = { live: "LIVE", est: "추정", report: "보고", demo: "DEMO", stale: "끊김", none: "-" };
+const SOURCE_TEXT = { live: "LIVE", db: "DB", est: "추정", report: "보고", demo: "DEMO", stale: "끊김", none: "-" };
+
+// 적재 로봇 위치가 지금 들어오고 있는지를 교환 카메라의 신호 상태로 보여준다
+function exchangeState({ front, back }) {
+  const sources = [front.source, back.source];
+  if (!map3d) return { live: false, text: "3D 화면을 열 수 없습니다" };
+  if (sources.includes("demo")) return { live: true, text: "DEMO" };
+  if (sources.some((s) => ["live", "db"].includes(s))) return { live: true, text: "실제 위치 · 3D" };
+  if (sources.some((s) => ["est", "report"].includes(s))) return { live: true, text: "마지막 보고 위치 · 3D" };
+  return { live: false, text: "로봇 위치를 받지 못하고 있습니다" };
+}
 
 function refreshMap() {
   const source = harvesterSource();
@@ -121,10 +135,11 @@ function refreshMap() {
   };
   const robots = {
     harvester,
-    front: fleet.view("front", harvester, state.mongoOk),
-    back: fleet.view("back", harvester, state.mongoOk),
+    front: fleet.view("front", harvester, state.mongoOk, positions.fresh("loader_front")),
+    back: fleet.view("back", harvester, state.mongoOk, positions.fresh("loader_back")),
   };
   map3d?.update(robots);
+  cctv.setExchangeState(exchangeState(robots));
   for (const [id, r] of Object.entries(robots)) {
     const row = document.getElementById(`fleet-${id}`);
     row.querySelector(".fleet-state").textContent = r.label;
@@ -142,13 +157,18 @@ function refreshUI() {
   document.getElementById("val-yaw").textContent = `${Math.round(state.yawDeg)}°`;
   document.getElementById("val-vel").textContent = `${state.vel.toFixed(2)}m/s`;
 
+  const jointsKnown = harvesterSource() !== "db"; // DB 에는 관절 값이 없다
   state.joints.forEach((v, idx) => {
+    if (!jointsKnown) {
+      document.getElementById(`j${idx + 1}`).textContent = "-";
+      return;
+    }
     const sign = v > 0 ? "+" : "";
     document.getElementById(`j${idx + 1}`).textContent = `${sign}${v.toFixed(1)}°`;
   });
 
   // KPI
-  const count = harvesterSource() === "demo" ? state.demoHarvestCount : stats.count;
+  const count = stats.count ?? (harvesterSource() === "demo" ? state.demoHarvestCount : null);
   document.getElementById("kpi-harvest").textContent = count === null ? "-" : `${count}개`;
   document.getElementById("kpi-progress").textContent = `${Math.round((nearestPathIdx() / (S_PATH.length - 1)) * 100)}%`;
 
@@ -160,8 +180,8 @@ function refreshUI() {
     txtReady.textContent = estopIgnored() ? "정지 안 됨" : state.estop ? "E-STOP" : `ERR ${state.exceptionCode}`;
   } else {
     const source = harvesterSource();
-    ledReady.className = `dome-led ${{ live: "led-green", demo: "led-off", stale: "led-red" }[source]}`;
-    txtReady.textContent = { live: "ROS2 READY", demo: "DEMO", stale: "연결 끊김" }[source];
+    ledReady.className = `dome-led ${{ live: "led-green", db: "led-green", demo: "led-off", stale: "led-red" }[source]}`;
+    txtReady.textContent = { live: "ROS2 READY", db: "DB 수신", demo: "DEMO", stale: "연결 끊김" }[source];
   }
 
   const ledOut = document.getElementById("led-outrigger");
@@ -184,18 +204,10 @@ function refreshUI() {
     excTag.textContent = `[${state.exceptionCode}] OBSTACLE / SENSOR TIMEOUT`;
   } else {
     pill.className = `monitor-pill ${state.rosConnected ? "" : "off"}`;
-    pill.textContent = state.rosConnected ? "NORMAL" : "로봇 미연결";
+    pill.textContent = state.rosConnected ? "NORMAL" : harvesterSource() === "db" ? "DB 위치만 수신" : "로봇 미연결";
     excTag.className = "exc-tag";
     excTag.textContent = "TELEMETRY & JOINT ANGLES";
   }
-
-  // 물리 버튼 눌림 상태 동기화
-  document.getElementById("btn-out-down").classList.toggle("active-metal", state.outriggerDown);
-  document.getElementById("btn-out-up").classList.toggle("active-metal", !state.outriggerDown);
-
-  document.getElementById("btn-arm-left").classList.toggle("active-metal", state.scanSide === "left");
-  document.getElementById("btn-arm-home").classList.toggle("active-metal", state.scanSide === "home");
-  document.getElementById("btn-arm-right").classList.toggle("active-metal", state.scanSide === "right");
 
   refreshMap();
   refreshResults();
@@ -222,8 +234,9 @@ function setDemoMode(on) {
 
 function showPage(page) {
   document.querySelectorAll(".page-tab").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  for (const id of ["overview", "console"]) document.getElementById(`page-${id}`).hidden = id !== page;
-  cctv.setShown(page === "console");
+  for (const id of ["overview", "berry", "camera"]) document.getElementById(`page-${id}`).hidden = id !== page;
+  berryPage.setShown(page === "berry");
+  cctv.setShown(page === "camera");
 }
 
 function bindControls() {
@@ -264,139 +277,26 @@ function bindControls() {
     sendCommand("resume_patrol");
     refreshUI();
   });
-
-  document.getElementById("btn-out-up").addEventListener("click", () => {
-    state.outriggerDown = false;
-    sendCommand("outrigger_up");
-    refreshUI();
-  });
-
-  document.getElementById("btn-out-down").addEventListener("click", () => {
-    state.outriggerDown = true;
-    state.vel = 0.0;
-    sendCommand("outrigger_down");
-    refreshUI();
-  });
-
-  document.getElementById("btn-arm-left").addEventListener("click", () => {
-    state.scanSide = "left";
-    state.joints = [78.0, -25.0, 95.0, 0.0, 50.0, 90.0];
-    sendCommand("arm_left");
-    refreshUI();
-  });
-
-  document.getElementById("btn-arm-home").addEventListener("click", () => {
-    state.scanSide = "home";
-    state.joints = [0.0, 0.0, 90.0, 0.0, 90.0, 0.0];
-    sendCommand("arm_home");
-    refreshUI();
-  });
-
-  document.getElementById("btn-arm-right").addEventListener("click", () => {
-    state.scanSide = "right";
-    state.joints = [-78.0, -25.0, 95.0, 0.0, 50.0, 90.0];
-    sendCommand("arm_right");
-    refreshUI();
-  });
-
-  document.getElementById("btn-grip-open").addEventListener("click", () => {
-    sendCommand("gripper_open");
-  });
-
-  document.getElementById("btn-grip-cut").addEventListener("click", () => {
-    state.demoHarvestCount += 1;
-    sendCommand("gripper_cut");
-    refreshUI();
-  });
 }
 
-// 수동 주행(조그). JOG_ENABLED 가 꺼져 있으면 버튼도 키보드(W/A/S/D, 방향키, Space)도 동작하지 않는다
-function bindJog() {
-  document.getElementById("jog-group").hidden = false;
-  let jogTimer = null;
-  const startJog = (btn) => {
-    const vx = parseFloat(btn.dataset.vx) * 0.25;
-    const wz = parseFloat(btn.dataset.wz) * 0.8;
-    setDemoMode(false);
+function markLive() {
+  if (state.everLive) return;
+  state.everLive = true;
+  setDemoMode(false);
+}
 
-    const step = () => {
-      if (vx === 0 && wz === 0) {
-        state.vel = 0.0;
-      } else {
-        state.estop = false;
-        state.outriggerDown = false;
-        state.vel = Math.abs(vx);
-        if (harvesterSource() === "demo") {
-          const rad = (state.yawDeg * Math.PI) / 180;
-          state.x = Math.max(-1.9, Math.min(6.2, state.x + vx * 0.35 * Math.cos(rad)));
-          state.y = Math.max(-3.3, Math.min(3.3, state.y + vx * 0.35 * Math.sin(rad)));
-          state.yawDeg = ((state.yawDeg + wz * 6.0 + 540) % 360) - 180;
-        }
-      }
-      sendCommand("cmd_vel", { linear_x: vx, angular_z: wz });
-      refreshUI();
-    };
-    step();
-    if (vx !== 0 || wz !== 0) {
-      clearInterval(jogTimer);
-      jogTimer = setInterval(step, 120);
-    }
-  };
-  const stopJog = (btn) => {
-    if (jogTimer) {
-      clearInterval(jogTimer);
-      jogTimer = null;
-      if (parseFloat(btn.dataset.vx) !== 0 || parseFloat(btn.dataset.wz) !== 0) {
-        state.vel = 0.0;
-        sendCommand("cmd_vel", { linear_x: 0.0, angular_z: 0.0 });
-        refreshUI();
-      }
-    }
-  };
-
-  document.querySelectorAll(".jog-btn").forEach((btn) => {
-    btn.addEventListener("pointerdown", () => startJog(btn));
-    btn.addEventListener("pointerup", () => stopJog(btn));
-    btn.addEventListener("pointerleave", () => stopJog(btn));
-    btn.addEventListener("pointercancel", () => stopJog(btn));
-  });
-
-  const keyToBtnId = {
-    KeyW: "jog-fwd",
-    ArrowUp: "jog-fwd",
-    KeyS: "jog-back",
-    ArrowDown: "jog-back",
-    KeyA: "jog-left",
-    ArrowLeft: "jog-left",
-    KeyD: "jog-right",
-    ArrowRight: "jog-right",
-    Space: "jog-stop",
-  };
-  let activeKeyCode = null;
-
-  window.addEventListener("keydown", (ev) => {
-    if (ev.target && ["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName)) return;
-    const btnId = keyToBtnId[ev.code];
-    if (!btnId) return;
-    ev.preventDefault();
-    if (ev.repeat || activeKeyCode === ev.code) return;
-    const btn = document.getElementById(btnId);
-    if (!btn) return;
-    activeKeyCode = ev.code;
-    btn.classList.add("active-metal");
-    startJog(btn);
-  });
-
-  window.addEventListener("keyup", (ev) => {
-    const btnId = keyToBtnId[ev.code];
-    if (!btnId) return;
-    const btn = document.getElementById(btnId);
-    if (btn) btn.classList.remove("active-metal");
-    if (activeKeyCode === ev.code) {
-      activeKeyCode = null;
-      if (btn) stopJog(btn);
-    }
-  });
+// ROS 값이 오지 않을 때만 DB 위치를 쓴다
+function applyLoggedPosition() {
+  const r = positions.fresh("harvester");
+  if (state.rosConnected || !r) return;
+  markLive();
+  state.x = r.x + ODOM_ORIGIN.x;
+  state.y = r.y + ODOM_ORIGIN.y;
+  state.yawDeg = (r.yaw * 180) / Math.PI;
+  state.vel = Math.abs(r.vel);
+  state.outriggerDown = state.vel < 0.01;
+  activity.update(performance.now(), { x: state.x, y: state.y, vel: state.vel, joints: null, picking: positions.picking });
+  refreshUI();
 }
 
 function connectWebSocket() {
@@ -410,10 +310,7 @@ function connectWebSocket() {
     cctv.setAvailable({ harvest: Boolean(d.has_camera), overview: Boolean(d.has_overview) });
     if (wasConnected && !state.rosConnected) refreshUI();
     if (d.ros_connected) {
-      if (!state.everLive) {
-        state.everLive = true;
-        setDemoMode(false);
-      }
+      markLive();
       state.x = d.x + ODOM_ORIGIN.x;
       state.y = d.y + ODOM_ORIGIN.y;
       state.yawDeg = d.yaw_deg ?? state.yawDeg;
@@ -422,7 +319,6 @@ function connectWebSocket() {
       state.exceptionCode = d.exception_code ?? 0;
       if (Array.isArray(d.joints) && d.joints.length === 6) {
         state.joints = d.joints;
-        state.scanSide = d.joints[0] > 25 ? "left" : d.joints[0] < -25 ? "right" : "home";
       }
       activity.update(performance.now(), state);
       refreshUI();
@@ -461,9 +357,9 @@ for (const [id, { color }] of Object.entries(ROBOTS)) {
   document.querySelector(`#fleet-${id} .fleet-dot`).style.background = `#${color.toString(16).padStart(6, "0")}`;
 }
 bindControls();
-if (JOG_ENABLED) bindJog();
 refreshUI();
 connectWebSocket();
 fleet.startPolling(() => state.mongoOk);
 stats.startPolling(() => state.mongoOk);
 results.startPolling(() => state.mongoOk);
+positions.startPolling(() => state.mongoOk);
