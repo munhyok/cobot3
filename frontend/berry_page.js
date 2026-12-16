@@ -6,7 +6,7 @@ import { drawScan, loadScan } from "./scan_photo.js";
 const POLL_MS = 5000;
 const NOTES = {
   loading: "불러오는 중입니다",
-  empty: "수확을 시도한 딸기가 아직 없습니다",
+  empty: "이번 세션에서 수확을 시도한 딸기가 아직 없습니다",
   unsupported: "딸기 정보를 읽으려면 서버를 frontend/hmi_server.py 로 켜야 합니다",
   error: "딸기 기록을 읽지 못했습니다. 다시 시도합니다",
 };
@@ -66,18 +66,48 @@ export class BerryPage {
     if (shown) this.poll();
   }
 
+  // 세션이 바뀌면 고른 딸기와 목록을 비우고 새 세션의 기록을 읽는다
+  setSession(id) {
+    this.session = id;
+    this.berries = [];
+    this.selectedId = null;
+    this.reason = null;
+    this.clearDetails();
+    this.render();
+    this.note("loading");
+    if (this.shown) this.poll();
+  }
+
+  clearDetails() {
+    for (const name of ["name", "id", "ripeness", "attempts", "result"]) this.el[name].textContent = "-";
+    for (const name of ["attempts-note", "result-note"]) this.el[name].textContent = "";
+    for (const name of ["ripeness-key", "result"]) this.el[name].className = "";
+    this.photoKey = null;
+    this.scan = null;
+    this.drawPhotos();
+  }
+
   async poll() {
-    try {
-      const res = await fetch(`/api/v1/ui/berries?limit=${LIST_LIMIT}`, { signal: AbortSignal.timeout(4000) });
-      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
-      this.berries = (await res.json()).data;
-      this.note(this.berries.length ? null : "empty");
-      this.render();
-    } catch (err) {
-      this.note(err.status === 404 ? "unsupported" : "error");
+    clearTimeout(this.timer);
+    const session = this.session;
+    if (!session) this.note(this.unsupported ? "unsupported" : "loading");
+    else {
+      try {
+        const query = new URLSearchParams({ session_id: session, limit: LIST_LIMIT });
+        const res = await fetch(`/api/v1/ui/berries?${query}`, { signal: AbortSignal.timeout(4000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const berries = (await res.json()).data;
+        if (session !== this.session) return; // 그사이 세션이 바뀌어 setSession() 이 새로 읽고 있다
+        this.berries = berries;
+        this.note(berries.length ? null : "empty");
+        this.render();
+      } catch (_) {
+        if (session !== this.session) return;
+        this.note("error");
+      }
     }
     clearTimeout(this.timer);
-    if (this.shown) this.timer = setTimeout(() => this.poll(), POLL_MS);
+    if (this.shown) this.timer = setTimeout(() => this.poll(), session ? POLL_MS : 1000);
   }
 
   note(key) {
@@ -123,7 +153,7 @@ export class BerryPage {
     this.reasonState = state;
     const failed = this.berries.map(reasonKey).filter(Boolean);
     const finished = this.berries.filter((b) => b.status).length;
-    this.el["fail-total"].textContent = `최근 ${finished}개 중 ${failed.length}개`;
+    this.el["fail-total"].textContent = `이번 세션 ${finished}개 중 ${failed.length}개`;
     const entries = Object.entries(FAIL_REASONS);
     if (failed.includes("OTHER")) entries.push(["OTHER", OTHER_REASON]);
     this.el["fail-reasons"].replaceChildren(

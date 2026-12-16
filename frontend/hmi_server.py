@@ -1,13 +1,14 @@
 """백엔드 서버(app.main)에 화면용 읽기 전용 조회를 더해 실행한다. 백엔드 코드는 바꾸지 않고 불러 쓰기만 한다.
 
-    GET /api/v1/ui/berries?limit=60     최근 수확을 시도한 딸기들과 그 스캔 사진 번호
-    GET /api/v1/ui/robots               가장 최근 세션에서 로봇마다 마지막으로 기록된 위치 (db_logger 가 1초마다 남긴다)
-    GET /api/v1/ui/harvest-counts?day=  그날(YYYYMMDD) 수확 기록을 결과와 숙도별로 센 값
+    GET /api/v1/ui/robots                      현재 세션과, 로봇마다 마지막으로 기록된 위치 (db_logger 가 1초마다 남긴다)
+    GET /api/v1/ui/berries?session_id=&limit=  그 세션에서 최근 수확을 시도한 딸기들과 그 스캔 사진 번호
+    GET /api/v1/ui/harvest-counts?session_id=  그 세션의 수확 기록을 결과와 숙도별로 센 값
 
 실행: backend 폴더에서 원래 명령의 `app.main:app` 을 `hmi_server:app --app-dir ../frontend` 로 바꾼다.
 """
 
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -31,9 +32,11 @@ router = APIRouter(prefix=f"{settings.API_V1_PREFIX}/ui", tags=["UI (read only)"
 
 
 @router.get("/berries", response_model=StatusResponse)
-async def recent_berries(limit: int = Query(default=60, ge=1, le=200)) -> StatusResponse:
+async def recent_berries(
+    session_id: str = Query(max_length=64), limit: int = Query(default=60, ge=1, le=200)
+) -> StatusResponse:
     db = mongo_manager.get_db()
-    logs = await db["harvest_logs"].find({}).sort("_id", -1).limit(limit).to_list()
+    logs = await db["harvest_logs"].find({"session_id": session_id}).sort("_id", -1).limit(limit).to_list()
 
     # 딸기 번호가 적힌 RGB 사진 = 그 딸기를 목표로 정했을 때의 스캔 사진
     images = db[f"{settings.GRIDFS_BUCKET_NAME}.files"].find(
@@ -53,18 +56,33 @@ async def recent_berries(limit: int = Query(default=60, ge=1, le=200)) -> Status
 
 
 async def is_picking(session_id: str) -> bool:
-    """수확을 시작하면 결과가 빈 기록이 먼저 생긴다. 마지막 기록에 결과가 없으면 지금 따는 중이다."""
-    last = await mongo_manager.get_db()["harvest_logs"].find_one({"session_id": session_id}, sort=[("_id", -1)])
+    """수확을 시작하면 결과가 빈 기록이 먼저 생긴다. 끝나지 않은 세션의 마지막 기록에 결과가 없으면 지금 따는 중이다."""
+    db = mongo_manager.get_db()
+    if await db["sim_sessions"].find_one({"session_id": session_id, "status": "STOPPED"}):
+        return False
+    last = await db["harvest_logs"].find_one({"session_id": session_id}, sort=[("_id", -1)])
     return last is not None and last.get("status") is None
+
+
+async def current_session() -> str | None:
+    """가장 늦게 시작한 세션. 시작할 때 세션 등록이 실패해도 기록은 쌓이므로 sim_sessions 만 보지 않는다."""
+    db = mongo_manager.get_db()
+    started = {}
+    for name in ("sim_sessions", "nav_logs", "harvest_logs"):
+        doc = await db[name].find_one({}, {"session_id": 1}, sort=[("_id", -1)])
+        # 세션 이름(v3_YYYYMMDD_HHMMSS_xxxxxx)에 시작 시각이 들어 있다
+        at = re.search(r"\d{8}_\d{6}", (doc or {}).get("session_id") or "")
+        if at:
+            started[at.group()] = doc["session_id"]
+    return started[max(started)] if started else None
 
 
 @router.get("/robots", response_model=StatusResponse)
 async def robot_positions() -> StatusResponse:
     db = mongo_manager.get_db()
-    session = await db["sim_sessions"].find_one({}, sort=[("_id", -1)])
-    if session is None:
+    session_id = await current_session()
+    if session_id is None:
         return StatusResponse(data={"session_id": None, "picking": False, "robots": []})
-    session_id = session["session_id"]
 
     robots = []
     for robot_id in ROBOT_IDS:
@@ -86,18 +104,14 @@ async def robot_positions() -> StatusResponse:
 
 
 @router.get("/harvest-counts", response_model=StatusResponse)
-async def harvest_counts(day: str = Query(pattern=r"^\d{8}$")) -> StatusResponse:
+async def harvest_counts(session_id: str = Query(max_length=64)) -> StatusResponse:
     db = mongo_manager.get_db()
     cursor = await db["harvest_logs"].aggregate([
-        {"$match": {"session_id": {"$regex": f"^v3_{day}_"}, "status": {"$ne": None}}},
+        {"$match": {"session_id": session_id, "status": {"$ne": None}}},
         {"$group": {"_id": {"status": "$status", "ripeness": "$ripeness"}, "count": {"$sum": 1}}},
     ])
     groups = [{**row["_id"], "count": row["count"]} for row in await cursor.to_list()]
-
-    session = await db["sim_sessions"].find_one({}, sort=[("_id", -1)])
-    running = session is not None and session.get("status") == "RUNNING" and session["session_id"].startswith(f"v3_{day}_")
-    picking = running and await is_picking(session["session_id"])
-    return StatusResponse(data={"groups": groups, "picking": picking})
+    return StatusResponse(data={"groups": groups, "picking": await is_picking(session_id)})
 
 
 added = len(app.router.routes)

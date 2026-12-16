@@ -5,7 +5,6 @@ import { Cctv } from "./cctv.js";
 import { Donut } from "./donut.js";
 import { ODOM_ORIGIN, S_PATH } from "./farm_layout.js";
 import { HarvestResults, summarize } from "./harvest_results.js";
-import { HarvestStats } from "./harvest_stats.js";
 import { ACTIVITY, HarvesterActivity } from "./harvester_activity.js";
 import { LoaderFleet, pathLengthAt } from "./loader_fleet.js";
 import { FarmMap3D, ROBOTS } from "./map3d.js";
@@ -13,6 +12,7 @@ import { RobotPositions } from "./robot_positions.js";
 
 const DEMO_TICK_MS = 260;
 const ESTOP_GRACE_MS = 1500;
+const SESSION_START_MS = 2 * 60 * 1000; // 새 세션이 시작되고 첫 위치가 올 때까지 기다려 주는 시간
 
 const state = {
   rosConnected: false,
@@ -29,6 +29,7 @@ const state = {
   exceptionCode: 0,
   estop: false,
   estopAt: 0,
+  sessionAt: -Infinity, // 화면을 보는 중에 새 세션이 시작된 시각
   demoHarvestCount: 142,
 };
 
@@ -40,10 +41,9 @@ setInterval(updateClock, 1000);
 updateClock();
 
 const fleet = new LoaderFleet();
-const stats = new HarvestStats();
-const activity = new HarvesterActivity();
+let activity = new HarvesterActivity();
 const results = new HarvestResults();
-const positions = new RobotPositions(applyLoggedPosition);
+const positions = new RobotPositions(applyLoggedPosition, startSession);
 const donut = new Donut(document.getElementById("harvest-result"));
 const berryPage = new BerryPage(document.getElementById("page-berry"));
 const cctv = new Cctv((view) => sendCommand("set_view", { view }));
@@ -79,7 +79,10 @@ function nearestPathIdx() {
   return dist.indexOf(Math.min(...dist));
 }
 
+const sessionStarting = () => performance.now() - state.sessionAt < SESSION_START_MS;
+
 function harvesterStatus(source) {
+  if (source === "stale" && sessionStarting()) return { text: "새 세션 준비 중", kind: "waiting" };
   if (source === "stale") return { text: "연결 끊김", kind: "alert" };
   if (estopIgnored()) return { text: "정지 안 됨!", kind: "alert" };
   if (state.estop) return { text: "긴급 정지", kind: "alert" };
@@ -101,7 +104,7 @@ function demoResults() {
 
 function resultNote({ attempts, picking }) {
   if (picking > 0) return `지금 ${picking}개 수확 중 (결과가 나오면 더해집니다)`;
-  return attempts === 0 ? "오늘 수확 기록이 아직 없습니다" : "";
+  return attempts === 0 ? "이번 세션의 수확 기록이 아직 없습니다" : "";
 }
 
 function refreshResults() {
@@ -168,7 +171,7 @@ function refreshUI() {
   });
 
   // KPI
-  const count = stats.count ?? (harvesterSource() === "demo" ? state.demoHarvestCount : null);
+  const count = results.data?.success ?? (harvesterSource() === "demo" ? state.demoHarvestCount : null);
   document.getElementById("kpi-harvest").textContent = count === null ? "-" : `${count}개`;
   document.getElementById("kpi-progress").textContent = `${Math.round((nearestPathIdx() / (S_PATH.length - 1)) * 100)}%`;
 
@@ -180,8 +183,9 @@ function refreshUI() {
     txtReady.textContent = estopIgnored() ? "정지 안 됨" : state.estop ? "E-STOP" : `ERR ${state.exceptionCode}`;
   } else {
     const source = harvesterSource();
-    ledReady.className = `dome-led ${{ live: "led-green", db: "led-green", demo: "led-off", stale: "led-red" }[source]}`;
-    txtReady.textContent = { live: "ROS2 READY", db: "DB 수신", demo: "DEMO", stale: "연결 끊김" }[source];
+    const starting = source === "stale" && sessionStarting();
+    ledReady.className = `dome-led ${{ live: "led-green", db: "led-green", demo: "led-off", stale: starting ? "led-amber" : "led-red" }[source]}`;
+    txtReady.textContent = { live: "ROS2 READY", db: "DB 수신", demo: "DEMO", stale: starting ? "새 세션 준비 중" : "연결 끊김" }[source];
   }
 
   const ledOut = document.getElementById("led-outrigger");
@@ -285,8 +289,27 @@ function markLive() {
   setDemoMode(false);
 }
 
+// 새 시뮬레이션 세션이 시작되면 이전 세션의 값을 모두 지우고 처음부터 보여준다
+function startSession(id, previous) {
+  const [, h, m] = id?.match(/\d{8}_(\d{2})(\d{2})\d{2}/) ?? [];
+  const label = document.getElementById("session-label");
+  label.textContent = h ? `${h}:${m}에 시작한 세션` : "세션 없음";
+  label.title = id ?? "";
+  fleet.reset();
+  results.restart();
+  berryPage.setSession(id);
+  if (!previous) return;
+
+  activity = new HarvesterActivity();
+  state.sessionAt = performance.now();
+  state.estop = false;
+  if (!state.rosConnected) Object.assign(state, { ...ODOM_ORIGIN, yawDeg: 0, vel: 0, exceptionCode: 0 });
+  refreshUI();
+}
+
 // ROS 값이 오지 않을 때만 DB 위치를 쓴다
 function applyLoggedPosition() {
+  berryPage.unsupported = positions.unsupported;
   const r = positions.fresh("harvester");
   if (state.rosConnected || !r) return;
   markLive();
@@ -359,7 +382,6 @@ for (const [id, { color }] of Object.entries(ROBOTS)) {
 bindControls();
 refreshUI();
 connectWebSocket();
-fleet.startPolling(() => state.mongoOk);
-stats.startPolling(() => state.mongoOk);
-results.startPolling(() => state.mongoOk);
+fleet.startPolling(() => state.mongoOk, () => positions.sessionId);
+results.startPolling(() => state.mongoOk, positions);
 positions.startPolling(() => state.mongoOk);
