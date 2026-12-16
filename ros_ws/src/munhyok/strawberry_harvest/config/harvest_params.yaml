@@ -28,16 +28,36 @@ gripper_cutter_ctrl:
 strawberry_motion_node:
   ros__parameters:
     control_hz: 60.0
-    approach_finger_rad: 0.90
+    approach_mode: "wedge"              # "wedge" (완전 닫힘 쐐기 — 밀집 클러스터 추천) | "bottom_up" | "straight"
+    approach_finger_rad: 0.92           # 줄기 앞 개방 폭 (~2.2 cm, 옆 딸기 간섭 최소화)
+    wedge_entry_enabled: true           # approach_mode="wedge"일 때 3단계 쐐기 진입
+    wedge_finger_rad: 1.165             # 완전 닫힘 쐐기 각도 (/motion/cut_armed=False로 오절단 차단)
+    wedge_open_dist_m: 0.035            # 줄기 3.5 cm 앞에서 정지 후 개방
+    wedge_open_settle_sec: 0.25         # 줄기 앞 개방 후 안정화 대기 시간
+    wedge_approach_duration_sec: 1.2    # 1단계: 닫힘 쐐기 진입 소요 시간 (-10 cm -> -3.5 cm)
+    final_engulf_duration_sec: 0.9      # 3단계: 개방 후 최종 진입 소요 시간 (-3.5 cm -> 0 cm)
+    wedge_wall_open_drop_rad: 0.06      # 1단계 쐐기 진입 중 벽 접촉 판정 개방량
+    bottom_up_finger_rad: 0.55          # bottom_up 개방 각도 (~5.5~6 cm 폭, 딸기 몸통 통과 여유)
+    bottom_up_z_drop_m: 0.065           # bottom_up 시작 Z 오프셋 (줄기 아래 6.5 cm)
+    bottom_up_forward_m: 0.045          # bottom_up 시작 전방 오프셋 (줄기 앞 4.5 cm -> ~55° 대각선 상향)
+    bottom_up_duration_sec: 1.5         # bottom_up 대각선 진입 소요 시간
     cut_finger_rad: 1.165
+    carry_hold_finger_rad: 1.165        # 절단 완료 후 이송 중에도 1.165 rad 완전 파지 유지 (꺾인 줄기 미끄럼 방지)
     cut_angle_threshold_rad: 1.130
     pre_approach_dist_m: 0.10     # Straight-line lead-in distance before grasp target
     retreat_dist_m: 0.08          # Straight-line horizontal retreat after cut
     grasp_z_offset_m: 0.025       # Lift sponge center +25 mm above AI grasp_point (calyx/top) squarely onto green stem
-    grasp_forward_offset_m: 0.0   # Extra forward depth along gripper approach axis (0 = exact grasp point)
+    grasp_forward_offset_m: -0.015 # 1.5 cm 덜 진입해 줄기가 뒤쪽 너클 틈으로 지나치지 않고 스펀지·칼날 중앙에 안착
+    cut_retry_max: 2               # 1차 재시도: -1.8 cm 후퇴(너클 낌 구출) -> 2차 재시도: +1.2 cm 전진(깊이 부족 보정)
+    cut_retry_back_m: 0.018
+    cut_retry_depth_m: 0.012
     cartesian_steps: 10           # 1 cm steps along 10 cm straight line
     move_to_pre_duration_sec: 2.6
     pre_approach_max_speed_deg_s: 15.0  # pre_approach 관절 최대 속도 제한 (차체 흔들림 방지)
+    tuck_transit_enabled: true          # 이동 시 팔을 차체 중앙(반경 33.5cm)으로 접고 J1 회전 (베드 충돌 차단)
+    tuck_pose_j2_to_j6_deg: [-45.0, 115.0, 0.0, 60.0, 90.0]
+    tuck_j1_threshold_deg: 18.0
+    transit_corridor_y_max_m: 0.48
     approach_duration_sec: 1.8
     retreat_duration_sec: 1.6
     wall_contact_open_drop_rad: 0.04    # 접근 중 finger_joint가 이만큼 강제 개방되면 베드 벽 접촉 판정

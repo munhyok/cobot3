@@ -133,6 +133,10 @@ def parse_args(argv=None):
                    help='기본 경량 RTX 설정 대신 풀 RTX(반사/간접광/AO/LED그림자) 사용')
     p.add_argument('--cam-frame-skip', type=int, default=4,
                    help='D455 RGB/Depth ROS 발행 프레임 스킵 수 (기본 4 -> 5프레임당 1회 약 10~12Hz, 0이면 매 프레임)')
+    p.add_argument('--belt-speed', type=float, default=0.40,
+                   help='Y-스테이션 컨베이어 벨트 속도 (m/s, 기본 0.40, 원본 0.25)')
+    p.add_argument('--pivot-rate', type=float, default=50.0,
+                   help='Y-스테이션 피벗 턴테이블 회전 속도 (deg/s, 기본 50.0, 원본 20.0)')
     return p.parse_args(argv)
 
 
@@ -173,14 +177,22 @@ class FullCycleRosBridge:
         self._cut_pub = self._node.create_publisher(String, '/sim/cut_event', 10)
         self._cut_en_pub = self._node.create_publisher(Bool, '/sim/cut_feedback_enabled', latched)
         self._cut_en_pub.publish(Bool(data=True))
+        self._holding_pub = self._node.create_publisher(Bool, '/sim/berry_holding', 10)
+        self._last_hold_pub_t = 0.0
+        self._last_hold_val: Optional[bool] = None
+        self.cut_armed: bool = True
         self._joint_pub = self._node.create_publisher(JointState, '/joint_states', 10)
         self._tf_pub = self._node.create_publisher(TFMessage, '/tf', 10)
+        self._node.create_subscription(Bool, '/motion/cut_armed', self._on_cut_armed, latched)
         self._node.create_subscription(Twist, '/cmd_vel', self._on_cmd_vel, 10)
         self._node.create_subscription(String, '/sim/exchange_cmd', self._on_exchange_cmd, 10)
         self._node.create_subscription(PoseStamped, '/loader/formation_goal', self._on_loader_goal, latched)
         self._node.create_subscription(PoseStamped, '/loader/front/formation_goal', self._on_loader_goal, latched)
         self._ok = True
         print('[run_full_cycle_sim] ROS 브리지 시작 (/sim/state, /sim/cut_event, /joint_states, /tf, /loader/front/formation_goal, /cmd_vel->아웃리거, /sim/exchange_cmd)')
+
+    def _on_cut_armed(self, msg) -> None:
+        self.cut_armed = bool(msg.data)
 
     def _on_loader_goal(self, msg) -> None:
         p = msg.pose.position
@@ -209,18 +221,22 @@ class FullCycleRosBridge:
         t = rel_mat.ExtractTranslation()
         q = rel_mat.ExtractRotationQuat()
         im = q.GetImaginary()
-        tf = self._TransformStamped()
-        tf.header.stamp = self._node.get_clock().now().to_msg()
-        tf.header.frame_id = 'm0609_base'
-        tf.child_frame_id = 'camera_color_optical_frame'
-        tf.transform.translation.x = float(t[0])
-        tf.transform.translation.y = float(t[1])
-        tf.transform.translation.z = float(t[2])
-        tf.transform.rotation.x = float(im[0])
-        tf.transform.rotation.y = float(im[1])
-        tf.transform.rotation.z = float(im[2])
-        tf.transform.rotation.w = float(q.GetReal())
-        self._tf_pub.publish(self._TFMessage(transforms=[tf]))
+        stamp = self._node.get_clock().now().to_msg()
+        transforms = []
+        for child_frame in ('camera_color_optical_frame', 'camera_depth_optical_frame'):
+            tf = self._TransformStamped()
+            tf.header.stamp = stamp
+            tf.header.frame_id = 'm0609_base'
+            tf.child_frame_id = child_frame
+            tf.transform.translation.x = float(t[0])
+            tf.transform.translation.y = float(t[1])
+            tf.transform.translation.z = float(t[2])
+            tf.transform.rotation.x = float(im[0])
+            tf.transform.rotation.y = float(im[1])
+            tf.transform.rotation.z = float(im[2])
+            tf.transform.rotation.w = float(q.GetReal())
+            transforms.append(tf)
+        self._tf_pub.publish(self._TFMessage(transforms=transforms))
 
     def _on_cmd_vel(self, msg) -> None:
         if abs(msg.linear.x) > 0.01 or abs(msg.linear.y) > 0.01 or abs(msg.angular.z) > 0.01:
@@ -244,6 +260,15 @@ class FullCycleRosBridge:
     def publish_exchange_status(self, loader_id: str, status: str) -> None:
         if self._ok:
             self._exch_pub.publish(self._String(data=f'{loader_id}:{status}'))
+
+    def publish_berry_holding(self, holding: bool) -> None:
+        if not self._ok:
+            return
+        now = time.monotonic()
+        if self._last_hold_val is not holding or (now - self._last_hold_pub_t) >= 0.08:
+            self._holding_pub.publish(self._Bool(data=bool(holding)))
+            self._last_hold_val = bool(holding)
+            self._last_hold_pub_t = now
 
     def publish_cut_event(self, sim_time: float, finger_rad: float, detail: str) -> None:
         if not self._ok:
@@ -297,9 +322,16 @@ def main() -> None:
     from pxr import Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics
 
     from integration_v2.loader_route_planner import (
+        SLOT_SIGN,
+        STATION_LOCK_RELEASE_LABELS,
+        STATION_LOCK_WAIT_LABELS,
+        apply_loader_traffic_control,
         build_loader_return_route,
         build_loader_to_station_route,
         follow_waypoint_cmd,
+        pick_nearest_free_slot,
+        slot_formation_pose,
+        traffic_priority,
     )
     from integration_v2.y_station_conveyor_driver import YStationConveyorDriver
     from integration_v2.zone_config import load_zone_plan
@@ -422,6 +454,102 @@ def main() -> None:
         opt_p.CreateAttribute('xformOpOrder', Sdf.ValueTypeNames.TokenArray, custom=False).Set(['xformOp:orient'])
         cam_opt_prim = opt_p
         print(f'[run_full_cycle_sim] 광학 프레임 자동 생성: {cam_opt_path}')
+
+    # 영상 촬영용 커스텀 카메라 3대 자동 배치 (Viewport 상단 Perspective ▾ -> Cameras 에서 즉시 전환 가능)
+    def _lookat_quat_wxyz(eye, target, up_hint):
+        e = np.asarray(eye, dtype=np.float64)
+        t_v = np.asarray(target, dtype=np.float64)
+        u = np.asarray(up_hint, dtype=np.float64)
+        fwd = t_v - e
+        fwd /= max(1e-9, float(np.linalg.norm(fwd)))
+        z_cam = -fwd  # USD 카메라는 로컬 -Z 방향을 바라봄
+        x_cam = np.cross(fwd, u)
+        x_cam /= max(1e-9, float(np.linalg.norm(x_cam)))
+        y_cam = np.cross(z_cam, x_cam)
+        R = np.column_stack([x_cam, y_cam, z_cam])
+        tr = float(R[0, 0] + R[1, 1] + R[2, 2])
+        if tr > 0.0:
+            s = 2.0 * math.sqrt(tr + 1.0)
+            qw = 0.25 * s
+            qx = (R[2, 1] - R[1, 2]) / s
+            qy = (R[0, 2] - R[2, 0]) / s
+            qz = (R[1, 0] - R[0, 1]) / s
+        elif R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
+            s = 2.0 * math.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2])
+            qw = (R[2, 1] - R[1, 2]) / s
+            qx = 0.25 * s
+            qy = (R[0, 1] + R[1, 0]) / s
+            qz = (R[0, 2] + R[2, 0]) / s
+        elif R[1, 1] > R[2, 2]:
+            s = 2.0 * math.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2])
+            qw = (R[0, 2] - R[2, 0]) / s
+            qx = (R[0, 1] + R[1, 0]) / s
+            qy = 0.25 * s
+            qz = (R[1, 2] + R[2, 1]) / s
+        else:
+            s = 2.0 * math.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1])
+            qw = (R[1, 0] - R[0, 1]) / s
+            qx = (R[0, 2] + R[2, 0]) / s
+            qy = (R[1, 2] + R[2, 1]) / s
+            qz = 0.25 * s
+        return float(qw), float(qx), float(qy), float(qz)
+
+    def _add_filming_camera(
+        parent_path: str,
+        cam_name: str,
+        eye: tuple[float, float, float],
+        target: tuple[float, float, float],
+        up_hint: tuple[float, float, float],
+        focal_mm: float = 20.0,
+        near_clip: float = 0.05,
+        far_clip: float = 100.0,
+    ) -> Optional[str]:
+        if not stage.GetPrimAtPath(parent_path).IsValid():
+            return None
+        cam_path = f'{parent_path}/{cam_name}'
+        cam = UsdGeom.Camera.Define(stage, cam_path)
+        cam.CreateFocalLengthAttr(float(focal_mm))
+        cam.CreateHorizontalApertureAttr(20.955)
+        cam.CreateClippingRangeAttr(Gf.Vec2f(float(near_clip), float(far_clip)))
+        p = cam.GetPrim()
+        qw, qx, qy, qz = _lookat_quat_wxyz(eye, target, up_hint)
+        p.CreateAttribute('xformOp:translate', Sdf.ValueTypeNames.Double3, custom=False).Set(
+            Gf.Vec3d(float(eye[0]), float(eye[1]), float(eye[2]))
+        )
+        p.CreateAttribute('xformOp:orient', Sdf.ValueTypeNames.Quatd, custom=False).Set(
+            Gf.Quatd(qw, Gf.Vec3d(qx, qy, qz))
+        )
+        p.CreateAttribute('xformOpOrder', Sdf.ValueTypeNames.TokenArray, custom=False).Set(
+            ['xformOp:translate', 'xformOp:orient']
+        )
+        return cam_path
+
+    j6_parent = (
+        '/World/M0609/link_6'
+        if stage.GetPrimAtPath('/World/M0609/link_6').IsValid()
+        else '/World/M0609/angle_bracket'
+    )
+    filming_cams = [
+        _add_filming_camera(
+            '/World/M0609/base_link', 'Cam_Chase_Left',
+            eye=(-1.65, 1.55, 1.08), target=(0.30, 0.10, 0.25), up_hint=(0.0, 0.0, 1.0),
+            focal_mm=20.0, near_clip=0.05,
+        ),
+        _add_filming_camera(
+            '/World/M0609/base_link', 'Cam_Chase_Right',
+            eye=(-1.65, -1.55, 1.08), target=(0.30, -0.10, 0.25), up_hint=(0.0, 0.0, 1.0),
+            focal_mm=20.0, near_clip=0.05,
+        ),
+        _add_filming_camera(
+            j6_parent, 'Cam_Gripper_Diag',
+            eye=(0.19, 0.11, 0.07), target=(0.0, -0.015, 0.255), up_hint=(0.0, 1.0, 0.0),
+            focal_mm=22.0, near_clip=0.02, far_clip=50.0,
+        ),
+    ]
+    created_cams = [c for c in filming_cams if c]
+    if created_cams:
+        print(f'[run_full_cycle_sim] 영상 촬영용 커스텀 카메라 {len(created_cams)}대 배치 완료: {created_cams}')
+
     xform_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
 
     def _discover_stage_yinfo() -> Optional[dict]:
@@ -780,6 +908,21 @@ def main() -> None:
                     'base_link': f'{root_p}/MiR250/base_link',
                 }
 
+    loader_top_cams = []
+    for lid, tag in (('front', 'A'), ('back', 'B')):
+        spec = loader_specs.get(lid)
+        if not spec:
+            continue
+        cam_p = _add_filming_camera(
+            spec['base_link'], f'Cam_Loader_{tag}_Top',
+            eye=(0.0, 0.0, 2.80), target=(0.0, 0.0, 0.45), up_hint=(1.0, 0.0, 0.0),
+            focal_mm=18.0, near_clip=0.05,
+        )
+        if cam_p:
+            loader_top_cams.append(cam_p)
+    if loader_top_cams:
+        print(f'[run_full_cycle_sim] 적재로봇 탑뷰 카메라 {len(loader_top_cams)}대 배치 완료: {loader_top_cams}')
+
     loaders: dict[str, dict] = {
         lid: {
             'id': lid,
@@ -802,25 +945,49 @@ def main() -> None:
             'prev_v': 0.0,
             'prev_w': 0.0,
             'last_log_t': 0.0,
+            'last_traffic_action': 'GO',
+            'traffic_stall_t': 0.0,
+            'backup_rescue_t': 0.0,
+            'waiting_for_dock': False,
+            'assigned_slot': lid,      # 현재 점유·복귀 중인 논리 편대 슬롯 ('front' | 'back' | None)
+            'departed_slot': lid,      # 마지막으로 출발한 논리 슬롯
         }
         for lid, spec in loader_specs.items()
     }
+    slot_owner: dict[str, Optional[str]] = {lid: lid for lid in loaders}
     ys_driver: Optional[YStationConveyorDriver] = None
     if yinfo_loaded is not None and stage.GetPrimAtPath('/World/YStation').IsValid():
         try:
-            ys_driver = YStationConveyorDriver(stage, yinfo_loaded, REPO_DIR)
-            print('[run_full_cycle_sim] Y-스테이션 물리 컨베이어 드라이버 활성화 완료 (실제 벨트·피벗·잠금 구동)')
+            ys_driver = YStationConveyorDriver(
+                stage, yinfo_loaded, REPO_DIR,
+                belt_speed=args.belt_speed,
+                pivot_rate_deg_s=args.pivot_rate,
+            )
+            print(
+                f'[run_full_cycle_sim] Y-스테이션 물리 컨베이어 드라이버 활성화 완료 '
+                f'(belt={args.belt_speed:.2f}m/s, pivot={args.pivot_rate:.0f}°/s)'
+            )
         except Exception as _ys_exc:
             print(f'[run_full_cycle_sim] Y-스테이션 물리 드라이버 비활성({_ys_exc}) -> 타이머 폴백')
     station_dock_owner: Optional[str] = None
     fallback_exch_timers: dict[str, Optional[float]] = {'front': None, 'back': None}
     prev_sim_t: Optional[float] = None
+    tracked_cut_slots: set[str] = set()
+    held_berry_path: Optional[str] = None
+    held_berry_rb = None
+    held_drop_logged = False
+    left_pad_prim = stage.GetPrimAtPath('/World/M0609/left_grip_pad')
+    right_pad_prim = stage.GetPrimAtPath('/World/M0609/right_grip_pad')
+    if not (left_pad_prim.IsValid() and right_pad_prim.IsValid()):
+        left_pad_prim = stage.GetPrimAtPath('/World/M0609/left_triangle_blade')
+        right_pad_prim = stage.GetPrimAtPath('/World/M0609/right_triangle_blade')
 
     def _invalidate_physics_handles() -> None:
-        nonlocal outrigger_art, outrigger_deployed, harvester_chassis_rb
+        nonlocal outrigger_art, outrigger_deployed, harvester_chassis_rb, held_berry_rb
         outrigger_art = None
         outrigger_deployed = None
         harvester_chassis_rb = None
+        held_berry_rb = None
         for st in loaders.values():
             st['art'] = None
             st['chassis_rb'] = None
@@ -828,16 +995,20 @@ def main() -> None:
             ys_driver.invalidate_handles()
 
     def _on_stop(_event):
-        nonlocal station_dock_owner, prev_sim_t
+        nonlocal station_dock_owner, prev_sim_t, held_berry_path, held_berry_rb, held_drop_logged
         _invalidate_physics_handles()
         station_dock_owner = None
         prev_sim_t = None
+        held_berry_path = None
+        held_berry_rb = None
+        held_drop_logged = False
+        tracked_cut_slots.clear()
         if ys_driver is not None:
             try:
                 ys_driver.reset()
             except Exception:
                 pass
-        for st in loaders.values():
+        for lid_r, st in loaders.items():
             st['mode'] = 'FORMATION'
             st['route'] = []
             st['wp_idx'] = 0
@@ -850,6 +1021,14 @@ def main() -> None:
             st['wp_settle_t'] = 0.0
             st['prev_v'] = 0.0
             st['prev_w'] = 0.0
+            st['last_traffic_action'] = 'GO'
+            st['traffic_stall_t'] = 0.0
+            st['backup_rescue_t'] = 0.0
+            st['waiting_for_dock'] = False
+            st['assigned_slot'] = lid_r
+            st['departed_slot'] = lid_r
+        for s_key in list(slot_owner.keys()):
+            slot_owner[s_key] = s_key
         for lid in fallback_exch_timers:
             fallback_exch_timers[lid] = None
         if bridge is not None:
@@ -973,19 +1152,76 @@ def main() -> None:
             ys_driver.step_idle(sim_dt)
         ax, ay = arm_xy
         pr2 = args.phys_radius * args.phys_radius if args.phys_radius > 0 else float('inf')
+        cut_armed_now = True if bridge is None else bool(bridge.cut_armed)
         for c, px, py in cutter_xy:
             if (px - ax) ** 2 + (py - ay) ** 2 > pr2 and not c._cut_slots:
                 continue
-            ev = c.step(t)
+            try:
+                ev = c.step(t, cut_armed=cut_armed_now)
+            except TypeError:
+                ev = c.step(t)
             if ev is not None:
                 print(f'[CUT t={ev.sim_time:.2f}s] q={ev.finger_rad:.3f}rad | {ev.detail}')
                 if bridge is not None:
                     bridge.publish_cut_event(ev.sim_time, ev.finger_rad, ev.detail)
+            newly_all = [p for p in c._cut_slots if p not in tracked_cut_slots]
+            if newly_all:
+                tracked_cut_slots.update(newly_all)
+                held_berry_path = newly_all[-1]
+                held_berry_rb = None
+                held_drop_logged = False
+                try:
+                    if stage.GetPrimAtPath(held_berry_path).IsValid():
+                        rb_b = SingleRigidPrim(held_berry_path)
+                        rb_b.initialize()
+                        held_berry_rb = rb_b
+                except Exception:
+                    held_berry_rb = None
             if hold:
                 newly = [p for p in c._cut_slots if p not in released]
                 if newly:
                     run_cut_sim.set_fruit_gravity(stage, c, newly, enabled=True)
                     released.update(newly)
+
+        # 2.5 실시간 절단 딸기 파지 유지 / 이송 중 탈락 감지 (/sim/berry_holding)
+        if bridge is not None:
+            is_holding_berry = False
+            if held_berry_path is not None and left_pad_prim.IsValid() and right_pad_prim.IsValid():
+                b_pos = None
+                if held_berry_rb is not None:
+                    try:
+                        bp_v, _ = held_berry_rb.get_world_pose()
+                        b_pos = (float(bp_v[0]), float(bp_v[1]), float(bp_v[2]))
+                    except Exception:
+                        held_berry_rb = None
+                if b_pos is None:
+                    bp_prim = stage.GetPrimAtPath(held_berry_path)
+                    if bp_prim.IsValid():
+                        xform_cache.Clear()
+                        bt_v = xform_cache.GetLocalToWorldTransform(bp_prim).ExtractTranslation()
+                        b_pos = (float(bt_v[0]), float(bt_v[1]), float(bt_v[2]))
+                if b_pos is not None:
+                    xform_cache.Clear()
+                    pl = xform_cache.GetLocalToWorldTransform(left_pad_prim).ExtractTranslation()
+                    pr = xform_cache.GetLocalToWorldTransform(right_pad_prim).ExtractTranslation()
+                    mid = (
+                        0.5 * (float(pl[0]) + float(pr[0])),
+                        0.5 * (float(pl[1]) + float(pr[1])),
+                        0.5 * (float(pl[2]) + float(pr[2])),
+                    )
+                    d_hold = math.sqrt(
+                        (b_pos[0] - mid[0]) ** 2
+                        + (b_pos[1] - mid[1]) ** 2
+                        + (b_pos[2] - mid[2]) ** 2
+                    )
+                    is_holding_berry = d_hold <= 0.14
+                    if (not is_holding_berry) and (not held_drop_logged):
+                        held_drop_logged = True
+                        print(
+                            f'[SimHold] 절단 딸기 탈락 감지 ({held_berry_path.rsplit("/", 1)[-1]}): '
+                            f'그리퍼-딸기 거리={d_hold * 100.0:.1f} cm (> 14 cm)'
+                        )
+            bridge.publish_berry_holding(is_holding_berry)
 
         # 3. Dual Loader robots (front / back) autonomous wheel driving & Y-station shuttle
         if outrigger_art is not None and any(st['art'] is not None for st in loaders.values()):
@@ -1002,19 +1238,68 @@ def main() -> None:
 
             ch, sh = math.cos(hyaw), math.sin(hyaw)
             phys_invalidated = False
-            for lid, lst in loaders.items():
-                if lst['art'] is None:
+
+            # 사전 패스: 모든 적재 로봇의 현재 월드 포즈를 한 번에 읽어 상호 교통 관제/동적 우회에 사용
+            loader_poses: dict[str, tuple[float, float, float]] = {}
+            for lid_p, lst_p in loaders.items():
+                if lst_p['art'] is None:
                     continue
                 try:
-                    if lst['chassis_rb'] is not None:
-                        lp_vec, lq_vec = lst['chassis_rb'].get_world_pose()
-                        lx, ly, lyaw = float(lp_vec[0]), float(lp_vec[1]), _quat_wxyz_yaw(lq_vec)
+                    if lst_p['chassis_rb'] is not None:
+                        lp_vec, lq_vec = lst_p['chassis_rb'].get_world_pose()
+                        loader_poses[lid_p] = (
+                            float(lp_vec[0]), float(lp_vec[1]), _quat_wxyz_yaw(lq_vec)
+                        )
                     else:
-                        lp, lq = lst['art'].get_world_poses()
-                        lx, ly, lyaw = float(lp[0][0]), float(lp[0][1]), _quat_wxyz_yaw(lq[0])
+                        lp, lq = lst_p['art'].get_world_poses()
+                        loader_poses[lid_p] = (
+                            float(lp[0][0]), float(lp[0][1]), _quat_wxyz_yaw(lq[0])
+                        )
                 except Exception:
                     phys_invalidated = True
                     break
+            if phys_invalidated:
+                _invalidate_physics_handles()
+                continue
+
+            def _active_wp_label(st_dict: dict) -> str:
+                r = st_dict['route']
+                wi = st_dict['wp_idx']
+                if r and 0 <= wi < len(r):
+                    return str(r[wi].label)
+                return ''
+
+            # 도킹 락 안전장치: 락 보유 로봇이 이미 복귀 완료했거나 도킹 지점에서 2.4 m 이상 이탈했으면 즉시 해제
+            if station_dock_owner is not None and station_dock_owner in loaders:
+                ow_st = loaders[station_dock_owner]
+                if ow_st['mode'] == 'FORMATION' or (
+                    ow_st['mode'] == 'RETURNING'
+                    and station_dock_owner in loader_poses
+                    and math.hypot(
+                        loader_poses[station_dock_owner][0] - dock_xy[0],
+                        loader_poses[station_dock_owner][1] - dock_xy[1],
+                    ) > 2.40
+                ):
+                    print(
+                        f'[Traffic] [{station_dock_owner}] 스테이션 이탈 거리/복귀 확인 -> '
+                        f'Y-스테이션 도킹 락 자동 해제'
+                    )
+                    station_dock_owner = None
+
+            for lid, lst in loaders.items():
+                if lst['art'] is None or lid not in loader_poses:
+                    continue
+                lx, ly, lyaw = loader_poses[lid]
+
+                # 상대 적재 로봇이 통로 주행 중이면 동적 우회 통로 선택에 반영
+                other_active_xy = next(
+                    (
+                        (loader_poses[oid][0], loader_poses[oid][1])
+                        for oid, ost in loaders.items()
+                        if oid != lid and oid in loader_poses and ost['mode'] in ('TO_STATION', 'RETURNING')
+                    ),
+                    None,
+                )
 
                 if lst['rel_offset'] is None:
                     # Snap formation offset cleanly to centerline (y=0, yaw snapped to nearest 90 deg)
@@ -1038,17 +1323,32 @@ def main() -> None:
                 form_y = hy + sh * rx_off + ch * ry_off
                 form_yaw = _wrap_angle(hyaw + float(lst['rel_yaw']))
 
-                if bridge is not None and bridge.exchange_requests.get(lid) and lst['mode'] == 'FORMATION':
+                cur_slot = lst['assigned_slot']
+                if (
+                    bridge is not None
+                    and cur_slot is not None
+                    and bridge.exchange_requests.get(cur_slot)
+                    and lst['mode'] == 'FORMATION'
+                ):
+                    bridge.exchange_requests[cur_slot] = False
+                    slot_owner[cur_slot] = None
+                    lst['assigned_slot'] = None
+                    lst['departed_slot'] = cur_slot
                     lst['mode'] = 'TO_STATION'
                     lst['route'] = build_loader_to_station_route(
-                        (lx, ly), (hx, hy), (dock_xy[0], dock_xy[1], dock_yaw_rad)
+                        (lx, ly), (hx, hy), (dock_xy[0], dock_xy[1], dock_yaw_rad),
+                        other_loader_xy=other_active_xy,
                     )
                     lst['wp_idx'] = 0
                     lst['exch_timer'] = None
-                    bridge.publish_exchange_status(lid, 'DEPARTING')
+                    lst['waiting_for_dock'] = False
+                    bridge.publish_exchange_status(cur_slot, 'DEPARTING')
                     wp_str = ' -> '.join(f'{w.label}({w.x:.1f},{w.y:.1f})' for w in lst['route'])
                     route_kind = '+X 동측 우회 루프' if lx >= hx else '-X 서측 직행'
-                    print(f'[run_full_cycle_sim] 적재 로봇 [{lid}]: 상자 FULL -> {route_kind} 출발: {wp_str}')
+                    print(
+                        f'[run_full_cycle_sim] 적재 로봇 [{lid}](슬롯:{cur_slot}): '
+                        f'상자 FULL -> {route_kind} 출발: {wp_str}'
+                    )
 
                 mode = lst['mode']
                 # 실제 차체 속도/각속도 (팀원 DriveLeg/TurnInPlace와 동일한 완전 정지 판정용)
@@ -1064,7 +1364,7 @@ def main() -> None:
 
                 if mode == 'FORMATION':
                     if (
-                        lid == 'front'
+                        lst['assigned_slot'] == 'front'
                         and bridge is not None
                         and bridge.front_goal is not None
                         and math.hypot(form_x - bridge.front_goal[0], form_y - bridge.front_goal[1]) > 0.25
@@ -1078,14 +1378,23 @@ def main() -> None:
                     )
                 elif mode == 'TO_STATION':
                     cur_wp = lst['route'][lst['wp_idx']]
-                    # Single-dock arbitration: wait safely before entering dock_approach if other loader owns dock
-                    if cur_wp.label in ('dock_approach', 'dock_final') and station_dock_owner not in (None, lid):
+                    # 일방통행 Y-스테이션 도킹 락 중재: 상대가 도킹/교환/남측 이탈 중이면 station_wait에서 대기
+                    if cur_wp.label in STATION_LOCK_WAIT_LABELS and station_dock_owner not in (None, lid):
                         v_cmd, w_cmd, arrived = 0.0, 0.0, False
+                        if not lst['waiting_for_dock']:
+                            lst['waiting_for_dock'] = True
+                            print(
+                                f'[Traffic] [{lid}] Y-스테이션 점유 중({station_dock_owner}) -> '
+                                f'북측 대기 베이(station_wait)에서 안전 대기'
+                            )
                     else:
-                        if cur_wp.label in ('dock_approach', 'dock_final'):
+                        if cur_wp.label in STATION_LOCK_WAIT_LABELS:
+                            if station_dock_owner != lid:
+                                print(f'[Traffic] [{lid}] Y-스테이션 도킹 락 획득 -> {cur_wp.label} 진입')
                             station_dock_owner = lid
-                        wp_v = 0.25 if cur_wp.label in ('dock_approach', 'dock_final') else 0.50
-                        wp_w = 0.55 if cur_wp.label in ('dock_approach', 'dock_final') else 0.60
+                            lst['waiting_for_dock'] = False
+                        wp_v = 0.25 if cur_wp.label in STATION_LOCK_WAIT_LABELS else 0.50
+                        wp_w = 0.55 if cur_wp.label in STATION_LOCK_WAIT_LABELS else 0.60
                         v_cmd, w_cmd, arrived = follow_waypoint_cmd(
                             lx, ly, lyaw, cur_wp, max_v=wp_v, max_w=wp_w
                         )
@@ -1135,7 +1444,7 @@ def main() -> None:
                             lst['hold_wheel_pos'] = None
                             lst['mode'] = 'DOCKING'
                             if bridge is not None:
-                                bridge.publish_exchange_status(lid, 'DOCKING')
+                                bridge.publish_exchange_status(lst['departed_slot'] or lid, 'DOCKING')
                             print(f'[run_full_cycle_sim] [{lid}] Y-스테이션 1회 직진 도킹 시작 (±6 mm, ±0.8°, 0.30 m/s)')
                         elif lst['wp_idx'] >= len(lst['route']):
                             lst['mode'] = 'EXCHANGING'
@@ -1146,7 +1455,7 @@ def main() -> None:
                             else:
                                 lst['exch_phys_active'] = False
                             if bridge is not None:
-                                bridge.publish_exchange_status(lid, 'EXCHANGING')
+                                bridge.publish_exchange_status(lst['departed_slot'] or lid, 'EXCHANGING')
                             print(f'[run_full_cycle_sim] [{lid}] Y-스테이션 도킹 완료 -> 상자 교환 중')
                 elif mode == 'DOCKING':
                     dc = lst['dock_ctrl']
@@ -1184,7 +1493,7 @@ def main() -> None:
                             started, _why = ys_driver.start_exchange(lid)
                             lst['exch_phys_active'] = started
                             if bridge is not None:
-                                bridge.publish_exchange_status(lid, 'EXCHANGING')
+                                bridge.publish_exchange_status(lst['departed_slot'] or lid, 'EXCHANGING')
                 elif mode == 'EXCHANGING':
                     v_cmd, w_cmd = 0.0, 0.0
                     exch_done = False
@@ -1195,15 +1504,43 @@ def main() -> None:
                     if exch_done:
                         lst['exch_phys_active'] = False
                         lst['hold_wheel_pos'] = None
+                        # 동적 슬롯 배정: 비어 있는 슬롯 중 Y-스테이션에서 최단(서측 직행) 슬롯을 우선 선점
+                        chosen_slot = (
+                            pick_nearest_free_slot(
+                                (hx, hy, hyaw),
+                                slot_owner,
+                                (dock_xy[0], dock_xy[1], dock_yaw_rad),
+                                preferred_slot=lst['departed_slot'],
+                                center_dist_m=LOADER_CENTER_DIST_M,
+                            )
+                            or lst['departed_slot']
+                            or lid
+                        )
+                        slot_owner[chosen_slot] = lid
+                        lst['assigned_slot'] = chosen_slot
+                        lst['rel_offset'] = (SLOT_SIGN.get(chosen_slot, 1.0) * LOADER_CENTER_DIST_M, 0.0)
+                        form_x, form_y, form_yaw = slot_formation_pose(
+                            (hx, hy, hyaw), chosen_slot,
+                            center_dist_m=LOADER_CENTER_DIST_M,
+                            rel_yaw=float(lst['rel_yaw'] or 0.0),
+                        )
                         lst['mode'] = 'RETURNING'
                         lst['route'] = build_loader_return_route(
-                            (hx, hy), (form_x, form_y, form_yaw), (dock_xy[0], dock_xy[1], dock_yaw_rad)
+                            (hx, hy), (form_x, form_y, form_yaw), (dock_xy[0], dock_xy[1], dock_yaw_rad),
+                            other_loader_xy=other_active_xy,
                         )
                         lst['wp_idx'] = 0
                         if bridge is not None:
-                            bridge.publish_exchange_status(lid, 'RETURNING')
+                            bridge.publish_exchange_status(chosen_slot, 'RETURNING')
                         wp_str = ' -> '.join(f'{w.label}({w.x:.1f},{w.y:.1f})' for w in lst['route'])
-                        print(f'[run_full_cycle_sim] [{lid}] 새 상자 적재 완료 -> 편대 복귀: {wp_str}')
+                        swap_note = (
+                            f' [동적 슬롯 재배정: {lst["departed_slot"]}->{chosen_slot}]'
+                            if lst['departed_slot'] != chosen_slot else ''
+                        )
+                        print(
+                            f'[run_full_cycle_sim] [{lid}] 새 상자 적재 완료 -> '
+                            f'슬롯({chosen_slot}) 복귀{swap_note}: {wp_str}'
+                        )
                 else:  # RETURNING
                     if lst['wp_idx'] == len(lst['route']) - 1:
                         last_wp = lst['route'][-1]
@@ -1234,21 +1571,78 @@ def main() -> None:
                             f'[run_full_cycle_sim] [{lid}] 복귀 경유 ({lst["wp_idx"] + 1}/{len(lst["route"])}): '
                             f'{cur_wp.label} ({cur_wp.x:.2f}, {cur_wp.y:.2f})'
                         )
-                        if cur_wp.label in ('undock_back', 'west_clear_station') and station_dock_owner == lid:
+                        if cur_wp.label in STATION_LOCK_RELEASE_LABELS and station_dock_owner == lid:
                             station_dock_owner = None
+                            print(
+                                f'[Traffic] [{lid}] Y-스테이션 남측 탈출 차선({cur_wp.label}) 통과 -> 도킹 락 해제'
+                            )
                         lst['wp_idx'] += 1
                         if lst['wp_idx'] >= len(lst['route']):
+                            done_slot = lst['assigned_slot'] or lst['departed_slot'] or lid
                             lst['mode'] = 'FORMATION'
                             lst['route'] = []
                             lst['wp_idx'] = 0
                             if station_dock_owner == lid:
                                 station_dock_owner = None
                             if bridge is not None:
-                                if lid == 'front':
+                                if done_slot == 'front':
                                     bridge.front_goal = None
-                                bridge.publish_exchange_status(lid, 'DONE')
-                                bridge.exchange_requests[lid] = False
-                            print(f'[run_full_cycle_sim] [{lid}] 편대 복귀 완료 -> 교대 적재 대기')
+                                bridge.publish_exchange_status(done_slot, 'DONE')
+                                bridge.exchange_requests[done_slot] = False
+                            print(
+                                f'[run_full_cycle_sim] [{lid}] 슬롯({done_slot}) 편대 복귀 완료 -> 교대 적재 대기'
+                            )
+
+                # 실시간 다중 로봇 교통 관제(우선순위 양보/감속/비상정지)
+                other_snapshots = [
+                    (oid, loaders[oid]['mode'], _active_wp_label(loaders[oid]), loader_poses[oid])
+                    for oid in loader_poses
+                    if oid != lid
+                ]
+                td = apply_loader_traffic_control(
+                    lid, lst['mode'], _active_wp_label(lst),
+                    (lx, ly, lyaw), v_cmd, w_cmd,
+                    other_snapshots,
+                    harvester_pose=(hx, hy, hyaw),
+                    station_dock_owner=station_dock_owner,
+                )
+                v_cmd, w_cmd = td.v_cmd, td.w_cmd
+                # 상호 정지(데드락) 자동 탈출: 두 대가 1.2s 이상 동시에 막히면 하위 우선순위 차량이 1.4s 후진 양보
+                if lst['backup_rescue_t'] > 0.0:
+                    v_cmd, w_cmd = -0.24, 0.0
+                    lst['backup_rescue_t'] = max(0.0, lst['backup_rescue_t'] - sim_dt)
+                    lst['traffic_stall_t'] = 0.0
+                elif td.action in ('YIELD_STOP', 'EMERGENCY_STOP') and td.blocker_id in loaders:
+                    lst['traffic_stall_t'] += sim_dt
+                    other_st = loaders[td.blocker_id]
+                    if (
+                        lst['traffic_stall_t'] >= 1.2
+                        and other_st['last_traffic_action'] in ('YIELD_STOP', 'EMERGENCY_STOP')
+                        and other_st['traffic_stall_t'] >= 1.0
+                    ):
+                        my_p = traffic_priority(lid, lst['mode'], _active_wp_label(lst), station_dock_owner)
+                        ot_p = traffic_priority(
+                            td.blocker_id, other_st['mode'], _active_wp_label(other_st), station_dock_owner
+                        )
+                        if my_p < ot_p:
+                            lst['backup_rescue_t'] = 1.4
+                            lst['traffic_stall_t'] = 0.0
+                            v_cmd, w_cmd = -0.24, 0.0
+                            print(
+                                f'[Traffic] [{lid}] 교차 상호 정지 감지(상대={td.blocker_id}) -> '
+                                '1.4s 자동 후진 양보로 통로 개방'
+                            )
+                else:
+                    lst['traffic_stall_t'] = 0.0
+                if td.action != lst['last_traffic_action']:
+                    if td.action == 'GO':
+                        print(f'[Traffic] [{lid}/{lst["mode"]}] 전방 해제 -> 주행 재개')
+                    else:
+                        print(
+                            f'[Traffic] [{lid}/{lst["mode"]}] {td.action} '
+                            f'(상대={td.blocker_id}, 거리={td.min_dist_m:.2f}m)'
+                        )
+                    lst['last_traffic_action'] = td.action
 
                 # 팀원 DriveLeg/TurnInPlace 방식 가감속 제한:
                 # 가속은 부드럽게(0.5 m/s², 1.2 rad/s²) 올려 캐스터·상자 흔들림을 막고, 감속/정지는 즉시 반응해 오버슈트 차단

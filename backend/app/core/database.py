@@ -132,7 +132,7 @@ class MongoManager:
         """Execute a coroutine inside a MongoDB replica-set multi-document transaction."""
         if self.client is None or not self.connected:
             raise ServiceUnavailableError("MongoDB is not connected")
-        async with await self.client.start_session() as session:
+        async with self.client.start_session() as session:
             return await session.with_transaction(fn)
 
 

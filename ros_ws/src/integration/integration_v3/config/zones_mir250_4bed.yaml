@@ -1,0 +1,97 @@
+# config/zones_mir250_4bed.yaml
+# world/taewon_part_test/longbed_mir250_test.usd (4베드 1.30m 통로 + MiR250 아웃리거) 기반
+# integration_v3 풀 사이클(수확 -> 적재 -> Y-스테이션 교환) 구역 및 적재 설정.
+
+zone_harvest:
+  frame_id: 'map'
+
+  segments:
+    berry_x_min_m: 0.20           # 4베드 딸기 분포 시작 x (m)
+    berry_x_max_m: 4.80           # 4베드 딸기 분포 끝 x (m)
+    zones_per_aisle: 6            # 구역당 약 0.77 m (팔 작업 반경 내 빈틈없이 커버)
+  zone_half_width_m: 0.65         # 1.30 m 통로 반폭
+
+  # 4베드 1.30 m 통로 2개 순회 (taewon zones_4bed_130cm.yaml 기준)
+  # aisle1 (y=+1.92, +X): 좌측 Row_03 + 우측 Row_02 양면 수확
+  # aisle2 (y=-1.92, -X): 좌측 Row_00 + 우측 Row_01 양면 수확
+  aisles:
+    - id: 'aisle1'
+      y_m: 1.92
+      heading_deg: 0.0
+      sides: ['left', 'right']
+    - id: 'aisle2'
+      y_m: -1.92
+      heading_deg: 180.0
+      sides: ['left', 'right']
+
+  arm:
+    # 1.30m 통로(베드 끝 y≈+0.65m) 맞춤 근접 관측 자세:
+    # 카메라 y≈+0.42~0.43m (딸기까지 약 22~25cm, 기존보다 22cm 근접), 그리퍼 끝 y≈0.58~0.61m (베드 안전 여유)
+    home_pose_deg: [90.0, -52.0, 118.0, 0.0, 36.0, 90.0]
+    scan_pose_left_deg: [90.0, -52.0, 118.0, 0.0, 36.0, 90.0]
+    # +Y 상단 장착 D455 카메라 기준 6방향 근접 관측 자세 (정면 90° 우선 -> 좌우 75°/105°, 상단 -> 하단)
+    scan_poses_left_deg:
+      - [90.0, -52.0, 118.0, 0.0, 36.0, 90.0]
+      - [75.0, -52.0, 118.0, 0.0, 36.0, 90.0]
+      - [105.0, -52.0, 118.0, 0.0, 36.0, 90.0]
+      - [90.0, -52.0, 120.0, 0.0, 44.0, 90.0]
+      - [105.0, -52.0, 120.0, 0.0, 44.0, 90.0]
+      - [75.0, -52.0, 120.0, 0.0, 44.0, 90.0]
+    harvest_tool_roll_deg: 0.0
+    camera_offset_link6_m: [-0.0115, 0.0450, 0.0526]
+    min_camera_above_m: 0.02
+    right_j1_offset_deg: -180.0
+    scan_j1_offsets_deg: [0.0, 15.0, -15.0]
+    joint_tolerance_deg: 1.5
+    move_timeout_s: 20.0
+    settle_s: 0.6
+    arm_speed_deg_s: 18.0
+    command_hz: 50.0
+    harvest_motion:
+      pre_approach_dist_m: 0.10
+      retreat_dist_m: 0.08
+      grasp_z_offset_m: 0.025
+      cartesian_steps: 10
+
+  # 적재 로봇 2대 (front: 전방 +X / back: 후방 -X, 각각 MiR250 + 덱 컨베이어 + 빈 수확상자) 슬롯 배치
+  # 수확 로봇 앞/뒤 18 cm 간격(중심거리 0.98 m) 정방향 편대 기준, m0609_base 좌표계 (m)
+  loading:
+    enabled: true
+    loaders: ['front', 'back']
+    loader_center_dist_m: 0.98
+    exchange_threshold: 3          # 상자에 N개 적재되면 해당 로더를 Y-스테이션으로 보내고 반대쪽 로더로 교대 적재
+    crate_center_base_m: [0.94, 0.00, 0.06]         # 기본(front) 상자 중심
+    crate_center_front_base_m: [0.94, 0.00, 0.06]   # 전방(front, +X) 적재 로봇 상자 중심
+    crate_center_back_base_m: [-0.94, 0.00, 0.06]   # 후방(back,  -X) 적재 로봇 상자 중심
+    slot_grid_rows: 3              # X축(전후) 3열 (간격 0.075 m)
+    slot_grid_cols: 3              # Y축(좌우) 3행 (간격 0.075 m)
+    slot_spacing_x_m: 0.075
+    slot_spacing_y_m: 0.075
+    berry_length_offset_m: 0.055              # 그리퍼 스펀지 TCP 아래로 매달린 딸기 몸체 길이 오프셋 (~5.5 cm, 눌림 방지)
+    release_height_above_floor_m: 0.067       # Depth 실측 표면 위 TCP 방출 높이 (딸기 길이 5.5 cm + 소프트 여유 1.2 cm)
+    hover_height_above_floor_m: 0.220         # 상자 림(0.08 m) + 딸기(0.065 m) + 여유 상공 대기 높이 (m)
+    carry_speed_deg_s: 9.0                    # 딸기 파지 이송 속도 (관성 탈락 방지용 저속 S-커브)
+    descent_speed_deg_s: 7.0                  # Depth 측정 동반 부드러운 하강 속도
+    return_speed_deg_s: 28.0                  # 방출 후 빈손 복귀 속도
+    place_tilt_deg: 45.0                      # 하강 시 최대 하향각 우선(가까운 열 하향 45° -> 먼 열 하향 30° 자동 선택, 9/9셀 도달)
+    transit_pose_deg: [0.0, 5.0, 85.0, 0.0, 45.0, 90.0]           # front(+X) 저고도 하향 45° 상자 Depth 스캔 자세 (max_z=0.54m, 시선 x=+0.95m)
+    transit_pose_front_deg: [0.0, 5.0, 85.0, 0.0, 45.0, 90.0]     # front(+X) 저고도 하향 45° 상자 Depth 스캔 자세 (천장 뻗음 제거)
+    transit_pose_back_deg: [180.0, 5.0, 85.0, 0.0, 45.0, 90.0]    # back(-X)  저고도 하향 45° 상자 Depth 스캔 자세 (천장 뻗음 제거)
+    exchange_park_pose_deg: [0.0, -45.0, 115.0, 0.0, 20.0, 90.0]  # 양쪽 로더 모두 교환 대기 중일 때 차체 중앙 안전 수납 자세
+
+  usd:
+    base_usd: ./integration/final_test_v3.usd
+    gripper_usd: ../isaac_ws/isaacpjt/M0609/robot/m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd
+    variants_dir: ../world/variants/v2
+    plant_spacing_m: 0.45          # 4베드 전체 양면에 클러스터 딸기 배치 간격 (m)
+    y_station_dock_xyz: [-4.5, 1.30, 0.0]
+    y_station_dock_yaw_deg: -90.0
+
+  map:
+    resolution_m: 0.05
+    x_min_m: -6.15
+    x_max_m: 7.5
+    y_min_m: -3.85
+    y_max_m: 3.85
+    wall_thickness_m: 0.05
+    obstacles: []

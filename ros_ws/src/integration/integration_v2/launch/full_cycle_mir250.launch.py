@@ -29,6 +29,12 @@ def _default_detector_python() -> str:
     return str(venv_py) if venv_py.is_file() else 'python3'
 
 
+def _default_detector_model() -> str:
+    models_dir = _find_repo_root() / 'ros_ws' / 'src' / 'Hoteasik' / 'models'
+    v1 = models_dir / 'best_v1.pt'
+    return str(v1) if v1.is_file() else str(models_dir / 'best.pt')
+
+
 def _setup(context, *_args, **_kwargs):
     share = get_package_share_directory('integration_v2')
     nav_share = get_package_share_directory('taewon_nav_vision')
@@ -108,10 +114,13 @@ def _setup(context, *_args, **_kwargs):
             cmd=[
                 arg('detector_python'), str(detector), '--ros-args',
                 '-p', f'use_sim_time:={str(use_sim_time).lower()}',
+                '-p', f'model_path:={arg("detector_model")}',
                 '-p', 'rgb_topic:=/camera/color/image_raw',
                 '-p', 'depth_topic:=/camera/depth/image_raw',
                 '-p', 'camera_info_topic:=/camera/color/camera_info',
                 '-p', 'base_frame:=m0609_base',
+                '-p', 'period_s:=0.0',
+                '-p', 'service_image_file:=/tmp/grasp_service_latest.png',
             ],
             output='screen',
             additional_env=det_env,
@@ -133,5 +142,6 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('min_ripeness', default_value='0.5'),
         DeclareLaunchArgument('launch_detector', default_value='true'),
         DeclareLaunchArgument('detector_python', default_value=_default_detector_python()),
+        DeclareLaunchArgument('detector_model', default_value=_default_detector_model()),
         OpaqueFunction(function=_setup),
     ])

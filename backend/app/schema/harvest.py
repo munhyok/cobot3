@@ -38,12 +38,19 @@ class HarvestLogCreate(BaseModel):
     grip_force_n: float | None = Field(default=None, ge=0)
     grip_force_valid: bool | None = None
     damage_label_by: DamageLabelBy | None = None
+    approach_mode: str | None = None
+    cut_retry_count: int | None = Field(default=None, ge=0)
+    in_transit_dropped: bool | None = None
+    loader_slot: str | None = None
+    place_surface_z_m: float | None = None
+    bed_wall_y_m: float | None = None
 
 
 class RobotStatusUpsert(BaseModel):
     robot_id: str = Field(..., max_length=64)
     robot_type: str | None = None
     formation_position: FormationPosition | None = None
+    assigned_slot: str | None = None
     state: RobotState = RobotState.ERROR
     pose: dict[str, Any] | None = None
     twist: dict[str, Any] | None = None
@@ -122,6 +129,8 @@ class ExchangeResultEventRequest(BaseModel):
     new_crate_id: str | None = None
     station_id: str
     formation_position: FormationPosition
+    departed_slot: str | None = None
+    assigned_slot: str | None = None
     exit_direction: int
     success: bool
     status: str  # SUCCESS | FAILED | CANCELLED

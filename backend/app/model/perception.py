@@ -58,7 +58,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
                     "bbox": {"bsonType": ["array", "null"], "items": {"bsonType": ["double", "int"]}},
                     "class": {"bsonType": ["string", "null"]},
                     "confidence": {"bsonType": ["double", "int"], "minimum": 0, "maximum": 1},
-                    "ripeness": {"bsonType": ["string", "bool", "null"]},
+                    "ripeness": {"bsonType": ["double", "int", "string", "bool", "null"]},
                     "cut_uv_A": {"bsonType": ["array", "null"], "items": {"bsonType": ["double", "int"]}},
                     "cut_uv_B": {"bsonType": ["array", "null"], "items": {"bsonType": ["double", "int"]}},
                     "stem_valid": {"bsonType": ["bool", "null"]},

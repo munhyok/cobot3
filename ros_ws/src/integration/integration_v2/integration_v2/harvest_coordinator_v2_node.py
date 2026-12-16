@@ -587,7 +587,7 @@ class HarvestCoordinatorV2(Node):
             return None
         return None
 
-    def _place_into_slot(self, slot_xyz: Sequence[float]) -> bool:
+    def _place_into_slot(self, slot_xyz: Sequence[float]) -> Tuple[bool, bool]:
         pt = PointStamped()
         pt.header.stamp = self.get_clock().now().to_msg()
         pt.header.frame_id = self._base_frame
@@ -612,9 +612,15 @@ class HarvestCoordinatorV2(Node):
                             f'[{lid}] 상자 FULL -> 백그라운드 Y-스테이션 우회 출차 '
                             f'({d_ok}: {d_msg}), 반대쪽 로더로 무정지 교대 적재'
                         )
+            return True, False
+        dropped = 'DROPPED_IN_TRANSIT' in msg
+        if dropped:
+            self.get_logger().warn(
+                f'이송 중 딸기 탈락 -> 상자 슬롯 미커밋(다음 딸기 재사용) 후 복귀: {msg}'
+            )
         else:
             self.get_logger().warn(f'상자 적재 실패: {msg}')
-        return ok
+        return False, dropped
 
     def _resume(self) -> None:
         if not self._resume_client.wait_for_service(timeout_sec=self._service_timeout):
@@ -634,7 +640,7 @@ class HarvestCoordinatorV2(Node):
 
     def _run_zone(self, pose: PoseStamped) -> None:
         """한 구역 수확. _start_worker 로 돌리며, Stop 이면 Aborted 로 빠져나가 주행 재개도 안 함."""
-        stats = {'ok': 0, 'fail': 0, 'skip_dup': 0, 'skip_cam': 0}
+        stats = {'ok': 0, 'drop': 0, 'fail': 0, 'skip_dup': 0, 'skip_cam': 0}
         order = 0
         sides = self._zone_sides()
         self.get_logger().info(
@@ -702,10 +708,16 @@ class HarvestCoordinatorV2(Node):
                                 f'(|y|={abs(target[1]):.3f}m, r={math.hypot(target[0], target[1]):.3f}m)')
                             ok = self._harvest(berry_id, target,
                                                pt.header.frame_id or self._base_frame, quat, q)
+                            dropped = False
                             if ok and self._enable_place and reserved is not None:
                                 _slot_idx, slot_xyz = reserved
-                                ok = self._place_into_slot(slot_xyz)
-                            stats['ok' if ok else 'fail'] += 1
+                                ok, dropped = self._place_into_slot(slot_xyz)
+                            if ok:
+                                stats['ok'] += 1
+                            elif dropped:
+                                stats['drop'] += 1
+                            else:
+                                stats['fail'] += 1
                             # 관측 자세로 복귀: 차체(Nova Carter) 미세 이동 반영을 위해 다음 딸기 전에 다시 촬영
                             self._move_arm(q, f'{label} 복귀')
                             picks_here += 1
@@ -720,8 +732,9 @@ class HarvestCoordinatorV2(Node):
                 self._braking = False
                 self.get_logger().info(f'[{self._zone_id}] 능동 브레이크 OFF (주행 제어 인계)')
         self.get_logger().info(
-            f'[{self._zone_id}] 구역 완료: 성공 {stats["ok"]}, 실패 {stats["fail"]}, '
-            f'중복 제외 {stats["skip_dup"]}, 카메라-위 경로 없음 {stats["skip_cam"]}')
+            f'[{self._zone_id}] 구역 완료: 성공 {stats["ok"]}, 탈락 {stats["drop"]}, '
+            f'실패 {stats["fail"]}, 중복 제외 {stats["skip_dup"]}, '
+            f'카메라-위 경로 없음 {stats["skip_cam"]}')
         self._cp()
         self._resume()
 

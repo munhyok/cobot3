@@ -115,6 +115,16 @@ class M0609Kinematics:
         T = T @ _TCP_TF
         return T[:3, 3].copy(), T[:3, :3].copy()
 
+    def link_positions(self, q: np.ndarray) -> np.ndarray:
+        """Return (7, 3) array of [J1..J6, TCP] positions in `m0609_base` frame."""
+        T = np.eye(4, dtype=float)
+        pts = np.empty((7, 3), dtype=float)
+        for idx in range(6):
+            T = T @ _FIXED_TFS[idx] @ _rot_z(float(q[idx]))
+            pts[idx] = T[:3, 3]
+        pts[6] = (T @ _TCP_TF)[:3, 3]
+        return pts
+
     def _geometric_jacobian(self, q: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         origins = []
         z_axes = []
