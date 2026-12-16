@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>딸기농장 관제 | HARVEST-AMR-01 HMI</title>
   <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
 </head>
 <body>
   <div class="hmi-chassis">
@@ -19,9 +20,14 @@
         </div>
         <div class="brand-titles">
           <h1>딸기농장 관제</h1>
-          <p>스마트 농장 통합 대시보드 &nbsp;|&nbsp; <span class="mono">HARVEST-AMR-01 (MiR250 + M0609)</span></p>
+          <p>스마트 농장 통합 대시보드<span class="brand-sep"> &nbsp;|&nbsp; </span><span class="mono">HARVEST-AMR-01 (MiR250 + M0609)</span></p>
         </div>
       </div>
+
+      <nav class="page-tabs">
+        <button class="page-tab active" data-page="overview">종합 현황</button>
+        <button class="page-tab" data-page="console">카메라 · 제어</button>
+      </nav>
 
       <div class="status-controls">
         <div class="hw-indicator">
@@ -53,51 +59,114 @@
       </div>
     </header>
 
-    <!-- 메인 본문: 좌측(1번 온실 주행 맵 + 2번 하단 LCD 텔레메트리) / 우측(2번 카메라 모니터 + 2번 조그/프리셋 콘솔) -->
-    <main class="console-body">
-      <!-- 좌측 큰 실버 패널 -->
+    <!-- 첫 페이지: 수확 결과 원그래프 + 3D 맵 -->
+    <main id="page-overview" class="overview-body">
+      <section class="silver-panel map-console-panel">
+        <div id="harvest-result" class="map-card result-card">
+          <div class="map-card-header">
+            <div>
+              <h2>오늘 수확 결과</h2>
+              <p>수확을 시도한 딸기 전체 기준</p>
+            </div>
+            <div id="result-demo" class="result-demo" hidden>DEMO · 예시 값</div>
+          </div>
+          <div class="donut">
+            <svg role="img" aria-label="수확 결과 원그래프. 값은 아래 표에 있습니다"></svg>
+            <div class="donut-center">
+              <span class="donut-label"></span>
+              <strong class="donut-value"></strong>
+              <span class="donut-sub"></span>
+            </div>
+          </div>
+          <p class="donut-note" hidden></p>
+          <table class="donut-table">
+            <thead><tr><th scope="col">구분</th><th scope="col">개수</th><th scope="col">비율</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="silver-panel map-console-panel">
         <div class="map-card">
           <div class="map-card-header">
             <div>
-              <h2>Isaac Sim 3D 디지털 트윈 (Greenhouse A-2)</h2>
-              <p>실시간 3D 온실 시뮬레이션 · 4베드 · W = 1.30 m · 3통로 S자</p>
+              <h2>3D 온실 맵 (Greenhouse A-2)</h2>
+              <p>왼쪽 드래그 회전 · 휠 확대/축소 · 오른쪽 드래그 이동</p>
             </div>
             <div class="mini-kpis">
               <div class="mini-kpi">오늘 수확 <strong id="kpi-harvest">142개</strong></div>
               <div class="mini-kpi">진행률 <strong id="kpi-progress">65%</strong></div>
               <div class="view-tabs">
-                <button class="view-btn active" data-view="iso">3D 쿼터뷰</button>
-                <button class="view-btn" data-view="top">3D 탑뷰</button>
-                <button class="view-btn" data-view="follow">로봇 추종</button>
-                <button class="view-btn" data-view="2d">2D 맵</button>
+                <button class="view-btn active" data-view="iso" title="다시 누르면 시점 초기화">쿼터뷰</button>
+                <button class="view-btn" data-view="top" title="다시 누르면 시점 초기화">탑뷰</button>
+                <button class="view-btn" data-view="follow" title="수확 로봇을 따라갑니다">로봇 추종</button>
               </div>
               <button id="btn-demo-toggle" class="demo-chip active" title="데모 주행 ON/OFF">DEMO ON</button>
             </div>
           </div>
 
           <div class="canvas-holder">
-            <div id="isaac-3d-wrap" class="isaac-3d-wrap">
-              <img id="isaac-3d-stream" alt="Isaac Sim 3D Greenhouse" style="display:none;" />
-              <div id="isaac-3d-placeholder" class="isaac-3d-placeholder">
-                <span class="stream-dot"></span>
-                <div>
-                  <strong>Isaac Sim 3D 스트림 연결 대기 중...</strong>
-                  <p><code>sim_bridge_node.py</code>가 실행되면 실제 3D 온실 화면이 자동 표시됩니다. (우측 상단 [2D 맵]으로 전환 가능)</p>
-                </div>
+            <div id="map-3d" class="map-3d">
+              <div id="map-3d-error" class="map-3d-error" hidden>이 브라우저에서 3D 맵을 열 수 없습니다 (WebGL 필요).</div>
+              <div id="demo-banner" class="demo-banner" hidden>DEMO · 실제 로봇 위치가 아닙니다</div>
+              <div class="fleet-panel">
+                <div id="fleet-harvester" class="fleet-row"><i class="fleet-dot"></i><b>수확 로봇</b><span class="fleet-state"></span><em class="fleet-source"></em></div>
+                <div id="fleet-front" class="fleet-row" title="loader_front"><i class="fleet-dot"></i><b>적재 로봇 1</b><span class="fleet-state"></span><em class="fleet-source"></em></div>
+                <div id="fleet-back" class="fleet-row" title="loader_back"><i class="fleet-dot"></i><b>적재 로봇 2</b><span class="fleet-state"></span><em class="fleet-source"></em></div>
               </div>
             </div>
-            <canvas id="greenhouse-map" width="920" height="430" style="display:none;"></canvas>
           </div>
 
           <div class="map-legend-bar">
             <span><i class="lg-box lg-path"></i> 주행 경로</span>
             <span><i class="lg-box lg-done"></i> 고설 베드 (딸기)</span>
             <span><i class="lg-box lg-zone"></i> 작업 Zone (저속)</span>
-            <span><i class="lg-box lg-wait"></i> 작업 대기</span>
+            <span title="수확 로봇 앞뒤 0.98 m로 계산한 위치">추정 = 편대 계산 위치</span>
+            <span title="v3는 상태가 바뀔 때만 위치를 보냅니다">보고 = 마지막 보고 위치</span>
           </div>
         </div>
 
+      </section>
+    </main>
+
+    <!-- 두 번째 페이지: CCTV + 텔레메트리 + 수동 조작 -->
+    <main id="page-console" class="console-body" hidden>
+      <section class="cctv-column">
+        <!-- CCTV: 수확 카메라 / 온실 전경 카메라 전환 -->
+        <div class="dark-monitor-panel">
+          <div class="monitor-header">
+            <div class="cctv-tabs">
+              <button class="cctv-tab" data-cctv="harvest" title="숫자 키 1"><i class="cctv-dot"></i>CAM 1 수확</button>
+              <button class="cctv-tab" data-cctv="overview" title="숫자 키 2"><i class="cctv-dot"></i>CAM 2 온실 전경</button>
+            </div>
+            <div class="cctv-info">
+              <span id="cctv-status" class="monitor-pill err">NO SIGNAL</span>
+              <span id="exc-pill" class="monitor-pill">NORMAL</span>
+            </div>
+          </div>
+          <div id="cctv-screen" class="monitor-screen">
+            <div id="cctv-harvest" class="cctv-feed">
+              <img alt="수확 카메라 영상" hidden />
+              <span class="cctv-message">NO SIGNAL</span>
+              <span class="cctv-name">CAM 1 수확</span>
+            </div>
+            <div id="cctv-overview" class="cctv-feed">
+              <img alt="온실 전경 카메라 영상" hidden />
+              <span class="cctv-message">NO SIGNAL</span>
+              <span class="cctv-name">CAM 2 온실 전경</span>
+            </div>
+            <div id="cctv-views" class="cctv-views" hidden>
+              <button class="view-btn active" data-overview="iso">쿼터뷰</button>
+              <button class="view-btn" data-overview="top">탑뷰</button>
+              <button class="view-btn" data-overview="follow">로봇 추종</button>
+            </div>
+            <button id="cctv-fullscreen" class="cctv-fullscreen" title="전체 화면" aria-label="CCTV 전체 화면">⛶</button>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="right-column">
         <!-- 2번 하단 다크 LCD 텔레메트리 창 -->
         <div class="lcd-telemetry">
           <div class="lcd-top">
@@ -120,26 +189,12 @@
             <span>J6: <b id="j6">+90.0°</b></span>
           </div>
         </div>
-      </section>
-
-      <!-- 우측 컬럼: 상단 다크 카메라 모니터 + 하단 실버 물리 버튼 콘솔 -->
-      <section class="right-column">
-        <!-- 2번 다크 카메라 모니터 -->
-        <div class="dark-monitor-panel">
-          <div class="monitor-header">
-            <span class="monitor-title">CAM-01 RGB FEED [<span id="cam-mode">LIVE - 25 FPS</span>]</span>
-            <span id="exc-pill" class="monitor-pill">NORMAL</span>
-          </div>
-          <div class="monitor-screen">
-            <img id="camera-stream" src="cam_placeholder.jpg" alt="CAM-01 RGB FEED" />
-          </div>
-        </div>
 
         <!-- 2번 실버 물리 버튼 조종 패널 -->
         <div class="silver-panel tactile-panel">
           <div class="tactile-layout">
-            <!-- 좌: JOG CONTROL -->
-            <fieldset class="engraved-group jog-group">
+            <!-- JOG CONTROL: app.js 의 JOG_ENABLED 로 켠다 -->
+            <fieldset id="jog-group" class="engraved-group jog-group" hidden>
               <legend>JOG CONTROL</legend>
               <div class="jog-pad">
                 <div></div>
@@ -172,7 +227,7 @@
               <div class="jog-key-legend">키보드 조작: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · <kbd>Space</kbd> 정지</div>
             </fieldset>
 
-            <!-- 우: OUTRIGGER / ARM PRESET / GRIPPER -->
+            <!-- OUTRIGGER / ARM PRESET / GRIPPER -->
             <div class="right-groups">
               <fieldset class="engraved-group">
                 <legend>OUTRIGGER</legend>
@@ -205,6 +260,6 @@
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

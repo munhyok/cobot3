@@ -1,74 +1,35 @@
-// 딸기농장 관제 HMI (1번 온실 주행 맵 & 좌상단 헤더 + 2번 실버 산업용 HMI 콘솔)
+// 딸기농장 관제 HMI (3D 온실 맵 + 실버 산업용 HMI 콘솔)
 
-// 1번 이미지와 동일한 상->하 베드 1 ~ 4 시각 배치 + 실제 월드 좌표(y=+2.88..-2.88) 매핑
-const BEDS = [
-  { label: "베드 1", row: "Row_03", x1: -0.15, x2: 5.15, y1: 2.57, y2: 3.19 },
-  { label: "베드 2", row: "Row_02", x1: -0.15, x2: 5.15, y1: 0.66, y2: 1.26 },
-  { label: "베드 3", row: "Row_01", x1: -0.15, x2: 5.15, y1: -1.27, y2: -0.65 },
-  { label: "베드 4", row: "Row_00", x1: -0.15, x2: 5.15, y1: -3.20, y2: -2.56 },
-];
+import { Cctv } from "./cctv.js";
+import { Donut } from "./donut.js";
+import { ODOM_ORIGIN, S_PATH } from "./farm_layout.js";
+import { HarvestResults, summarize } from "./harvest_results.js";
+import { HarvestStats } from "./harvest_stats.js";
+import { ACTIVITY, HarvesterActivity } from "./harvester_activity.js";
+import { LoaderFleet, pathLengthAt } from "./loader_fleet.js";
+import { FarmMap3D, ROBOTS } from "./map3d.js";
 
-// 3개 통로 노란색 작업 Zone
-const ZONES = [
-  { x1: 0.0, x2: 5.0, y1: 1.42, y2: 2.42 },
-  { x1: 0.0, x2: 5.0, y1: -0.50, y2: 0.50 },
-  { x1: 0.0, x2: 5.0, y1: -2.42, y2: -1.42 },
-];
-
-// 웨이포인트 (원형 점)
-const WAYPOINTS = [
-  [-1.30, 1.92], [0.60, 1.92], [2.50, 1.92], [4.40, 1.92],
-  [4.40, 0.00], [2.50, 0.00], [0.60, 0.00],
-  [0.60, -1.92], [2.50, -1.92], [4.40, -1.92], [5.45, -1.92],
-];
-
-// 1번 스타일의 매끄러운 U턴 반원 곡선 S자 주행 경로
-function buildSmoothSPath() {
-  const arc = (cx, cy, r, a0, a1, steps = 24) => {
-    const pts = [];
-    for (let i = 0; i <= steps; i++) {
-      const rad = ((a0 + ((a1 - a0) * i) / steps) * Math.PI) / 180;
-      pts.push([cx + r * Math.cos(rad), cy + r * Math.sin(rad)]);
-    }
-    return pts;
-  };
-  const line = (x1, y1, x2, y2, steps = 22) => {
-    const pts = [];
-    for (let i = 0; i <= steps; i++) {
-      pts.push([x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps]);
-    }
-    return pts;
-  };
-
-  return [
-    ...line(-1.30, 1.92, 5.25, 1.92, 28),
-    ...arc(5.25, 0.96, 0.96, 90, -90, 26),
-    ...line(5.25, 0.00, -0.35, 0.00, 26),
-    ...arc(-0.35, -0.96, 0.96, 90, 270, 26),
-    ...line(-0.35, -1.92, 5.45, -1.92, 28),
-  ];
-}
-
-const S_PATH = buildSmoothSPath();
+const DEMO_TICK_MS = 260;
+const ESTOP_GRACE_MS = 1500;
+const JOG_ENABLED = false;
 
 const state = {
   rosConnected: false,
   demoMode: true,
-  demoIdx: 68, // 초기 위치를 중앙 통로 부근(1번 시안과 동일)에 배치
-  x: 2.45,
-  y: 0.00,
-  yawDeg: 180.0,
+  everLive: false, // 실제 로봇과 한 번이라도 연결됐는지. 끊겨도 데모로 바꾸지 않으려고 둔다
+  mongoOk: false,
+  demoIdx: 0,
+  x: S_PATH[0][0],
+  y: S_PATH[0][1],
+  yawDeg: 0.0,
   vel: 0.25,
   outriggerDown: true,
   scanSide: "left", // left(+78) | home(0) | right(-78)
   joints: [78.0, -25.0, 95.0, 0.0, 50.0, 90.0],
   exceptionCode: 0,
   estop: false,
-  harvestCount: 142,
-  unripeCount: 28,
-  liveMjpegActive: false,
-  liveOverviewActive: false,
-  viewMode: "iso", // iso | top | follow | 2d
+  estopAt: 0,
+  demoHarvestCount: 142,
 };
 
 function updateClock() {
@@ -78,195 +39,100 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-// 월드 좌표 -> 캔버스 픽셀 변환
-function worldToCanvas(wx, wy, W, H) {
-  const xMin = -2.1, xMax = 6.6;
-  const yMin = -3.65, yMax = 3.65;
-  const px = ((wx - xMin) / (xMax - xMin)) * W;
-  const py = H - ((wy - yMin) / (yMax - yMin)) * H;
-  return [px, py];
+const fleet = new LoaderFleet();
+const stats = new HarvestStats();
+const activity = new HarvesterActivity();
+const results = new HarvestResults();
+const donut = new Donut(document.getElementById("harvest-result"));
+const cctv = new Cctv((view) => sendCommand("set_view", { view }));
+let map3d = null;
+try {
+  map3d = new FarmMap3D(document.getElementById("map-3d"));
+} catch (err) {
+  console.error("3D 맵을 만들지 못했습니다:", err);
+  document.getElementById("map-3d-error").hidden = false;
+}
+map3d?.ready.catch((err) => {
+  console.error("3D 모양을 불러오지 못했습니다:", err);
+  const el = document.getElementById("map-3d-error");
+  el.textContent = "3D 모양 파일을 불러오지 못했습니다. 로봇 위치는 색 판으로 표시됩니다.";
+  el.hidden = false;
+});
+
+// live(실제) | stale(연결됐다가 끊김, 마지막 위치) | demo(가짜 주행)
+function harvesterSource() {
+  if (state.rosConnected) return "live";
+  return state.everLive ? "stale" : "demo";
 }
 
-// 1번 이미지 스타일의 딸기 잎 + 열매 클러스터 아이콘 그리기
-function drawStrawberryPlant(ctx, cx, cy, isRipe) {
-  // 세 장의 초록 잎
-  ctx.fillStyle = "#4d9e66";
-  [[-4, -2], [4, -2], [0, 3]].forEach(([dx, dy]) => {
-    ctx.beginPath();
-    ctx.arc(cx + dx, cy + dy, 3.6, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  // 줄기/잎맥 포인트
-  ctx.fillStyle = "#2f7346";
-  ctx.beginPath();
-  ctx.arc(cx, cy, 1.5, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 딸기 열매 (완숙 빨강 / 미숙 연두)
-  ctx.fillStyle = isRipe ? "#e03e3e" : "#95c95c";
-  ctx.beginPath();
-  ctx.arc(cx + 3.5, cy + 3.2, 2.7, 0, Math.PI * 2);
-  ctx.fill();
+// E-STOP 은 정지 속도를 한 번 보낼 뿐이라, v3 의 자율 주행이 속도를 다시 보내면 로봇이 계속 움직일 수 있다
+function estopIgnored() {
+  return state.estop && state.rosConnected && state.vel > 0.02 && performance.now() - state.estopAt > ESTOP_GRACE_MS;
 }
 
-function drawRoundedRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
+function nearestPathIdx() {
+  const dist = S_PATH.map(([px, py]) => Math.hypot(px - state.x, py - state.y));
+  return dist.indexOf(Math.min(...dist));
 }
 
-function drawGreenhouseMap() {
-  const canvas = document.getElementById("greenhouse-map");
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
-  ctx.clearRect(0, 0, W, H);
+function harvesterStatus(source) {
+  if (source === "stale") return { text: "연결 끊김", kind: "alert" };
+  if (estopIgnored()) return { text: "정지 안 됨!", kind: "alert" };
+  if (state.estop) return { text: "긴급 정지", kind: "alert" };
+  if (source === "demo") return state.demoMode && state.vel > 0.01 ? ACTIVITY.moving : ACTIVITY.stopped;
+  return activity.current;
+}
 
-  // 1. 1번 스타일 밝은 모눈 배경
-  ctx.fillStyle = "#fafbf9";
-  ctx.fillRect(0, 0, W, H);
+const RESULT_NOTES = {
+  loading: "불러오는 중입니다",
+  db_off: "DB에 연결되어 있지 않습니다",
+  unsupported: "이 백엔드에는 수확 시도 수를 읽는 API가 없습니다. 팀 서버와 같은 최신 백엔드가 필요합니다",
+  error: "수확 기록을 읽지 못했습니다. 다시 시도합니다",
+};
 
-  ctx.strokeStyle = "#eff2ed";
-  ctx.lineWidth = 1;
-  const gridStep = 36;
-  for (let gx = 0; gx <= W; gx += gridStep) {
-    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+function demoResults() {
+  const grades = Array.from({ length: state.demoHarvestCount }, (_, i) => [90, 80, 80, 90, 70][i % 5]);
+  return summarize(grades.length + 28, grades.length, grades);
+}
+
+function resultNote({ attempts, picking }) {
+  if (picking > 0) return `지금 ${picking}개 수확 중 (결과가 나오면 더해집니다)`;
+  return attempts === 0 ? "오늘 수확 기록이 아직 없습니다" : "";
+}
+
+function refreshResults() {
+  const demo = harvesterSource() === "demo";
+  document.getElementById("result-demo").hidden = !demo;
+  if (demo) donut.render(demoResults(), "");
+  else if (results.status === "ok") donut.render(results.data, resultNote(results.data));
+  else donut.render(null, RESULT_NOTES[results.status]);
+}
+
+const SOURCE_TEXT = { live: "LIVE", est: "추정", report: "보고", demo: "DEMO", stale: "끊김", none: "-" };
+
+function refreshMap() {
+  const source = harvesterSource();
+  const status = harvesterStatus(source);
+  const harvester = {
+    pose: { x: state.x, y: state.y, yaw: (state.yawDeg * Math.PI) / 180 },
+    source,
+    status,
+    label: status.text,
+  };
+  const robots = {
+    harvester,
+    front: fleet.view("front", harvester, state.mongoOk),
+    back: fleet.view("back", harvester, state.mongoOk),
+  };
+  map3d?.update(robots);
+  for (const [id, r] of Object.entries(robots)) {
+    const row = document.getElementById(`fleet-${id}`);
+    row.querySelector(".fleet-state").textContent = r.label;
+    const tag = row.querySelector(".fleet-source");
+    tag.textContent = SOURCE_TEXT[r.source];
+    tag.className = `fleet-source ${r.source}`;
   }
-  for (let gy = 0; gy <= H; gy += gridStep) {
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-  }
-
-  // 2. 노란색 작업 Zone 하이라이트 (1번 스타일 부드러운 앰버 밴드)
-  ZONES.forEach((z) => {
-    const [x1, yTop] = worldToCanvas(z.x1, z.y2, W, H);
-    const [x2, yBot] = worldToCanvas(z.x2, z.y1, W, H);
-    ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
-    drawRoundedRect(ctx, x1, yTop, x2 - x1, yBot - yTop, 6);
-    ctx.fill();
-  });
-
-  // 3. 4개 고설 베드 (1번 스타일: 좌측 '베드 1~4' 라벨 + 연녹색 라운드 박스 + 내부 딸기 모종 일러스트)
-  BEDS.forEach((b, bIdx) => {
-    const [x1, yTop] = worldToCanvas(b.x1, b.y2, W, H);
-    const [x2, yBot] = worldToCanvas(b.x2, b.y1, W, H);
-    const bw = x2 - x1;
-    const bh = yBot - yTop;
-
-    // 좌측 베드 이름
-    ctx.fillStyle = "#374151";
-    ctx.font = "700 13px 'Pretendard', 'Noto Sans KR', sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillText(b.label, x1 - 14, yTop + bh / 2 + 4);
-
-    // 베드 외곽선 & 배경
-    ctx.fillStyle = "#edf5ef";
-    ctx.strokeStyle = "#8cb899";
-    ctx.lineWidth = 1.6;
-    drawRoundedRect(ctx, x1, yTop, bw, bh, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    // 베드 내부 2열 딸기 식물 아이콘
-    const cols = 22;
-    for (let c = 0; c < cols; c++) {
-      const px = x1 + 16 + (c * (bw - 32)) / (cols - 1);
-      // 바깥쪽 면(베드1 윗줄, 베드4 아랫줄)은 미수확/잎 위주, 통로 마주보는 면은 딸기 표시
-      const ripeTop = ((c + bIdx) % 3 !== 0) && bIdx !== 0;
-      const ripeBot = ((c + bIdx + 1) % 3 !== 0) && bIdx !== 3;
-      drawStrawberryPlant(ctx, px, yTop + bh * 0.31, ripeTop);
-      drawStrawberryPlant(ctx, px, yTop + bh * 0.70, ripeBot);
-    }
-  });
-
-  // 4. 부드러운 검은색 S자 주행 경로선
-  ctx.strokeStyle = "#263238";
-  ctx.lineWidth = 2.6;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  S_PATH.forEach(([wx, wy], i) => {
-    const [px, py] = worldToCanvas(wx, wy, W, H);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.stroke();
-
-  // 5. 원형 웨이포인트 점
-  WAYPOINTS.forEach(([wx, wy]) => {
-    const [px, py] = worldToCanvas(wx, wy, W, H);
-    ctx.fillStyle = "#263238";
-    ctx.beginPath();
-    ctx.arc(px, py, 4.8, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // 6. 1번 스타일 MiR250 상단 뷰 로봇 아이콘 + 스캔 레이더 콘 + 'MIR250' 라벨
-  const [rx, ry] = worldToCanvas(state.x, state.y, W, H);
-  ctx.save();
-  ctx.translate(rx, ry);
-
-  // 스캔 레이더 부채꼴 (진행 방향 + 팔 방향)
-  if (state.scanSide !== "home") {
-    const baseRad = (-state.yawDeg * Math.PI) / 180;
-    const offsetRad = state.scanSide === "left" ? -Math.PI * 0.43 : Math.PI * 0.43;
-    const coneAngle = baseRad + offsetRad;
-    const grad = ctx.createRadialGradient(0, 0, 6, 0, 0, 48);
-    grad.addColorStop(0, "rgba(56, 189, 248, 0.38)");
-    grad.addColorStop(1, "rgba(56, 189, 248, 0.03)");
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, 48, coneAngle - 0.45, coneAngle + 0.45);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // 로봇 회전 적용
-  ctx.save();
-  ctx.rotate((-state.yawDeg * Math.PI) / 180);
-
-  // 네 바퀴
-  ctx.fillStyle = "#1f2937";
-  [[-12, -13], [6, -13], [-12, 10], [6, 10]].forEach(([wx, wy]) => {
-    ctx.fillRect(wx, wy, 7, 3);
-  });
-
-  // MiR250 차체 (흰색 라운드 바디 + 테두리)
-  ctx.fillStyle = state.estop ? "#fee2e2" : "#ffffff";
-  ctx.strokeStyle = state.estop ? "#dc2626" : "#475569";
-  ctx.lineWidth = 2;
-  drawRoundedRect(ctx, -17, -11, 34, 22, 6);
-  ctx.fill();
-  ctx.stroke();
-
-  // 상단 M0609 베이스 & 전방 센서 바
-  ctx.fillStyle = "#94a3b8";
-  drawRoundedRect(ctx, -8, -6, 16, 12, 3);
-  ctx.fill();
-  ctx.fillStyle = state.estop ? "#dc2626" : "#0ea5e9";
-  ctx.fillRect(12, -6, 3, 12);
-  ctx.restore();
-
-  // 로봇 하단 'MIR250' 캡슐 라벨
-  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.lineWidth = 1;
-  drawRoundedRect(ctx, -25, 15, 50, 16, 4);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = "#1e293b";
-  ctx.font = "800 9.5px 'JetBrains Mono', monospace";
-  ctx.textAlign = "center";
-  ctx.fillText("MIR250", 0, 26.5);
-
-  ctx.restore();
+  document.getElementById("demo-banner").hidden = source !== "demo";
 }
 
 function refreshUI() {
@@ -282,21 +148,20 @@ function refreshUI() {
   });
 
   // KPI
-  document.getElementById("kpi-harvest").textContent = `${state.harvestCount}개`;
-  if (!state.rosConnected) {
-    const pct = Math.min(100, Math.round((state.demoIdx / (S_PATH.length - 1)) * 100));
-    document.getElementById("kpi-progress").textContent = `${pct}%`;
-  }
+  const count = harvesterSource() === "demo" ? state.demoHarvestCount : stats.count;
+  document.getElementById("kpi-harvest").textContent = count === null ? "-" : `${count}개`;
+  document.getElementById("kpi-progress").textContent = `${Math.round((nearestPathIdx() / (S_PATH.length - 1)) * 100)}%`;
 
   // 상단 돔 LED
   const ledReady = document.getElementById("led-ready");
   const txtReady = document.getElementById("txt-ready");
   if (state.estop || state.exceptionCode !== 0) {
     ledReady.className = "dome-led led-red";
-    txtReady.textContent = state.estop ? "E-STOP" : `ERR ${state.exceptionCode}`;
+    txtReady.textContent = estopIgnored() ? "정지 안 됨" : state.estop ? "E-STOP" : `ERR ${state.exceptionCode}`;
   } else {
-    ledReady.className = "dome-led led-green";
-    txtReady.textContent = state.rosConnected ? "ROS2 READY" : "READY";
+    const source = harvesterSource();
+    ledReady.className = `dome-led ${{ live: "led-green", demo: "led-off", stale: "led-red" }[source]}`;
+    txtReady.textContent = { live: "ROS2 READY", demo: "DEMO", stale: "연결 끊김" }[source];
   }
 
   const ledOut = document.getElementById("led-outrigger");
@@ -309,15 +174,17 @@ function refreshUI() {
     pill.className = "monitor-pill err";
     pill.textContent = "E-STOP";
     excTag.className = "exc-tag alert";
-    excTag.textContent = "EMERGENCY STOP ACTIVE — PRESS RESUME";
+    excTag.textContent = estopIgnored()
+      ? "정지 안 됨: 로봇이 계속 움직입니다. Isaac Sim에서 정지하세요"
+      : "EMERGENCY STOP ACTIVE — PRESS RESUME";
   } else if (state.exceptionCode !== 0) {
     pill.className = "monitor-pill err";
     pill.textContent = `ERR ${state.exceptionCode}`;
     excTag.className = "exc-tag alert";
     excTag.textContent = `[${state.exceptionCode}] OBSTACLE / SENSOR TIMEOUT`;
   } else {
-    pill.className = "monitor-pill";
-    pill.textContent = "NORMAL";
+    pill.className = `monitor-pill ${state.rosConnected ? "" : "off"}`;
+    pill.textContent = state.rosConnected ? "NORMAL" : "로봇 미연결";
     excTag.className = "exc-tag";
     excTag.textContent = "TELEMETRY & JOINT ANGLES";
   }
@@ -330,7 +197,8 @@ function refreshUI() {
   document.getElementById("btn-arm-home").classList.toggle("active-metal", state.scanSide === "home");
   document.getElementById("btn-arm-right").classList.toggle("active-metal", state.scanSide === "right");
 
-  drawGreenhouseMap();
+  refreshMap();
+  refreshResults();
 }
 
 async function sendCommand(action, payload = {}) {
@@ -345,36 +213,40 @@ async function sendCommand(action, payload = {}) {
   }
 }
 
+function setDemoMode(on) {
+  state.demoMode = on;
+  const btn = document.getElementById("btn-demo-toggle");
+  btn.textContent = on ? "DEMO ON" : "DEMO OFF";
+  btn.classList.toggle("active", on);
+}
+
+function showPage(page) {
+  document.querySelectorAll(".page-tab").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+  for (const id of ["overview", "console"]) document.getElementById(`page-${id}`).hidden = id !== page;
+  cctv.setShown(page === "console");
+}
+
 function bindControls() {
-  document.querySelectorAll(".view-btn").forEach((btn) => {
+  document.querySelectorAll(".page-tab").forEach((b) => b.addEventListener("click", () => showPage(b.dataset.page)));
+
+  const viewBtns = document.querySelectorAll(".view-btn[data-view]");
+  viewBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".view-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const v = btn.dataset.view;
-      state.viewMode = v;
-      const wrap3d = document.getElementById("isaac-3d-wrap");
-      const map2d = document.getElementById("greenhouse-map");
-      if (v === "2d") {
-        wrap3d.style.display = "none";
-        map2d.style.display = "block";
-      } else {
-        wrap3d.style.display = "flex";
-        map2d.style.display = "none";
-        sendCommand("set_view", { view: v });
-      }
-      refreshUI();
+      viewBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      map3d?.setView(btn.dataset.view); // 같은 버튼을 다시 누르면 시점이 초기화된다
     });
   });
 
   const demoBtn = document.getElementById("btn-demo-toggle");
   demoBtn.addEventListener("click", () => {
-    state.demoMode = !state.demoMode;
-    demoBtn.textContent = state.demoMode ? "DEMO ON" : "DEMO OFF";
-    demoBtn.classList.toggle("active", state.demoMode);
+    setDemoMode(!state.demoMode);
+    if (state.demoMode) state.everLive = false; // 사용자가 직접 켰을 때만 끊긴 뒤에도 데모로 바꾼다
+    refreshUI();
   });
 
   document.getElementById("btn-estop").addEventListener("click", () => {
     state.estop = true;
+    state.estopAt = performance.now();
     state.vel = 0.0;
     state.outriggerDown = true;
     sendCommand("estop");
@@ -385,20 +257,9 @@ function bindControls() {
     state.estop = false;
     state.exceptionCode = 0;
     state.outriggerDown = false;
-    if (!state.rosConnected) {
-      let bestIdx = 0;
-      let bestDist = Infinity;
-      S_PATH.forEach(([px, py], i) => {
-        const d = Math.hypot(px - state.x, py - state.y);
-        if (d < bestDist) {
-          bestDist = d;
-          bestIdx = i;
-        }
-      });
-      state.demoIdx = bestIdx;
-      state.demoMode = true;
-      demoBtn.textContent = "DEMO ON";
-      demoBtn.classList.add("active");
+    if (harvesterSource() === "demo") {
+      state.demoIdx = nearestPathIdx();
+      setDemoMode(true);
     }
     sendCommand("resume_patrol");
     refreshUI();
@@ -443,18 +304,20 @@ function bindControls() {
   });
 
   document.getElementById("btn-grip-cut").addEventListener("click", () => {
-    state.harvestCount += 1;
+    state.demoHarvestCount += 1;
     sendCommand("gripper_cut");
     refreshUI();
   });
+}
 
+// 수동 주행(조그). JOG_ENABLED 가 꺼져 있으면 버튼도 키보드(W/A/S/D, 방향키, Space)도 동작하지 않는다
+function bindJog() {
+  document.getElementById("jog-group").hidden = false;
   let jogTimer = null;
   const startJog = (btn) => {
     const vx = parseFloat(btn.dataset.vx) * 0.25;
     const wz = parseFloat(btn.dataset.wz) * 0.8;
-    state.demoMode = false;
-    demoBtn.textContent = "DEMO OFF";
-    demoBtn.classList.remove("active");
+    setDemoMode(false);
 
     const step = () => {
       if (vx === 0 && wz === 0) {
@@ -463,7 +326,7 @@ function bindControls() {
         state.estop = false;
         state.outriggerDown = false;
         state.vel = Math.abs(vx);
-        if (!state.rosConnected) {
+        if (harvesterSource() === "demo") {
           const rad = (state.yawDeg * Math.PI) / 180;
           state.x = Math.max(-1.9, Math.min(6.2, state.x + vx * 0.35 * Math.cos(rad)));
           state.y = Math.max(-3.3, Math.min(3.3, state.y + vx * 0.35 * Math.sin(rad)));
@@ -498,7 +361,6 @@ function bindControls() {
     btn.addEventListener("pointercancel", () => stopJog(btn));
   });
 
-  // 키보드 조그 조작 (W/A/S/D, 방향키, Space)
   const keyToBtnId = {
     KeyW: "jog-fwd",
     ArrowUp: "jog-fwd",
@@ -542,10 +404,18 @@ function connectWebSocket() {
   const ws = new WebSocket(`${proto}://${location.host}/api/v1/hmi/ws/telemetry`);
   ws.onmessage = (ev) => {
     const d = JSON.parse(ev.data);
+    const wasConnected = state.rosConnected;
     state.rosConnected = Boolean(d.ros_connected);
+    state.mongoOk = Boolean(d.mongo_ok);
+    cctv.setAvailable({ harvest: Boolean(d.has_camera), overview: Boolean(d.has_overview) });
+    if (wasConnected && !state.rosConnected) refreshUI();
     if (d.ros_connected) {
-      state.x = d.x ?? state.x;
-      state.y = d.y ?? state.y;
+      if (!state.everLive) {
+        state.everLive = true;
+        setDemoMode(false);
+      }
+      state.x = d.x + ODOM_ORIGIN.x;
+      state.y = d.y + ODOM_ORIGIN.y;
       state.yawDeg = d.yaw_deg ?? state.yawDeg;
       state.vel = d.vel ?? state.vel;
       state.outriggerDown = state.vel < 0.01;
@@ -554,27 +424,22 @@ function connectWebSocket() {
         state.joints = d.joints;
         state.scanSide = d.joints[0] > 25 ? "left" : d.joints[0] < -25 ? "right" : "home";
       }
-      if (d.has_camera && !state.liveMjpegActive) {
-        document.getElementById("camera-stream").src = "/api/v1/hmi/camera.mjpeg";
-        document.getElementById("cam-mode").textContent = "ROS2 LIVE";
-        state.liveMjpegActive = true;
-      }
-      if (d.has_overview && !state.liveOverviewActive) {
-        const ovImg = document.getElementById("isaac-3d-stream");
-        ovImg.src = "/api/v1/hmi/overview.mjpeg";
-        ovImg.style.display = "block";
-        document.getElementById("isaac-3d-placeholder").style.display = "none";
-        state.liveOverviewActive = true;
-      }
+      activity.update(performance.now(), state);
       refreshUI();
     }
   };
-  ws.onclose = () => setTimeout(connectWebSocket, 2000);
+  ws.onclose = () => {
+    state.rosConnected = false;
+    state.mongoOk = false;
+    cctv.setAvailable({ harvest: false, overview: false });
+    refreshUI();
+    setTimeout(connectWebSocket, 2000);
+  };
 }
 
 // 데모 주행 루프 (DEMO ON 상태일 때 S자 궤적 주행)
 setInterval(() => {
-  if (state.rosConnected || !state.demoMode || state.estop || state.exceptionCode !== 0) return;
+  if (harvesterSource() !== "demo" || !state.demoMode || state.estop || state.exceptionCode !== 0) return;
   const nxt = (state.demoIdx + 1) % S_PATH.length;
   const [x1, y1] = S_PATH[state.demoIdx];
   const [x2, y2] = S_PATH[nxt];
@@ -584,9 +449,21 @@ setInterval(() => {
   state.vel = x2 >= 0.0 && x2 <= 5.0 ? 0.25 : 0.50;
   state.outriggerDown = false;
   state.demoIdx = nxt;
+  fleet.tickDemo(pathLengthAt(nxt), DEMO_TICK_MS / 1000);
   refreshUI();
-}, 260);
+}, DEMO_TICK_MS);
 
+// 적재 로봇의 실제 위치와 끊김 표시는 수확 로봇 텔레메트리와 따로 갱신한다
+setInterval(refreshMap, 250);
+results.onChange = refreshResults;
+
+for (const [id, { color }] of Object.entries(ROBOTS)) {
+  document.querySelector(`#fleet-${id} .fleet-dot`).style.background = `#${color.toString(16).padStart(6, "0")}`;
+}
 bindControls();
+if (JOG_ENABLED) bindJog();
 refreshUI();
-if (location.protocol.startsWith("http")) connectWebSocket();
+connectWebSocket();
+fleet.startPolling(() => state.mongoOk);
+stats.startPolling(() => state.mongoOk);
+results.startPolling(() => state.mongoOk);
