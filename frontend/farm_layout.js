@@ -1,0 +1,49 @@
+// 3D 맵 배치 [m]. 좌표는 map 기준(x 동쪽, y 북쪽, z 위), 치수는 integration_v3 의 world/integration/final_test_v3.usd 에서 읽은 값이다.
+
+// /odom 은 수확 로봇의 출발점이 (0, 0)이다. map 좌표로 바꿀 때 더하는 값으로, 월드의 map->odom TF 와 같아야 한다.
+export const ODOM_ORIGIN = { x: -1.5, y: 1.92 };
+
+export const HOUSE = { x: [-6.15, 7.5], y: [-3.8, 3.8], height: 3.0 };
+
+export const BEDS = [
+  { label: "베드 1", y: 2.88 },
+  { label: "베드 2", y: 0.97 },
+  { label: "베드 3", y: -0.96 },
+  { label: "베드 4", y: -2.88 },
+].map((b) => ({ ...b, x: [0.0, 5.0], top: 1.0 }));
+
+export const ZONES = [
+  { x: [0.0, 5.0], y: [1.42, 2.42] },
+  { x: [0.0, 5.0], y: [-0.5, 0.5] },
+  { x: [0.0, 5.0], y: [-2.42, -1.42] },
+];
+
+export const STATION = {
+  label: "Y 스테이션",
+  center: [-4.5, 0.29],
+  dock: { x: -4.5, y: 1.7 }, // 도킹했을 때 MiR250 중심 (방향 -90°)
+  wait: { x: -2.85, y: 0.65, length: 1.3, width: 0.98 }, // 노란 대기 구역. 길이 방향은 북쪽 (v3 가 실행할 때 바닥에 그린다)
+};
+
+export const MIR = { length: 0.8, width: 0.58 };
+export const FORMATION_DIST = 0.98; // 수확 로봇과 적재 로봇의 중심 거리
+
+// 수확 로봇이 도는 S자 주행 경로
+function buildSmoothSPath() {
+  const line = (x1, y1, x2, y2, n) =>
+    Array.from({ length: n + 1 }, (_, i) => [x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n]);
+  const arc = (cx, cy, r, a0, a1, n) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const rad = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
+      return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+    });
+  return [
+    ...line(-1.3, 1.92, 5.25, 1.92, 28),
+    ...arc(5.25, 0.96, 0.96, 90, -90, 26),
+    ...line(5.25, 0.0, -0.35, 0.0, 26),
+    ...arc(-0.35, -0.96, 0.96, 90, 270, 26),
+    ...line(-0.35, -1.92, 5.45, -1.92, 28),
+  ];
+}
+
+export const S_PATH = buildSmoothSPath();

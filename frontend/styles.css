@@ -354,56 +354,119 @@ body {
   color: #ffffff;
 }
 
-.isaac-3d-wrap {
+/* 브라우저 3D 맵 */
+.map-3d {
+  position: relative;
   width: 100%;
   height: clamp(440px, 58vh, 560px);
-  background: #141920;
+  background: #1a212b;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
 }
-
-#isaac-3d-stream {
+.map-3d canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  cursor: grab;
+}
+.map-3d canvas:active {
+  cursor: grabbing;
+}
+.map-3d-error {
+  position: absolute;
+  top: 50%;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.isaac-3d-placeholder {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  text-align: center;
   color: #cbd5e1;
-  padding: 18px 24px;
   font-size: 13px;
-  line-height: 1.5;
 }
-.isaac-3d-placeholder code {
-  background: #27303d;
+.map-label {
+  position: absolute;
+  top: 0;
+  left: 0;
   padding: 1px 6px;
   border-radius: 4px;
-  color: #86efac;
+  background: rgba(20, 25, 32, 0.72);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
 }
-.stream-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #eab308;
-  box-shadow: 0 0 8px #facc15;
-  flex-shrink: 0;
+.map-label.robot {
+  border: 1.5px solid;
+  background: rgba(20, 25, 32, 0.88);
+  text-align: center;
 }
-
-#greenhouse-map {
-  width: 100%;
-  height: auto;
-  max-height: clamp(440px, 58vh, 560px);
+.robot-status {
+  display: block;
+  margin: 2px -3px 1px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: #475569;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.robot-status[hidden] { display: none; }
+.robot-status.harvesting { background: #15803d; }
+.robot-status.moving { background: #0369a1; }
+.robot-status.waiting { background: #b45309; }
+.robot-status.exchange { background: #7e22ce; }
+.robot-status.alert { background: #b91c1c; }
+.demo-banner {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: #facc15;
+  color: #1f2937;
+  font-size: 11.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
+.fleet-panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
   border-radius: 6px;
-  border: 1px solid #e6eae4;
+  background: rgba(20, 25, 32, 0.82);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  pointer-events: none;
 }
+.fleet-row {
+  display: grid;
+  grid-template-columns: 10px 72px 150px 40px;
+  align-items: center;
+  gap: 7px;
+}
+.fleet-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.fleet-source {
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+  background: #475569;
+}
+.fleet-source.live { background: #15803d; }
+.fleet-source.est { background: #0369a1; }
+.fleet-source.report { background: #b45309; }
+.fleet-source.demo { background: #facc15; color: #1f2937; }
+.fleet-source.stale { background: #b91c1c; }
 
 .map-legend-bar {
   display: flex;
@@ -429,7 +492,6 @@ body {
 .lg-path { background: #1e293b; }
 .lg-done { background: #2e8b57; }
 .lg-zone { background: #facc15; }
-.lg-wait { background: #94a3b8; }
 
 /* 2번 하단 다크 LCD 텔레메트리 */
 .lcd-telemetry {
@@ -512,13 +574,6 @@ body {
   margin-bottom: 8px;
 }
 
-.monitor-title {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12.5px;
-  color: #cbd5e1;
-  letter-spacing: 0.5px;
-}
-
 .monitor-pill {
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
@@ -540,17 +595,126 @@ body {
   border: 2px solid #1d222b;
   border-radius: 7px;
   overflow: hidden;
-  max-height: 235px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  height: clamp(235px, 34vh, 330px);
 }
 
-#camera-stream {
+/* CCTV */
+.monitor-pill.off {
+  background: #334155;
+  color: #cbd5e1;
+  border-color: #64748b;
+}
+.cctv-tabs,
+.cctv-info {
+  display: flex;
+  gap: 6px;
+}
+.cctv-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #596273;
+  border-radius: 5px;
+  background: #222832;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cctv-tab.active {
+  background: #e2e8f0;
+  color: #1d242e;
+}
+.cctv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+.cctv-dot.live { background: #22c55e; }
+/* 선택하지 않은 카메라는 오른쪽 아래 작은 화면으로 보인다 */
+.cctv-feed {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 1;
+  width: 28%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid #94a3b8;
+  border-radius: 5px;
+  background: #0b0e13;
+  cursor: pointer;
+}
+.cctv-feed.main {
+  inset: 0;
+  z-index: 0;
+  width: auto;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  cursor: default;
+}
+.cctv-feed img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+}
+.cctv-feed img[hidden] { display: none; }
+.cctv-feed.no-signal img { opacity: 0.3; filter: grayscale(1); }
+.cctv-message {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fca5a5;
+  font-size: 10px;
+  font-weight: 800;
+}
+.cctv-feed.main .cctv-message { font-size: 15px; }
+.cctv-feed.no-signal .cctv-message { display: flex; }
+.cctv-name {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(11, 14, 19, 0.75);
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 700;
+}
+.cctv-feed.main .cctv-name { left: 10px; top: 10px; font-size: 12px; }
+.cctv-views {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 6px;
+  background: #e9edf2;
+}
+.cctv-views[hidden] { display: none; }
+.cctv-fullscreen {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #596273;
+  border-radius: 5px;
+  background: rgba(34, 40, 50, 0.85);
+  color: #e2e8f0;
+  font-size: 15px;
+  cursor: pointer;
 }
 
 /* 2번 실버 물리 조종 콘솔 */
@@ -711,7 +875,104 @@ body {
   font-size: 13.5px;
 }
 
+/* 페이지 전환 */
+[hidden] { display: none !important; }
+.page-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #9da6b4;
+  border-radius: 9px;
+  background: #c5ccd6;
+}
+.page-tab {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #3b4654;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.page-tab.active { background: #175c39; color: #fff; }
+
+/* 첫 페이지 */
+.overview-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(330px, 1fr) 2.3fr;
+  gap: 12px;
+}
+.overview-body .map-3d { height: 100%; min-height: 440px; }
+.overview-body .canvas-holder { align-items: stretch; }
+.cctv-column { display: flex; flex-direction: column; }
+.cctv-column .dark-monitor-panel { flex: 1; display: flex; flex-direction: column; }
+.cctv-column .monitor-screen { flex: 1; height: auto; min-height: 440px; }
+#page-console .tactile-panel { flex: 1; }
+#page-console .tactile-layout { grid-template-columns: 1fr; }
+#page-console .right-groups { justify-content: flex-start; gap: 14px; }
+
+/* 수확 결과 원그래프: 숙도는 한 색의 진하기(순서), 실패와 미확인은 회색 */
+.result-card {
+  --r70: #ee8f89;
+  --r80: #d9484b;
+  --r90: #951722;
+  --failed: #4b5563;
+  --unknown: #cbd3de;
+}
+.result-demo {
+  padding: 4px 10px;
+  border-radius: 5px;
+  background: #facc15;
+  color: #1f2937;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.donut { position: relative; width: min(100%, 340px, 38vh); margin: auto; }
+.donut svg { display: block; width: 100%; }
+.donut-arc { stroke: #fff; stroke-width: 1.4; transition: opacity 0.15s; }
+.donut-arc.dim { opacity: 0.3; }
+.donut-arc.empty { fill: #e5e9ee; }
+.donut-arc.r70, .donut-key.r70 { fill: var(--r70); background: var(--r70); }
+.donut-arc.r80, .donut-key.r80 { fill: var(--r80); background: var(--r80); }
+.donut-arc.r90, .donut-key.r90 { fill: var(--r90); background: var(--r90); }
+.donut-arc.failed, .donut-key.failed { fill: var(--failed); background: var(--failed); }
+.donut-arc.unknown, .donut-key.unknown { fill: var(--unknown); background: var(--unknown); }
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.donut-label { font-size: 14px; font-weight: 700; color: #4b5750; }
+.donut-value { font-size: 46px; font-weight: 800; line-height: 1.15; color: #18261e; }
+.donut-sub { min-height: 18px; font-size: 13px; font-weight: 600; color: #4b5750; }
+.donut-note { margin: 10px 0 4px; text-align: center; font-size: 13px; font-weight: 700; color: #92400e; word-break: keep-all; }
+.donut-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14.5px; }
+.donut-table th, .donut-table td { padding: 8px 10px; border-top: 1px solid #e5e9ee; text-align: right; }
+.donut-table th:first-child { text-align: left; }
+.donut-table thead th { border: none; padding-block: 4px; font-size: 12px; color: #6b766f; }
+.donut-table tbody th, .donut-table td { font-weight: 700; color: #18261e; font-variant-numeric: tabular-nums; }
+.donut-table tr.active { background: #f1f4f7; }
+.donut-key { display: inline-block; width: 12px; height: 12px; margin-right: 9px; border-radius: 3px; vertical-align: -1px; }
+
+@media (max-width: 1400px) {
+  .brand-titles .mono, .brand-sep { display: none; }
+  .status-controls { gap: 12px; }
+}
+@media (max-height: 800px) {
+  .donut-table { margin-top: 6px; }
+  .donut-table th, .donut-table td { padding-block: 5px; }
+  .donut-value { font-size: 38px; }
+}
+
 @media (max-width: 1120px) {
+  .overview-body,
   .console-body {
     grid-template-columns: 1fr;
   }
