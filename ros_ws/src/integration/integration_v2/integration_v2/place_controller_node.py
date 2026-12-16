@@ -28,12 +28,13 @@ from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import CameraInfo, Image, JointState
-from std_msgs.msg import Float64
+from std_msgs.msg import Bool, Float64
 from std_srvs.srv import Trigger
 from strawberry_harvest.m0609_kinematics import (
     ARM_JOINTS,
     GRIPPER_JOINT,
     M0609Kinematics,
+    PAD_JOINTS,
     build_horizontal_approach_quat,
 )
 from strawberry_harvest.unit_converter import quat_xyzw_to_rotmat, rotmat_to_quat_xyzw
@@ -81,6 +82,10 @@ class PlaceControllerNode(Node):
         self.declare_parameter('drop_settle_sec', 0.55)
         self.declare_parameter('use_depth_empty_finder', True)
         self.declare_parameter('use_opencv_crate_tracker', True)
+        self.declare_parameter('enable_drop_detection', True)
+        self.declare_parameter('sim_holding_topic', '/sim/berry_holding')
+        self.declare_parameter('drop_debounce_sec', 0.75)
+        self.declare_parameter('pad_drop_delta_m', 0.0022)
         self.declare_parameter('rgb_topic', '/camera/color/image_raw')
         self.declare_parameter('depth_topic', '/camera/depth/image_raw')
         self.declare_parameter('camera_info_topic', '/camera/color/camera_info')
@@ -118,6 +123,9 @@ class PlaceControllerNode(Node):
         self._place_tilt_deg = float(loading.get('place_tilt_deg', 45.0))
         self._use_depth = bool(self.get_parameter('use_depth_empty_finder').value)
         self._use_opencv = bool(self.get_parameter('use_opencv_crate_tracker').value)
+        self._enable_drop_detect = bool(self.get_parameter('enable_drop_detection').value)
+        self._drop_debounce_s = max(0.05, float(self.get_parameter('drop_debounce_sec').value))
+        self._pad_drop_delta_m = max(0.0005, float(self.get_parameter('pad_drop_delta_m').value))
         self._base_frame = str(self.get_parameter('base_frame').value)
         self._hz = float(self.get_parameter('control_hz').value)
         carry_deg = float(loading.get('carry_speed_deg_s', self.get_parameter('carry_speed_deg_s').value))
@@ -134,6 +142,9 @@ class PlaceControllerNode(Node):
         self._lock = threading.Lock()
         self._current_arm: Optional[np.ndarray] = None
         self._current_finger: float = 1.165
+        self._current_pad_comp: float = 0.0
+        self._has_pad_joints: bool = False
+        self._sim_holding: Optional[tuple[bool, float]] = None
         self._target_xyz: Optional[np.ndarray] = None
         self._latest_rgb: Optional[tuple[np.ndarray, float]] = None
         self._latest_depth: Optional[tuple[np.ndarray, str, float]] = None
@@ -151,6 +162,10 @@ class PlaceControllerNode(Node):
         self._crate_dbg_pub = self.create_publisher(Image, '/place/crate_debug_image', latched_img_qos)
         self._crate_dbg_file = Path('/tmp/crate_debug_latest.png')
         self.create_subscription(JointState, '/joint_states', self._on_js, 10, callback_group=self._cb)
+        self.create_subscription(
+            Bool, str(self.get_parameter('sim_holding_topic').value),
+            self._on_sim_holding, 10, callback_group=self._cb,
+        )
         self.create_subscription(PointStamped, '/motion/place_target', self._on_target, 10, callback_group=self._cb)
         self.create_subscription(
             Image, str(self.get_parameter('rgb_topic').value), self._on_rgb, 5, callback_group=self._cb
@@ -175,6 +190,13 @@ class PlaceControllerNode(Node):
                 self._current_arm = np.array([float(m[j]) for j in ARM_JOINTS], dtype=float)
             if GRIPPER_JOINT in m:
                 self._current_finger = float(m[GRIPPER_JOINT])
+            if all(p in m for p in PAD_JOINTS):
+                self._has_pad_joints = True
+                self._current_pad_comp = sum(abs(float(m[p])) for p in PAD_JOINTS)
+
+    def _on_sim_holding(self, msg: Bool) -> None:
+        with self._lock:
+            self._sim_holding = (bool(msg.data), time.monotonic())
 
     def _on_target(self, msg: PointStamped) -> None:
         with self._lock:
@@ -214,8 +236,18 @@ class PlaceControllerNode(Node):
                 self._base_frame, cam_frame, rclpy.time.Time(), timeout=Duration(seconds=0.3)
             )
         except TransformException as exc:
-            self.get_logger().warn(f'[PlaceBerry/Depth] TF 조회 실패({cam_frame}->{self._base_frame}): {exc}')
-            return None
+            if cam_frame != 'camera_color_optical_frame':
+                try:
+                    tf = self._tf_buffer.lookup_transform(
+                        self._base_frame, 'camera_color_optical_frame',
+                        rclpy.time.Time(), timeout=Duration(seconds=0.2),
+                    )
+                except TransformException:
+                    self.get_logger().warn(f'[PlaceBerry/Depth] TF 조회 실패({cam_frame}->{self._base_frame}): {exc}')
+                    return None
+            else:
+                self.get_logger().warn(f'[PlaceBerry/Depth] TF 조회 실패({cam_frame}->{self._base_frame}): {exc}')
+                return None
         tr = tf.transform.translation
         q = tf.transform.rotation
         T = np.eye(4, dtype=np.float64)
@@ -357,6 +389,36 @@ class PlaceControllerNode(Node):
                 return
             time.sleep(0.02)
 
+    def _check_drop(self, pad_ref: float, drop_state: dict) -> tuple[bool, str]:
+        """이송 중 딸기 탈락 여부를 판별한다 (1순위: /sim/berry_holding, 2순위: 패드 압축량 급감 Δpad_comp)."""
+        if not self._enable_drop_detect:
+            return False, ''
+        now = time.monotonic()
+        with self._lock:
+            sim_pack = self._sim_holding
+            has_pads = self._has_pad_joints
+            cur_pad = self._current_pad_comp
+
+        lost = False
+        reason = ''
+        if sim_pack is not None and (now - sim_pack[1]) <= 1.5:
+            lost = not sim_pack[0]
+            reason = 'sim_berry_holding=False'
+        elif has_pads and pad_ref > 0.002:
+            delta = pad_ref - cur_pad
+            if delta >= self._pad_drop_delta_m:
+                lost = True
+                reason = f'pad_comp_drop={delta * 1000.0:.1f}mm'
+
+        if lost:
+            if drop_state.get('lost_since') is None:
+                drop_state['lost_since'] = now
+            if (now - float(drop_state['lost_since'])) >= self._drop_debounce_s:
+                return True, reason
+        else:
+            drop_state['lost_since'] = None
+        return False, ''
+
     def _ramp(
         self,
         q_from: np.ndarray,
@@ -364,19 +426,28 @@ class PlaceControllerNode(Node):
         min_dur: float = 1.0,
         speed_rad_s: Optional[float] = None,
         settle: bool = True,
-    ) -> None:
-        """Minimum-jerk quintic S-curve interpolation (zero velocity/accel jump -> no berry swing)."""
+        drop_guard: Optional[tuple[float, dict]] = None,
+    ) -> tuple[bool, str]:
+        """Minimum-jerk quintic S-curve interpolation (zero velocity/accel jump -> no berry swing).
+
+        drop_guard=(pad_ref, drop_state)가 주어지면 매 스텝 탈락을 감시해 탈락 시 즉시 중단(False, reason)한다.
+        """
         spd = self._carry_spd_rad if speed_rad_s is None else float(speed_rad_s)
         dur = max(min_dur, float(np.max(np.abs(q_to - q_from))) / max(1e-3, spd))
         steps = max(1, int(round(dur * self._hz)))
         dt = dur / float(steps)
         for i in range(1, steps + 1):
+            if drop_guard is not None:
+                dropped, reason = self._check_drop(drop_guard[0], drop_guard[1])
+                if dropped:
+                    return False, reason
             t = i / float(steps)
             s = t * t * t * (10.0 + t * (-15.0 + 6.0 * t))  # quintic minimum-jerk
             self._publish_arm(q_from * (1.0 - s) + q_to * s)
             time.sleep(dt)
         if settle:
             self._wait_settled(q_to)
+        return True, ''
 
     def _call_release(self) -> tuple[bool, str]:
         """Smoothly open RG2 gripper to 0.0 rad directly via /adapter/gripper_joint_target and verify opening."""
@@ -436,6 +507,7 @@ class PlaceControllerNode(Node):
         with self._lock:
             q_cur = None if self._current_arm is None else self._current_arm.copy()
             slot_xyz = None if self._target_xyz is None else self._target_xyz.copy()
+            pad_ref = float(self._current_pad_comp)
         if q_cur is None or slot_xyz is None:
             res.success = False
             res.message = 'NO_JOINT_STATES_OR_PLACE_TARGET'
@@ -444,6 +516,34 @@ class PlaceControllerNode(Node):
         loader_id = 'back' if float(slot_xyz[0]) < 0.0 else 'front'
         transit_nom = self._transit_by_loader[loader_id]
         crate_floor_z = float(self._crate_center_by_loader[loader_id][2])
+        drop_state: dict = {'lost_since': None}
+        drop_guard = (pad_ref, drop_state)
+
+        def _abort_dropped(stage_tag: str, reason: str, lift_to_q: Optional[np.ndarray] = None) -> Trigger.Response:
+            self.get_logger().warn(
+                f'[PlaceBerry][{loader_id}] 이송 중 딸기 탈락 감지 ({stage_tag}: {reason}) -> '
+                '즉시 적재 중단·그리퍼 개방 (상자 슬롯 미커밋)'
+            )
+            self._call_release()
+            if lift_to_q is not None:
+                with self._lock:
+                    q_now = None if self._current_arm is None else self._current_arm.copy()
+                if q_now is not None:
+                    self._ramp(q_now, lift_to_q, min_dur=0.6, speed_rad_s=self._return_spd_rad)
+            res.success = False
+            res.message = f'DROPPED_IN_TRANSIT({stage_tag}:{reason})'
+            return res
+
+        # 이송 출발 직전 이미 떨어졌는지 빠른 확인 (절단 후퇴 중 탈락 방지)
+        if self._enable_drop_detect:
+            t_chk = time.monotonic() + self._drop_debounce_s + 0.02
+            while rclpy.ok() and time.monotonic() < t_chk:
+                dropped, reason = self._check_drop(pad_ref, drop_state)
+                if dropped:
+                    return _abort_dropped('PRE_CARRY', reason)
+                if drop_state['lost_since'] is None:
+                    break
+                time.sleep(0.02)
 
         # 0/4: 저속 S-커브로 통로 중앙 수평 후퇴 (손목 비틀림 0, 원심력 최소화)
         q_pull = np.array(
@@ -460,7 +560,11 @@ class PlaceControllerNode(Node):
         self.get_logger().info(
             f'[PlaceBerry][{loader_id}] 0/4 저속 수평 후퇴 (J1={math.degrees(q_cur[0]):.1f}° 유지)'
         )
-        self._ramp(q_cur, q_pull, min_dur=1.8, speed_rad_s=self._carry_spd_rad)
+        ok_step, drop_reason = self._ramp(
+            q_cur, q_pull, min_dur=1.8, speed_rad_s=self._carry_spd_rad, drop_guard=drop_guard
+        )
+        if not ok_step:
+            return _abort_dropped('PULL_BACK', drop_reason)
 
         # 1a/4: 통로 중앙에서 최단각 저속 회전 (팔을 접은 상태라 원심력 극소화)
         j1_goal = float(q_pull[0]) + ((float(transit_nom[0]) - float(q_pull[0]) + math.pi) % (2.0 * math.pi) - math.pi)
@@ -469,18 +573,29 @@ class PlaceControllerNode(Node):
         self.get_logger().info(
             f'[PlaceBerry][{loader_id}] 1a/4 저속 중앙 회전 (J1 {math.degrees(q_pull[0]):.1f}° -> {math.degrees(j1_goal):.1f}°)'
         )
-        self._ramp(q_pull, q_turn, min_dur=2.6, speed_rad_s=self._carry_spd_rad)
+        ok_step, drop_reason = self._ramp(
+            q_pull, q_turn, min_dur=2.6, speed_rad_s=self._carry_spd_rad, drop_guard=drop_guard
+        )
+        if not ok_step:
+            return _abort_dropped('CENTER_TURN', drop_reason)
 
         # 1b/4: 하향 45° 상자 스캔 경유 자세로 부드럽게 전개 -> D455 Depth로 빈 공간 & 표면 높이 탐색
         q_transit = q_turn + ((transit_nom - q_turn + math.pi) % (2.0 * math.pi) - math.pi)
         self.get_logger().info(
             f'[PlaceBerry][{loader_id}] 1b/4 하향 45° 상자 Depth 스캔 자세 이동 (기본 슬롯 {np.round(slot_xyz, 3)})'
         )
-        self._ramp(q_turn, q_transit, min_dur=2.2, speed_rad_s=self._carry_spd_rad)
+        ok_step, drop_reason = self._ramp(
+            q_turn, q_transit, min_dur=2.2, speed_rad_s=self._carry_spd_rad, drop_guard=drop_guard
+        )
+        if not ok_step:
+            return _abort_dropped('TRANSIT', drop_reason)
 
         measured_surface_z = crate_floor_z
         if self._use_depth:
             time.sleep(0.35)
+            dropped, drop_reason = self._check_drop(pad_ref, drop_state)
+            if dropped:
+                return _abort_dropped('CRATE_SCAN', drop_reason)
             found = self._try_depth_empty_slot(loader_id=loader_id)
             if found is not None:
                 slot_xyz, measured_surface_z = found
@@ -506,7 +621,11 @@ class PlaceControllerNode(Node):
             f'[PlaceBerry][{loader_id}] 2/4 하향 {90.0 - used_tilt:.0f}° 틸트 호버 이동 '
             f'({np.round(hover_xyz, 3)}) -> Depth 실시간 측정 하강 시작'
         )
-        self._ramp(q_transit, q_hover, min_dur=1.8, speed_rad_s=self._carry_spd_rad)
+        ok_step, drop_reason = self._ramp(
+            q_transit, q_hover, min_dur=1.8, speed_rad_s=self._carry_spd_rad, drop_guard=drop_guard
+        )
+        if not ok_step:
+            return _abort_dropped('HOVER', drop_reason)
 
         slot_xy = (float(slot_xyz[0]), float(slot_xyz[1]))
         live_surface_z = measured_surface_z
@@ -536,13 +655,16 @@ class PlaceControllerNode(Node):
                         )
             next_pos, _ = self._kin.forward_kinematics(descend_path[k + 1])
             next_z = float(next_pos[2])
-            self._ramp(
+            ok_step, drop_reason = self._ramp(
                 descend_path[k],
                 descend_path[k + 1],
                 min_dur=0.35,
                 speed_rad_s=self._descent_spd_rad,
                 settle=False,
+                drop_guard=drop_guard,
             )
+            if not ok_step:
+                return _abort_dropped(f'DESCENT_{k + 1}', drop_reason, lift_to_q=q_hover)
             reached_idx = k + 1
             if next_z <= stop_tcp_z:
                 self._wait_settled(descend_path[reached_idx])

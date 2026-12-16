@@ -44,8 +44,21 @@ class StrawberryMotionNode(Node):
         super().__init__("strawberry_motion_node")
 
         self.declare_parameter("control_hz", 60.0)
+        self.declare_parameter("approach_mode", "wedge")  # "wedge" | "bottom_up" | "straight"
         self.declare_parameter("approach_finger_rad", 0.90)
+        self.declare_parameter("wedge_entry_enabled", True)
+        self.declare_parameter("wedge_finger_rad", 1.165)
+        self.declare_parameter("wedge_open_dist_m", 0.035)
+        self.declare_parameter("wedge_open_settle_sec", 0.25)
+        self.declare_parameter("wedge_approach_duration_sec", 1.2)
+        self.declare_parameter("final_engulf_duration_sec", 0.9)
+        self.declare_parameter("wedge_wall_open_drop_rad", 0.06)
+        self.declare_parameter("bottom_up_finger_rad", 0.55)
+        self.declare_parameter("bottom_up_z_drop_m", 0.065)
+        self.declare_parameter("bottom_up_forward_m", 0.045)
+        self.declare_parameter("bottom_up_duration_sec", 1.5)
         self.declare_parameter("cut_finger_rad", 1.165)
+        self.declare_parameter("carry_hold_finger_rad", 1.165)
         self.declare_parameter("cut_angle_threshold_rad", 1.130)
         self.declare_parameter("pre_approach_dist_m", 0.10)
         self.declare_parameter("retreat_dist_m", 0.08)
@@ -54,9 +67,14 @@ class StrawberryMotionNode(Node):
         self.declare_parameter("cartesian_steps", 10)
         self.declare_parameter("move_to_pre_duration_sec", 2.6)
         self.declare_parameter("pre_approach_max_speed_deg_s", 15.0)
+        self.declare_parameter("tuck_transit_enabled", True)
+        self.declare_parameter("tuck_pose_j2_to_j6_deg", [-45.0, 115.0, 0.0, 60.0, 90.0])
+        self.declare_parameter("tuck_j1_threshold_deg", 18.0)
+        self.declare_parameter("transit_corridor_y_max_m", 0.48)
         self.declare_parameter("approach_duration_sec", 1.8)
         self.declare_parameter("retreat_duration_sec", 1.6)
-        self.declare_parameter("cut_retry_max", 1)
+        self.declare_parameter("cut_retry_max", 2)
+        self.declare_parameter("cut_retry_back_m", 0.018)
         self.declare_parameter("cut_retry_depth_m", 0.012)
         self.declare_parameter("cut_confirm_wait_sec", 0.30)
         self.declare_parameter("wall_contact_open_drop_rad", 0.04)
@@ -84,6 +102,8 @@ class StrawberryMotionNode(Node):
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL,
         )
+        self._pub_cut_armed = self.create_publisher(Bool, "/motion/cut_armed", latched)
+        self._pub_cut_armed.publish(Bool(data=False))
         self.create_subscription(
             JointState, "/joint_states", self._on_joint_states, 10, callback_group=self._cb_group
         )
@@ -231,9 +251,23 @@ class StrawberryMotionNode(Node):
         if q_cur is None:
             return False, "NO_JOINT_STATES", 0.0, 0
 
+        approach_mode_req = str(self.get_parameter("approach_mode").value).strip().lower()
         approach_finger = float(self.get_parameter("approach_finger_rad").value)
+        wedge_enabled = bool(self.get_parameter("wedge_entry_enabled").value)
         cut_finger = float(self.get_parameter("cut_finger_rad").value)
+        carry_hold_finger = float(self.get_parameter("carry_hold_finger_rad").value)
         cut_threshold = float(self.get_parameter("cut_angle_threshold_rad").value)
+        # Full-closed wedge beak (1.165 rad) is safe because /motion/cut_armed stays False until GRIP_AND_CUT
+        wedge_finger = float(self.get_parameter("wedge_finger_rad").value)
+        wedge_open_dist_raw = float(self.get_parameter("wedge_open_dist_m").value)
+        wedge_open_settle = float(self.get_parameter("wedge_open_settle_sec").value)
+        t_wedge = float(self.get_parameter("wedge_approach_duration_sec").value)
+        t_engulf = float(self.get_parameter("final_engulf_duration_sec").value)
+        wedge_wall_drop = float(self.get_parameter("wedge_wall_open_drop_rad").value)
+        bu_finger = float(self.get_parameter("bottom_up_finger_rad").value)
+        bu_z_drop = max(0.02, float(self.get_parameter("bottom_up_z_drop_m").value))
+        bu_fwd = max(0.02, float(self.get_parameter("bottom_up_forward_m").value))
+        t_bu = float(self.get_parameter("bottom_up_duration_sec").value)
         pre_dist = float(self.get_parameter("pre_approach_dist_m").value)
         retreat_dist = float(self.get_parameter("retreat_dist_m").value)
         z_offset = float(self.get_parameter("grasp_z_offset_m").value)
@@ -244,43 +278,104 @@ class StrawberryMotionNode(Node):
         t_app = float(self.get_parameter("approach_duration_sec").value)
         t_ret = float(self.get_parameter("retreat_duration_sec").value)
         cut_retry_max = max(0, int(self.get_parameter("cut_retry_max").value))
+        cut_retry_back = max(0.0, float(self.get_parameter("cut_retry_back_m").value))
         cut_retry_depth = float(self.get_parameter("cut_retry_depth_m").value)
         cut_confirm_wait = float(self.get_parameter("cut_confirm_wait_sec").value)
         wall_drop_rad = float(self.get_parameter("wall_contact_open_drop_rad").value)
         wall_retract_step = max(0.001, float(self.get_parameter("wall_flush_retract_step_m").value))
         wall_retract_max = max(0.0, float(self.get_parameter("wall_flush_retract_max_m").value))
 
+        if approach_mode_req == "bottom_up":
+            active_mode = "bottom_up"
+        elif approach_mode_req == "straight":
+            active_mode = "straight"
+        else:
+            active_mode = "wedge" if (wedge_enabled and pre_dist >= 0.035) else "straight"
+        open_dist = min(max(0.015, wedge_open_dist_raw), max(0.015, pre_dist - 0.015))
+
         adj_target = target_pos.copy()
         adj_target[2] += z_offset
 
-        # Tool +Z is the forward approach direction; retry ±10 deg yaw candidates if initial IK fails
+        # Tool +Z is the forward approach direction; retry ±10/±20 deg yaw candidates if initial IK fails
         approach_path: list[np.ndarray] = []
+        wedge_path: list[np.ndarray] = []
+        engulf_path: list[np.ndarray] = []
         chosen_quat = target_quat_xyzw
         chosen_approach_dir = np.array([0.0, 1.0, 0.0], dtype=float)
         pre_pos = adj_target
+        open_pos = adj_target
         retreat_pos = adj_target
-        for yaw_off in (0.0, 10.0, -10.0, 20.0, -20.0):
-            cand_quat = (
-                target_quat_xyzw
-                if yaw_off == 0.0
-                else build_horizontal_approach_quat(adj_target, yaw_offset_deg=yaw_off)
-            )
-            R = quat_xyzw_to_rotmat(cand_quat)
-            approach_dir = R[:, 2]
-            cand_target = adj_target + approach_dir * fwd_offset
-            cand_pre = cand_target - approach_dir * pre_dist
-            cand_ret = cand_target - approach_dir * retreat_dist
-            path, ok = self._kin.plan_cartesian_line(
-                cand_pre, cand_target, cand_quat, steps=cart_steps, warm_start=warm_start
-            )
-            if ok:
-                approach_path = path
-                chosen_quat = cand_quat
-                chosen_approach_dir = approach_dir.copy()
-                adj_target = cand_target
-                pre_pos = cand_pre
-                retreat_pos = cand_ret
+        # bottom_up 모드에서 낮은 딸기 IK 불가 시 기존 wedge 모드로 자동 폴백
+        mode_trials = ("bottom_up", "wedge" if (wedge_enabled and pre_dist >= 0.035) else "straight") if active_mode == "bottom_up" else (active_mode,)
+        for try_mode in mode_trials:
+            for yaw_off in (0.0, 10.0, -10.0, 20.0, -20.0, 30.0, -30.0):
+                cand_quat = (
+                    target_quat_xyzw
+                    if yaw_off == 0.0
+                    else build_horizontal_approach_quat(adj_target, yaw_offset_deg=yaw_off)
+                )
+                R = quat_xyzw_to_rotmat(cand_quat)
+                approach_dir = R[:, 2]
+                cand_target = adj_target + approach_dir * fwd_offset
+                cand_ret = cand_target - approach_dir * retreat_dist
+                if try_mode == "bottom_up":
+                    cand_pre = cand_target - approach_dir * bu_fwd - np.array([0.0, 0.0, bu_z_drop])
+                    path, ok = self._kin.plan_cartesian_line(
+                        cand_pre, cand_target, cand_quat, steps=cart_steps, warm_start=warm_start
+                    )
+                    if ok:
+                        active_mode = "bottom_up"
+                        approach_path = path
+                        chosen_quat = cand_quat
+                        chosen_approach_dir = approach_dir.copy()
+                        adj_target = cand_target
+                        pre_pos = cand_pre
+                        retreat_pos = cand_ret
+                        break
+                elif try_mode == "wedge":
+                    cand_pre = cand_target - approach_dir * pre_dist
+                    cand_open = cand_target - approach_dir * open_dist
+                    w_steps = max(3, int(round(cart_steps * (pre_dist - open_dist) / max(1e-3, pre_dist))))
+                    e_steps = max(3, cart_steps - w_steps)
+                    pw, ok_w = self._kin.plan_cartesian_line(
+                        cand_pre, cand_open, cand_quat, steps=w_steps, warm_start=warm_start
+                    )
+                    if not ok_w:
+                        continue
+                    pe, ok_e = self._kin.plan_cartesian_line(
+                        cand_open, cand_target, cand_quat, steps=e_steps, warm_start=pw[-1]
+                    )
+                    if ok_e:
+                        active_mode = "wedge"
+                        wedge_path = pw
+                        engulf_path = pe
+                        approach_path = pw + pe[1:]
+                        chosen_quat = cand_quat
+                        chosen_approach_dir = approach_dir.copy()
+                        adj_target = cand_target
+                        pre_pos = cand_pre
+                        open_pos = cand_open
+                        retreat_pos = cand_ret
+                        break
+                else:
+                    cand_pre = cand_target - approach_dir * pre_dist
+                    path, ok = self._kin.plan_cartesian_line(
+                        cand_pre, cand_target, cand_quat, steps=cart_steps, warm_start=warm_start
+                    )
+                    if ok:
+                        active_mode = "straight"
+                        approach_path = path
+                        chosen_quat = cand_quat
+                        chosen_approach_dir = approach_dir.copy()
+                        adj_target = cand_target
+                        pre_pos = cand_pre
+                        retreat_pos = cand_ret
+                        break
+            if approach_path:
                 break
+
+        use_wedge = active_mode == "wedge"
+        use_bottom_up = active_mode == "bottom_up"
 
         if not approach_path:
             self.get_logger().error(f"[Harvest] IK_FAIL_APPROACH for adj_target={np.round(adj_target, 3)}")
@@ -292,44 +387,151 @@ class StrawberryMotionNode(Node):
         if not ok:
             return False, "IK_FAIL_RETREAT", 0.0, 0
 
-        # 1. Set half-cone nipper approach aperture & move to Pre-approach
+        # 1. Move to Pre-approach (wedge=1.165 rad 닫힘 / bottom_up=0.55 rad 개방 / straight=0.90 rad)
+        # 팔이 펼쳐진 채 J1이 스윙하며 베드를 치지 않도록, 큰 회전/넓은 스윙 시 차체 중앙(반경 33.5 cm)으로
+        # 먼저 접은 뒤 J1 회전 -> pre_approach로 짧게 전개한다.
+        self._pub_cut_armed.publish(Bool(data=False))
         if publish_feedback:
             publish_feedback("APPROACHING_LIN", 0.0)
-        self._pub_gripper.publish(Float64(data=approach_finger))
-        max_pre_delta = float(np.max(np.abs(approach_path[0] - q_cur)))
-        t_pre_eff = max(t_pre, max_pre_delta / float(pre_max_spd_rad))
-        self.get_logger().info(
-            f"[Harvest] Moving to Pre-approach {np.round(pre_pos, 3)} "
-            f"(finger={approach_finger:.2f} rad, dur={t_pre_eff:.2f}s S-curve)"
-        )
-        self._ramp_arm(q_cur, approach_path[0], t_pre_eff, smooth=True)
+        init_finger = wedge_finger if use_wedge else (bu_finger if use_bottom_up else approach_finger)
+        mode_tag = f" [{active_mode}]"
+        self._pub_gripper.publish(Float64(data=init_finger))
+        q_pre = approach_path[0]
+
+        tuck_enabled = bool(self.get_parameter("tuck_transit_enabled").value)
+        tuck_j2_j6_deg = list(self.get_parameter("tuck_pose_j2_to_j6_deg").value)
+        tuck_j1_rad = np.radians(float(self.get_parameter("tuck_j1_threshold_deg").value))
+        corridor_y_max = float(self.get_parameter("transit_corridor_y_max_m").value)
+
+        def _needs_tuck_transit(qa: np.ndarray, qb: np.ndarray) -> bool:
+            if not tuck_enabled or len(tuck_j2_j6_deg) != 5:
+                return False
+            if abs(float(qb[0] - qa[0])) >= tuck_j1_rad:
+                return True
+            n_chk = max(4, int(np.ceil(float(np.max(np.abs(qb - qa))) / np.radians(6.0))))
+            for s_i in range(1, n_chk):
+                q_mid = qa + (qb - qa) * (s_i / float(n_chk))
+                pts = self._kin.link_positions(q_mid)
+                # 팔꿈치(J3)~그리퍼(TCP) 중 어느 링크라도 안전 통로 폭(|y| > corridor_y_max)을 넘으면 접어서 이동
+                if float(np.max(np.abs(pts[2:, 1]))) > corridor_y_max:
+                    return True
+            return False
+
+        def _ramp_speed_limited(qa: np.ndarray, qb: np.ndarray, min_s: float) -> None:
+            dmax = float(np.max(np.abs(qb - qa)))
+            if dmax < 0.02:
+                return
+            dur = max(min_s, dmax / float(pre_max_spd_rad))
+            self._ramp_arm(qa, qb, dur, smooth=True)
+
+        if _needs_tuck_transit(q_cur, q_pre):
+            tuck_tail = np.radians(np.array(tuck_j2_j6_deg, dtype=float))
+            q_tuck_start = np.concatenate([[float(q_cur[0])], tuck_tail])
+            q_tuck_goal = np.concatenate([[float(q_pre[0])], tuck_tail])
+            self.get_logger().info(
+                f"[Harvest] 베드 충돌 방지 접힘 이동: 현재(J1={np.degrees(q_cur[0]):.1f}°) -> "
+                f"중앙 접힘 회전(J1={np.degrees(q_pre[0]):.1f}°) -> Pre-approach {np.round(pre_pos, 3)} "
+                f"(finger={init_finger:.2f} rad{mode_tag})"
+            )
+            _ramp_speed_limited(q_cur, q_tuck_start, 0.9)
+            _ramp_speed_limited(q_tuck_start, q_tuck_goal, 0.8)
+            _ramp_speed_limited(q_tuck_goal, q_pre, 1.0)
+        else:
+            max_pre_delta = float(np.max(np.abs(q_pre - q_cur)))
+            t_pre_eff = max(t_pre, max_pre_delta / float(pre_max_spd_rad))
+            self.get_logger().info(
+                f"[Harvest] Moving to Pre-approach {np.round(pre_pos, 3)} "
+                f"(finger={init_finger:.2f} rad{mode_tag}, dur={t_pre_eff:.2f}s S-curve)"
+            )
+            self._ramp_arm(q_cur, q_pre, t_pre_eff, smooth=True)
         self._sleep_sim(0.30)
 
-        # 2. Straight-line horizontal approach (monitor finger_joint for bed-wall push-open)
-        self.get_logger().info(f"[Harvest] Straight-line approach to {np.round(target_pos, 3)}")
-        f_ref = self._get_finger_rad()
-        if f_ref is not None:
-            f_ref = min(approach_finger, f_ref)
+        # 2. Approach onto stem (3-stage closed-wedge -> open-in-front -> final engulf, or legacy 1-stage)
         hit_wall = False
         cur_tip_pos = adj_target.copy()
         cur_tip_q = approach_path[-1].copy()
-        if len(approach_path) >= 2:
-            seg_dur = t_app / float(len(approach_path) - 1)
-            for k in range(len(approach_path) - 1):
-                self._ramp_arm(approach_path[k], approach_path[k + 1], seg_dur)
-                f_now = self._get_finger_rad()
-                if f_ref is not None and f_now is not None and (f_ref - f_now) >= wall_drop_rad:
-                    hit_wall = True
-                    frac_done = float(k + 1) / float(len(approach_path) - 1)
-                    cur_tip_pos = pre_pos + (adj_target - pre_pos) * frac_done
-                    cur_tip_q = approach_path[k + 1].copy()
-                    self.get_logger().warn(
-                        f"[Harvest] 접근 중 베드 벽 접촉 감지 (finger={f_now:.3f} < ref={f_ref:.3f} rad, "
-                        f"진행 {frac_done * 100:.0f}%) -> 벽면 위치에서 정지 후 벽 밀착 닫기 전환"
-                    )
-                    break
+
+        def _drive_monitored_segment(
+            seg_path: list[np.ndarray],
+            p_start: np.ndarray,
+            p_end: np.ndarray,
+            dur_s: float,
+            cmd_finger: float,
+            drop_thresh: float,
+            stage_label: str,
+        ) -> bool:
+            nonlocal cur_tip_pos, cur_tip_q
+            f_ref_local = self._get_finger_rad()
+            if f_ref_local is not None:
+                f_ref_local = min(cmd_finger, f_ref_local)
+            if len(seg_path) >= 2:
+                seg_dt = dur_s / float(len(seg_path) - 1)
+                for k in range(len(seg_path) - 1):
+                    self._ramp_arm(seg_path[k], seg_path[k + 1], seg_dt)
+                    f_now = self._get_finger_rad()
+                    if f_ref_local is not None and f_now is not None and (f_ref_local - f_now) >= drop_thresh:
+                        frac_done = float(k + 1) / float(len(seg_path) - 1)
+                        cur_tip_pos = p_start + (p_end - p_start) * frac_done
+                        cur_tip_q = seg_path[k + 1].copy()
+                        self.get_logger().warn(
+                            f"[Harvest] {stage_label} 중 베드 벽 접촉 감지 "
+                            f"(finger={f_now:.3f} < ref={f_ref_local:.3f} rad, 진행 {frac_done * 100:.0f}%) "
+                            f"-> 정지 후 벽 밀착 닫기 전환"
+                        )
+                        return True
+            else:
+                self._follow_joint_waypoints(seg_path, dur_s)
+            cur_tip_pos = p_end.copy()
+            cur_tip_q = seg_path[-1].copy()
+            return False
+
+        if use_wedge:
+            # Stage A: Closed-tip wedge parting (-10 cm -> -3.5 cm in front of stem)
+            if publish_feedback:
+                publish_feedback("WEDGE_PARTING", 0.0)
+            self.get_logger().info(
+                f"[Harvest] [1/3] 닫힘 쐐기 진입 ({wedge_finger:.2f} rad) -> 줄기 앞 {open_dist * 100:.1f} cm "
+                f"{np.round(open_pos, 3)}"
+            )
+            hit_wall = _drive_monitored_segment(
+                wedge_path, pre_pos, open_pos, t_wedge, wedge_finger, wedge_wall_drop, "쐐기 진입"
+            )
+
+            # Stage B: Open gripper cleanly right in front of the stem
+            if publish_feedback:
+                publish_feedback("OPENING_AT_STEM", 0.0)
+            self.get_logger().info(
+                f"[Harvest] [2/3] 줄기 앞 개방 ({wedge_finger:.2f} -> {approach_finger:.2f} rad, "
+                f"settle={wedge_open_settle:.2f}s)"
+            )
+            self._pub_gripper.publish(Float64(data=approach_finger))
+            self._sleep_sim(wedge_open_settle)
+
+            # Stage C: Final straight-line engulf onto the stem (-3.5 cm -> 0 cm)
+            if not hit_wall:
+                if publish_feedback:
+                    publish_feedback("ENGULFING_STEM", 0.0)
+                self.get_logger().info(
+                    f"[Harvest] [3/3] 줄기 최종 진입 ({open_dist * 100:.1f} cm) -> {np.round(target_pos, 3)}"
+                )
+                hit_wall = _drive_monitored_segment(
+                    engulf_path, open_pos, adj_target, t_engulf, approach_finger, wall_drop_rad, "최종 진입"
+                )
+        elif use_bottom_up:
+            if publish_feedback:
+                publish_feedback("BOTTOM_UP_LIFT", 0.0)
+            self.get_logger().info(
+                f"[Harvest] [bottom_up] 넓게 개방({bu_finger:.2f} rad) 상태로 아래->위 대각선 진입 "
+                f"(-{bu_fwd * 100:.1f}cm 앞, -{bu_z_drop * 100:.1f}cm 아래 -> {np.round(target_pos, 3)})"
+            )
+            hit_wall = _drive_monitored_segment(
+                approach_path, pre_pos, adj_target, t_bu, bu_finger, wall_drop_rad, "하방 대각선 진입"
+            )
         else:
-            self._follow_joint_waypoints(approach_path, t_app)
+            self.get_logger().info(f"[Harvest] Straight-line approach to {np.round(target_pos, 3)}")
+            hit_wall = _drive_monitored_segment(
+                approach_path, pre_pos, adj_target, t_app, approach_finger, wall_drop_rad, "접근"
+            )
         self._sleep_sim(0.15)
 
         def _wall_flush_close(seq_ref: int) -> tuple[bool, bool]:
@@ -391,22 +593,26 @@ class StrawberryMotionNode(Node):
             publish_feedback("GRIP_AND_CUT", 0.0)
         with self._lock:
             seq_before = self._cut_event_seq
+        self._pub_cut_armed.publish(Bool(data=True))
         cut_ok, cut_msg = self._call_grip_cut(GripCutShake.Request.MODE_GRIP_CUT_SHAKE, shake_count=0)
         if not cut_ok:
+            self._pub_cut_armed.publish(Bool(data=False))
             self._pub_gripper.publish(Float64(data=0.0))
             self._sleep_sim(0.35)
             self._follow_joint_waypoints(retreat_path, t_ret)
             elapsed = (self.get_clock().now().nanoseconds - t0) * 1e-9
             return False, f"CUT_FAIL: {cut_msg}", elapsed, 0
 
-        # 벽에 닿아 강제로 벌려졌거나 닫힘이 cut_threshold 미만이면 벽에 밀착한 채 미세 후퇴하며 완전히 접기
-        f_after_cut = self._get_finger_rad()
-        if hit_wall or (f_after_cut is not None and f_after_cut < cut_threshold):
-            hit_wall = True
-            _used_flush, _flush_ok = _wall_flush_close(seq_before)
-
-        cut_confirmed = self._wait_cut_confirmed(seq_before, cut_confirm_wait)
+        # 이미 절단이 확인됐으면 채터링에 의한 불필요한 벽 밀착 후퇴를 건너뛴다
+        cut_confirmed = self._wait_cut_confirmed(seq_before, 0.10)
+        if not cut_confirmed:
+            f_after_cut = self._get_finger_rad()
+            if hit_wall or (f_after_cut is not None and f_after_cut < cut_threshold):
+                hit_wall = True
+                _used_flush, _flush_ok = _wall_flush_close(seq_before)
+            cut_confirmed = self._wait_cut_confirmed(seq_before, cut_confirm_wait)
         retries_used = 0
+        base_cut_pos = cur_tip_pos.copy()
 
         while not cut_confirmed and retries_used < cut_retry_max:
             retries_used += 1
@@ -414,7 +620,8 @@ class StrawberryMotionNode(Node):
             wall_blocked = hit_wall or (f_now_retry is not None and f_now_retry < cut_threshold)
             if publish_feedback:
                 publish_feedback("RETRY_CUT", 0.0)
-            # 안 잘린 줄기를 물고 끌지 않도록 먼저 그리퍼 개방
+            # 안 잘린 줄기를 물고 끌지 않도록 먼저 절단 해제 후 그리퍼 개방
+            self._pub_cut_armed.publish(Bool(data=False))
             self._pub_gripper.publish(Float64(data=approach_finger))
             self._sleep_sim(0.35)
 
@@ -424,12 +631,20 @@ class StrawberryMotionNode(Node):
                     f"[Harvest] 벽 간섭 미절단 -> 4 mm 여유 확보 후 벽 밀착 재닫기 ({retries_used}/{cut_retry_max})"
                 )
                 retry_pos = cur_tip_pos - chosen_approach_dir * 0.004
-            else:
+            elif retries_used == 1 and cut_retry_back > 0.0:
+                # 1차 재시도: 과진입으로 너클 틈에 낀 줄기를 칼날·스펀지 구간으로 끌어내기 위해 뒤로 후퇴
                 self.get_logger().warn(
-                    f"[Harvest] 절단 미감지 -> 그리퍼 개방({approach_finger:.2f} rad) 후 "
-                    f"+{cut_retry_depth * 100:.1f} cm 전진 재시도 ({retries_used}/{cut_retry_max})"
+                    f"[Harvest] 절단 미감지 -> 과진입 보정: 개방({approach_finger:.2f} rad) 후 "
+                    f"-{cut_retry_back * 100:.1f} cm 후퇴 재시도 ({retries_used}/{cut_retry_max})"
                 )
-                retry_pos = cur_tip_pos + chosen_approach_dir * cut_retry_depth
+                retry_pos = base_cut_pos - chosen_approach_dir * cut_retry_back
+            else:
+                # 2차 재시도: 뒤로 빼도 안 잘렸으면 덜 들어간 경우 -> 1차 기준 +cut_retry_depth 전진 재시도
+                self.get_logger().warn(
+                    f"[Harvest] 절단 미감지 -> 깊이 부족 보정: 개방({approach_finger:.2f} rad) 후 "
+                    f"1차 위치 +{cut_retry_depth * 100:.1f} cm 전진 재시도 ({retries_used}/{cut_retry_max})"
+                )
+                retry_pos = base_cut_pos + chosen_approach_dir * cut_retry_depth
 
             nudge_path, ok_nudge = self._kin.plan_cartesian_line(
                 cur_tip_pos, retry_pos, chosen_quat, steps=4, warm_start=cur_tip_q
@@ -449,12 +664,17 @@ class StrawberryMotionNode(Node):
 
             with self._lock:
                 seq_before = self._cut_event_seq
+            self._pub_cut_armed.publish(Bool(data=True))
             cut_ok, cut_msg = self._call_grip_cut(GripCutShake.Request.MODE_GRIP_CUT_SHAKE, shake_count=0)
             if cut_ok:
-                f_retry_end = self._get_finger_rad()
-                if f_retry_end is not None and f_retry_end < cut_threshold:
-                    _wall_flush_close(seq_before)
-                cut_confirmed = self._wait_cut_confirmed(seq_before, cut_confirm_wait)
+                cut_confirmed = self._wait_cut_confirmed(seq_before, 0.10)
+                if not cut_confirmed:
+                    f_retry_end = self._get_finger_rad()
+                    if f_retry_end is not None and f_retry_end < cut_threshold:
+                        _wall_flush_close(seq_before)
+                    cut_confirmed = self._wait_cut_confirmed(seq_before, cut_confirm_wait)
+
+        self._pub_cut_armed.publish(Bool(data=False))
 
         if not cut_confirmed:
             self.get_logger().warn(
@@ -468,6 +688,11 @@ class StrawberryMotionNode(Node):
 
         if retries_used > 0:
             self.get_logger().info(f"[Harvest] {retries_used}회 재시도 끝에 절단 감지 성공 -> 수확 진행")
+
+        # 절단 완료 후 과압착 반발(채터링) 완화를 위해 이송 유지 각도(1.145 rad)로 미세 안정화
+        if 0.90 < carry_hold_finger < cut_finger:
+            self._pub_gripper.publish(Float64(data=carry_hold_finger))
+            self._sleep_sim(0.10)
 
         # 4. Straight-line horizontal retreat (8 cm) to clear upper stem before PlaceBerry
         self.get_logger().info(f"[Harvest] Straight-line retreat {retreat_dist*100:.0f} cm to {np.round(retreat_pos, 3)}")

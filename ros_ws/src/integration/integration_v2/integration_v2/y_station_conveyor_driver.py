@@ -37,7 +37,14 @@ def _quat_wxyz_yaw(q) -> float:
 class YStationConveyorDriver:
     """Isaac Sim 스테이지의 /World/YStation 물리 벨트·피벗·상자 Lock 제어기."""
 
-    def __init__(self, stage, yinfo: dict, repo_dir: Path) -> None:
+    def __init__(
+        self,
+        stage,
+        yinfo: dict,
+        repo_dir: Path,
+        belt_speed: Optional[float] = None,
+        pivot_rate_deg_s: Optional[float] = None,
+    ) -> None:
         _ensure_y_station_on_path(repo_dir)
         from pxr import Gf, Usd, UsdGeom, UsdPhysics  # noqa: E402
         from y_station_layout import YStationConfig, YStationLayout  # noqa: E402
@@ -65,6 +72,10 @@ class YStationConveyorDriver:
         for k, v in cfg_dict.items():
             if hasattr(cfg, k):
                 setattr(cfg, k, tuple(v) if isinstance(v, list) else v)
+        if belt_speed is not None and float(belt_speed) > 0.0:
+            cfg.belt_speed = float(belt_speed)
+        if pivot_rate_deg_s is not None and float(pivot_rate_deg_s) > 0.0:
+            cfg.pivot_rate_deg_s = float(pivot_rate_deg_s)
         self.layout = YStationLayout(cfg)
 
         st_info = yinfo['station']
@@ -395,7 +406,7 @@ class YStationConveyorDriver:
         if not want_pivot_lock:
             self._set_pivot_lock(None)
 
-        rate = float(self._pivot.get('rate_deg_s', self.layout.cfg.pivot_rate_deg_s)) * dt
+        rate = float(self.layout.cfg.pivot_rate_deg_s) * dt
         self.pivot_yaw_deg += float(np.clip(cmd.pivot_yaw_deg - self.pivot_yaw_deg, -rate, rate))
         self._set_belts(cmd.belts)
         self._set_lock(lid, cmd.lock_id)

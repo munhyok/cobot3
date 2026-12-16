@@ -40,7 +40,17 @@ QOS_DEPTH = 10
 DEFAULT_MODEL = Path(__file__).resolve().parents[1] / 'models' / 'best.pt'
 DEPTH_SCALE = {'32FC1': 1.0, '16UC1': 0.001}  # 깊이 인코딩 -> m 배율 (16UC1 은 mm)
 RGB_TO_BGR = {'rgb8': True, 'bgr8': False}     # Ultralytics 는 numpy 입력을 BGR 로 본다
-RIPE_CLASS = 0                                 # 모델 클래스 0 = ripe, 1 = unripe
+RIPE_CLASS = 0                                 # 2클래스 모델(best_v1.pt): 0 = ripe, 1 = unripe
+# 7단계 착색 모델(best.pt: c90~c40, u40) 구간 대표 숙도 점수 (0.8=내수 c80+, 0.7=수출 c70+)
+STAGE_RIPENESS = {
+    'c90': 0.95,
+    'c80': 0.85,
+    'c70': 0.75,
+    'c60': 0.65,
+    'c50': 0.55,
+    'c40': 0.45,
+    'u40': 0.20,
+}
 
 # 서비스 응답 message (흐름도 5장 ①)
 MSG_OK = 'OK'
@@ -78,9 +88,17 @@ def numpy_to_image(img: np.ndarray, header) -> Image:
                  step=w * 3, data=np.ascontiguousarray(img).tobytes())
 
 
-def ripeness_of(d: dict) -> float:
-    """숙도 점수 0 ~ 1 (임시 정의): ripe 면 신뢰도, unripe 면 1 - 신뢰도. 숙도 회귀 모델이 생기면 바꾼다."""
-    return d['conf'] if d['cls'] == RIPE_CLASS else 1.0 - d['conf']
+def ripeness_of(d: dict, class_names=None) -> float:
+    """숙도 점수 0 ~ 1: 7단계 착색 모델(c90~c40, u40)과 2클래스 모델(ripe/unripe)을 모두 지원한다."""
+    if class_names is not None:
+        name = str(class_names.get(d['cls'], '')).lower()
+        if name in STAGE_RIPENESS:
+            return STAGE_RIPENESS[name]
+        if name == 'ripe':
+            return float(d['conf'])
+        if name == 'unripe':
+            return 1.0 - float(d['conf'])
+    return float(d['conf']) if d['cls'] == RIPE_CLASS else 1.0 - float(d['conf'])
 
 
 def project(xyz_cam, k: np.ndarray) -> tuple:
@@ -107,7 +125,11 @@ class GraspPointDetector(Node):
         self.declare_parameter('debug_image_topic', 'grasp_debug_image')
         self.declare_parameter('service_name', 'vision/get_grasp_point')
         self.declare_parameter('service_image_topic', 'grasp_service_image')
+        self.declare_parameter('service_image_file', '/tmp/grasp_service_latest.png')
         self.declare_parameter('service_time_limit_s', 3.0)  # s, 넘으면 CAPTURE_FAILED
+        self.declare_parameter('min_cam_z_m', 0.16)          # m, 이보다 가까우면 자기 그리퍼 오탐 제외
+        self.declare_parameter('max_cam_z_m', 0.85)          # m, 이보다 멀면 배경/바닥 깊이 튐 제외
+        self.declare_parameter('min_base_z_m', 0.05)         # m, 바닥 아래 비정상 좌표 제외
 
         param = self.get_parameter
         self._base_frame = param('base_frame').value
@@ -115,6 +137,11 @@ class GraspPointDetector(Node):
         self._imgsz = param('imgsz').value
         self._tf_timeout = Duration(seconds=param('tf_timeout_s').value)
         self._service_time_limit = param('service_time_limit_s').value
+        self._service_image_file = str(param('service_image_file').value).strip()
+        self._min_cam_z = float(param('min_cam_z_m').value)
+        self._max_cam_z = float(param('max_cam_z_m').value)
+        self._min_base_z = float(param('min_base_z_m').value)
+        period_s = float(param('period_s').value)
 
         self._model = YOLO(param('model_path').value)
         self._tf_buffer = Buffer()
@@ -129,15 +156,20 @@ class GraspPointDetector(Node):
              Subscriber(self, Image, param('depth_topic').value)],
             QOS_DEPTH, param('sync_slop_s').value)
         sync.registerCallback(self._on_rgbd)
-        self._debug_pub = self.create_publisher(
-            Image, param('debug_image_topic').value, QOS_DEPTH)
+        self._debug_pub = (
+            self.create_publisher(Image, param('debug_image_topic').value, QOS_DEPTH)
+            if period_s > 0.0 else None
+        )
         self._service_pub = self.create_publisher(
             Image, param('service_image_topic').value, QOS_DEPTH)
         self.create_service(GetGraspPoint, param('service_name').value, self._on_get_grasp_point)
-        self.create_timer(param('period_s').value, self._process)
+        if period_s > 0.0:
+            self.create_timer(period_s, self._process)
         self.get_logger().info(
             f'모델 {param("model_path").value} | 기준 프레임 {self._base_frame}'
-            f' | 서비스 {param("service_name").value}')
+            f' | 서비스 {param("service_name").value}'
+            f' | 상시토픽 {"OFF" if period_s <= 0.0 else f"{period_s:.1f}s"}'
+            f' | 저장 {self._service_image_file or "OFF"}')
 
     # ------------------------------------------------------------
     # 수신 콜백: 값만 저장한다
@@ -261,11 +293,21 @@ class GraspPointDetector(Node):
 
         image = result.plot()
         for d in berries:  # 이미 confidence 내림차순
-            ripeness = ripeness_of(d)
+            ripeness = ripeness_of(d, self._model.names)
             points = self._to_base(d, rgb_msg, tf)
             if points is None or ripeness < request.min_ripeness:
                 continue
             cam, base = points
+            if (
+                cam.point.z < self._min_cam_z
+                or cam.point.z > self._max_cam_z
+                or base.point.z < self._min_base_z
+            ):
+                self.get_logger().info(
+                    f'  [skip_range] conf={d["conf"]:.2f} cam_z={cam.point.z:.3f}m '
+                    f'base=({base.point.x:.3f},{base.point.y:.3f},{base.point.z:.3f})'
+                )
+                continue
             base.header.frame_id = self._base_frame
             index = len(response.grasp_points)
             response.grasp_points.append(base)
@@ -285,6 +327,11 @@ class GraspPointDetector(Node):
         response.success = len(response.grasp_points) > 0
         response.message = MSG_OK if response.success else MSG_NO_TARGET
         self._service_pub.publish(numpy_to_image(image, rgb_msg.header))
+        if self._service_image_file:
+            try:
+                cv2.imwrite(self._service_image_file, image)
+            except Exception as exc:
+                self.get_logger().warn(f'서비스 이미지 저장 실패 ({self._service_image_file}): {exc}')
         self.get_logger().info(
             f'서비스 | {response.message} | 파지점 {len(response.grasp_points)} 개'
             f' (탐지 {len(berries)}, min_ripeness {request.min_ripeness:.2f})'

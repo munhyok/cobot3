@@ -224,6 +224,114 @@ class MultiDynamicSplitCutter(BaseCutter):
         return None
 
 
+def _quat_from_z_to_dir(u: np.ndarray) -> tuple[float, float, float, float]:
+    """Return unit quaternion (w, x, y, z) rotating local +Z=(0,0,1) onto unit vector u."""
+    v = np.asarray(u, dtype=float)
+    n = float(np.linalg.norm(v))
+    if n < 1e-9:
+        return (1.0, 0.0, 0.0, 0.0)
+    v = v / n
+    z = np.array([0.0, 0.0, 1.0], dtype=float)
+    dot = float(np.clip(np.dot(z, v), -1.0, 1.0))
+    if dot > 0.999999:
+        return (1.0, 0.0, 0.0, 0.0)
+    if dot < -0.999999:
+        return (0.0, 1.0, 0.0, 0.0)
+    c = np.cross(z, v)
+    w = 1.0 + dot
+    q = np.array([w, c[0], c[1], c[2]], dtype=float)
+    q /= float(np.linalg.norm(q))
+    return (float(q[0]), float(q[1]), float(q[2]), float(q[3]))
+
+
+def _extract_stalk_components(counts: list[int], indices: list[int]) -> list[np.ndarray]:
+    """Extract disconnected tube segments from a merged Truss Stalk mesh via union-find."""
+    if not counts or not indices:
+        return []
+    n_verts = int(max(indices)) + 1
+    parent = list(range(n_verts))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: int, b: int) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    used: set[int] = set()
+    cursor = 0
+    for c in counts:
+        face = indices[cursor : cursor + c]
+        cursor += c
+        if not face:
+            continue
+        v0 = int(face[0])
+        used.add(v0)
+        for v in face[1:]:
+            vi = int(v)
+            used.add(vi)
+            _union(v0, vi)
+
+    groups: dict[int, list[int]] = {}
+    for v in used:
+        groups.setdefault(_find(v), []).append(v)
+    return [np.array(sorted(vs), dtype=int) for vs in groups.values() if len(vs) >= 4]
+
+
+def _detect_pedicel_fork_and_weights(
+    pts_w: np.ndarray,
+    components: list[np.ndarray],
+    junction_world: np.ndarray,
+    fallback_pivot: np.ndarray,
+    default_bend_len: float = 0.055,
+) -> tuple[np.ndarray, float, np.ndarray, np.ndarray, bool]:
+    """Locate the true branch fork of this fruit's pedicel tube and compute cantilever bending weights.
+
+    Returns (pivot_world, bend_len_m, bend_vidx, bend_weights, matched_component).
+    """
+    best_comp = None
+    best_dist = 1e9
+    for comp in components:
+        d_min = float(np.min(np.linalg.norm(pts_w[comp] - junction_world[None, :], axis=1)))
+        if d_min < best_dist:
+            best_dist = d_min
+            best_comp = comp
+
+    if best_comp is not None and best_dist <= 0.018:
+        c_pts = pts_w[best_comp]
+        dists = np.linalg.norm(c_pts - junction_world[None, :], axis=1)
+        far_pt = c_pts[int(np.argmax(dists))]
+        # Average the circumference ring at the far end of this pedicel tube -> exact branch fork centerline
+        ring_mask = np.linalg.norm(c_pts - far_pt[None, :], axis=1) <= 0.006
+        fork_world = np.mean(c_pts[ring_mask], axis=0) if np.any(ring_mask) else far_pt.copy()
+        axis = fork_world - junction_world
+        raw_len = float(np.linalg.norm(axis))
+        if raw_len >= 0.015:
+            bend_len = float(np.clip(raw_len, 0.020, 0.150))
+            u_axis = axis / raw_len
+            t = np.clip(((c_pts - junction_world[None, :]) @ u_axis) / raw_len, 0.0, 1.0)
+            # Smooth quadratic cantilever beam: 1.0 at Stub junction -> 0.0 pinned at the branch fork
+            bend_weights = (1.0 - t) ** 2
+            return fork_world, bend_len, best_comp, bend_weights, True
+
+    # Fallback: vertical column above Stub junction
+    dx = pts_w[:, 0] - junction_world[0]
+    dy = pts_w[:, 1] - junction_world[1]
+    dz = pts_w[:, 2] - junction_world[2]
+    xy_d = np.hypot(dx, dy)
+    mask = (xy_d <= 0.016) & (dz >= -0.008) & (dz <= default_bend_len)
+    bend_vidx = np.nonzero(mask)[0]
+    bend_weights = np.array([], dtype=float)
+    if bend_vidx.size > 0:
+        s = np.clip(dz[bend_vidx] / default_bend_len, 0.0, 1.0)
+        bend_weights = (1.0 - s) ** 2
+    return fallback_pivot.copy(), float(default_bend_len), bend_vidx, bend_weights, False
+
+
 class PlantVariantCutter(BaseCutter):
     """Applies D6 flexible hanging physics + real Stalk mesh dynamic_split directly onto
     Hoteasik v2 world/variants/v1 USDs (`Variant/Truss_{t}/Fruit_{j}` + `Variant/Truss_{t}/Stalk`).
@@ -237,7 +345,7 @@ class PlantVariantCutter(BaseCutter):
         robot_root: str,
         plant_root: str = "/World/StrawberryPlant",
         cut_angle_rad: float = 1.130,
-        shear_radius_m: float = 0.045,
+        shear_radius_m: float = 0.024,
         stalk_split_radius_m: float = 0.025,
         stem_flexibility: str = "medium",
     ):
@@ -286,11 +394,11 @@ class PlantVariantCutter(BaseCutter):
         arb = UsdPhysics.RigidBodyAPI.Apply(anchor_xf.GetPrim())
         arb.CreateKinematicEnabledAttr().Set(True)
 
-        # High-friction physics material for grip contact
+        # High-friction physics material for grip contact (holds even tilted/bent stems securely)
         phys_mat = UsdShade.Material.Define(self.stage, "/World/PlantVariantPhysics/PhysMat")
         pm_api = UsdPhysics.MaterialAPI.Apply(phys_mat.GetPrim())
-        pm_api.CreateStaticFrictionAttr().Set(1.2)
-        pm_api.CreateDynamicFrictionAttr().Set(1.0)
+        pm_api.CreateStaticFrictionAttr().Set(1.8)
+        pm_api.CreateDynamicFrictionAttr().Set(1.5)
         pm_api.CreateRestitutionAttr().Set(0.0)
         ppm_api = PhysxSchema.PhysxMaterialAPI.Apply(phys_mat.GetPrim())
         ppm_api.CreateFrictionCombineModeAttr().Set("max")
@@ -322,6 +430,7 @@ class PlantVariantCutter(BaseCutter):
                             "world_to_stalk": stalk_to_world.GetInverse(),
                             "counts": list(fvc),
                             "indices": list(fvi),
+                            "components": _extract_stalk_components(list(fvc), list(fvi)),
                         }
 
             # Read fruit world transform (origin = calyx/shoulder; local +Z points toward berry tip)
@@ -337,9 +446,34 @@ class PlantVariantCutter(BaseCutter):
                 junction_local_z = -0.016
             junction_world = np.array(slot_world_mat.Transform(Gf.Vec3d(0.0, 0.0, junction_local_z)), dtype=float)
 
-            # D6 joint pivot sits higher at the upper branch fork (~55 mm above calyx) so the whole pedicel swings & bends!
-            bend_len = 0.055
-            pivot_world = np.array(slot_world_mat.Transform(Gf.Vec3d(0.0, 0.0, junction_local_z - bend_len)), dtype=float)
+            # Detect the true branch fork point on this Truss's Stalk mesh so elastic bending & D6 pivot
+            # originate right where the fruit's pedicel splits from the parent truss branch!
+            default_bend_len = 0.055
+            fallback_pivot = np.array(
+                slot_world_mat.Transform(Gf.Vec3d(0.0, 0.0, junction_local_z - default_bend_len)), dtype=float
+            )
+            bend_vidx = np.array([], dtype=int)
+            bend_weights = np.array([], dtype=float)
+            matched_component = False
+            if stalk_path and stalk_path in self._stalk_originals:
+                orig_stalk = self._stalk_originals[stalk_path]
+                pivot_world, bend_len, bend_vidx, bend_weights, matched_component = _detect_pedicel_fork_and_weights(
+                    orig_stalk["points_world"],
+                    orig_stalk["components"],
+                    junction_world,
+                    fallback_pivot,
+                    default_bend_len=default_bend_len,
+                )
+            else:
+                pivot_world = fallback_pivot
+                bend_len = default_bend_len
+
+            # Scale angular spring & damping with lever arm (bend_len) so lateral compliance feels consistent
+            # across both short (~3 cm) and long (~10 cm) pedicels below their branch fork.
+            len_scale = float(np.clip((bend_len / default_bend_len) ** 1.5, 0.45, 3.0))
+            k_slot = k_deg * len_scale
+            d_slot = d_deg * len_scale
+            ang_limit_deg = 30.0 if bend_len > 0.065 else 35.0
 
             # Apply dynamic RigidBody directly to existing Fruit_{j} (held by D6 joint until cut)
             rb = UsdPhysics.RigidBodyAPI.Apply(fruit_prim)
@@ -370,7 +504,10 @@ class PlantVariantCutter(BaseCutter):
                 phys_mat, UsdShade.Tokens.strongerThanDescendants, "physics"
             )
 
-            # Guide stem collider along existing Stub/pedicel (-Z above calyx, 55 mm) for nipper parting & sponge grip
+            pivot_in_slot = slot_world_mat.GetInverse().Transform(Gf.Vec3d(*pivot_world))
+
+            # Guide stem collider along existing Stub axis (-Z above calyx, 55 mm)
+            # Note: pedicel starts vertically along Stub (-Z) where the sponge pads pinch; do not tilt or resize mid-cut.
             scol = UsdGeom.Cylinder.Define(self.stage, f"{slot_path}/stem_collider")
             scol.CreateRadiusAttr().Set(0.0022)
             scol.CreateHeightAttr().Set(0.055)
@@ -403,17 +540,16 @@ class PlantVariantCutter(BaseCutter):
                     lim.CreateHighAttr().Set(-1.0)
                 for axis in ("rotX", "rotY"):
                     lim = UsdPhysics.LimitAPI.Apply(j.GetPrim(), axis)
-                    lim.CreateLowAttr().Set(-35.0)
-                    lim.CreateHighAttr().Set(35.0)
+                    lim.CreateLowAttr().Set(-ang_limit_deg)
+                    lim.CreateHighAttr().Set(ang_limit_deg)
                     drv = UsdPhysics.DriveAPI.Apply(j.GetPrim(), axis)
                     drv.CreateTypeAttr().Set("force")
                     drv.CreateTargetPositionAttr().Set(0.0)
                     drv.CreateTargetVelocityAttr().Set(0.0)
-                    drv.CreateStiffnessAttr().Set(k_deg)
-                    drv.CreateDampingAttr().Set(d_deg)
+                    drv.CreateStiffnessAttr().Set(k_slot)
+                    drv.CreateDampingAttr().Set(d_slot)
                     drv.CreateMaxForceAttr().Set(2.0)
 
-            pivot_in_slot = slot_world_mat.GetInverse().Transform(Gf.Vec3d(*pivot_world))
             slot_rot = slot_world_mat.ExtractRotationQuat()
             im = slot_rot.GetImaginary()
             q_slot = Gf.Quatf(float(slot_rot.GetReal()), float(im[0]), float(im[1]), float(im[2]))
@@ -427,22 +563,6 @@ class PlantVariantCutter(BaseCutter):
             j.CreateBreakForceAttr().Set(3.4e38)
             j.CreateBreakTorqueAttr().Set(3.4e38)
 
-            # Precompute cantilever bending weights for Stalk vertices belonging to this fruit's pedicel
-            bend_vidx = np.array([], dtype=int)
-            bend_weights = np.array([], dtype=float)
-            if stalk_path and stalk_path in self._stalk_originals:
-                pts_w = self._stalk_originals[stalk_path]["points_world"]
-                dx = pts_w[:, 0] - junction_world[0]
-                dy = pts_w[:, 1] - junction_world[1]
-                dz = pts_w[:, 2] - junction_world[2]
-                xy_d = np.hypot(dx, dy)
-                mask = (xy_d <= 0.016) & (dz >= -0.008) & (dz <= bend_len)
-                bend_vidx = np.nonzero(mask)[0]
-                if bend_vidx.size > 0:
-                    s = np.clip(dz[bend_vidx] / bend_len, 0.0, 1.0)
-                    # Smooth quadratic cantilever beam profile: 1.0 at Stub junction -> 0.0 at upper fork
-                    bend_weights = (1.0 - s) ** 2
-
             self._slots[slot_path] = {
                 "name": slot_uid,
                 "joint_path": j_path,
@@ -450,13 +570,18 @@ class PlantVariantCutter(BaseCutter):
                 "orig_local_mat": slot_local_mat,
                 "pivot_local_z": junction_local_z,
                 "pivot_world_init": junction_world.copy(),
+                "fork_world": pivot_world.copy(),
+                "bend_len": bend_len,
                 "bend_vidx": bend_vidx,
                 "bend_weights": bend_weights,
+                "pedicel_vset": set(int(v) for v in bend_vidx) if matched_component else set(),
             }
 
+        fork_matched = sum(1 for s in self._slots.values() if s["pedicel_vset"])
         print(
-            f"[PlantVariantCutter] Applied D6 physics + local Stalk dynamic_split to "
-            f"{len(self._slots)} existing fruit(s) across {len(self._stalk_originals)} truss stalk(s)"
+            f"[PlantVariantCutter] Applied fork-anchored D6 physics + local Stalk dynamic_split to "
+            f"{len(self._slots)} fruit(s) (true branch fork detected: {fork_matched}/{len(self._slots)}) "
+            f"across {len(self._stalk_originals)} truss stalk(s)"
         )
 
     def _split_stalk_local_at_world_z(
@@ -485,9 +610,11 @@ class PlantVariantCutter(BaseCutter):
         slot_to_world = xf_cache.GetLocalToWorldTransform(slot_prim)
         world_to_slot = slot_to_world.GetInverse()
 
-        # Restrict split strictly to THIS fruit's own pedicel column (calyx -> cut_world_z, radius <= 10 mm)
+        # Restrict split strictly to THIS fruit's own pedicel component (when matched) or local column
         calyx_world = np.array(slot_to_world.ExtractTranslation(), dtype=float)
         z_min = float(calyx_world[2]) - 0.005
+        slot_info = self._slots.get(slot_path, {})
+        pedicel_vset: set[int] = slot_info.get("pedicel_vset", set())
 
         pts_w = np.array([stalk_to_world.Transform(Gf.Vec3d(p)) for p in pts], dtype=float)
         keep_counts, keep_indices = [], []
@@ -499,8 +626,12 @@ class PlantVariantCutter(BaseCutter):
             cursor += c
             face_pts = pts_w[list(face)]
             face_center = np.mean(face_pts, axis=0)
-            xy_dist = math.hypot(face_center[0] - calyx_world[0], face_center[1] - calyx_world[1])
-            if xy_dist <= 0.010 and z_min <= face_center[2] < cut_world_z:
+            if pedicel_vset:
+                belongs_to_fruit = all(int(v) in pedicel_vset for v in face)
+            else:
+                xy_dist = math.hypot(face_center[0] - calyx_world[0], face_center[1] - calyx_world[1])
+                belongs_to_fruit = xy_dist <= 0.010
+            if belongs_to_fruit and z_min <= face_center[2] < cut_world_z:
                 lower_counts.append(c)
                 lower_indices.extend(face)
             else:
@@ -570,7 +701,8 @@ class PlantVariantCutter(BaseCutter):
             cur_pivot = np.array(mat.Transform(Gf.Vec3d(0.0, 0.0, info["pivot_local_z"])), dtype=float)
             delta_w = cur_pivot - info["pivot_world_init"]
             disp = float(np.linalg.norm(delta_w))
-            if 0.0003 < disp <= 0.06:
+            max_disp = max(0.06, float(info.get("bend_len", 0.055)) * 0.85)
+            if 0.0003 < disp <= max_disp:
                 by_stalk.setdefault(sp, []).append((info, delta_w))
 
         for stalk_path, entries in by_stalk.items():
@@ -599,9 +731,12 @@ class PlantVariantCutter(BaseCutter):
             pts_local = pts_w @ R_inv.T + t_inv[None, :]
             UsdGeom.Mesh(sp).GetPointsAttr().Set([Gf.Vec3f(*p) for p in pts_local])
 
-    def step(self, sim_time: float) -> Optional[CutEvent]:
+    def step(self, sim_time: float, cut_armed: bool = True) -> Optional[CutEvent]:
         xf_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
         self._update_elastic_stalk_bending(xf_cache)
+
+        if not cut_armed:
+            return None
 
         q_rad = self.get_finger_rad()
         if q_rad < self.cut_angle_rad:
