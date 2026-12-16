@@ -76,6 +76,8 @@ class StrawberryMotionNode(Node):
         self.declare_parameter("cut_retry_max", 2)
         self.declare_parameter("cut_retry_back_m", 0.018)
         self.declare_parameter("cut_retry_depth_m", 0.012)
+        self.declare_parameter("berry_jam_lift_z_m", 0.015)
+        self.declare_parameter("berry_jam_release_rad", 0.45)
         self.declare_parameter("cut_confirm_wait_sec", 0.30)
         self.declare_parameter("wall_contact_open_drop_rad", 0.04)
         self.declare_parameter("wall_flush_retract_step_m", 0.002)
@@ -280,6 +282,8 @@ class StrawberryMotionNode(Node):
         cut_retry_max = max(0, int(self.get_parameter("cut_retry_max").value))
         cut_retry_back = max(0.0, float(self.get_parameter("cut_retry_back_m").value))
         cut_retry_depth = float(self.get_parameter("cut_retry_depth_m").value)
+        berry_jam_lift_z = max(0.0, float(self.get_parameter("berry_jam_lift_z_m").value))
+        berry_jam_release = float(self.get_parameter("berry_jam_release_rad").value)
         cut_confirm_wait = float(self.get_parameter("cut_confirm_wait_sec").value)
         wall_drop_rad = float(self.get_parameter("wall_contact_open_drop_rad").value)
         wall_retract_step = max(0.001, float(self.get_parameter("wall_flush_retract_step_m").value))
@@ -617,15 +621,35 @@ class StrawberryMotionNode(Node):
         while not cut_confirmed and retries_used < cut_retry_max:
             retries_used += 1
             f_now_retry = self._get_finger_rad()
-            wall_blocked = hit_wall or (f_now_retry is not None and f_now_retry < cut_threshold)
+            berry_jammed = (not hit_wall) and (f_now_retry is not None and f_now_retry < cut_threshold)
+            wall_blocked = hit_wall
             if publish_feedback:
                 publish_feedback("RETRY_CUT", 0.0)
-            # 안 잘린 줄기를 물고 끌지 않도록 먼저 절단 해제 후 그리퍼 개방
+            # 안 잘린 줄기/딸기를 물고 끌지 않도록 먼저 절단 해제 후 그리퍼 개방
             self._pub_cut_armed.publish(Bool(data=False))
-            self._pub_gripper.publish(Float64(data=approach_finger))
+            open_rad = berry_jam_release if berry_jammed else approach_finger
+            self._pub_gripper.publish(Float64(data=open_rad))
             self._sleep_sim(0.35)
 
-            if wall_blocked:
+            if berry_jammed and retries_used == 1:
+                # 스펀지/그리퍼 안쪽에 딸기 몸통이 끼여 못 닫힌 경우:
+                # 넓게 열어 딸기를 풀어준 뒤 뒤(-1.5cm) + 위(+1.5cm)로 피해 올라가 줄기 높이에 재진입
+                self.get_logger().warn(
+                    f"[Harvest] 그리퍼 내 딸기 끼임 감지 (finger={f_now_retry:.3f} < {cut_threshold:.3f}) -> "
+                    f"개방({open_rad:.2f} rad) 후 뒤 -1.5cm·위 +{berry_jam_lift_z * 100:.1f}cm 상승 재시도"
+                )
+                clear_pos = cur_tip_pos - chosen_approach_dir * 0.015 + np.array([0.0, 0.0, berry_jam_lift_z])
+                retry_pos = cur_tip_pos + np.array([0.0, 0.0, berry_jam_lift_z])
+                clr_path, ok_clr = self._kin.plan_cartesian_line(
+                    cur_tip_pos, clear_pos, chosen_quat, steps=4, warm_start=cur_tip_q
+                )
+                if ok_clr:
+                    self._follow_joint_waypoints(clr_path, 0.40)
+                    cur_tip_pos = clear_pos
+                    cur_tip_q = clr_path[-1].copy()
+                    self._pub_gripper.publish(Float64(data=approach_finger))
+                    self._sleep_sim(0.18)
+            elif wall_blocked:
                 # 벽 간섭 상태에서는 더 앞으로 밀지 않고 4 mm만 떼고 재파지 + 벽 밀착 닫기 수행
                 self.get_logger().warn(
                     f"[Harvest] 벽 간섭 미절단 -> 4 mm 여유 확보 후 벽 밀착 재닫기 ({retries_used}/{cut_retry_max})"

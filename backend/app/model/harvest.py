@@ -43,6 +43,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                 ],
                 "properties": {
                     "robot_id": {"bsonType": "string", "maxLength": 64},
+                    "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "robot_type": {"bsonType": ["string", "null"]},
                     "formation_position": {"enum": ["FRONT", "REAR", None]},
                     "assigned_slot": {"enum": ["front", "back", None]},
@@ -68,6 +69,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
         },
         "indexes": [
             IndexModel([("robot_id", ASCENDING)], unique=True),
+            IndexModel([("session_id", ASCENDING), ("robot_id", ASCENDING)]),
         ],
     },
     "crates": {
@@ -83,6 +85,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                         ],
                         "properties": {
                             "crate_id": {"bsonType": "string", "maxLength": 64},
+                            "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                             "robot_id": {"bsonType": ["string", "null"]},
                             "status": {"enum": ["EMPTY", "ACTIVE", "FULL", "AT_STATION", "QUARANTINED"]},
                             "capacity": {"bsonType": "int", "minimum": 1, "maximum": 65535},
@@ -109,6 +112,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
         },
         "indexes": [
             IndexModel([("crate_id", ASCENDING)], unique=True),
+            IndexModel([("session_id", ASCENDING), ("status", ASCENDING)]),
             IndexModel(
                 [("robot_id", ASCENDING)],
                 unique=True,
@@ -166,6 +170,16 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                 "properties": {
                     "session_id": {"bsonType": "string"},
                     "berry_id": {"bsonType": "string", "maxLength": 64},
+                    "zone_id": {"bsonType": ["string", "null"], "maxLength": 64},
+                    "ripeness": {"bsonType": ["double", "int", "null"], "minimum": 0, "maximum": 1},
+                    "confidence": {"bsonType": ["double", "int", "null"], "minimum": 0, "maximum": 1},
+                    "bbox": {
+                        "bsonType": ["array", "null"],
+                        "minItems": 4,
+                        "maxItems": 4,
+                        "items": {"bsonType": ["double", "int"]},
+                    },
+                    "target_image_ref": {"bsonType": ["objectId", "null"]},
                     "stem_pose_cam": {"bsonType": ["object", "null"]},
                     "stem_pose_base": {"bsonType": ["object", "null"]},
                     "planned_joints": {
@@ -220,6 +234,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                         "properties": {
                             "task_id": {"bsonType": "string"},
                             "event_id": {"bsonType": "string"},
+                            "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                             "berry_id": {"bsonType": "string"},
                             "robot_id": {"bsonType": ["string", "null"]},
                             "crate_id": {"bsonType": ["string", "null"]},
@@ -254,6 +269,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
         "indexes": [
             IndexModel([("task_id", ASCENDING)], unique=True),
             IndexModel([("event_id", ASCENDING)], unique=True),
+            IndexModel([("session_id", ASCENDING), ("status", ASCENDING)]),
             IndexModel(
                 [("berry_id", ASCENDING)],
                 unique=True,
@@ -268,6 +284,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                 "required": ["crate_id", "slot_index", "slot_state", "quality_status", "updated_at"],
                 "properties": {
                     "crate_id": {"bsonType": "string"},
+                    "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "slot_index": {"bsonType": "int", "minimum": 0},
                     "slot_state": {"enum": ["FREE", "OCCUPIED", "QUARANTINED"]},
                     "task_id": {"bsonType": ["string", "null"]},
@@ -279,6 +296,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
         },
         "indexes": [
             IndexModel([("crate_id", ASCENDING), ("slot_index", ASCENDING)], unique=True),
+            IndexModel([("session_id", ASCENDING), ("crate_id", ASCENDING)]),
         ],
     },
     "exchange_missions": {
@@ -296,6 +314,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
                         "properties": {
                             "mission_id": {"bsonType": "string"},
                             "event_id": {"bsonType": "string"},
+                            "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                             "robot_id": {"bsonType": "string"},
                             "crate_id": {"bsonType": "string"},
                             "new_crate_id": {"bsonType": ["string", "null"]},
@@ -328,6 +347,7 @@ HARVEST_COLLECTIONS: dict[str, dict] = {
         "indexes": [
             IndexModel([("mission_id", ASCENDING)], unique=True),
             IndexModel([("event_id", ASCENDING)], unique=True),
+            IndexModel([("session_id", ASCENDING), ("robot_id", ASCENDING)]),
         ],
     },
     "error_logs": {

@@ -18,6 +18,7 @@
   python3 grasp_point_detector.py --ros-args -p use_sim_time:=true
 """
 
+import json
 from pathlib import Path
 import time
 
@@ -29,6 +30,7 @@ import rclpy
 from rclpy.duration import Duration
 from rclpy.node import Node
 from sensor_msgs.msg import CameraInfo, Image
+from std_msgs.msg import String
 from strawberry_msgs.srv import GetGraspPoint
 from tf2_geometry_msgs import do_transform_point
 from tf2_ros import Buffer, TransformException, TransformListener
@@ -130,6 +132,11 @@ class GraspPointDetector(Node):
         self.declare_parameter('min_cam_z_m', 0.16)          # m, 이보다 가까우면 자기 그리퍼 오탐 제외
         self.declare_parameter('max_cam_z_m', 0.85)          # m, 이보다 멀면 배경/바닥 깊이 튐 제외
         self.declare_parameter('min_base_z_m', 0.05)         # m, 바닥 아래 비정상 좌표 제외
+        self.declare_parameter('roi_enabled', False)         # True면 지정된 2D 픽셀 ROI 내부 파지점만 반환
+        self.declare_parameter('roi_x_min_ratio', 0.25)
+        self.declare_parameter('roi_x_max_ratio', 0.75)
+        self.declare_parameter('roi_y_min_ratio', 0.44)
+        self.declare_parameter('roi_y_max_ratio', 0.96)
 
         param = self.get_parameter
         self._base_frame = param('base_frame').value
@@ -141,6 +148,13 @@ class GraspPointDetector(Node):
         self._min_cam_z = float(param('min_cam_z_m').value)
         self._max_cam_z = float(param('max_cam_z_m').value)
         self._min_base_z = float(param('min_base_z_m').value)
+        self._roi_enabled = bool(param('roi_enabled').value)
+        self._roi_ratios = (
+            float(param('roi_x_min_ratio').value),
+            float(param('roi_x_max_ratio').value),
+            float(param('roi_y_min_ratio').value),
+            float(param('roi_y_max_ratio').value),
+        )
         period_s = float(param('period_s').value)
 
         self._model = YOLO(param('model_path').value)
@@ -162,6 +176,7 @@ class GraspPointDetector(Node):
         )
         self._service_pub = self.create_publisher(
             Image, param('service_image_topic').value, QOS_DEPTH)
+        self._bbox_pub = self.create_publisher(String, '/vision/berry_bboxes', 10)
         self.create_service(GetGraspPoint, param('service_name').value, self._on_get_grasp_point)
         if period_s > 0.0:
             self.create_timer(period_s, self._process)
@@ -292,7 +307,27 @@ class GraspPointDetector(Node):
             return response
 
         image = result.plot()
+        raw_bgr = image_to_numpy(rgb_msg)
+        try:
+            cv2.imwrite('/tmp/grasp_raw_latest.png', raw_bgr)
+        except Exception:
+            pass
+        roi_box = None
+        if self._roi_enabled:
+            h_img, w_img = image.shape[:2]
+            rx1 = int(round(max(0.0, min(1.0, self._roi_ratios[0])) * w_img))
+            rx2 = int(round(max(0.0, min(1.0, self._roi_ratios[1])) * w_img))
+            ry1 = int(round(max(0.0, min(1.0, self._roi_ratios[2])) * h_img))
+            ry2 = int(round(max(0.0, min(1.0, self._roi_ratios[3])) * h_img))
+            roi_box = (rx1, ry1, rx2, ry2)
+            cv2.rectangle(image, (rx1, ry1), (rx2, ry2), (0, 0, 255), 2)
+
+        bbox_meta = {}
         for d in berries:  # 이미 confidence 내림차순
+            if roi_box is not None and d['grasp_uv'] is not None:
+                gu, gv = float(d['grasp_uv'][0]), float(d['grasp_uv'][1])
+                if not (roi_box[0] <= gu <= roi_box[2] and roi_box[1] <= gv <= roi_box[3]):
+                    continue
             ripeness = ripeness_of(d, self._model.names)
             points = self._to_base(d, rgb_msg, tf)
             if points is None or ripeness < request.min_ripeness:
@@ -310,13 +345,28 @@ class GraspPointDetector(Node):
                 continue
             base.header.frame_id = self._base_frame
             index = len(response.grasp_points)
+            bid_str = f'{rgb_msg.header.stamp.sec}_{rgb_msg.header.stamp.nanosec}_{index}'
             response.grasp_points.append(base)
             response.ripeness_scores.append(float(ripeness))
-            response.berry_ids.append(
-                f'{rgb_msg.header.stamp.sec}_{rgb_msg.header.stamp.nanosec}_{index}')
+            response.berry_ids.append(bid_str)
             response.confidences.append(float(d['conf']))
             response.sigma_mm.append(SINGLE_FRAME_SIGMA_MM)
+            bbox_meta[bid_str] = {
+                'bbox': [round(float(v), 1) for v in d['box']],
+                'grasp_uv': [round(float(v), 1) for v in d['grasp_uv']] if d.get('grasp_uv') is not None else None,
+                'class': str(self._model.names.get(d['cls'], '')),
+                'ripeness': round(float(ripeness), 4),
+                'conf': round(float(d['conf']), 4),
+            }
             self._draw_service_point(image, index, cam.point, base.point)
+
+        try:
+            self._bbox_pub.publish(String(data=json.dumps({
+                'berries': bbox_meta,
+                'roi_box': list(roi_box) if roi_box is not None else None,
+            }, ensure_ascii=False)))
+        except Exception:
+            pass
 
         elapsed = time.monotonic() - start
         if elapsed > self._service_time_limit:

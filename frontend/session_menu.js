@@ -28,6 +28,7 @@ export class SessionMenu {
     this.onFrame = onFrame;
     this.onLive = onLive;
     this.currentId = null; // 지금 돌고 있는(가장 늦게 시작한) 세션
+    this.live = false; // Isaac Sim / ROS2가 실제로 연결돼 동작 중인지
     this.replayId = null;
     this.suspended = false; // 카메라 페이지를 보는 동안에는 재생을 멈추고 현재 세션을 보여준다
     const get = (id) => document.getElementById(id);
@@ -72,6 +73,14 @@ export class SessionMenu {
     else this.player.frame();
   }
 
+  setLive(live) {
+    const next = Boolean(live);
+    if (this.live === next) return;
+    this.live = next;
+    this.showButton();
+    if (!this.list.hidden) this.open();
+  }
+
   setCurrent(id) {
     this.currentId = id;
     this.showButton();
@@ -79,10 +88,19 @@ export class SessionMenu {
   }
 
   showButton() {
-    const at = sessionTime(this.replayId ?? this.currentId);
     this.button.classList.toggle("replaying", this.replaying);
-    this.button.querySelector("small").textContent = this.replaying ? "예전 세션" : "현재 세션";
-    this.button.querySelector("strong").textContent = at ? `${at.date} ${at.time}` : "-";
+    if (this.replaying) {
+      const at = sessionTime(this.replayId);
+      this.button.querySelector("small").textContent = "예전 세션";
+      this.button.querySelector("strong").textContent = at ? `${at.date} ${at.time}` : "-";
+    } else if (this.live) {
+      this.button.querySelector("small").textContent = "실시간 관제";
+      this.button.querySelector("strong").textContent = "LIVE";
+    } else {
+      const at = sessionTime(this.currentId);
+      this.button.querySelector("small").textContent = "최근 세션";
+      this.button.querySelector("strong").textContent = at ? `${at.date} ${at.time}` : "-";
+    }
   }
 
   close() {
@@ -99,7 +117,10 @@ export class SessionMenu {
       if (res.status === 404) return this.message("서버를 다시 켜야 세션 목록을 볼 수 있습니다 (hmi_server.py)");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const { data } = await res.json();
-      if (data.length) this.list.replaceChildren(...data.map((s) => this.row(s)));
+      const rows = [];
+      if (this.live) rows.push(this.liveRow());
+      rows.push(...data.map((s) => this.row(s)));
+      if (rows.length) this.list.replaceChildren(...rows);
       else this.message("저장된 세션이 없습니다");
     } catch (_) {
       this.message("세션 목록을 읽지 못했습니다");
@@ -110,20 +131,32 @@ export class SessionMenu {
     this.list.replaceChildren(el("p", "session-message", text));
   }
 
+  liveRow() {
+    const row = el("button", "session-row");
+    row.classList.toggle("active", !this.replaying);
+    row.append(
+      el("strong", "", "실시간 관제 (LIVE)"),
+      el("span", "", "Isaac Sim 연결됨"),
+      el("span", "", "현재 실행 중"),
+      el("em", "now", "라이브"),
+    );
+    row.addEventListener("click", () => this.goLive());
+    return row;
+  }
+
   row({ session_id: id, start_ms: start, end_ms: end, attempts, success }) {
-    const current = id === this.currentId;
     const at = sessionTime(id);
     const row = el("button", "session-row");
     row.title = id;
-    row.classList.toggle("active", id === (this.replayId ?? this.currentId));
-    row.disabled = !current && start === null;
+    row.classList.toggle("active", this.replaying ? id === this.replayId : (!this.live && id === this.currentId));
+    row.disabled = start === null;
     row.append(
       el("strong", "", at ? `${at.date} ${at.time}` : id),
       el("span", "", start === null ? "로봇 기록 없음" : duration(end - start)),
       el("span", "", `수확 ${success} / 시도 ${attempts}`),
-      el("em", current ? "now" : "", current ? "현재" : start === null ? "" : "재생"),
+      el("em", "", start === null ? "" : "재생"),
     );
-    row.addEventListener("click", () => (current ? this.goLive() : this.load(id)));
+    row.addEventListener("click", () => this.load(id));
     return row;
   }
 

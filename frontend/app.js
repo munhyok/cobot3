@@ -396,7 +396,13 @@ function connectWebSocket() {
     const wasConnected = state.rosConnected;
     state.rosConnected = Boolean(d.ros_connected);
     state.mongoOk = Boolean(d.mongo_ok);
-    cctv.setAvailable({ harvest: Boolean(d.has_camera), overview: Boolean(d.has_overview) });
+    sessions.setLive(state.rosConnected);
+    if (d.loaders) fleet.applyLiveLoaders(d.loaders);
+    cctv.setAvailable({
+      harvest: Boolean(d.has_camera),
+      overview: Boolean(d.has_overview),
+      exchange: Boolean(d.has_ystation_top),
+    });
     if (wasConnected && !state.rosConnected) refreshUI();
     if (d.ros_connected && !replay) {
       markLive();
@@ -416,7 +422,9 @@ function connectWebSocket() {
   ws.onclose = () => {
     state.rosConnected = false;
     state.mongoOk = false;
-    cctv.setAvailable({ harvest: false, overview: false });
+    sessions.setLive(false);
+    fleet.applyLiveLoaders({});
+    cctv.setAvailable({ harvest: false, overview: false, exchange: false });
     refreshUI();
     setTimeout(connectWebSocket, 2000);
   };
@@ -448,6 +456,7 @@ for (const [id, { color }] of Object.entries(ROBOTS)) {
 bindControls();
 refreshUI();
 connectWebSocket();
-fleet.startPolling(() => state.mongoOk, () => positions.sessionId);
+// 로봇 위치/상태는 웹소켓(ws/telemetry)으로 실시간 수신하므로 /api/v1/robots 폴링은 제거하고,
+// positions는 최초 세션 ID 1회 조회용으로만 사용한다.
 results.startPolling(() => state.mongoOk, positions);
-positions.startPolling(() => state.mongoOk);
+positions.startPolling(() => state.mongoOk && !positions.sessionId);

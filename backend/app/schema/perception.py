@@ -29,6 +29,7 @@ class CaptureCreate(BaseModel):
 class DetectionCreate(BaseModel):
     detection_id: str = Field(..., max_length=64)
     capture_id: str = Field(..., max_length=64)
+    session_id: str | None = Field(default=None, max_length=64)
     model_versions: dict[str, Any] | None = None
     bbox: list[float] | None = None
     class_name: str | None = Field(default=None, alias="class")
@@ -45,6 +46,8 @@ class StrawberryCreate(BaseModel):
     berry_id: str = Field(..., max_length=64)
     session_id: str = Field(..., max_length=64)
     zone_id: str = Field(..., max_length=64)
+    detection_id: str | None = Field(default=None, max_length=64)
+    capture_id: str | None = Field(default=None, max_length=64)
     n_frames: int | None = Field(default=None, ge=0)
     sigma_mm: float | None = Field(default=None, ge=0)
     xyz_cam: list[float] | None = Field(default=None, min_length=3, max_length=3)
@@ -55,6 +58,7 @@ class StrawberryCreate(BaseModel):
 
 class StemTargetCreate(BaseModel):
     berry_id: str = Field(..., max_length=64)
+    session_id: str | None = Field(default=None, max_length=64)
     attempt: int = Field(..., ge=0, le=3)
     target_pose: dict[str, Any]
     confidence: float = Field(..., ge=0, le=1)
@@ -70,6 +74,7 @@ class PerceptionBundleCreate(BaseModel):
 
 class PerceptionFaultCreate(BaseModel):
     capture_id: str = Field(..., max_length=64)
+    session_id: str | None = Field(default=None, max_length=64)
     error_code: str = Field(..., max_length=64)
     retry_count: int = Field(..., ge=0)
     result: str

@@ -31,6 +31,7 @@ class PerceptionService:
             det_docs = []
             for d in req.detections:
                 item = d.model_dump(by_alias=True)
+                item["session_id"] = item.get("session_id") or req.capture.session_id
                 item["mask_file_id"] = _to_oid(item.get("mask_file_id"))
                 det_docs.append(item)
             await perception_repo.insert_detections(det_docs, session=session)
@@ -38,7 +39,11 @@ class PerceptionService:
             berry_docs = [b.model_dump() for b in req.strawberries]
             await perception_repo.upsert_strawberries(berry_docs, session=session)
 
-            target_docs = [t.model_dump() for t in req.stem_targets]
+            target_docs = []
+            for t in req.stem_targets:
+                tdoc = t.model_dump()
+                tdoc["session_id"] = tdoc.get("session_id") or req.capture.session_id
+                target_docs.append(tdoc)
             await perception_repo.insert_stem_targets(target_docs, session=session)
 
             return {

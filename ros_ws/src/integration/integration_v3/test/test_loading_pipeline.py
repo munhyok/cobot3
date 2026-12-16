@@ -23,6 +23,7 @@ from integration_v3.loader_route_planner import (
     build_robot_b_return_route,
     build_robot_b_to_station_route,
     compute_station_loop_points,
+    direct_station_segment_from_inbound,
     follow_waypoint_cmd,
     make_station_wait_park_waypoint,
     pick_bypass_aisle_y,
@@ -60,7 +61,7 @@ def test_crate_slot_manager_reserve_commit_full_reset() -> None:
 def test_mir250_4bed_zones_config_loads_cleanly() -> None:
     cfg_path = Path(__file__).resolve().parents[1] / 'config' / 'zones_mir250_4bed.yaml'
     plan = load_zone_plan(str(cfg_path))
-    assert len(plan.zones) == 12  # 2 aisles x 6 zones
+    assert len(plan.zones) == 22  # 2 aisles x 11 zones
     assert plan.zones[0].aisle_id == 'aisle1'
     assert plan.zones[-1].aisle_id == 'aisle2'
     assert plan.arm.harvest_tool_roll_deg == 0.0
@@ -433,6 +434,11 @@ def test_dual_loaders_simultaneous_station_shuttle_zero_collision() -> None:
                     continue
 
                 wp = st['route'][st['wp_idx']]
+                busy = dock_owner not in (None, lid)
+                if st['mode'] == 'TO_STATION' and wp.label == 'west_to_wait' and not busy:
+                    dock_owner = lid
+                    st['route'] = list(st['route'][:st['wp_idx']]) + direct_station_segment_from_inbound(dock)
+                    wp = st['route'][st['wp_idx']]
                 if st['mode'] == 'TO_STATION' and wp.label in STATION_LOCK_WAIT_LABELS and dock_owner not in (None, lid):
                     v_cmd, w_cmd, arrived = 0.0, 0.0, False
                 else:
@@ -653,6 +659,13 @@ def test_yellow_wait_bay_parking_and_departure_on_station_release() -> None:
     assert parked_err_yaw <= 0.06, f'주차 각도 오차 초과: {math.degrees(parked_err_yaw):.2f}°'
     assert sim['front']['done'] and sim['back']['done'], f'교대 완료 실패: {sim}'
     assert min_pair_dist >= 0.90, f'이격 부족: {min_pair_dist:.3f}m'
+
+    # Y-스테이션이 비어 있을 때는 노란 대기 구역을 거치지 않고 west_to_north로 직행하는지 검증
+    r_free = build_loader_to_station_route((-0.40, 1.92), harvester[:2], dock)
+    idx_wait = next(k for k, w in enumerate(r_free) if w.label == 'west_to_wait')
+    r_direct = list(r_free[:idx_wait]) + direct_station_segment_from_inbound(dock)
+    labels = [w.label for w in r_direct]
+    assert 'station_wait' not in labels and 'west_to_north' in labels
 
 
 

@@ -58,13 +58,18 @@ class MLOpsRepository:
         return [_clean_doc(d) async for d in cursor if d is not None]
 
     async def upsert_metric(self, doc: dict[str, Any]) -> None:
+        from datetime import datetime, timezone
+
+        payload = dict(doc)
+        payload.setdefault("computed_at", datetime.now(timezone.utc))
         await mongo_manager.get_db()["metrics"].update_one(
             {
-                "metric_name": doc["metric_name"],
-                "period": doc["period"],
-                "model_version": doc["model_version"],
+                "session_id": payload.get("session_id"),
+                "metric_name": payload["metric_name"],
+                "period": payload["period"],
+                "model_version": payload["model_version"],
             },
-            {"$set": doc},
+            {"$set": payload},
             upsert=True,
         )
 

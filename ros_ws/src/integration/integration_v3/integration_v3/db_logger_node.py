@@ -29,7 +29,7 @@ try:
     import rclpy
     from rclpy.node import Node
     from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
-    from sensor_msgs.msg import Image as RosImage
+    from sensor_msgs.msg import Image as RosImage, JointState
     from std_msgs.msg import String
     ROS_AVAILABLE = True
 except ImportError:
@@ -92,9 +92,11 @@ def build_nav_log_payload(
     linear_vel: float,
     nav_state_code: str,
     timestamp_ns: Optional[int] = None,
+    robot_id: str = 'harvester',
 ) -> Dict[str, Any]:
     return {
         'session_id': str(session_id)[:64],
+        'robot_id': str(robot_id)[:64] if robot_id else None,
         'timestamp': int(timestamp_ns if timestamp_ns is not None else time.time_ns()),
         'robot_x': round(float(x), 4),
         'robot_y': round(float(y), 4),
@@ -102,6 +104,48 @@ def build_nav_log_payload(
         'linear_vel': round(float(linear_vel), 4),
         'cte_m': None,
         'nav_state_code': str(nav_state_code),
+    }
+
+
+def build_arm_log_payload(
+    session_id: str,
+    names: List[str],
+    positions: List[float],
+    velocities: Optional[List[float]] = None,
+    zone_id: Optional[str] = None,
+    timestamp_ns: Optional[int] = None,
+    robot_id: str = 'm0609',
+) -> Optional[Dict[str, Any]]:
+    """`/joint_states`에서 M0609 6축 관절각 + 그리퍼(finger_joint) `ArmLogCreate` 페이로드 생성."""
+    name_to_idx = {str(n): i for i, n in enumerate(names)}
+    arm_names = ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6']
+    if all(n in name_to_idx for n in arm_names):
+        idxs = [name_to_idx[n] for n in arm_names]
+        jpos = [round(float(positions[i]), 5) for i in idxs]
+        jvel = (
+            [round(float(velocities[i]), 5) for i in idxs]
+            if velocities is not None and len(velocities) > max(idxs)
+            else None
+        )
+        out_names = arm_names
+    elif len(positions) >= 6:
+        jpos = [round(float(v), 5) for v in positions[:6]]
+        jvel = [round(float(v), 5) for v in velocities[:6]] if velocities is not None and len(velocities) >= 6 else None
+        out_names = [str(n) for n in names[:6]] if len(names) >= 6 else arm_names
+    else:
+        return None
+    grip_rad = None
+    if 'finger_joint' in name_to_idx and name_to_idx['finger_joint'] < len(positions):
+        grip_rad = round(float(positions[name_to_idx['finger_joint']]), 5)
+    return {
+        'session_id': str(session_id)[:64],
+        'robot_id': str(robot_id)[:64],
+        'timestamp': int(timestamp_ns if timestamp_ns is not None else time.time_ns()),
+        'joint_names': out_names,
+        'joint_positions': jpos,
+        'joint_velocities': jvel,
+        'gripper_rad': grip_rad,
+        'zone_id': str(zone_id)[:64] if zone_id else None,
     }
 
 
@@ -124,15 +168,22 @@ def build_crate_create_payload(
     robot_id: Optional[str],
     capacity: int = 9,
     status: str = 'EMPTY',
+    session_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     return {
         'crate_id': str(crate_id)[:64],
+        'session_id': str(session_id)[:64] if session_id else None,
         'robot_id': str(robot_id) if robot_id else None,
         'status': status,
         'capacity': int(max(1, capacity)),
         'is_locked': bool(robot_id is not None),
         'state_version': 0,
     }
+
+
+def format_berry_id(session_id: str, zone_id: str, raw_berry: str) -> str:
+    """perception(`strawberry`)과 harvest(`harvest_logs`, `crate_slot_items`)가 동일하게 쓰는 berry_id 생성."""
+    return f'{str(session_id)[-10:]}_{str(zone_id)[:16]}_{str(raw_berry)}'[:64]
 
 
 def build_harvest_payloads(
@@ -148,7 +199,7 @@ def build_harvest_payloads(
     zone_id = str(ev.get('zone_id') or 'zone')
     order = int(ev.get('order', 0))
     raw_berry = str(ev.get('berry_id') or f'b{order}')
-    berry_id = f'{session_id[-10:]}_{zone_id}_{order}_{raw_berry}'[:64]
+    berry_id = format_berry_id(session_id, zone_id, raw_berry)
     stamp_ns = int(ev.get('stamp_ns') or time.time_ns())
     cut_ok = bool(ev.get('cut_success', False))
     place_ok = ev.get('place_success')
@@ -177,6 +228,10 @@ def build_harvest_payloads(
     harvest_log = {
         'session_id': str(session_id)[:64],
         'berry_id': berry_id,
+        'zone_id': zone_id[:64],
+        'ripeness': float(ev['ripeness']) if ev.get('ripeness') is not None else None,
+        'confidence': float(ev['confidence']) if ev.get('confidence') is not None else None,
+        'bbox': [float(v) for v in ev['bbox']] if isinstance(ev.get('bbox'), list) and len(ev['bbox']) == 4 else None,
         'stem_pose_cam': None,
         'stem_pose_base': ev.get('stem_pose_base'),
         'planned_joints': None,
@@ -209,7 +264,7 @@ def build_harvest_payloads(
         'event': build_event_envelope(
             session_id=session_id,
             event_type='CUT_DONE',
-            source_id='integration_v3.harvest_coordinator',
+            source_id=f'integration_v3.harvest_coordinator:{session_id}'[:128],
             source_seq=seq,
             payload=cut_body,
             stamp_ns=stamp_ns,
@@ -257,7 +312,7 @@ def build_harvest_payloads(
             'event': build_event_envelope(
                 session_id=session_id,
                 event_type='PLACE_RESULT',
-                source_id='integration_v3.place_controller',
+                source_id=f'integration_v3.place_controller:{session_id}'[:128],
                 source_seq=seq,
                 payload=place_body,
                 stamp_ns=stamp_ns,
@@ -270,10 +325,15 @@ def build_harvest_payloads(
     return berry_id, harvest_log, cut_done_req, place_req, seq
 
 
-def build_robot_status_payload(ev: Dict[str, Any], state_version: int) -> Tuple[str, Dict[str, Any]]:
+def build_robot_status_payload(
+    ev: Dict[str, Any],
+    state_version: int,
+    session_id: Optional[str] = None,
+) -> Tuple[str, Dict[str, Any]]:
     robot_id = str(ev.get('robot_id') or 'loader_front')[:64]
     return robot_id, {
         'robot_id': robot_id,
+        'session_id': str(session_id)[:64] if session_id else None,
         'robot_type': ev.get('robot_type') or 'MiR250_LOADER',
         'formation_position': ev.get('formation_position'),
         'assigned_slot': ev.get('assigned_slot'),
@@ -330,7 +390,7 @@ def build_exchange_result_payload(
         'event': build_event_envelope(
             session_id=session_id,
             event_type='EXCHANGE_RESULT',
-            source_id='integration_v3.y_station_sim',
+            source_id=f'integration_v3.y_station_sim:{session_id}'[:128],
             source_seq=source_seq,
             payload=body,
             stamp_ns=stamp_ns,
@@ -394,7 +454,7 @@ def build_perception_bundle_payload(
     stem_targets: List[Dict[str, Any]] = []
     for idx, d in enumerate(ev.get('detections') or []):
         raw_bid = str(d.get('berry_id') or f'b{idx}')
-        berry_id = f'{cap_id[-24:]}_{idx}_{raw_bid}'[:64]
+        berry_id = format_berry_id(session_id, zone_id, raw_bid)
         det_id = f'det_{cap_id[-24:]}_{idx}'[:64]
         xyz = d.get('xyz_base')
         xyz_3 = [float(xyz[0]), float(xyz[1]), float(xyz[2])] if isinstance(xyz, list) and len(xyz) == 3 else None
@@ -418,6 +478,8 @@ def build_perception_bundle_payload(
             'berry_id': berry_id,
             'session_id': str(session_id)[:64],
             'zone_id': zone_id,
+            'detection_id': det_id,
+            'capture_id': cap_id,
             'n_frames': 1,
             'sigma_mm': None,
             'xyz_cam': None,
@@ -653,6 +715,8 @@ if ROS_AVAILABLE:
             self.declare_parameter('world_file', 'final_test_v3.usd')
             self.declare_parameter('nav_log_hz', 1.0)
             self.declare_parameter('nav_batch_size', 5)
+            self.declare_parameter('arm_log_hz', 2.0)
+            self.declare_parameter('arm_batch_size', 10)
             self.declare_parameter('crate_capacity', 9)
             self.declare_parameter('approach_mode', 'wedge')
 
@@ -660,6 +724,8 @@ if ROS_AVAILABLE:
             self._world_file = str(self.get_parameter('world_file').value)
             self._nav_period = 1.0 / max(0.2, float(self.get_parameter('nav_log_hz').value))
             self._nav_batch_size = max(1, int(self.get_parameter('nav_batch_size').value))
+            self._arm_period = 1.0 / max(0.2, float(self.get_parameter('arm_log_hz').value))
+            self._arm_batch_size = max(1, int(self.get_parameter('arm_batch_size').value))
             self._crate_capacity = max(1, int(self.get_parameter('crate_capacity').value))
             self._approach_mode = str(self.get_parameter('approach_mode').value)
 
@@ -675,6 +741,8 @@ if ROS_AVAILABLE:
             self._slot_to_robot: Dict[str, str] = {'front': 'loader_front', 'back': 'loader_back'}
             self._last_nav_t = 0.0
             self._nav_buf: List[Dict[str, Any]] = []
+            self._last_arm_t = 0.0
+            self._arm_buf: List[Dict[str, Any]] = []
             self._cur_zone_id: Optional[str] = None
             self._cur_zone_enter_ns: Optional[int] = None
             self._last_place_img: Optional[Tuple[bytes, int, int, str, int]] = None
@@ -695,6 +763,7 @@ if ROS_AVAILABLE:
                 reliability=ReliabilityPolicy.RELIABLE,
             )
             self.create_subscription(Odometry, '/odom', self._on_odom, 10)
+            self.create_subscription(JointState, '/joint_states', self._on_joint_states, 10)
             self.create_subscription(String, '/zone/active_id', self._on_zone_id, latched)
             self.create_subscription(String, '/db/harvest_event', self._on_harvest_event, 20)
             self.create_subscription(String, '/db/exchange_event', self._on_exchange_event, 20)
@@ -728,7 +797,9 @@ if ROS_AVAILABLE:
             self._worker.enqueue(
                 'POST',
                 '/crates',
-                build_crate_create_payload(crate_id, None, capacity=self._crate_capacity),
+                build_crate_create_payload(
+                    crate_id, None, capacity=self._crate_capacity, session_id=self._session_id
+                ),
                 ignore_409=True,
             )
 
@@ -743,12 +814,32 @@ if ROS_AVAILABLE:
             vel = float(msg.twist.twist.linear.x)
             state_code = 'HARVESTING' if self._cur_zone_id else ('MOVING' if abs(vel) > 0.02 else 'IDLE')
             self._nav_buf.append(
-                build_nav_log_payload(self._session_id, p.x, p.y, yaw, vel, state_code)
+                build_nav_log_payload(self._session_id, p.x, p.y, yaw, vel, state_code, robot_id='harvester')
             )
             if len(self._nav_buf) >= self._nav_batch_size:
                 batch = list(self._nav_buf)
                 self._nav_buf.clear()
                 self._worker.enqueue('POST', '/nav-logs', batch)
+
+        def _on_joint_states(self, msg: JointState) -> None:
+            now = time.monotonic()
+            if now - self._last_arm_t < self._arm_period:
+                return
+            doc = build_arm_log_payload(
+                self._session_id,
+                list(msg.name),
+                list(msg.position),
+                list(msg.velocity) if msg.velocity else None,
+                zone_id=self._cur_zone_id,
+            )
+            if doc is None:
+                return
+            self._last_arm_t = now
+            self._arm_buf.append(doc)
+            if len(self._arm_buf) >= self._arm_batch_size:
+                batch = list(self._arm_buf)
+                self._arm_buf.clear()
+                self._worker.enqueue('POST', '/arm-logs', batch)
 
         def _on_zone_id(self, msg: String) -> None:
             new_zone = msg.data.strip() or None
@@ -840,7 +931,60 @@ if ROS_AVAILABLE:
                 ev = json.loads(msg.data)
             except ValueError:
                 return
-            if ev.get('event') != 'HARVEST_CYCLE':
+            ev_kind = ev.get('event')
+            if ev_kind == 'HARVEST_START':
+                zone_id = str(ev.get('zone_id') or 'zone')
+                order = int(ev.get('order', 0))
+                raw_berry = str(ev.get('berry_id') or f'b{order}')
+                berry_id = format_berry_id(self._session_id, zone_id, raw_berry)
+                img_path_str = str(ev.get('target_image_path') or '')
+                img_bytes: Optional[bytes] = None
+                if img_path_str:
+                    p = Path(img_path_str)
+                    if p.is_file():
+                        try:
+                            img_bytes = p.read_bytes()
+                        except OSError:
+                            img_bytes = None
+                sid = self._session_id
+                stamp_ns = int(ev.get('stamp_ns') or time.time_ns())
+                bbox_val = ev.get('bbox')
+                hlog_start = {
+                    'session_id': str(sid)[:64],
+                    'berry_id': berry_id,
+                    'zone_id': zone_id[:64],
+                    'ripeness': float(ev['ripeness']) if ev.get('ripeness') is not None else None,
+                    'confidence': float(ev['confidence']) if ev.get('confidence') is not None else None,
+                    'bbox': [float(v) for v in bbox_val] if isinstance(bbox_val, list) and len(bbox_val) == 4 else None,
+                    'stem_pose_base': ev.get('stem_pose_base'),
+                    'reapproach_count': 0,
+                    'shake_retry_count': 0,
+                    'recompute_count': 0,
+                    'status': None,
+                    'quality_status': 'UNKNOWN',
+                    'approach_mode': self._approach_mode if self._approach_mode in ('wedge', 'bottom_up', 'straight') else None,
+                    'target_image_ref': None,
+                }
+
+                def _upload_target_and_start() -> None:
+                    if img_bytes:
+                        fid = self._worker.upload_image(
+                            filename=f'{berry_id}_target.png',
+                            file_bytes=img_bytes,
+                            kind='RGB',
+                            content_type='image/png',
+                            session_id=sid,
+                            berry_id=berry_id,
+                            encoding='png',
+                            stamp_ns=stamp_ns,
+                        )
+                        hlog_start['target_image_ref'] = fid
+                    self._worker.send_json('POST', '/harvest-logs', hlog_start)
+
+                self._worker.enqueue_task(_upload_target_and_start)
+                return
+
+            if ev_kind != 'HARVEST_CYCLE':
                 return
             berry_id, hlog, cut_req, place_req, next_seq = build_harvest_payloads(
                 session_id=self._session_id,
@@ -895,7 +1039,9 @@ if ROS_AVAILABLE:
                 if ev.get('active_crate_id'):
                     ev_scoped['active_crate_id'] = self._session_crate_id(str(ev['active_crate_id']))
                 robot_id, payload = build_robot_status_payload(
-                    ev_scoped, self._next_state_ver(str(ev.get('robot_id') or 'loader_front'))
+                    ev_scoped,
+                    self._next_state_ver(str(ev.get('robot_id') or 'loader_front')),
+                    session_id=self._session_id,
                 )
                 cid = payload.get('active_crate_id')
                 slot = payload.get('assigned_slot')
@@ -926,11 +1072,31 @@ if ROS_AVAILABLE:
                 if assigned in ('front', 'back') and new_cid:
                     self._active_crates[assigned] = new_cid
                     self._slot_to_robot[assigned] = robot_id
+            elif kind == 'LOADER_NAV':
+                self._nav_buf.append(
+                    build_nav_log_payload(
+                        self._session_id,
+                        float(ev.get('x', 0.0)),
+                        float(ev.get('y', 0.0)),
+                        float(ev.get('yaw', 0.0)),
+                        float(ev.get('linear_vel', 0.0)),
+                        str(ev.get('nav_state_code') or 'LOADER_FORMATION'),
+                        timestamp_ns=ev.get('stamp_ns'),
+                        robot_id=str(ev.get('robot_id') or 'loader_front'),
+                    )
+                )
+                if len(self._nav_buf) >= self._nav_batch_size:
+                    batch = list(self._nav_buf)
+                    self._nav_buf.clear()
+                    self._worker.enqueue('POST', '/nav-logs', batch)
 
         def shutdown(self) -> None:
             if self._nav_buf:
                 self._worker.enqueue('POST', '/nav-logs', list(self._nav_buf))
                 self._nav_buf.clear()
+            if self._arm_buf:
+                self._worker.enqueue('POST', '/arm-logs', list(self._arm_buf))
+                self._arm_buf.clear()
             self._worker.enqueue('PATCH', f'/sessions/{self._session_id}', {'status': 'STOPPED'})
             self._worker.stop()
 

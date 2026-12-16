@@ -125,15 +125,23 @@ MLOPS_COLLECTIONS: dict[str, dict] = {
                 "bsonType": "object",
                 "required": ["metric_name", "period", "model_version", "metric_value"],
                 "properties": {
+                    "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "metric_name": {"bsonType": "string", "maxLength": 64},
                     "period": {"bsonType": "string", "maxLength": 64},
                     "model_version": {"bsonType": "string", "maxLength": 64},
                     "metric_value": {"bsonType": ["double", "int"]},
+                    "numerator": {"bsonType": ["double", "int", "null"]},
+                    "denominator": {"bsonType": ["double", "int", "null"]},
+                    "unit": {"bsonType": ["string", "null"], "maxLength": 32},
+                    "computed_at": {"bsonType": ["date", "null"]},
                 },
             }
         },
         "indexes": [
-            IndexModel([("metric_name", ASCENDING), ("period", ASCENDING), ("model_version", ASCENDING)], unique=True),
+            IndexModel(
+                [("session_id", ASCENDING), ("metric_name", ASCENDING), ("period", ASCENDING), ("model_version", ASCENDING)],
+                unique=True,
+            ),
         ],
     },
 }

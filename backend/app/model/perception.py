@@ -54,6 +54,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
                 "properties": {
                     "detection_id": {"bsonType": "string", "maxLength": 64},
                     "capture_id": {"bsonType": "string", "maxLength": 64},
+                    "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "model_versions": {"bsonType": ["object", "null"]},
                     "bbox": {"bsonType": ["array", "null"], "items": {"bsonType": ["double", "int"]}},
                     "class": {"bsonType": ["string", "null"]},
@@ -70,6 +71,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
         "indexes": [
             IndexModel([("detection_id", ASCENDING)], unique=True),
             IndexModel([("capture_id", ASCENDING)]),
+            IndexModel([("session_id", ASCENDING)]),
         ],
     },
     "strawberry": {
@@ -81,6 +83,8 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
                     "berry_id": {"bsonType": "string", "maxLength": 64},
                     "session_id": {"bsonType": "string", "maxLength": 64},
                     "zone_id": {"bsonType": "string", "maxLength": 64},
+                    "detection_id": {"bsonType": ["string", "null"], "maxLength": 64},
+                    "capture_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "n_frames": {"bsonType": ["int", "long", "null"], "minimum": 0},
                     "sigma_mm": {"bsonType": ["double", "int", "null"], "minimum": 0},
                     "xyz_cam": {"bsonType": ["array", "null"], "minItems": 3, "maxItems": 3, "items": {"bsonType": ["double", "int"]}},
@@ -93,6 +97,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
         "indexes": [
             IndexModel([("berry_id", ASCENDING)], unique=True),
             IndexModel([("session_id", ASCENDING), ("zone_id", ASCENDING)]),
+            IndexModel([("session_id", ASCENDING), ("detection_id", ASCENDING)]),
         ],
     },
     "stem_targets": {
@@ -102,6 +107,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
                 "required": ["berry_id", "attempt", "target_pose", "confidence", "stamp"],
                 "properties": {
                     "berry_id": {"bsonType": "string", "maxLength": 64},
+                    "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "attempt": {"bsonType": ["int", "long"], "minimum": 0, "maximum": 3},
                     "target_pose": {"bsonType": "object"},
                     "confidence": {"bsonType": ["double", "int"], "minimum": 0, "maximum": 1},
@@ -111,6 +117,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
         },
         "indexes": [
             IndexModel([("berry_id", ASCENDING), ("attempt", ASCENDING)], unique=True),
+            IndexModel([("session_id", ASCENDING)]),
         ],
     },
     "perception_fault": {
@@ -120,6 +127,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
                 "required": ["capture_id", "error_code", "retry_count", "result"],
                 "properties": {
                     "capture_id": {"bsonType": "string", "maxLength": 64},
+                    "session_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "error_code": {"bsonType": "string", "maxLength": 64},
                     "retry_count": {"bsonType": ["int", "long"], "minimum": 0},
                     "result": {"bsonType": "string"},
@@ -128,6 +136,7 @@ PERCEPTION_COLLECTIONS: dict[str, dict] = {
         },
         "indexes": [
             IndexModel([("capture_id", ASCENDING), ("error_code", ASCENDING)], unique=True),
+            IndexModel([("session_id", ASCENDING)]),
         ],
     },
 }

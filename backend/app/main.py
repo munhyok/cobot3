@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.core.database import mongo_manager
-from app.route import analytics, harvest, health, hmi, images, mlops, navigation, perception
+from app.route import analytics, harvest, health, hmi, images, mlops, navigation, perception, ui
 from app.service.ros_bridge import ros_bridge_service
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,10 @@ class FrontendStaticFiles(StaticFiles):
     async def get_response(self, path: str, scope):  # type: ignore[override]
         if path.endswith(".py"):
             raise HTTPException(status_code=404, detail="Not Found")
-        return await super().get_response(path, scope)
+        response = await super().get_response(path, scope)
+        if path.endswith((".html", ".css", ".js")):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 @asynccontextmanager
@@ -44,13 +47,17 @@ app.include_router(harvest.router, prefix=prefix)
 app.include_router(mlops.router, prefix=prefix)
 app.include_router(analytics.router, prefix=prefix)
 app.include_router(hmi.router, prefix=prefix)
+app.include_router(ui.router, prefix=prefix)
 
 if settings.ENABLE_FRONTEND_SERVING:
     if settings.FRONTEND_DIR.is_dir():
 
         @app.get("/", include_in_schema=False)
         async def frontend_index() -> FileResponse:
-            return FileResponse(settings.FRONTEND_DIR / "index.html")
+            return FileResponse(
+                settings.FRONTEND_DIR / "index.html",
+                headers={"Cache-Control": "no-cache"},
+            )
 
         app.mount("/", FrontendStaticFiles(directory=settings.FRONTEND_DIR), name="frontend")
     else:
