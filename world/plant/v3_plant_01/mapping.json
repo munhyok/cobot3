@@ -1,0 +1,5639 @@
+{
+ "world": "world/integration/final_test_v3.usd",
+ "berries": "world/strawberries_final_c",
+ "ratio": {
+  "c90": 0.35,
+  "c80": 0.25,
+  "c70": 0.15,
+  "c60": 0.15,
+  "c50": 0.1
+ },
+ "seed": 0,
+ "plants": [
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00000/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p000.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_070.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_066.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00001/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p001.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_061.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_068.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00002/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p002.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_039.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00003/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p003.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00004/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p004.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00005/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p005.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_040.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00006/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p006.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00007/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p007.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00008/Strawberry",
+   "variant": "strawberry_plant_s5_t2_03_p008.usd",
+   "base": "strawberry_plant_s5_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00/PlantsV2/Plant_00009/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p009.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00000/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p010.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_031.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00001/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p011.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00002/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p012.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00003/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p013.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00004/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p014.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00005/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p015.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00006/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p016.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_061.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00007/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p017.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00008/Strawberry",
+   "variant": "strawberry_plant_s5_t2_03_p018.usd",
+   "base": "strawberry_plant_s5_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg1/PlantsV2/Plant_00009/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p019.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_046.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00000/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p020.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00001/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p021.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00002/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p022.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_063.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00003/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p023.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00004/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p024.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00005/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p025.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00006/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p026.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00007/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p027.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00008/Strawberry",
+   "variant": "strawberry_plant_s5_t2_03_p028.usd",
+   "base": "strawberry_plant_s5_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_048.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg2/PlantsV2/Plant_00009/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p029.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00000/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p030.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_046.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00001/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p031.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_041.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_058.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00002/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p032.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00003/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p033.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00004/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p034.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_042.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00005/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p035.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00006/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p036.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00007/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p037.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00008/Strawberry",
+   "variant": "strawberry_plant_s5_t2_03_p038.usd",
+   "base": "strawberry_plant_s5_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_068.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_040.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg3/PlantsV2/Plant_00009/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p039.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_069.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00000/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p040.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_034.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_060.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00001/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p041.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_034.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_041.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00002/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p042.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00003/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p043.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00004/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p044.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00005/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p045.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00006/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p046.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_074.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00007/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p047.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_063.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00008/Strawberry",
+   "variant": "strawberry_plant_s5_t2_03_p048.usd",
+   "base": "strawberry_plant_s5_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_031.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_00_seg4/PlantsV2/Plant_00009/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p049.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00010/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p050.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00011/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p051.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00012/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p052.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00013/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p053.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_048.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00014/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p054.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_070.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00015/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p055.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00016/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p056.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_073.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00017/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p057.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00018/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p058.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01/PlantsV2/Plant_00019/Strawberry",
+   "variant": "strawberry_plant_s4_t1_03_p059.usd",
+   "base": "strawberry_plant_s4_t1_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00010/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p060.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_031.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_072.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00011/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p061.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_043.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00012/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p062.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00013/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p063.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00014/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p064.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00015/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p065.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00016/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p066.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_061.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_043.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00017/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p067.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00018/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p068.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_059.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg1/PlantsV2/Plant_00019/Strawberry",
+   "variant": "strawberry_plant_s4_t1_03_p069.usd",
+   "base": "strawberry_plant_s4_t1_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00010/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p070.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_063.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_024.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00011/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p071.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_043.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00012/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p072.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00013/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p073.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00014/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p074.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00015/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p075.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00016/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p076.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_068.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00017/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p077.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00018/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p078.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg2/PlantsV2/Plant_00019/Strawberry",
+   "variant": "strawberry_plant_s4_t1_03_p079.usd",
+   "base": "strawberry_plant_s4_t1_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_040.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00010/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p080.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_040.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_039.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00011/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p081.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00012/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p082.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_066.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00013/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p083.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_048.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00014/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p084.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00015/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p085.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00016/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p086.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00017/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p087.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00018/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p088.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_058.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg3/PlantsV2/Plant_00019/Strawberry",
+   "variant": "strawberry_plant_s4_t1_03_p089.usd",
+   "base": "strawberry_plant_s4_t1_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00010/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p090.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_070.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_064.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00011/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p091.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00012/Strawberry",
+   "variant": "strawberry_plant_s1_t1_01_p092.usd",
+   "base": "strawberry_plant_s1_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00013/Strawberry",
+   "variant": "strawberry_plant_s2_t1_01_p093.usd",
+   "base": "strawberry_plant_s2_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00014/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p094.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00015/Strawberry",
+   "variant": "strawberry_plant_s1_t1_00_p095.usd",
+   "base": "strawberry_plant_s1_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00016/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p096.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00017/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p097.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00018/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p098.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_060.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_01_seg4/PlantsV2/Plant_00019/Strawberry",
+   "variant": "strawberry_plant_s4_t1_03_p099.usd",
+   "base": "strawberry_plant_s4_t1_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_065.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00020/Strawberry",
+   "variant": "strawberry_plant_s4_t2_01_p100.usd",
+   "base": "strawberry_plant_s4_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_070.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00021/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p101.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00022/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p102.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_024.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00023/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p103.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_072.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_063.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00024/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p104.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00025/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p105.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00026/Strawberry",
+   "variant": "strawberry_plant_s4_t2_02_p106.usd",
+   "base": "strawberry_plant_s4_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00027/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p107.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_040.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00028/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p108.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02/PlantsV2/Plant_00029/Strawberry",
+   "variant": "strawberry_plant_s2_t1_00_p109.usd",
+   "base": "strawberry_plant_s2_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00020/Strawberry",
+   "variant": "strawberry_plant_s4_t2_01_p110.usd",
+   "base": "strawberry_plant_s4_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00021/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p111.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00022/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p112.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00023/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p113.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_024.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00024/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p114.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00025/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p115.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00026/Strawberry",
+   "variant": "strawberry_plant_s4_t2_02_p116.usd",
+   "base": "strawberry_plant_s4_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_073.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00027/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p117.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_070.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_064.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00028/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p118.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg1/PlantsV2/Plant_00029/Strawberry",
+   "variant": "strawberry_plant_s2_t1_00_p119.usd",
+   "base": "strawberry_plant_s2_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00020/Strawberry",
+   "variant": "strawberry_plant_s4_t2_01_p120.usd",
+   "base": "strawberry_plant_s4_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00021/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p121.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_060.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00022/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p122.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_063.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00023/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p123.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_034.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00024/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p124.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00025/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p125.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_064.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00026/Strawberry",
+   "variant": "strawberry_plant_s4_t2_02_p126.usd",
+   "base": "strawberry_plant_s4_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00027/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p127.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_066.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_058.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00028/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p128.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_042.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg2/PlantsV2/Plant_00029/Strawberry",
+   "variant": "strawberry_plant_s2_t1_00_p129.usd",
+   "base": "strawberry_plant_s2_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00020/Strawberry",
+   "variant": "strawberry_plant_s4_t2_01_p130.usd",
+   "base": "strawberry_plant_s4_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_039.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_048.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00021/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p131.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_024.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00022/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p132.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00023/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p133.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00024/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p134.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00025/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p135.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00026/Strawberry",
+   "variant": "strawberry_plant_s4_t2_02_p136.usd",
+   "base": "strawberry_plant_s4_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00027/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p137.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_024.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_059.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00028/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p138.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg3/PlantsV2/Plant_00029/Strawberry",
+   "variant": "strawberry_plant_s2_t1_00_p139.usd",
+   "base": "strawberry_plant_s2_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_061.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00020/Strawberry",
+   "variant": "strawberry_plant_s4_t2_01_p140.usd",
+   "base": "strawberry_plant_s4_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_034.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00021/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p141.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_068.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00022/Strawberry",
+   "variant": "strawberry_plant_s5_t3_00_p142.usd",
+   "base": "strawberry_plant_s5_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_065.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00023/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p143.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_064.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_024.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00024/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p144.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00025/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p145.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_069.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00026/Strawberry",
+   "variant": "strawberry_plant_s4_t2_02_p146.usd",
+   "base": "strawberry_plant_s4_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00027/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p147.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_031.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_066.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_068.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00028/Strawberry",
+   "variant": "strawberry_plant_s4_t3_00_p148.usd",
+   "base": "strawberry_plant_s4_t3_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_064.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_02_seg4/PlantsV2/Plant_00029/Strawberry",
+   "variant": "strawberry_plant_s2_t1_00_p149.usd",
+   "base": "strawberry_plant_s2_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_039.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00030/Strawberry",
+   "variant": "strawberry_plant_s5_t2_02_p150.usd",
+   "base": "strawberry_plant_s5_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_064.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00031/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p151.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00032/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p152.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00033/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p153.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00034/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p154.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_071.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00035/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p155.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_073.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00036/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p156.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_024.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00037/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p157.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_050.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00038/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p158.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03/PlantsV2/Plant_00039/Strawberry",
+   "variant": "strawberry_plant_s2_t2_03_p159.usd",
+   "base": "strawberry_plant_s2_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00030/Strawberry",
+   "variant": "strawberry_plant_s5_t2_02_p160.usd",
+   "base": "strawberry_plant_s5_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_060.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00031/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p161.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_059.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_044.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00032/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p162.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00033/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p163.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00034/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p164.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_046.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00035/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p165.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_059.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_021.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_073.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_046.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_058.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00036/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p166.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_070.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_069.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00037/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p167.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_061.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_043.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_008.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_073.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00038/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p168.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg1/PlantsV2/Plant_00039/Strawberry",
+   "variant": "strawberry_plant_s2_t2_03_p169.usd",
+   "base": "strawberry_plant_s2_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00030/Strawberry",
+   "variant": "strawberry_plant_s5_t2_02_p170.usd",
+   "base": "strawberry_plant_s5_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00031/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p171.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c60",
+     "file": "berry_048.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00032/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p172.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_057.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_047.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00033/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p173.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00034/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p174.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_043.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00035/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p175.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_039.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_067.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_053.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00036/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p176.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_055.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_069.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00037/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p177.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_013.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_048.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_062.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00038/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p178.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg2/PlantsV2/Plant_00039/Strawberry",
+   "variant": "strawberry_plant_s2_t2_03_p179.usd",
+   "base": "strawberry_plant_s2_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00030/Strawberry",
+   "variant": "strawberry_plant_s5_t2_02_p180.usd",
+   "base": "strawberry_plant_s5_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_041.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_063.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_039.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00031/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p181.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_074.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_018.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_032.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_072.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_041.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00032/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p182.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_033.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_011.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_056.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00033/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p183.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_022.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00034/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p184.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_043.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_023.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_042.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00035/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p185.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_026.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_017.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00036/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p186.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00037/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p187.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_072.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_049.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00038/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p188.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_052.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c60",
+     "file": "berry_058.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg3/PlantsV2/Plant_00039/Strawberry",
+   "variant": "strawberry_plant_s2_t2_03_p189.usd",
+   "base": "strawberry_plant_s2_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_004.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_003.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00030/Strawberry",
+   "variant": "strawberry_plant_s5_t2_02_p190.usd",
+   "base": "strawberry_plant_s5_t2_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_042.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00031/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p191.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_070.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_040.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_010.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_051.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_042.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_015.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00032/Strawberry",
+   "variant": "strawberry_plant_s3_t1_01_p192.usd",
+   "base": "strawberry_plant_s3_t1_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_037.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_020.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00033/Strawberry",
+   "variant": "strawberry_plant_s1_t1_02_p193.usd",
+   "base": "strawberry_plant_s1_t1_02.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00034/Strawberry",
+   "variant": "strawberry_plant_s5_t2_01_p194.usd",
+   "base": "strawberry_plant_s5_t2_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c60",
+     "file": "berry_054.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_012.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00035/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p195.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_043.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c60",
+     "file": "berry_045.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c70",
+     "file": "berry_036.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_007.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c50",
+     "file": "berry_074.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c70",
+     "file": "berry_039.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_002.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c50",
+     "file": "berry_060.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c90",
+     "file": "berry_001.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00036/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p196.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_009.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_014.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_035.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00037/Strawberry",
+   "variant": "strawberry_plant_s9_t3_01_p197.usd",
+   "base": "strawberry_plant_s9_t3_01.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_005.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c70",
+     "file": "berry_030.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_016.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_019.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_3/Berry",
+     "stage": "c50",
+     "file": "berry_061.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_027.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_1/Berry",
+     "stage": "c80",
+     "file": "berry_025.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_2/Fruit_2/Berry",
+     "stage": "c70",
+     "file": "berry_038.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00038/Strawberry",
+   "variant": "strawberry_plant_s3_t1_00_p198.usd",
+   "base": "strawberry_plant_s3_t1_00.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c90",
+     "file": "berry_000.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_1/Berry",
+     "stage": "c90",
+     "file": "berry_006.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_2/Berry",
+     "stage": "c80",
+     "file": "berry_029.usd"
+    }
+   ]
+  },
+  {
+   "site": "/World/Farm/Row_03_seg4/PlantsV2/Plant_00039/Strawberry",
+   "variant": "strawberry_plant_s2_t2_03_p199.usd",
+   "base": "strawberry_plant_s2_t2_03.usd",
+   "fruits": [
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_0/Fruit_0/Berry",
+     "stage": "c50",
+     "file": "berry_073.usd"
+    },
+    {
+     "prim": "/Strawberry/Plant/Variant/Truss_1/Fruit_0/Berry",
+     "stage": "c80",
+     "file": "berry_028.usd"
+    }
+   ]
+  }
+ ]
+}
