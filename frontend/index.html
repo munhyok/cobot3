@@ -66,8 +66,8 @@
         <div id="harvest-result" class="map-card result-card">
           <div class="map-card-header">
             <div>
-              <h2>오늘 수확 결과</h2>
-              <p>수확을 시도한 딸기 전체 기준</p>
+              <h2>이번 세션 수확 결과</h2>
+              <p id="session-label">수확을 시도한 딸기 전체 기준</p>
             </div>
             <div id="result-demo" class="result-demo" hidden>DEMO · 예시 값</div>
           </div>
@@ -95,7 +95,7 @@
               <p>왼쪽 드래그 회전 · 휠 확대/축소 · 오른쪽 드래그 이동</p>
             </div>
             <div class="mini-kpis">
-              <div class="mini-kpi">오늘 수확 <strong id="kpi-harvest">142개</strong></div>
+              <div class="mini-kpi">세션 수확 <strong id="kpi-harvest">142개</strong></div>
               <div class="mini-kpi">진행률 <strong id="kpi-progress">65%</strong></div>
               <div class="view-tabs">
                 <button class="view-btn active" data-view="iso" title="다시 누르면 시점 초기화">쿼터뷰</button>
@@ -164,7 +164,7 @@
           </div>
           <div class="fail-reasons" data-berry="fail-reasons"></div>
           <div class="berry-list-header">
-            <h3>최근 딸기</h3>
+            <h3>이번 세션 딸기</h3>
             <button class="demo-chip" data-berry="latest" title="새 딸기가 나오면 자동으로 바꿔 보여줍니다">최신 딸기 따라가기</button>
           </div>
           <div class="berry-list" data-berry="list"></div>

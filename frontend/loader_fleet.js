@@ -152,7 +152,8 @@ export class LoaderFleet {
   }
 
   // mongoOk: 텔레메트리의 mongo_ok 를 돌려주는 함수. DB 가 꺼져 있으면 조회하지 않는다.
-  startPolling(mongoOk) {
+  // session: 현재 세션 이름을 돌려주는 함수
+  startPolling(mongoOk, session) {
     const poll = async () => {
       let delay = POLL_MS;
       if (mongoOk()) {
@@ -161,7 +162,7 @@ export class LoaderFleet {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const serverNow = Date.parse(res.headers.get("date"));
           if (Number.isFinite(serverNow)) this.clockOffset = serverNow - Date.now();
-          this.applyRobots((await res.json()).data ?? []);
+          this.applyRobots((await res.json()).data ?? [], session());
         } catch (_) {
           delay = RETRY_MS;
         }
@@ -171,8 +172,13 @@ export class LoaderFleet {
     poll();
   }
 
-  applyRobots(docs) {
+  reset() {
+    this.records = {};
+  }
+
+  applyRobots(docs, session = null) {
     for (const doc of docs) {
+      if (session && doc.session_id !== session) continue; // 지난 세션이 남긴 보고
       const id = IDS[doc.robot_id];
       const { x, y, yaw } = doc.pose ?? {};
       if (!id || ![x, y, yaw].every(Number.isFinite)) continue;
