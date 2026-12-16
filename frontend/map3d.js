@@ -177,14 +177,83 @@ class Robot {
   }
 }
 
+// ---- 수확 위치 ----
+function spotTexture(color) {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 64, height: 64 });
+  const g = canvas.getContext("2d");
+  g.arc(32, 32, 26, 0, 2 * Math.PI);
+  g.fillStyle = color;
+  g.fill();
+  g.lineWidth = 7; // 겹친 점을 구분하는 흰 테두리
+  g.strokeStyle = "#fff";
+  g.stroke();
+  return Object.assign(new THREE.CanvasTexture(canvas), { colorSpace: THREE.SRGBColorSpace });
+}
+
+// 맵을 흐리게 덮고 그 위에 점을 그린다. 딸기 모형의 빨강과 헷갈리지 않고 베드에 가려지지도 않는다.
+class SpotLayer {
+  constructor(scene) {
+    this.group = new THREE.Group();
+    this.group.visible = false;
+    const veil = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false }),
+    );
+    veil.renderOrder = 10;
+    this.group.add(veil);
+    this.points = Object.entries(SPOT_COLORS).map(([kind, color], i) => {
+      const points = new THREE.Points(
+        new THREE.BufferGeometry(),
+        new THREE.PointsMaterial({ map: spotTexture(color), size: SPOT_PX, sizeAttenuation: false, transparent: true, depthTest: false, depthWrite: false }),
+      );
+      points.renderOrder = 11 + i; // 실패가 위에 보인다
+      points.frustumCulled = false;
+      points.userData.failed = kind === "fail";
+      this.group.add(points);
+      return points;
+    });
+    this.group.traverse((o) => o.layers.set(SPOT_LAYER));
+    scene.add(this.group);
+    this.set([]);
+  }
+
+  set(spots) {
+    this.spots = spots;
+    for (const points of this.points) {
+      const at = spots.filter((s) => s.failed === points.userData.failed).flatMap((s) => [s.x, s.y, SPOT_Z]);
+      points.geometry.dispose();
+      points.geometry = new THREE.BufferGeometry();
+      points.geometry.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+      points.visible = at.length > 0;
+    }
+  }
+
+  // 화면 좌표 (px, py) 에서 가장 가까운 점
+  nearest(px, py, camera, { clientWidth: w, clientHeight: h }) {
+    let best = null;
+    let bestDist = SPOT_PX * 0.75;
+    for (const spot of this.spots) {
+      const p = new THREE.Vector3(spot.x, spot.y, SPOT_Z).project(camera);
+      const dist = Math.hypot(((p.x + 1) / 2) * w - px, ((1 - p.y) / 2) * h - py);
+      if (dist < bestDist) [best, bestDist] = [spot, dist];
+    }
+    return best;
+  }
+}
+
 // ---- 맵 ----
 const VIEWS = {
   iso: { pos: [-6.4, -8.6, 7.6], target: [0.2, -0.5, 0] },
   top: { pos: [0.68, -0.01, 13.5], target: [0.68, 0, 0] },
+  spots: { pos: [1.7, -0.01, 9.9], target: [1.7, 0, 0] }, // 베드 4줄이 꽉 차게
 };
 // 상자 교환 구역(Y 스테이션, 대기 구역)을 위에서 내려다보는 고정 카메라
 const EXCHANGE_VIEW = { pos: [-3.6, 0.5, 7.0], target: [-3.6, 0.5, 0], fov: 42 };
 const HOUSE_LAYER = 1; // 온실 뼈대. 위에서 볼 때 앞을 가려서 교환 카메라에는 그리지 않는다
+const SPOT_LAYER = 2; // 수확 위치. 교환 카메라에는 그리지 않는다
+const SPOT_Z = 0.86; // 딸기 줄기 높이 [m]
+const SPOT_PX = 13;
+const SPOT_COLORS = { ok: "#dc2626", fail: "#4b5563" };
 const FOLLOW_OFFSET = new THREE.Vector3(-2.6, -2.8, 2.6);
 
 export class FarmMap3D {
@@ -213,6 +282,7 @@ export class FarmMap3D {
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
     this.camera.up.set(0, 0, 1); // OrbitControls 를 만들기 전에 정해야 한다
     this.camera.layers.enable(HOUSE_LAYER);
+    this.camera.layers.enable(SPOT_LAYER);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.maxPolarAngle = 86 * DEG; // 바닥 아래로 내려가지 않게
     this.controls.minDistance = 1.5;
@@ -220,6 +290,14 @@ export class FarmMap3D {
 
     this.labels = [];
     this.exchange = null;
+    this.spotLayer = new SpotLayer(this.scene);
+    this.hovered = null;
+    this.spotLabel = this.addLabel("", "map-label spot", () => this.hovered && new THREE.Vector3(this.hovered.x, this.hovered.y, SPOT_Z), "-170%");
+    this.renderer.domElement.addEventListener("pointermove", (ev) => {
+      this.hovered = this.spotLayer.group.visible ? this.spotLayer.nearest(ev.offsetX, ev.offsetY, this.camera, container) : null;
+      if (this.hovered) this.spotLabel.textContent = this.hovered.text;
+    });
+    this.renderer.domElement.addEventListener("pointerleave", () => (this.hovered = null));
     for (const b of BEDS) this.addLabel(b.label, "map-label", () => new THREE.Vector3(b.x[1] + 0.35, b.y, b.top));
     this.addLabel(STATION.label, "map-label", () => new THREE.Vector3(...STATION.center, 0.95));
     this.robotLabels = {};
@@ -295,8 +373,17 @@ export class FarmMap3D {
     camera.updateProjectionMatrix();
   }
 
+  // spots: [{ x, y, failed, text }] (map 좌표)
+  setSpots(spots) {
+    this.hovered = null;
+    this.spotLayer.set(spots);
+  }
+
   setView(view) {
     this.follow = view === "follow";
+    this.spotLayer.group.visible = view === "spots";
+    this.container.classList.toggle("showing-spots", view === "spots");
+    this.hovered = null;
     if (this.follow) {
       const p = this.robots.harvester.root.position;
       this.controls.target.set(p.x, p.y, 0.6);

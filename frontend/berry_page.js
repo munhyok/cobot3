@@ -6,13 +6,13 @@ import { drawScan, loadScan } from "./scan_photo.js";
 const POLL_MS = 5000;
 const NOTES = {
   loading: "불러오는 중입니다",
-  empty: "이번 세션에서 수확을 시도한 딸기가 아직 없습니다",
+  empty: "이 세션에서 수확을 시도한 딸기가 아직 없습니다",
   unsupported: "딸기 정보를 읽으려면 서버를 frontend/hmi_server.py 로 켜야 합니다",
   error: "딸기 기록을 읽지 못했습니다. 다시 시도합니다",
 };
 const LIST_LIMIT = 200;
 // harvest_logs.fail_reason. 로봇이 남기는 원인은 이 세 가지이고, 여기에 없는 값은 "기타"로 모은다
-const FAIL_REASONS = {
+export const FAIL_REASONS = {
   CUT_FAILED: { short: "절단 실패", detail: "줄기를 자르지 못했습니다" },
   DROPPED_IN_TRANSIT: { short: "이송 중 낙하", detail: "자른 뒤 상자로 옮기다가 떨어뜨렸습니다" },
   PLACE_FAILED: { short: "적재 실패", detail: "상자까지 옮겼지만 넣지 못했습니다" },
@@ -20,12 +20,15 @@ const FAIL_REASONS = {
 const OTHER_REASON = { short: "기타", detail: "원인이 기록되지 않았습니다" };
 const reasonKey = (berry) => (berry.status !== "FAIL" ? null : berry.fail_reason in FAIL_REASONS ? berry.fail_reason : "OTHER");
 
+export function zoneName(zone) {
+  const [, aisle, z] = zone?.match(/^aisle(\d+)_z(\d+)$/) ?? [];
+  return aisle ? `통로 ${aisle} · 구역 ${z}` : (zone ?? "구역 미확인");
+}
+
 // 일련번호: {세션 끝 10자}_{구역}_{구역 안 순번}_{스캔 시각 초}_{나노초}_{탐지 번호}
 function shortName({ berry_id: id, zone_id: zone }) {
   const order = id.match(/_(\d+)_\d+_\d+_\d+$/)?.[1];
-  const [, aisle, z] = zone?.match(/^aisle(\d+)_z(\d+)$/) ?? [];
-  const place = aisle ? `통로 ${aisle} · 구역 ${z}` : zone;
-  return order ? `${place} · ${order}번째` : id;
+  return order ? `${zoneName(zone)} · ${order}번째` : id;
 }
 
 // short: 목록에 쓰는 짧은 말
@@ -63,11 +66,13 @@ export class BerryPage {
   setShown(shown) {
     clearTimeout(this.timer);
     this.shown = shown;
-    if (shown) this.poll();
+    if (shown && this.replaying) this.render();
+    else if (shown) this.poll();
   }
 
   // 세션이 바뀌면 고른 딸기와 목록을 비우고 새 세션의 기록을 읽는다
   setSession(id) {
+    this.replaying = false;
     this.session = id;
     this.berries = [];
     this.selectedId = null;
@@ -76,6 +81,24 @@ export class BerryPage {
     this.render();
     this.note("loading");
     if (this.shown) this.poll();
+  }
+
+  // 예전 세션을 재생하는 동안 그 시각까지의 딸기를 받아 보여준다 (DB 는 읽지 않는다)
+  showReplay(id, berries) {
+    if (!this.replaying || this.session !== id) {
+      this.setSession(null);
+      this.replaying = true;
+      this.session = id;
+      this.berries = null;
+    }
+    const same = this.berries?.length === berries.length && this.berries.every((b, i) => b.berry_id === berries[i].berry_id && b.status === berries[i].status);
+    if (same) return;
+    this.berries = berries;
+    if (!berries.some((b) => b.berry_id === this.selectedId)) this.selectedId = null;
+    if (!berries.some((b) => reasonKey(b) === this.reason)) this.reason = null;
+    if (!berries.length) this.clearDetails();
+    this.note(berries.length ? null : "empty");
+    if (this.shown) this.render();
   }
 
   clearDetails() {
@@ -89,6 +112,7 @@ export class BerryPage {
 
   async poll() {
     clearTimeout(this.timer);
+    if (this.replaying) return;
     const session = this.session;
     if (!session) this.note(this.unsupported ? "unsupported" : "loading");
     else {
@@ -97,12 +121,12 @@ export class BerryPage {
         const res = await fetch(`/api/v1/ui/berries?${query}`, { signal: AbortSignal.timeout(4000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const berries = (await res.json()).data;
-        if (session !== this.session) return; // 그사이 세션이 바뀌어 setSession() 이 새로 읽고 있다
+        if (session !== this.session || this.replaying) return; // 그사이 세션이 바뀌어 setSession() 이 새로 읽고 있다
         this.berries = berries;
         this.note(berries.length ? null : "empty");
         this.render();
       } catch (_) {
-        if (session !== this.session) return;
+        if (session !== this.session || this.replaying) return;
         this.note("error");
       }
     }
@@ -153,7 +177,7 @@ export class BerryPage {
     this.reasonState = state;
     const failed = this.berries.map(reasonKey).filter(Boolean);
     const finished = this.berries.filter((b) => b.status).length;
-    this.el["fail-total"].textContent = `이번 세션 ${finished}개 중 ${failed.length}개`;
+    this.el["fail-total"].textContent = `세션 ${finished}개 중 ${failed.length}개`;
     const entries = Object.entries(FAIL_REASONS);
     if (failed.includes("OTHER")) entries.push(["OTHER", OTHER_REASON]);
     this.el["fail-reasons"].replaceChildren(

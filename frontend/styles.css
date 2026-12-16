@@ -433,6 +433,75 @@ body {
   font-size: 11.5px;
   pointer-events: none;
 }
+/* 3D 맵과 수확 위치 전환 */
+.map-modes {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #c5cdd8;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+}
+.map-modes button {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.map-modes button.active { background: #175c39; color: #fff; }
+.view-tabs.off { visibility: hidden; }
+
+/* 수확 위치 */
+.showing-spots .fleet-panel,
+.showing-spots .map-label.robot { visibility: hidden; }
+.map-label.spot { z-index: 2; padding: 4px 9px; background: #14191f; color: #fff; font-size: 12.5px; }
+.spots-panel {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  width: 236px;
+  padding: 10px;
+  border: 1px solid #c5cdd8;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1d242e;
+  font-size: 13px;
+}
+.spots-scope { display: flex; gap: 3px; padding: 2px; border-radius: 6px; background: #e5e9ef; }
+.spots-scope button {
+  flex: 1;
+  padding: 5px 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.spots-scope button.active { background: #1d242e; color: #fff; }
+.spots-count { display: flex; align-items: center; gap: 5px; margin-top: 10px; font-weight: 700; }
+.spots-count b { font-size: 16px; }
+.spots-count i { width: 12px; height: 12px; border-radius: 50%; }
+.spots-count .spot-ok { background: #dc2626; }
+.spots-count .spot-fail { margin-left: 14px; background: #4b5563; }
+.spots-panel p { margin-top: 6px; font-size: 12px; color: #596372; }
+.spots-panel p:empty { display: none; }
+.spots-panel h3 { margin: 10px 0 4px; font-size: 12.5px; font-weight: 800; }
+.spots-panel ol { list-style: none; }
+.spots-panel li { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid #e2e7ed; font-size: 12.5px; }
+
 .fleet-row {
   display: grid;
   grid-template-columns: 10px 72px 150px 40px;
@@ -455,6 +524,7 @@ body {
 }
 .fleet-source.live { background: #15803d; }
 .fleet-source.db { background: #0f766e; }
+.fleet-source.replay { background: #2b4aa3; }
 .fleet-source.est { background: #0369a1; }
 .fleet-source.report { background: #b45309; }
 .fleet-source.demo { background: #facc15; color: #1f2937; }
@@ -729,6 +799,102 @@ body {
 }
 .page-tab.active { background: #175c39; color: #fff; }
 
+/* 세션 선택 */
+.session-menu { position: relative; margin-right: auto; }
+.session-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border: 1px solid #9da6b4;
+  border-radius: 9px;
+  background: #f4f6f9;
+  color: #1d242e;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.session-button small { display: block; font-size: 10.5px; font-weight: 700; color: #596372; }
+.session-button strong { display: block; font-size: 14px; font-weight: 800; }
+.session-button i { font-style: normal; color: #596372; }
+.session-button.replaying { background: #1e3a8a; border-color: #1e3a8a; color: #fff; }
+.session-button.replaying small,
+.session-button.replaying i { color: #dbeafe; }
+.session-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: 400px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid #99a2b0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(20, 26, 34, 0.35);
+}
+.session-message { padding: 12px; font-size: 13px; color: #596372; }
+.session-row {
+  display: grid;
+  grid-template-columns: 92px 92px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #1d242e;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.session-row strong { font-size: 13.5px; }
+.session-row:hover:not(:disabled) { background: #eef2f7; }
+.session-row.active { background: #dfeae3; }
+.session-row:disabled { color: #8a94a3; cursor: default; }
+.session-row em { font-style: normal; font-weight: 800; text-align: right; color: #1e3a8a; }
+.session-row em.now { color: #175c39; }
+
+/* 재생 막대 */
+.replay-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 16px;
+  border-radius: 11px;
+  background: #1e3a8a;
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.replay-bar button {
+  padding: 6px 11px;
+  border: 1px solid #6f8ad0;
+  border-radius: 6px;
+  background: #2b4aa3;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.replay-bar button:hover { background: #3657b8; }
+.replay-bar .replay-play { width: 78px; }
+.replay-bar button.active,
+.replay-bar .replay-live { background: #fff; color: #1e3a8a; }
+.replay-speeds { display: flex; gap: 4px; }
+.replay-track { position: relative; flex: 1; min-width: 120px; padding-top: 9px; }
+.replay-track input { display: block; width: 100%; height: 16px; margin: 0; accent-color: #facc15; cursor: pointer; }
+/* 손잡이의 가운데가 움직이는 범위에 맞춘다 */
+.replay-marks { position: absolute; top: 0; left: 8px; right: 8px; height: 8px; }
+.replay-marks i { position: absolute; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 1px; }
+.replay-marks .ok { background: #4ade80; }
+.replay-marks .fail { background: #fb7185; }
+
 /* 첫 페이지 */
 .overview-body {
   flex: 1;
@@ -894,12 +1060,18 @@ body {
 
 @media (max-width: 1400px) {
   .brand-titles .mono, .brand-sep { display: none; }
-  .status-controls { gap: 12px; }
+  .status-controls { gap: 10px; }
+  .top-bar { gap: 10px; padding-inline: 12px; }
+  .page-tab { padding-inline: 11px; }
+  .replay-title { display: none; }
 }
 @media (max-height: 800px) {
   .donut-table { margin-top: 6px; }
   .donut-table th, .donut-table td { padding-block: 5px; }
   .donut-value { font-size: 38px; }
+  .berry-facts dt, .berry-facts dd { padding: 5px 0; }
+  .berry-photo { min-height: 360px; }
+  .berry-list { min-height: 110px; }
 }
 
 @media (max-width: 1120px) {

@@ -24,6 +24,13 @@
         </div>
       </div>
 
+      <div class="session-menu">
+        <button id="session-button" class="session-button" aria-haspopup="true" aria-expanded="false" title="현재 세션과 예전 세션 보기">
+          <span><small>현재 세션</small><strong>-</strong></span><i aria-hidden="true">▾</i>
+        </button>
+        <div id="session-list" class="session-list" hidden></div>
+      </div>
+
       <nav class="page-tabs">
         <button class="page-tab active" data-page="overview">종합 현황</button>
         <button class="page-tab" data-page="berry">딸기 정보</button>
@@ -60,13 +67,32 @@
       </div>
     </header>
 
+    <!-- 예전 세션을 볼 때만 나오는 재생 막대 -->
+    <div id="replay-bar" class="replay-bar" hidden>
+      <b class="replay-title">예전 세션 재생</b>
+      <button id="replay-play" class="replay-play">▶ 재생</button>
+      <strong id="replay-clock" class="mono" title="기록된 시각"></strong>
+      <div class="replay-track">
+        <div id="replay-marks" class="replay-marks" title="딸기 결과: 초록 = 성공, 빨강 = 실패"></div>
+        <input id="replay-range" type="range" min="0" value="0" step="1000" aria-label="재생 위치" />
+      </div>
+      <span id="replay-elapsed" class="mono"></span>
+      <div class="replay-speeds">
+        <button data-speed="1">1×</button>
+        <button data-speed="10">10×</button>
+        <button data-speed="30">30×</button>
+        <button data-speed="60">60×</button>
+      </div>
+      <button id="replay-live" class="replay-live">현재 세션으로</button>
+    </div>
+
     <!-- 첫 페이지: 수확 결과 원그래프 + 3D 맵 -->
     <main id="page-overview" class="overview-body">
       <section class="silver-panel map-console-panel">
         <div id="harvest-result" class="map-card result-card">
           <div class="map-card-header">
             <div>
-              <h2>이번 세션 수확 결과</h2>
+              <h2>세션 수확 결과</h2>
               <p id="session-label">수확을 시도한 딸기 전체 기준</p>
             </div>
             <div id="result-demo" class="result-demo" hidden>DEMO · 예시 값</div>
@@ -97,7 +123,7 @@
             <div class="mini-kpis">
               <div class="mini-kpi">세션 수확 <strong id="kpi-harvest">142개</strong></div>
               <div class="mini-kpi">진행률 <strong id="kpi-progress">65%</strong></div>
-              <div class="view-tabs">
+              <div id="view-tabs" class="view-tabs">
                 <button class="view-btn active" data-view="iso" title="다시 누르면 시점 초기화">쿼터뷰</button>
                 <button class="view-btn" data-view="top" title="다시 누르면 시점 초기화">탑뷰</button>
                 <button class="view-btn" data-view="follow" title="수확 로봇을 따라갑니다">로봇 추종</button>
@@ -110,6 +136,22 @@
             <div id="map-3d" class="map-3d">
               <div id="map-3d-error" class="map-3d-error" hidden>이 브라우저에서 3D 맵을 열 수 없습니다 (WebGL 필요).</div>
               <div id="demo-banner" class="demo-banner" hidden>DEMO · 실제 로봇 위치가 아닙니다</div>
+              <div class="map-modes">
+                <button class="active" data-map-mode="map">3D 맵</button>
+                <button data-map-mode="spots" title="딸기를 딴 자리를 위에서 봅니다. 빨강 = 성공, 회색 = 실패">수확 위치</button>
+              </div>
+              <div id="spots-panel" class="spots-panel" hidden>
+                <div class="spots-scope">
+                  <button data-scope="session" data-spots="session">현재 세션</button>
+                  <button data-scope="all">전체 세션</button>
+                </div>
+                <div class="spots-count"><i class="spot-ok"></i>성공 <b data-spots="ok"></b><i class="spot-fail"></i>실패 <b data-spots="fail"></b></div>
+                <p data-spots="note"></p>
+                <div data-spots="worst" hidden>
+                  <h3>실패가 많은 구역</h3>
+                  <ol data-spots="zones"></ol>
+                </div>
+              </div>
               <div class="fleet-panel">
                 <div id="fleet-harvester" class="fleet-row"><i class="fleet-dot"></i><b>수확 로봇</b><span class="fleet-state"></span><em class="fleet-source"></em></div>
                 <div id="fleet-front" class="fleet-row" title="loader_front"><i class="fleet-dot"></i><b>적재 로봇 1</b><span class="fleet-state"></span><em class="fleet-source"></em></div>
@@ -164,7 +206,7 @@
           </div>
           <div class="fail-reasons" data-berry="fail-reasons"></div>
           <div class="berry-list-header">
-            <h3>이번 세션 딸기</h3>
+            <h3>세션 딸기 목록</h3>
             <button class="demo-chip" data-berry="latest" title="새 딸기가 나오면 자동으로 바꿔 보여줍니다">최신 딸기 따라가기</button>
           </div>
           <div class="berry-list" data-berry="list"></div>
