@@ -11,6 +11,7 @@ const CHANNELS = [
   { id: "harvest", url: "/api/v1/hmi/camera.mjpeg" },
   { id: "overview", url: "/api/v1/hmi/overview.mjpeg" },
 ];
+const EXCHANGE_STREAM = { id: "exchange", url: "/api/v1/hmi/ystation_top.mjpeg" };
 
 // multipart 응답을 조각조각 받아 완성된 JPEG 마다 onFrame 을 부른다 (백엔드가 Content-Length 를 붙여 준다)
 export class MjpegParser {
@@ -140,11 +141,44 @@ class VirtualChannel {
   }
 }
 
+// 실물 Y-스테이션 탑뷰 스트림이 들어오면 실제 영상을 보여주고, 없으면 3D 가상 카메라로 폴백한다.
+class ExchangeHybridChannel {
+  constructor() {
+    this.stream = new Channel(EXCHANGE_STREAM);
+    this.virtual = new VirtualChannel("exchange");
+    this.view3d = document.getElementById("exchange-3d");
+    this.el = this.stream.el;
+    this.available = false;
+    this.shown = false;
+    this.state = { live: false, text: "위치 없음" };
+  }
+
+  setAvailable(available) {
+    this.available = Boolean(available);
+    this.stream.shown = this.shown;
+    this.stream.setAvailable(this.available);
+    if (!this.available && this.stream.img) this.stream.img.hidden = true;
+    if (this.view3d) this.view3d.hidden = this.available;
+  }
+
+  refresh() {
+    if (this.available) {
+      const res = this.stream.refresh();
+      if (this.view3d) this.view3d.hidden = res.live;
+      return res;
+    }
+    if (this.stream.img) this.stream.img.hidden = true;
+    if (this.view3d) this.view3d.hidden = false;
+    this.virtual.state = this.state;
+    return this.virtual.refresh();
+  }
+}
+
 export class Cctv {
   // onOverviewView(view): 전경 카메라의 시점(iso | top | follow)을 바꾸는 함수
   constructor(onOverviewView) {
     this.channels = Object.fromEntries(CHANNELS.map((c) => [c.id, new Channel(c)]));
-    this.channels.exchange = new VirtualChannel("exchange");
+    this.channels.exchange = new ExchangeHybridChannel();
     this.tabs = document.querySelectorAll("[data-cctv]");
     this.tabs.forEach((b) => b.addEventListener("click", () => this.select(b.dataset.cctv)));
     for (const [id, ch] of Object.entries(this.channels)) {
@@ -191,10 +225,10 @@ export class Cctv {
     }
   }
 
-  setAvailable({ harvest, overview }) {
-    for (const [id, available] of Object.entries({ harvest, overview })) {
+  setAvailable({ harvest, overview, exchange = false }) {
+    for (const [id, available] of Object.entries({ harvest, overview, exchange })) {
       const ch = this.channels[id];
-      if (ch.available !== available) ch.setAvailable(available);
+      if (ch && ch.available !== available) ch.setAvailable(available);
     }
   }
 

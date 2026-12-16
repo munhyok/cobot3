@@ -63,7 +63,11 @@ class ModelRegistryCreate(BaseModel):
 
 
 class MetricCreate(BaseModel):
+    session_id: str | None = Field(default=None, max_length=64)
     metric_name: str = Field(..., max_length=64)
     period: str = Field(..., max_length=64)
     model_version: str = Field(..., max_length=64)
     metric_value: float
+    numerator: float | None = None
+    denominator: float | None = None
+    unit: str | None = Field(default=None, max_length=32)

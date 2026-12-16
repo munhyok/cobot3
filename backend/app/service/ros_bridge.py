@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import json
 import logging
 import math
 import sys
@@ -110,6 +111,14 @@ class TelemetryStore:
         self._overview_seq = 0
         self._overview_jpeg_cache: tuple[int, bytes] | None = None
 
+        self._order_raw: RawImageFrame | None = None
+        self._order_seq = 0
+        self._order_jpeg_cache: tuple[int, bytes] | None = None
+        self._ystation_top_raw: RawImageFrame | None = None
+        self._ystation_top_seq = 0
+        self._ystation_top_jpeg_cache: tuple[int, bytes] | None = None
+        self._loaders: dict[str, dict[str, Any]] = {}
+
     def update_odom(self, x: float, y: float, yaw_deg: float, vel: float) -> None:
         with self._lock:
             self._x = x
@@ -152,13 +161,71 @@ class TelemetryStore:
                 seq=self._overview_seq,
             )
 
+    def update_order_raw(self, data: bytes, width: int, height: int, encoding: str) -> None:
+        with self._lock:
+            self._order_seq += 1
+            self._order_raw = RawImageFrame(
+                data=data,
+                width=width,
+                height=height,
+                encoding=encoding,
+                seq=self._order_seq,
+            )
+
+    def update_ystation_top_raw(self, data: bytes, width: int, height: int, encoding: str) -> None:
+        with self._lock:
+            self._ystation_top_seq += 1
+            self._ystation_top_raw = RawImageFrame(
+                data=data,
+                width=width,
+                height=height,
+                encoding=encoding,
+                seq=self._ystation_top_seq,
+            )
+
+    def update_loader(
+        self,
+        robot_id: str,
+        x: float,
+        y: float,
+        yaw: float,
+        state: str | None = None,
+        slot: str | None = None,
+    ) -> None:
+        key = "front" if robot_id == "loader_front" else ("back" if robot_id == "loader_back" else None)
+        if key is None:
+            return
+        with self._lock:
+            prev = self._loaders.get(key) or {}
+            self._loaders[key] = {
+                "x": x,
+                "y": y,
+                "yaw": yaw,
+                "state": state or prev.get("state") or "FOLLOW",
+                "slot": slot if slot is not None else prev.get("slot"),
+                "rx_mono": time.monotonic(),
+            }
+
     def is_ros_connected(self) -> bool:
         with self._lock:
             return (time.monotonic() - self._last_ros_rx) < settings.ROS_CONNECTED_TIMEOUT_SEC
 
     def snapshot(self, mongo_ok: bool) -> dict[str, Any]:
+        now_mono = time.monotonic()
         with self._lock:
-            ros_ok = (time.monotonic() - self._last_ros_rx) < settings.ROS_CONNECTED_TIMEOUT_SEC
+            ros_ok = (now_mono - self._last_ros_rx) < settings.ROS_CONNECTED_TIMEOUT_SEC
+            loaders_out: dict[str, Any] = {}
+            for key, info in self._loaders.items():
+                age = now_mono - float(info.get("rx_mono", 0.0))
+                if age < 5.0:
+                    loaders_out[key] = {
+                        "x": info["x"],
+                        "y": info["y"],
+                        "yaw": info["yaw"],
+                        "state": info["state"],
+                        "slot": info["slot"],
+                        "age_ms": int(age * 1000),
+                    }
             return {
                 "ros_connected": ros_ok,
                 "x": self._x,
@@ -168,8 +235,11 @@ class TelemetryStore:
                 "zone_active": self._zone_active,
                 "exception_code": self._exception_code,
                 "joints": list(self._joints),
+                "loaders": loaders_out,
                 "has_camera": self._camera_seq > 0,
                 "has_overview": self._overview_seq > 0,
+                "has_harvest_order": self._order_seq > 0,
+                "has_ystation_top": self._ystation_top_seq > 0,
                 "backend_ok": True,
                 "mongo_ok": mongo_ok,
             }
@@ -178,10 +248,15 @@ class TelemetryStore:
         self, stream: str, last_seq: int, quality: int
     ) -> tuple[bytes | None, int]:
         """Return (jpeg_bytes, new_seq) if a newer frame is available; lazily encodes & caches."""
-        is_overview = stream == "overview"
         with self._lock:
-            raw = self._overview_raw if is_overview else self._camera_raw
-            cache = self._overview_jpeg_cache if is_overview else self._camera_jpeg_cache
+            if stream == "overview":
+                raw, cache = self._overview_raw, self._overview_jpeg_cache
+            elif stream == "harvest_order":
+                raw, cache = self._order_raw, self._order_jpeg_cache
+            elif stream == "ystation_top":
+                raw, cache = self._ystation_top_raw, self._ystation_top_jpeg_cache
+            else:
+                raw, cache = self._camera_raw, self._camera_jpeg_cache
             if raw is None or raw.seq == last_seq:
                 return None, last_seq
             if cache is not None and cache[0] == raw.seq:
@@ -193,8 +268,12 @@ class TelemetryStore:
             return None, last_seq
 
         with self._lock:
-            if is_overview:
+            if stream == "overview":
                 self._overview_jpeg_cache = (frame_to_encode.seq, jpeg)
+            elif stream == "harvest_order":
+                self._order_jpeg_cache = (frame_to_encode.seq, jpeg)
+            elif stream == "ystation_top":
+                self._ystation_top_jpeg_cache = (frame_to_encode.seq, jpeg)
             else:
                 self._camera_jpeg_cache = (frame_to_encode.seq, jpeg)
         return jpeg, frame_to_encode.seq
@@ -229,6 +308,47 @@ if ROS_AVAILABLE:
             self.create_subscription(JointState, "/joint_states", self._on_joints, qos)
             self.create_subscription(Image, "/camera/color/image_raw", self._on_image, qos)
             self.create_subscription(Image, "/sim/overview/image_raw", self._on_overview, qos)
+            self.create_subscription(Image, "/sim/ystation_top/image_raw", self._on_ystation_top, qos)
+            self.create_subscription(Image, "/zone/harvest_order_image", self._on_harvest_order, 10)
+            self.create_subscription(String, "/db/exchange_event", self._on_exchange_event, 20)
+
+        def _on_exchange_event(self, msg: String) -> None:
+            try:
+                ev = json.loads(msg.data)
+            except ValueError:
+                return
+            kind = ev.get("event")
+            rid = str(ev.get("robot_id") or "")
+            if kind == "LOADER_NAV":
+                nav_map = {
+                    "LOADER_FORMATION": "FOLLOW",
+                    "LOADER_TO_STATION": "GO_STATION",
+                    "LOADER_WAIT_STATION": "WAIT_STATION",
+                    "LOADER_DOCKING": "DOCK",
+                    "LOADER_EXCHANGING": "TRANSFER",
+                    "LOADER_RETURNING": "RETURN",
+                }
+                st = nav_map.get(str(ev.get("nav_state_code") or ""), None)
+                try:
+                    self._store.update_loader(
+                        rid, float(ev["x"]), float(ev["y"]), float(ev["yaw"]), state=st
+                    )
+                except (KeyError, TypeError, ValueError):
+                    pass
+            elif kind == "ROBOT_STATUS":
+                pose = ev.get("pose")
+                if isinstance(pose, dict) and all(k in pose for k in ("x", "y", "yaw")):
+                    try:
+                        self._store.update_loader(
+                            rid,
+                            float(pose["x"]),
+                            float(pose["y"]),
+                            float(pose["yaw"]),
+                            state=str(ev.get("state") or "FOLLOW"),
+                            slot=ev.get("formation_position"),
+                        )
+                    except (TypeError, ValueError):
+                        pass
 
         def _on_odom(self, msg: Odometry) -> None:
             p = msg.pose.pose.position
@@ -268,6 +388,22 @@ if ROS_AVAILABLE:
 
         def _on_overview(self, msg: Image) -> None:
             self._store.update_overview_raw(
+                data=bytes(msg.data),
+                width=int(msg.width),
+                height=int(msg.height),
+                encoding=str(msg.encoding),
+            )
+
+        def _on_harvest_order(self, msg: Image) -> None:
+            self._store.update_order_raw(
+                data=bytes(msg.data),
+                width=int(msg.width),
+                height=int(msg.height),
+                encoding=str(msg.encoding),
+            )
+
+        def _on_ystation_top(self, msg: Image) -> None:
+            self._store.update_ystation_top_raw(
                 data=bytes(msg.data),
                 width=int(msg.width),
                 height=int(msg.height),
@@ -323,6 +459,29 @@ class RosBridgeService:
     @property
     def ros_active(self) -> bool:
         return self._node is not None
+
+    def update_loader(
+        self,
+        robot_id: str,
+        x: float,
+        y: float,
+        yaw: float,
+        state: str | None = None,
+        slot: str | None = None,
+    ) -> None:
+        key = "front" if robot_id == "loader_front" else ("back" if robot_id == "loader_back" else None)
+        if key is None:
+            return
+        with self._lock:
+            prev = self._loaders.get(key) or {}
+            self._loaders[key] = {
+                "x": x,
+                "y": y,
+                "yaw": yaw,
+                "state": state or prev.get("state") or "FOLLOW",
+                "slot": slot if slot is not None else prev.get("slot"),
+                "rx_mono": time.monotonic(),
+            }
 
     def is_ros_connected(self) -> bool:
         return self.store.is_ros_connected()

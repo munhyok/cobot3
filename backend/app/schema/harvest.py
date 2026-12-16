@@ -20,6 +20,11 @@ from app.schema.common import EventEnvelope
 class HarvestLogCreate(BaseModel):
     session_id: str
     berry_id: str = Field(..., max_length=64)
+    zone_id: str | None = Field(default=None, max_length=64)
+    ripeness: float | None = Field(default=None, ge=0, le=1)
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    target_image_ref: str | None = None
     stem_pose_cam: dict[str, Any] | None = None
     stem_pose_base: dict[str, Any] | None = None
     planned_joints: list[float] | None = Field(default=None, min_length=6, max_length=6)
@@ -48,6 +53,7 @@ class HarvestLogCreate(BaseModel):
 
 class RobotStatusUpsert(BaseModel):
     robot_id: str = Field(..., max_length=64)
+    session_id: str | None = Field(default=None, max_length=64)
     robot_type: str | None = None
     formation_position: FormationPosition | None = None
     assigned_slot: str | None = None
@@ -66,6 +72,7 @@ class RobotStatusUpsert(BaseModel):
 
 class CrateCreate(BaseModel):
     crate_id: str = Field(..., max_length=64)
+    session_id: str | None = Field(default=None, max_length=64)
     robot_id: str | None = None
     status: CrateStatus = CrateStatus.EMPTY
     capacity: int = Field(..., ge=1, le=65535)

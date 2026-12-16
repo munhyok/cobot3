@@ -145,6 +145,7 @@ class DemoBackLoader {
 export class LoaderFleet {
   constructor() {
     this.records = {};
+    this.liveLoaders = {};
     this.clockOffset = 0; // 서버 시각 - 브라우저 시각 [ms]
     this.demoFrontS = 0;
     this.demoBack = new DemoBackLoader();
@@ -176,6 +177,23 @@ export class LoaderFleet {
     this.records = {};
   }
 
+  applyLiveLoaders(loaders) {
+    const now = performance.now();
+    for (const id of ["front", "back"]) {
+      const item = loaders?.[id];
+      if (!item || ![item.x, item.y, item.yaw].every(Number.isFinite)) {
+        delete this.liveLoaders[id];
+        continue;
+      }
+      this.liveLoaders[id] = {
+        pose: { x: item.x, y: item.y, yaw: item.yaw },
+        state: item.state ?? "FOLLOW",
+        slot: SLOTS[item.slot] ? item.slot : null,
+        rxAt: now,
+      };
+    }
+  }
+
   applyRobots(docs, session = null) {
     for (const doc of docs) {
       if (session && doc.session_id !== session) continue; // 지난 세션이 남긴 보고
@@ -204,6 +222,17 @@ export class LoaderFleet {
   // source: live(실시간) | db(1초마다 기록되는 위치) | est(편대 추정) | report(마지막 보고 위치) | demo | stale(끊김) | none(보고 없음)
   view(id, harvester, dbOk, logged = null) {
     if (harvester.source === "demo") return this.demoView(id);
+    const live = this.liveLoaders[id];
+    if (live && performance.now() - live.rxAt < 5000) {
+      const slot = live.slot ?? this.records[id]?.slot ?? null;
+      return {
+        pose: live.pose,
+        source: "live",
+        label: describe(slot, live.state),
+        status: statusOf(live.state),
+        full: FULL_STATES.includes(live.state),
+      };
+    }
     const rec = this.records[id];
     if (logged && dbOk && harvester.source !== "stale") return this.loggedView(rec, logged);
     if (!rec) return { source: "none", pose: null, label: dbOk ? "보고 없음" : "DB 꺼짐", full: false };

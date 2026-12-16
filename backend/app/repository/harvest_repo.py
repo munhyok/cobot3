@@ -14,6 +14,14 @@ class HarvestRepository:
         )
         return _clean_doc(doc)
 
+    async def find_processed_event_by_source_seq(
+        self, source_id: str, source_seq: int, session: AsyncClientSession | None = None
+    ) -> dict[str, Any] | None:
+        doc = await mongo_manager.get_db()["processed_events"].find_one(
+            {"source_id": source_id, "source_seq": source_seq}, session=session
+        )
+        return _clean_doc(doc)
+
     async def insert_processed_event(
         self, doc: dict[str, Any], session: AsyncClientSession | None = None
     ) -> None:

@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from integration_v3.db_logger_node import (
+    build_arm_log_payload,
     build_crate_create_payload,
     build_exchange_result_payload,
     build_harvest_payloads,
@@ -33,7 +34,7 @@ def _import_backend_schemas():
         PlaceResultEventRequest,
         RobotStatusUpsert,
     )
-    from app.schema.navigation import NavLogCreate, SimSessionCreate, ZoneEventCreate
+    from app.schema.navigation import ArmLogCreate, NavLogCreate, SimSessionCreate, ZoneEventCreate
     from app.schema.perception import (
         DetectionCreate,
         PerceptionBundleCreate,
@@ -42,6 +43,7 @@ def _import_backend_schemas():
 
     return {
         'SimSessionCreate': SimSessionCreate,
+        'ArmLogCreate': ArmLogCreate,
         'NavLogCreate': NavLogCreate,
         'ZoneEventCreate': ZoneEventCreate,
         'CrateCreate': CrateCreate,
@@ -64,13 +66,28 @@ def test_session_nav_zone_crate_payloads_match_backend_schemas() -> None:
     assert sess.session_id == sid and sess.status == 'RUNNING'
 
     nav = s['NavLogCreate'](**build_nav_log_payload(sid, 0.58, 1.92, 0.0, 0.25, 'MOVING'))
-    assert nav.robot_x == 0.58 and nav.nav_state_code == 'MOVING'
+    assert nav.robot_x == 0.58 and nav.nav_state_code == 'MOVING' and nav.robot_id == 'harvester'
+
+    nav_l = s['NavLogCreate'](
+        **build_nav_log_payload(sid, -3.15, 1.27, 1.57, 0.0, 'LOADER_WAIT_STATION', robot_id='loader_back')
+    )
+    assert nav_l.robot_id == 'loader_back' and nav_l.nav_state_code == 'LOADER_WAIT_STATION'
+
+    arm_doc = build_arm_log_payload(
+        sid,
+        ['joint_1', 'joint_2', 'joint_3', 'joint_4', 'joint_5', 'joint_6', 'finger_joint'],
+        [1.36, -0.44, 1.66, 0.0, 0.87, 1.57, 0.55],
+        zone_id='aisle1_z1',
+    )
+    assert arm_doc is not None
+    arm = s['ArmLogCreate'](**arm_doc)
+    assert len(arm.joint_positions) == 6 and arm.gripper_rad == 0.55 and arm.zone_id == 'aisle1_z1'
 
     ze = s['ZoneEventCreate'](**build_zone_event_payload(sid, 'aisle1_z1', 1000, 2000))
     assert ze.zone_id == 'aisle1_z1' and ze.exit_time == 2000
 
-    cr = s['CrateCreate'](**build_crate_create_payload('empty_0', 'loader_front', capacity=9))
-    assert cr.capacity == 9 and cr.robot_id == 'loader_front'
+    cr = s['CrateCreate'](**build_crate_create_payload('empty_0', 'loader_front', capacity=9, session_id=sid))
+    assert cr.capacity == 9 and cr.robot_id == 'loader_front' and cr.session_id == sid
 
     # 7단계 best.pt 실수 숙성도 점수(0.95) 호환 검증
     det = s['DetectionCreate'](
@@ -95,6 +112,8 @@ def test_harvest_success_and_drop_payloads_match_backend_schemas() -> None:
         'zone_id': 'aisle1_z1',
         'order': 1,
         'berry_id': 'berry_0',
+        'ripeness': 0.95,
+        'confidence': 0.93,
         'stem_pose_base': {'x': 0.12, 'y': 0.44, 'z': 0.31, 'yaw_deg': 0.0},
         'cut_success': True,
         'place_success': True,
@@ -118,11 +137,14 @@ def test_harvest_success_and_drop_payloads_match_backend_schemas() -> None:
     assert seq == 12
     hl = s['HarvestLogCreate'](**hlog)
     assert hl.approach_mode == 'wedge' and hl.loader_slot == 'front' and hl.bed_wall_y_m == 0.48
+    assert hl.zone_id == 'aisle1_z1' and hl.ripeness == 0.95 and hl.confidence == 0.93
     cd = s['CutDoneEventRequest'](**cut_req)
     assert cd.cut_success is True
+    assert cd.event.source_id == f'integration_v3.harvest_coordinator:{sid}'
     assert place_req is not None
     pr = s['PlaceResultEventRequest'](**place_req)
     assert pr.success is True and pr.inside_crate is True and pr.slot_state.value == 'OCCUPIED'
+    assert pr.event.source_id == f'integration_v3.place_controller:{sid}'
 
     # 2) 이송 중 탈락 -> DAMAGED / DROP / PLACE 자동 태깅
     ev_drop = dict(ev_ok, order=2, place_success=False, in_transit_dropped=True, success=False, fail_reason='DROPPED_IN_TRANSIT')
@@ -155,10 +177,11 @@ def test_dynamic_slot_swap_exchange_and_robot_status_match_backend_schemas() -> 
             'active_crate_id': 'full_1',
         },
         state_version=1700000001,
+        session_id=sid,
     )
     assert rid == 'loader_back'
     rs = s['RobotStatusUpsert'](**r_payload)
-    assert rs.state.value == 'WAIT_STATION'
+    assert rs.state.value == 'WAIT_STATION' and rs.session_id == sid
 
     # 동적 슬롯 재배정: front 출발(+1 동측 우회) -> back 복귀(REAR) 조합이 에러 없이 통과해야 함
     ex_payload = build_exchange_result_payload(
@@ -186,6 +209,7 @@ def test_dynamic_slot_swap_exchange_and_robot_status_match_backend_schemas() -> 
     )
     ex = s['ExchangeResultEventRequest'](**ex_payload)
     assert ex.departed_slot == 'front' and ex.assigned_slot == 'back' and ex.exit_direction == 1
+    assert ex.event.source_id == f'integration_v3.y_station_sim:{sid}'
 
 
 def test_phase2_world_reference_perception_bundle_and_multipart_upload() -> None:
@@ -222,6 +246,17 @@ def test_phase2_world_reference_perception_bundle_and_multipart_upload() -> None
     assert bundle.capture.image_file_id == fake_oid
     assert len(bundle.detections) == 2 and bundle.detections[0].ripeness == 0.95
     assert len(bundle.strawberries) == 2 and len(bundle.stem_targets) == 2
+    assert bundle.strawberries[0].detection_id == bundle.detections[0].detection_id
+    assert bundle.strawberries[0].capture_id == bundle.capture.capture_id
+
+    h_bid, _hlog, _cut, _place, _seq = build_harvest_payloads(
+        session_id=sid,
+        ev={'zone_id': 'aisle1_z1', 'order': 1, 'berry_id': 'berry_0', 'cut_success': True, 'success': True},
+        source_seq_start=1,
+        active_crates={},
+        slot_to_robot={},
+    )
+    assert h_bid == bundle.strawberries[0].berry_id
 
     body, ctype = encode_multipart_form(
         {'kind': 'RGB', 'session_id': sid, 'capture_id': bundle.capture.capture_id, 'berry_id': None},

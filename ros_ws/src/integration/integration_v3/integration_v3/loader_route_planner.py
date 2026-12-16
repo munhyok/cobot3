@@ -29,7 +29,7 @@ WEST_HEADLAND_X = -1.80
 WEST_INBOUND_X = -2.20      # 서측 헤드랜드 진입(TO_STATION -> 노란 대기 구역) 차선 (노란 구역 북진선과 0.95 m 이격)
 WEST_OUTBOUND_X = -1.30     # 서측 헤드랜드 탈출(RETURNING -> 복귀 통로) 차선 (진입 차선과 0.90 m, z1 후방 로더와 0.90 m 이격)
 
-STATION_LOCK_WAIT_LABELS = ('station_north_turn', 'dock_approach', 'dock_final')
+STATION_LOCK_WAIT_LABELS = ('west_to_north', 'station_north_turn', 'dock_approach', 'dock_final')
 STATION_LOCK_RELEASE_LABELS = ('west_exit_lane', 'west_clear_station')
 SLOT_SIGN = {'front': 1.0, 'back': -1.0}
 
@@ -210,6 +210,22 @@ def make_station_wait_park_waypoint(wp: Waypoint) -> Waypoint:
         allow_reverse=False,
         label=wp.label,
     )
+
+
+def direct_station_segment_from_inbound(
+    dock_pose: Tuple[float, float, float],
+    x_west: float = WEST_INBOUND_X,
+) -> List[Waypoint]:
+    """Y-스테이션이 비어 있을 때 노란 대기 구역을 거치지 않고 바로 도킹으로 직행하는 웨이포인트 구간을 반환한다."""
+    pts = compute_station_loop_points(dock_pose)
+    nt_y = pts['station_north_turn'][1]
+    app_x, app_y = pts['dock_approach']
+    dx, dy, dyaw = (float(dock_pose[0]), float(dock_pose[1]), float(dock_pose[2]))
+    return [
+        Waypoint(x_west, nt_y, math.pi, align_yaw=False, pos_tol=0.20, label='west_to_north'),
+        Waypoint(app_x, app_y, dyaw, align_yaw=True, pos_tol=0.015, yaw_tol=0.02, label='dock_approach'),
+        Waypoint(dx, dy, dyaw, align_yaw=True, pos_tol=0.06, yaw_tol=0.08, label='dock_final'),
+    ]
 
 
 def build_robot_a_to_station_route(
@@ -440,7 +456,10 @@ def apply_loader_traffic_control(
             ox, oy = float(opose[0]), float(opose[1])
             if omode != 'TO_STATION' or not (-0.25 <= oy <= 2.20):
                 continue
-            other_in_feeder = (-2.60 <= ox < -1.80) and owp in ('west_to_wait', 'station_wait', 'west_direct_exit', 'bypass_west')
+            other_in_feeder = (
+                (-2.60 <= ox < -1.80)
+                and owp in ('west_to_north', 'west_to_wait', 'station_wait', 'west_direct_exit', 'bypass_west')
+            )
             other_at_gate_higher = (
                 (-1.80 <= ox <= -0.60)
                 and owp in ('west_direct_exit', 'bypass_west')

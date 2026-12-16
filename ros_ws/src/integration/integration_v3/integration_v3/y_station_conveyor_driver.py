@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 import sys
-from typing import Dict, Optional, Tuple
+from typing import Callable, Dict, Optional, Tuple
 
 import numpy as np
 
@@ -44,6 +44,7 @@ class YStationConveyorDriver:
         repo_dir: Path,
         belt_speed: Optional[float] = None,
         pivot_rate_deg_s: Optional[float] = None,
+        on_crate_recycled: Optional[Callable[[str, float, float, float], None]] = None,
     ) -> None:
         _ensure_y_station_on_path(repo_dir)
         from pxr import Gf, Usd, UsdGeom, UsdPhysics  # noqa: E402
@@ -59,6 +60,7 @@ class YStationConveyorDriver:
 
         self._stage = stage
         self._yinfo = yinfo
+        self._on_crate_recycled = on_crate_recycled
         self._xform_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
         self._crate_rbs: Dict[str, object] = {}
         self._pivot_lock_path = '/World/YStation/PivotLock'
@@ -318,6 +320,85 @@ class YStationConveyorDriver:
         plock.GetAttribute('physics:jointEnabled').Set(True)
         self._pivot_locked_crate = crate_id
 
+    def _teleport_station_crate(self, crate_id: str, local_x: float, local_y: float, local_yaw_deg: float, z_world: float) -> None:
+        """교환대 로컬 좌표 (x, y, yaw_deg)로 상자 RigidBody를 순간 정위치 배치하고 속도를 0으로 초기화한다."""
+        w_xy = self.dock_pos[:2] + self._R @ np.array([float(local_x), float(local_y)], dtype=float)
+        w_yaw = self._yaw0 + math.radians(float(local_yaw_deg))
+        q_wxyz = np.array([math.cos(0.5 * w_yaw), 0.0, 0.0, math.sin(0.5 * w_yaw)], dtype=float)
+        pos_xyz = np.array([float(w_xy[0]), float(w_xy[1]), float(z_world)], dtype=float)
+        rb = self._crate_rbs.get(crate_id)
+        if rb is not None:
+            try:
+                rb.set_world_pose(position=pos_xyz, orientation=q_wxyz)
+                rb.set_linear_velocity(np.zeros(3, dtype=float))
+                rb.set_angular_velocity(np.zeros(3, dtype=float))
+                return
+            except Exception:
+                self._crate_rbs.pop(crate_id, None)
+        prim = self._crate_prims.get(crate_id)
+        if prim and prim.IsValid():
+            tr_attr = prim.GetAttribute('xformOp:translate')
+            if tr_attr and tr_attr.IsValid():
+                tr_attr.Set(self._Gf.Vec3d(float(pos_xyz[0]), float(pos_xyz[1]), float(pos_xyz[2])))
+
+    def _belt_crate_world_z(self) -> float:
+        """벨트 위 상자의 기준 월드 Z 높이를 읽는다."""
+        for cid in (*self.ctrl.a_stored, *self.ctrl.b_queue):
+            rb = self._crate_rbs.get(cid)
+            if rb is not None:
+                try:
+                    p_vec, _q = rb.get_world_pose()
+                    return float(p_vec[2])
+                except Exception:
+                    pass
+        return float(self.dock_pos[2]) + float(self.layout.cfg.lane_z) + 0.002
+
+    def _recycle_crates_if_needed(self) -> None:
+        """가지 A가 가득 찼거나 가지 B 빈 상자가 비었을 때 가장 먼저 들어온 찬 상자를 비워 가지 B로 재순환한다."""
+        need_a_room = len(self.ctrl.a_stored) >= self.layout.a_capacity
+        need_b_crate = len(self.ctrl.b_queue) == 0
+        if not (need_a_room or need_b_crate) or not self.ctrl.a_stored:
+            return
+
+        poses = self._read_poses()
+        z_world = self._belt_crate_world_z()
+
+        while (len(self.ctrl.a_stored) >= self.layout.a_capacity or len(self.ctrl.b_queue) == 0) and self.ctrl.a_stored:
+            recycled_id = self.ctrl.a_stored.pop(0)
+            self.ctrl.full_ids.discard(recycled_id)
+            old_pose = poses.get(recycled_id)
+            if old_pose is not None and self._on_crate_recycled is not None:
+                try:
+                    self._on_crate_recycled(recycled_id, float(old_pose[0]), float(old_pose[1]), float(z_world))
+                except Exception as exc:
+                    print(f'[YStation][Recycle] 딸기 정리 콜백 오류({recycled_id}): {exc}')
+
+            # 가지 A에 남은 상자들을 맨 끝 자리(a_park_s(0), ...)부터 한 칸씩 앞으로 당긴다
+            for idx, remain_id in enumerate(self.ctrl.a_stored):
+                ax, ay, ayaw = self.layout.spot('A', self.layout.a_park_s(idx))
+                self._teleport_station_crate(remain_id, ax, ay, ayaw, z_world)
+
+            # 비운 상자를 가지 B 대기열 끝(b_queue_s(k), 앞 상자 뒤쪽 안전 간격 보장)으로 재순환
+            target_s = self.layout.b_queue_s(len(self.ctrl.b_queue))
+            if self.ctrl.b_queue:
+                last_id = self.ctrl.b_queue[-1]
+                if last_id in poses:
+                    min_s = (
+                        self.layout.path_s('B', poses[last_id])
+                        + float(self.layout.cfg.crate[0])
+                        + float(self.layout.cfg.crate_gap)
+                        + 0.02
+                    )
+                    target_s = max(target_s, min_s)
+            bx, by, byaw = self.layout.spot('B', target_s)
+            self._teleport_station_crate(recycled_id, bx, by, byaw, z_world)
+            self.ctrl.b_queue.append(recycled_id)
+            poses[recycled_id] = (float(bx), float(by), float(byaw))
+            print(
+                f'[YStation][Recycle] 가지 A 만차/가지 B 보충 -> 선입 상자({recycled_id}) 비움·재순환 '
+                f'(A={list(self.ctrl.a_stored)}, B={list(self.ctrl.b_queue)})'
+            )
+
     def _set_lock(self, loader_id: str, crate_id: Optional[str]) -> None:
         if self._active_lock_state.get(loader_id) == crate_id:
             return
@@ -344,6 +425,11 @@ class YStationConveyorDriver:
         self._belt_v.pop('deck', None)
         self._slat_off['deck'] = 0.0
 
+        # SingleRigidPrim 상자 핸들 미리 워밍업
+        self._ensure_crate_rbs()
+        # 가지 A 만차 또는 가지 B 빈 상자 소진 시 가장 오래된 상자를 비워 가지 B 대기열 끝으로 자동 재순환 (무제한 교환)
+        self._recycle_crates_if_needed()
+
         full_id = self._loader_crate[loader_id]
         # 이전 교환 실패(FAULT) 상태가 남아 있으면 안전 복구 후 새 교환 수락
         if self.ctrl.phase is self._Phase.FAULT:
@@ -356,9 +442,6 @@ class YStationConveyorDriver:
             self.ctrl.on_robot = full_id
             self.ctrl.locked = True
             self.ctrl.lock_id = full_id
-
-        # SingleRigidPrim 상자 핸들 미리 워밍업
-        self._ensure_crate_rbs()
 
         self._cycle_count += 1
         coord = self._TransferCoordinator(self.ctrl, f'full_cycle_{loader_id}_{self._cycle_count}')

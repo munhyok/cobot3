@@ -62,6 +62,22 @@ async def overview_mjpeg() -> StreamingResponse:
     )
 
 
+@router.get("/harvest_order.mjpeg")
+async def harvest_order_mjpeg() -> StreamingResponse:
+    return StreamingResponse(
+        _mjpeg_generator("harvest_order", settings.CAMERA_JPEG_QUALITY),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+    )
+
+
+@router.get("/ystation_top.mjpeg")
+async def ystation_top_mjpeg() -> StreamingResponse:
+    return StreamingResponse(
+        _mjpeg_generator("ystation_top", settings.OVERVIEW_JPEG_QUALITY),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+    )
+
+
 @router.websocket("/ws/telemetry")
 async def ws_telemetry(ws: WebSocket) -> None:
     await ws.accept()

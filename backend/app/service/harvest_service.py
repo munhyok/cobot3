@@ -24,6 +24,12 @@ from app.service.data_validator import data_validator
 class HarvestService:
     async def upsert_harvest_log(self, req: HarvestLogCreate) -> None:
         doc = req.model_dump()
+        if doc.get("target_image_ref"):
+            doc["target_image_ref"] = ObjectId(doc["target_image_ref"])
+        else:
+            doc.pop("target_image_ref", None)
+        if doc.get("bbox") is None:
+            doc.pop("bbox", None)
         await harvest_repo.upsert_harvest_log(req.berry_id, doc)
 
     async def get_harvest_log(self, berry_id: str) -> dict[str, Any]:
@@ -47,6 +53,7 @@ class HarvestService:
             now = datetime.now(timezone.utc)
             crate_doc = {
                 "crate_id": req.crate_id,
+                "session_id": req.session_id,
                 "robot_id": req.robot_id,
                 "status": req.status.value,
                 "capacity": req.capacity,
@@ -62,6 +69,7 @@ class HarvestService:
             slots = [
                 {
                     "crate_id": req.crate_id,
+                    "session_id": req.session_id,
                     "slot_index": idx,
                     "slot_state": SlotState.FREE.value,
                     "task_id": None,
@@ -113,6 +121,7 @@ class HarvestService:
             now = datetime.now(timezone.utc)
             result_doc = req.model_dump(exclude={"event"})
             result_doc["event_id"] = req.event.event_id
+            result_doc["session_id"] = req.event.session_id
             result_doc["post_place_image_ref"] = (
                 ObjectId(req.post_place_image_ref) if req.post_place_image_ref else None
             )
@@ -179,6 +188,7 @@ class HarvestService:
 
             mission_doc = req.model_dump(exclude={"event"})
             mission_doc["event_id"] = req.event.event_id
+            mission_doc["session_id"] = req.event.session_id
             await harvest_repo.insert_exchange_mission(mission_doc, session=session)
 
             if req.success and req.new_crate_id:

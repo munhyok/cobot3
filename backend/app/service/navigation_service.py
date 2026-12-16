@@ -3,6 +3,7 @@ from typing import Any
 from app.core.exceptions import ReferenceNotFoundError
 from app.repository.navigation_repo import navigation_repo
 from app.schema.navigation import (
+    ArmLogCreate,
     DetectionEventCreate,
     NavLogCreate,
     SimSessionCreate,
@@ -23,6 +24,9 @@ class NavigationService:
         matched = await navigation_repo.update_session(session_id, updates)
         if matched == 0:
             raise ReferenceNotFoundError(f"session_id={session_id} not found")
+        if updates.get("status") == "STOPPED":
+            from app.repository.analytics_repo import analytics_repo
+            await analytics_repo.compute_session_metrics(session_id, save=True)
 
     async def get_session(self, session_id: str) -> dict[str, Any]:
         doc = await navigation_repo.get_session(session_id)
@@ -46,6 +50,14 @@ class NavigationService:
 
     async def record_stop_pose_log(self, req: StopPoseLogCreate) -> None:
         await navigation_repo.insert_stop_pose_log(req.model_dump())
+
+    async def record_arm_logs(self, logs: list[ArmLogCreate]) -> int:
+        if not logs:
+            return 0
+        return await navigation_repo.insert_arm_logs([item.model_dump() for item in logs])
+
+    async def get_arm_logs(self, session_id: str, limit: int = 1000) -> list[dict[str, Any]]:
+        return await navigation_repo.get_arm_logs(session_id, limit=limit)
 
 
 navigation_service = NavigationService()

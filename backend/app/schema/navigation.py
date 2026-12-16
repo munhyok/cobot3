@@ -19,6 +19,7 @@ class SimSessionUpdate(BaseModel):
 
 class NavLogCreate(BaseModel):
     session_id: str = Field(..., max_length=64)
+    robot_id: str | None = Field(default=None, max_length=64)
     timestamp: int | datetime
     robot_x: float
     robot_y: float
@@ -61,3 +62,14 @@ class StopPoseLogCreate(BaseModel):
     stop_error_mm: float | None = Field(default=None, ge=0)
     is_reachable: bool
     status: str
+
+
+class ArmLogCreate(BaseModel):
+    session_id: str = Field(..., max_length=64)
+    robot_id: str | None = Field(default="m0609", max_length=64)
+    timestamp: int | datetime
+    joint_names: list[str] | None = None
+    joint_positions: list[float] = Field(..., min_length=6, max_length=8)
+    joint_velocities: list[float] | None = None
+    gripper_rad: float | None = None
+    zone_id: str | None = Field(default=None, max_length=64)

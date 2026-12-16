@@ -27,6 +27,7 @@ NAVIGATION_COLLECTIONS: dict[str, dict] = {
                 "required": ["session_id", "timestamp", "robot_x", "robot_y", "yaw", "linear_vel", "nav_state_code"],
                 "properties": {
                     "session_id": {"bsonType": "string", "maxLength": 64},
+                    "robot_id": {"bsonType": ["string", "null"], "maxLength": 64},
                     "timestamp": {"bsonType": ["int", "long", "date"]},
                     "robot_x": {"bsonType": ["double", "int"]},
                     "robot_y": {"bsonType": ["double", "int"]},
@@ -39,6 +40,7 @@ NAVIGATION_COLLECTIONS: dict[str, dict] = {
         },
         "indexes": [
             IndexModel([("session_id", ASCENDING), ("timestamp", ASCENDING)]),
+            IndexModel([("session_id", ASCENDING), ("robot_id", ASCENDING), ("timestamp", ASCENDING)]),
         ],
     },
     "zone_events": {
@@ -104,6 +106,38 @@ NAVIGATION_COLLECTIONS: dict[str, dict] = {
                     "stop_error_mm": {"bsonType": ["double", "int", "null"], "minimum": 0},
                     "is_reachable": {"bsonType": "bool"},
                     "status": {"bsonType": "string"},
+                },
+            }
+        },
+        "indexes": [
+            IndexModel([("session_id", ASCENDING), ("timestamp", ASCENDING)]),
+        ],
+    },
+    "arm_logs": {
+        "validator": {
+            "$jsonSchema": {
+                "bsonType": "object",
+                "required": ["session_id", "timestamp", "joint_positions"],
+                "properties": {
+                    "session_id": {"bsonType": "string", "maxLength": 64},
+                    "robot_id": {"bsonType": ["string", "null"], "maxLength": 64},
+                    "timestamp": {"bsonType": ["int", "long", "date"]},
+                    "joint_names": {
+                        "bsonType": ["array", "null"],
+                        "items": {"bsonType": "string"},
+                    },
+                    "joint_positions": {
+                        "bsonType": "array",
+                        "minItems": 6,
+                        "maxItems": 8,
+                        "items": {"bsonType": ["double", "int"]},
+                    },
+                    "joint_velocities": {
+                        "bsonType": ["array", "null"],
+                        "items": {"bsonType": ["double", "int"]},
+                    },
+                    "gripper_rad": {"bsonType": ["double", "int", "null"]},
+                    "zone_id": {"bsonType": ["string", "null"], "maxLength": 64},
                 },
             }
         },

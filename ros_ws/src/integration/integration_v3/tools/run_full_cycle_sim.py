@@ -150,12 +150,13 @@ class FullCycleRosBridge:
         self._last_moving_t: Optional[float] = None
         self.exchange_requests: dict[str, bool] = {'front': False, 'back': False}
         self.front_goal: Optional[tuple[float, float, float]] = None
+        self.overview_view: str = 'iso'
         self._cut_seq = 0
         try:
             import rclpy
             from geometry_msgs.msg import PoseStamped, TransformStamped, Twist
-            from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
-            from sensor_msgs.msg import JointState
+            from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
+            from sensor_msgs.msg import Image, JointState
             from std_msgs.msg import Bool, String
             from tf2_msgs.msg import TFMessage
         except ImportError as exc:
@@ -166,12 +167,15 @@ class FullCycleRosBridge:
         self._rclpy = rclpy
         self._Bool = Bool
         self._String = String
+        self._Image = Image
         self._JointState = JointState
         self._TFMessage = TFMessage
         self._TransformStamped = TransformStamped
         self._node = rclpy.create_node('isaac_full_cycle_bridge')
         latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                              durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        cam_qos = QoSProfile(depth=2, reliability=ReliabilityPolicy.BEST_EFFORT,
+                             history=HistoryPolicy.KEEP_LAST)
         self._state_pub = self._node.create_publisher(String, '/sim/state', latched)
         self._exch_pub = self._node.create_publisher(String, '/sim/exchange_status', 10)
         self._db_exch_pub = self._node.create_publisher(String, '/db/exchange_event', 20)
@@ -186,13 +190,43 @@ class FullCycleRosBridge:
         self.cut_fired_this_arm: bool = False
         self._joint_pub = self._node.create_publisher(JointState, '/joint_states', 10)
         self._tf_pub = self._node.create_publisher(TFMessage, '/tf', 10)
+        self._overview_pub = self._node.create_publisher(Image, '/sim/overview/image_raw', cam_qos)
+        self._ystation_top_pub = self._node.create_publisher(Image, '/sim/ystation_top/image_raw', cam_qos)
         self._node.create_subscription(Bool, '/motion/cut_armed', self._on_cut_armed, latched)
         self._node.create_subscription(Twist, '/cmd_vel', self._on_cmd_vel, 10)
         self._node.create_subscription(String, '/sim/exchange_cmd', self._on_exchange_cmd, 10)
+        self._node.create_subscription(String, '/sim/overview_view', self._on_overview_view, 10)
         self._node.create_subscription(PoseStamped, '/loader/formation_goal', self._on_loader_goal, latched)
         self._node.create_subscription(PoseStamped, '/loader/front/formation_goal', self._on_loader_goal, latched)
         self._ok = True
-        print('[run_full_cycle_sim] ROS 브리지 시작 (/sim/state, /sim/cut_event, /joint_states, /tf, /loader/front/formation_goal, /cmd_vel->아웃리거, /sim/exchange_cmd)')
+        print('[run_full_cycle_sim] ROS 브리지 시작 (/sim/state, /sim/cut_event, /sim/overview/image_raw, /sim/ystation_top/image_raw, /joint_states, /tf, /loader/front/formation_goal, /cmd_vel->아웃리거, /sim/exchange_cmd)')
+
+    def _on_overview_view(self, msg) -> None:
+        v = str(msg.data or '').strip().lower()
+        if v in ('iso', 'top', 'follow'):
+            self.overview_view = v
+
+    def _publish_rgb_image(self, pub, rgba_or_rgb, frame_id: str) -> None:
+        if not self._ok or rgba_or_rgb is None or getattr(rgba_or_rgb, 'ndim', 0) != 3:
+            return
+        import numpy as np
+        rgb = np.ascontiguousarray(rgba_or_rgb[:, :, :3], dtype=np.uint8)
+        msg = self._Image()
+        msg.header.stamp = self._node.get_clock().now().to_msg()
+        msg.header.frame_id = frame_id
+        msg.height = int(rgb.shape[0])
+        msg.width = int(rgb.shape[1])
+        msg.encoding = 'rgb8'
+        msg.is_bigendian = 0
+        msg.step = int(rgb.shape[1] * 3)
+        msg.data = rgb.tobytes()
+        pub.publish(msg)
+
+    def publish_overview_image(self, img: np.ndarray) -> None:
+        self._publish_rgb_image(self._overview_pub, img, 'overview_camera')
+
+    def publish_ystation_top_image(self, img: np.ndarray) -> None:
+        self._publish_rgb_image(self._ystation_top_pub, img, 'ystation_top_camera')
 
     def _on_cut_armed(self, msg) -> None:
         self._cut_armed_seen = True
@@ -342,6 +376,7 @@ def main() -> None:
         apply_loader_traffic_control,
         build_loader_return_route,
         build_loader_to_station_route,
+        direct_station_segment_from_inbound,
         follow_waypoint_cmd,
         make_station_wait_park_waypoint,
         pick_nearest_free_slot,
@@ -649,6 +684,40 @@ def main() -> None:
     created_cams = [c for c in filming_cams if c]
     if created_cams:
         print(f'[run_full_cycle_sim] 영상 촬영용 커스텀 카메라 {len(created_cams)}대 배치 완료: {created_cams}')
+
+    # 웹 HMI 스트리밍용 카메라 2대: 하우스 전경(/World/OverviewCamera) + Y-컨베이어 탑뷰(/World/YStationTopCamera)
+    ov_cam_path = _add_filming_camera(
+        '/World', 'OverviewCamera',
+        eye=(-3.2, -5.2, 4.6), target=(2.3, 0.2, 0.5), up_hint=(0.0, 0.0, 1.0),
+        focal_mm=16.0, near_clip=0.1, far_clip=120.0,
+    )
+    ys_top_cam_path = _add_filming_camera(
+        '/World', 'YStationTopCamera',
+        eye=(-4.5, 0.29, 5.2), target=(-4.5, 0.29, 0.4), up_hint=(0.0, 1.0, 0.0),
+        focal_mm=16.0, near_clip=0.1, far_clip=120.0,
+    )
+    ov_ann = None
+    ys_top_ann = None
+    last_ov_view = 'iso'
+    last_hmi_cam_t = 0.0
+    hmi_cam_pub_logged = {'ov': False, 'ys': False}
+    hmi_cam_err_logged = False
+    ov_cam_prim = stage.GetPrimAtPath(ov_cam_path) if ov_cam_path else None
+    try:
+        import omni.replicator.core as rep
+        if ov_cam_path:
+            ov_rp = rep.create.render_product(ov_cam_path, (854, 480))
+            ov_ann = rep.AnnotatorRegistry.get_annotator('rgb')
+            ov_ann.attach([ov_rp])
+        if ys_top_cam_path:
+            ys_rp = rep.create.render_product(ys_top_cam_path, (854, 480))
+            ys_top_ann = rep.AnnotatorRegistry.get_annotator('rgb')
+            ys_top_ann.attach([ys_rp])
+        print('[run_full_cycle_sim] HMI 카메라 스트림 2대 활성화: /sim/overview/image_raw, /sim/ystation_top/image_raw')
+    except Exception as exc:
+        print(f'[run_full_cycle_sim] Replicator HMI 카메라 비활성: {exc}')
+        ov_ann = None
+        ys_top_ann = None
 
     xform_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
 
@@ -1102,12 +1171,56 @@ def main() -> None:
             'mission_start_t': None,
             'mission_old_crate': None,
             'mission_exit_dir': 1 if lid == 'front' else -1,
+            'realign_active': False,
+            'realign_until_t': 0.0,
+            'realign_cooldown_t': 0.0,
             'last_dock_err': None,
             'last_db_state': None,
+            'last_nav_log_t': 0.0,
         }
         for lid, spec in loader_specs.items()
     }
     slot_owner: dict[str, Optional[str]] = {lid: lid for lid in loaders}
+    cut_fruit_rbs: dict[str, object] = {}
+
+    def _clear_recycled_crate_fruits(recycled_id: str, cx: float, cy: float, cz: float) -> None:
+        from pxr import PhysxSchema
+        xform_cache.Clear()
+        cleared = 0
+        for fpath, frb in list(cut_fruit_rbs.items()):
+            fpos = None
+            if frb is not None:
+                try:
+                    fp_v, _ = frb.get_world_pose()
+                    fpos = (float(fp_v[0]), float(fp_v[1]), float(fp_v[2]))
+                except Exception:
+                    frb = None
+            fprim = stage.GetPrimAtPath(fpath)
+            if fpos is None and fprim.IsValid():
+                ft_v = xform_cache.GetLocalToWorldTransform(fprim).ExtractTranslation()
+                fpos = (float(ft_v[0]), float(ft_v[1]), float(ft_v[2]))
+            if fpos is None:
+                cut_fruit_rbs.pop(fpath, None)
+                continue
+            if abs(fpos[0] - cx) <= 0.35 and abs(fpos[1] - cy) <= 0.35 and abs(fpos[2] - cz) <= 0.30:
+                if fprim.IsValid():
+                    try:
+                        UsdGeom.Imageable(fprim).MakeInvisible()
+                        PhysxSchema.PhysxRigidBodyAPI.Apply(fprim).CreateDisableGravityAttr(True)
+                    except Exception:
+                        pass
+                if frb is not None:
+                    try:
+                        frb.set_linear_velocity(np.zeros(3))
+                        frb.set_angular_velocity(np.zeros(3))
+                        frb.set_world_pose(position=np.array([-50.0, -50.0, -20.0]))
+                    except Exception:
+                        pass
+                cut_fruit_rbs.pop(fpath, None)
+                cleared += 1
+        if cleared > 0:
+            print(f'[YStation][Recycle] 상자({recycled_id}) 내부 딸기 {cleared}개 비활성화·제거 완료')
+
     ys_driver: Optional[YStationConveyorDriver] = None
     if yinfo_loaded is not None and stage.GetPrimAtPath('/World/YStation').IsValid():
         try:
@@ -1115,6 +1228,7 @@ def main() -> None:
                 stage, yinfo_loaded, REPO_DIR,
                 belt_speed=args.belt_speed,
                 pivot_rate_deg_s=args.pivot_rate,
+                on_crate_recycled=_clear_recycled_crate_fruits,
             )
             print(
                 f'[run_full_cycle_sim] Y-스테이션 물리 컨베이어 드라이버 활성화 완료 '
@@ -1281,6 +1395,53 @@ def main() -> None:
             bt = xform_cache.GetLocalToWorldTransform(m0609_base_prim).ExtractTranslation()
             arm_xy = (float(bt[0]), float(bt[1]))
 
+        # 1.2 하우스 전경 + Y-컨베이어 탑뷰 카메라 발행 (~15 Hz)
+        now_hmi_cam_t = time.monotonic()
+        if bridge is not None and (now_hmi_cam_t - last_hmi_cam_t) >= 0.066:
+            last_hmi_cam_t = now_hmi_cam_t
+            if ov_cam_prim is not None and ov_cam_prim.IsValid() and (bridge.overview_view != last_ov_view or bridge.overview_view == 'follow'):
+                if bridge.overview_view == 'top':
+                    eye_v, tgt_v, up_v = (2.1, 0.0, 9.8), (2.1, 0.0, 0.0), (0.0, 1.0, 0.0)
+                elif bridge.overview_view == 'follow':
+                    fx, fy = arm_xy
+                    eye_v = (fx - 2.3, fy - 2.3, 2.3)
+                    tgt_v = (fx + 0.5, fy, 0.5)
+                    up_v = (0.0, 0.0, 1.0)
+                else:
+                    eye_v, tgt_v, up_v = (-3.2, -5.2, 4.6), (2.3, 0.2, 0.5), (0.0, 0.0, 1.0)
+                qw_o, qx_o, qy_o, qz_o = _lookat_quat_wxyz(eye_v, tgt_v, up_v)
+                ov_cam_prim.GetAttribute('xformOp:translate').Set(Gf.Vec3d(*eye_v))
+                ov_cam_prim.GetAttribute('xformOp:orient').Set(Gf.Quatd(qw_o, Gf.Vec3d(qx_o, qy_o, qz_o)))
+                last_ov_view = bridge.overview_view
+            if ov_ann is not None:
+                try:
+                    ov_d = ov_ann.get_data()
+                    if isinstance(ov_d, dict):
+                        ov_d = ov_d.get('data')
+                    if ov_d is not None and getattr(ov_d, 'ndim', 0) == 3 and ov_d.size > 0:
+                        bridge.publish_overview_image(ov_d)
+                        if not hmi_cam_pub_logged['ov']:
+                            hmi_cam_pub_logged['ov'] = True
+                            print(f'[run_full_cycle_sim] /sim/overview/image_raw 첫 프레임 발행 ({ov_d.shape})')
+                except Exception as exc:
+                    if not hmi_cam_err_logged:
+                        hmi_cam_err_logged = True
+                        print(f'[run_full_cycle_sim] overview 카메라 발행 오류: {exc}')
+            if ys_top_ann is not None:
+                try:
+                    ys_d = ys_top_ann.get_data()
+                    if isinstance(ys_d, dict):
+                        ys_d = ys_d.get('data')
+                    if ys_d is not None and getattr(ys_d, 'ndim', 0) == 3 and ys_d.size > 0:
+                        bridge.publish_ystation_top_image(ys_d)
+                        if not hmi_cam_pub_logged['ys']:
+                            hmi_cam_pub_logged['ys'] = True
+                            print(f'[run_full_cycle_sim] /sim/ystation_top/image_raw 첫 프레임 발행 ({ys_d.shape})')
+                except Exception as exc:
+                    if not hmi_cam_err_logged:
+                        hmi_cam_err_logged = True
+                        print(f'[run_full_cycle_sim] ystation_top 카메라 발행 오류: {exc}')
+
         # 1.5 Arm-centered radius render culling (every 0.25 s; keeps beds/LiDAR intact)
         now_mono = time.monotonic()
         if args.render_radius > 0 and (now_mono - last_cull_t) >= 0.25:
@@ -1337,6 +1498,7 @@ def main() -> None:
                     except Exception:
                         rb_new = None
                     held_candidates.append([np_path, rb_new])
+                    cut_fruit_rbs[np_path] = rb_new
                 if len(held_candidates) > 4:
                     del held_candidates[:-4]
             if hold:
@@ -1568,13 +1730,60 @@ def main() -> None:
                         gx, gy, gyaw = bridge.front_goal
                     else:
                         gx, gy, gyaw = form_x, form_y, form_yaw
-                    v_cmd, w_cmd, _ = _diff_drive_to_pose(
-                        lx, ly, lyaw, gx, gy, gyaw,
-                        pos_tol=0.03, yaw_tol=0.020, max_v=0.50, max_w=0.60,
-                    )
+                    cg, sg = math.cos(gyaw), math.sin(gyaw)
+                    dx_f, dy_f = gx - lx, gy - ly
+                    ex_f = cg * dx_f + sg * dy_f
+                    ey_f = -sg * dx_f + cg * dy_f
+                    now_realign = time.monotonic()
+                    away_sign = 1.0 if lst['assigned_slot'] == 'front' else -1.0
+
+                    if lst['realign_active']:
+                        if now_realign > lst['realign_until_t'] or math.hypot(dx_f, dy_f) > 0.70:
+                            lst['realign_active'] = False
+                            lst['realign_cooldown_t'] = now_realign + 5.0
+                        else:
+                            rx = gx + away_sign * 0.45 * cg
+                            ry = gy + away_sign * 0.45 * sg
+                            v_cmd, w_cmd, backed_ok = _diff_drive_to_pose(
+                                lx, ly, lyaw, rx, ry, gyaw,
+                                pos_tol=0.06, yaw_tol=0.03, max_v=0.32, max_w=0.55,
+                            )
+                            if backed_ok:
+                                lst['realign_active'] = False
+                                lst['realign_cooldown_t'] = now_realign + 6.0
+                    if not lst['realign_active']:
+                        v_cmd, w_cmd, _ = _diff_drive_to_pose(
+                            lx, ly, lyaw, gx, gy, gyaw,
+                            pos_tol=0.03, yaw_tol=0.015, max_v=0.50, max_w=0.60,
+                        )
+                        if (
+                            abs(ex_f) <= 0.06
+                            and abs(ey_f) > 0.045
+                            and now_realign >= lst['realign_cooldown_t']
+                        ):
+                            lst['realign_active'] = True
+                            lst['realign_until_t'] = now_realign + 5.0
+                            print(
+                                f'[Formation] [{lid}] 정렬 이탈 감지(ey={ey_f:+.3f}m) -> '
+                                f'수확기 반대편으로 0.45m 이격 후 재정렬 시작'
+                            )
                 elif mode == 'TO_STATION':
                     cur_wp = lst['route'][lst['wp_idx']]
                     station_busy = station_dock_owner not in (None, lid)
+                    # Y-스테이션이 비어 있으면 노란 대기 주차 구역을 거치지 않고 바로 컨베이어 벨트(도킹)로 직행
+                    if cur_wp.label == 'west_to_wait' and not station_busy:
+                        station_dock_owner = lid
+                        lst['route'] = (
+                            list(lst['route'][:lst['wp_idx']])
+                            + direct_station_segment_from_inbound(
+                                (dock_xy[0], dock_xy[1], dock_yaw_rad)
+                            )
+                        )
+                        cur_wp = lst['route'][lst['wp_idx']]
+                        print(
+                            f'[Traffic] [{lid}] Y-스테이션 비어 있음 -> 노란 대기 구역 생략, '
+                            f'컨베이어 벨트 직행 ({cur_wp.x:.2f}, {cur_wp.y:.2f})'
+                        )
                     # 앞 로봇이 Y-스테이션에서 상자 교체·이탈 중이면 노란 대기 구역(station_wait)에 정위치 주차 대기,
                     # 앞 로봇이 새 상자로 바꾸고 탈출 차선을 통과해 락이 풀리면 즉시 출발해 교체 진입한다.
                     if cur_wp.label == 'station_wait' and station_busy:
@@ -1898,6 +2107,20 @@ def main() -> None:
                             'healthy': True,
                             'comm_ok': True,
                             'active_crate_id': str(cur_crate) if cur_crate else None,
+                            'stamp_ns': time.time_ns(),
+                        })
+                    now_nav_mono = time.monotonic()
+                    if (now_nav_mono - float(lst['last_nav_log_t'])) >= 1.0:
+                        lst['last_nav_log_t'] = now_nav_mono
+                        nav_lbl = 'LOADER_WAIT_STATION' if (lst['mode'] == 'TO_STATION' and lst['waiting_for_dock']) else f'LOADER_{lst["mode"]}'
+                        bridge.publish_exchange_event({
+                            'event': 'LOADER_NAV',
+                            'robot_id': f'loader_{lid}',
+                            'x': round(lx, 4),
+                            'y': round(ly, 4),
+                            'yaw': round(lyaw, 4),
+                            'linear_vel': round(lin_spd_now, 4),
+                            'nav_state_code': nav_lbl,
                             'stamp_ns': time.time_ns(),
                         })
 

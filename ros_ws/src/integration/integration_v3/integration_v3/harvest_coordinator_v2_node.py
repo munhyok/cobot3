@@ -157,6 +157,8 @@ class HarvestCoordinatorV2(Node):
         self._enable_depth_bed_guard = bool(gp('enable_depth_bed_guard').value)
         self._k: Optional[np.ndarray] = None
         self._latest_depth: Optional[Tuple[np.ndarray, str, float]] = None
+        self._berry_bboxes: dict = {}
+        self._roi_box: Optional[List[int]] = None
         self._tuck_tail_rad = [math.radians(v) for v in (-45.0, 115.0, 0.0, 60.0, 90.0)]
         self._service_images: dict = {}      # (sec, nanosec) -> Image
         self._image_event = threading.Event()
@@ -207,6 +209,9 @@ class HarvestCoordinatorV2(Node):
             Image, str(gp('service_image_topic').value), self._on_service_image, 10,
             callback_group=self._cb)
         self.create_subscription(
+            String, '/vision/berry_bboxes', self._on_berry_bboxes, 10,
+            callback_group=self._cb)
+        self.create_subscription(
             Image, str(gp('depth_topic').value), self._on_depth, 5,
             callback_group=self._cb)
         self.create_subscription(
@@ -238,6 +243,77 @@ class HarvestCoordinatorV2(Node):
 
     def _on_zone(self, msg: String) -> None:
         self._zone_id = msg.data
+
+    def _on_berry_bboxes(self, msg: String) -> None:
+        try:
+            payload = json.loads(msg.data)
+        except ValueError:
+            return
+        berries = payload.get('berries')
+        if isinstance(berries, dict):
+            with self._lock:
+                self._berry_bboxes.update(berries)
+                if len(self._berry_bboxes) > 200:
+                    # 최근 100개만 유지
+                    keys = list(self._berry_bboxes.keys())[:-100]
+                    for k in keys:
+                        self._berry_bboxes.pop(k, None)
+        roi = payload.get('roi_box')
+        if isinstance(roi, list) and len(roi) == 4:
+            self._roi_box = [int(v) for v in roi]
+
+    def _publish_single_target_overlay(
+        self,
+        berry_id: str,
+        order: int,
+        ripeness: Optional[float],
+        header,
+        fallback_canvas: Optional[_OrderCanvas],
+    ) -> Optional[List[float]]:
+        """깨끗한 원본 이미지 위에 지금 수확할 딸기 1개의 BBox만 그려 발행·저장한다."""
+        import cv2
+
+        with self._lock:
+            binfo = dict(self._berry_bboxes.get(berry_id) or {})
+            roi = list(self._roi_box) if self._roi_box is not None else None
+
+        img = None
+        try:
+            img = cv2.imread('/tmp/grasp_raw_latest.png')
+        except Exception:
+            img = None
+        if img is None and fallback_canvas is not None:
+            img = fallback_canvas.img.copy()
+        if img is None:
+            return binfo.get('bbox')
+
+        if roi is not None:
+            cv2.rectangle(img, (roi[0], roi[1]), (roi[2], roi[3]), (0, 0, 255), 2)
+
+        bbox = binfo.get('bbox')
+        guv = binfo.get('grasp_uv')
+        cls_name = str(binfo.get('class') or '')
+        if isinstance(bbox, list) and len(bbox) == 4:
+            x1, y1, x2, y2 = (int(round(v)) for v in bbox)
+            cv2.rectangle(img, (x1, y1), (x2, y2), (40, 230, 80), 3)
+            tag = f'#{order} {cls_name} ({ripeness:.2f})' if ripeness is not None else f'#{order} {cls_name}'
+            cv2.putText(
+                img, tag.strip(), (x1, max(20, y1 - 8)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.65, (40, 230, 80), 2, cv2.LINE_AA,
+            )
+        if isinstance(guv, list) and len(guv) == 2:
+            cv2.circle(img, (int(round(guv[0])), int(round(guv[1]))), 6, (0, 165, 255), -1)
+
+        try:
+            cv2.imwrite('/tmp/harvest_target_latest.png', img)
+        except Exception:
+            pass
+        self._order_pub.publish(Image(
+            header=header,
+            height=img.shape[0], width=img.shape[1],
+            encoding='bgr8', is_bigendian=0,
+            step=img.shape[1] * 3, data=img.tobytes()))
+        return [float(v) for v in bbox] if isinstance(bbox, list) and len(bbox) == 4 else None
 
     def _on_joint_states(self, msg: JointState) -> None:
         with self._lock:
@@ -833,7 +909,37 @@ class HarvestCoordinatorV2(Node):
                                 self.get_logger().warn(f'[{berry_id}] 상자 슬롯 확보 불가 -> 수확 중단')
                                 break
                             order += 1
-                            self._label(canvas, i, f'#{order}', False)
+                            berry_ripe = (
+                                round(float(res.ripeness_scores[i]), 4)
+                                if i < len(res.ripeness_scores) else None
+                            )
+                            berry_conf = (
+                                round(float(res.confidences[i]), 4)
+                                if i < len(res.confidences) else None
+                            )
+                            berry_bbox = self._publish_single_target_overlay(
+                                str(berry_id), order, berry_ripe, pt.header, canvas
+                            )
+                            try:
+                                self._db_event_pub.publish(String(data=json.dumps({
+                                    'event': 'HARVEST_START',
+                                    'zone_id': self._zone_id or '',
+                                    'order': int(order),
+                                    'berry_id': str(berry_id),
+                                    'ripeness': berry_ripe,
+                                    'confidence': berry_conf,
+                                    'bbox': berry_bbox,
+                                    'target_image_path': '/tmp/harvest_target_latest.png',
+                                    'stem_pose_base': {
+                                        'x': round(float(target[0]), 4),
+                                        'y': round(float(target[1]), 4),
+                                        'z': round(float(target[2]), 4),
+                                        'yaw_deg': round(float(chosen_yaw), 2),
+                                    },
+                                    'stamp_ns': int(self.get_clock().now().nanoseconds),
+                                }, ensure_ascii=False)))
+                            except Exception:
+                                pass
                             self.get_logger().info(
                                 f'자르는 순서 #{order}: [{berry_id}] {np.round(target, 3)} '
                                 f'(|y|={abs(target[1]):.3f}m, yaw={chosen_yaw:+.0f}°, '
@@ -858,6 +964,9 @@ class HarvestCoordinatorV2(Node):
                                     'zone_id': self._zone_id or '',
                                     'order': int(order),
                                     'berry_id': str(berry_id),
+                                    'ripeness': berry_ripe,
+                                    'confidence': berry_conf,
+                                    'bbox': berry_bbox,
                                     'stem_pose_base': {
                                         'x': round(float(target[0]), 4),
                                         'y': round(float(target[1]), 4),

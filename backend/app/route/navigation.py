@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.schema.common import StatusResponse
 from app.schema.navigation import (
+    ArmLogCreate,
     DetectionEventCreate,
     NavLogCreate,
     SimSessionCreate,
@@ -61,3 +62,16 @@ async def create_detection_event(req: DetectionEventCreate) -> StatusResponse:
 async def create_stop_pose_log(req: StopPoseLogCreate) -> StatusResponse:
     await navigation_service.record_stop_pose_log(req)
     return StatusResponse(message="stop pose log recorded")
+
+
+@router.post("/arm-logs", response_model=StatusResponse)
+async def create_arm_logs(req: ArmLogCreate | list[ArmLogCreate]) -> StatusResponse:
+    items = req if isinstance(req, list) else [req]
+    count = await navigation_service.record_arm_logs(items)
+    return StatusResponse(message="arm logs recorded", data={"inserted": count})
+
+
+@router.get("/sessions/{session_id}/arm-logs", response_model=StatusResponse)
+async def get_arm_logs(session_id: str, limit: int = 1000) -> StatusResponse:
+    docs = await navigation_service.get_arm_logs(session_id, limit=limit)
+    return StatusResponse(data=docs)

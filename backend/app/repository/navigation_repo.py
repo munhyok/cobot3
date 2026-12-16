@@ -49,5 +49,18 @@ class NavigationRepository:
     async def insert_stop_pose_log(self, doc: dict[str, Any]) -> None:
         await mongo_manager.get_db()["stop_pose_logs"].insert_one(doc)
 
+    async def insert_arm_logs(self, docs: list[dict[str, Any]]) -> int:
+        res = await mongo_manager.get_db()["arm_logs"].insert_many(docs)
+        return len(res.inserted_ids)
+
+    async def get_arm_logs(self, session_id: str, limit: int = 1000) -> list[dict[str, Any]]:
+        cursor = (
+            mongo_manager.get_db()["arm_logs"]
+            .find({"session_id": session_id})
+            .sort("timestamp", 1)
+            .limit(limit)
+        )
+        return [_clean_doc(d) async for d in cursor if d is not None]
+
 
 navigation_repo = NavigationRepository()
