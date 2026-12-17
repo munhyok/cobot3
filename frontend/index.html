@@ -253,26 +253,25 @@
       <div class="zone-page" data-stats="zones" hidden>
         <section class="map-card zone-card">
           <div class="stat-head">
-            <h2>구역별 성공률</h2>
-            <span class="stat-note">구역에 커서를 올리면 성공률이 나옵니다</span>
+            <h2>구역별 평가</h2>
+            <span class="stat-note" data-zones="note"></span>
             <div class="zone-tools">
               <button data-zones="prev" aria-label="이전 세션" title="이전 세션">◀</button>
               <strong data-zones="session"></strong>
               <button data-zones="next" aria-label="다음 세션" title="다음 세션">▶</button>
-              <button data-zones="dots" aria-pressed="true">점 표시</button>
             </div>
           </div>
+          <div class="zone-metrics" data-zones="metrics" role="radiogroup" aria-label="맵에 보여줄 항목"></div>
           <div class="zone-map" data-zones="map">
+            <button class="zone-back" data-zones="back" title="Esc" hidden>← 전체 맵</button>
+            <div class="zone-live" data-zones="live" role="status" hidden></div>
             <div class="zone-tip" data-zones="tip" hidden></div>
           </div>
+          <div class="zone-legend" data-zones="legend"></div>
         </section>
         <aside class="map-card zone-side">
-          <h2>성공률이 낮은 구역</h2>
-          <div class="zone-row head"><span>구역</span><span>성공률</span><span>성공/시도</span></div>
-          <div class="zone-rows" data-zones="rows"></div>
-          <p class="zone-total" data-zones="total"></p>
-          <p class="stat-note" data-zones="note"></p>
-          <div class="zone-legend"><span><i class="stat-key stat-ok"></i>성공</span><span><i class="stat-key stat-fail"></i>실패</span></div>
+          <div class="zone-detail" data-zones="side" aria-live="polite"></div>
+          <p class="zone-source">실제 익은 딸기: 맵에서 센 숙도 70 이상</p>
         </aside>
       </div>
     </main>

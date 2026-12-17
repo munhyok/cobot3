@@ -20,16 +20,25 @@ export const ZONES = [
 
 // 수확 로봇이 멈추는 구역. integration_v3 의 config/zones_mir250_4bed.yaml 과 같아야 한다 (통로마다 11칸, 번호는 서쪽부터).
 // y 범위는 양쪽 베드의 딸기가 들어오도록 베드 가운데까지로 잡았다.
-// 마지막의 가운데 통로(베드 2와 3 사이)는 로봇 설정에 없어서 수확하지 않는다. 설정에 aisle3 으로 추가되면 patrolled 를 true 로 바꾼다.
+// 통로 1 = 베드 1과 2 사이, 통로 2 = 베드 2와 3 사이, 통로 3 = 베드 3과 4 사이
 const ZONES_PER_AISLE = 11;
 const BERRY_X = [0.2, 4.8];
-export const HARVEST_ZONES = [1.92, -1.92, 0].flatMap((y, a) =>
+export const HARVEST_ZONES = [1.92, 0, -1.92].flatMap((y, a) =>
   Array.from({ length: ZONES_PER_AISLE }, (_, i) => {
     const length = (BERRY_X[1] - BERRY_X[0]) / ZONES_PER_AISLE;
     const x = BERRY_X[0] + i * length;
-    return { id: `aisle${a + 1}_z${i + 1}`, x: [x, x + length], y: [y - 0.95, y + 0.95], patrolled: a < 2 };
+    return { id: `aisle${a + 1}_z${i + 1}`, x: [x, x + length], y: [y - 0.95, y + 0.95] };
   }),
 );
+
+// 구역마다 맵에 있는 익은 딸기 수 (숙도 70 이상, 그 통로 쪽에 달린 것). final_test_v3.usd 와 world/plant/v3_plant_01/mapping.json 에서 셌다.
+// 맵, 구역, 숙도 기준(min_ripeness 0.7) 가운데 하나라도 바뀌면 다시 세어야 한다.
+const RIPE_BY_AISLE = [
+  [15, 15, 17, 13, 16, 14, 11, 19, 13, 15, 17],
+  [10, 12, 16, 10, 13, 9, 11, 10, 9, 12, 9],
+  [5, 18, 10, 8, 18, 7, 17, 9, 14, 19, 7],
+];
+export const RIPE_BERRIES = Object.fromEntries(RIPE_BY_AISLE.flatMap((row, a) => row.map((n, i) => [`aisle${a + 1}_z${i + 1}`, n])));
 
 export const STATION = {
   label: "Y 스테이션",
