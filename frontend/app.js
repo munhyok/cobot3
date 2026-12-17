@@ -11,6 +11,7 @@ import { LoaderFleet, pathLengthAt } from "./loader_fleet.js";
 import { FarmMap3D, ROBOTS } from "./map3d.js";
 import { RobotPositions } from "./robot_positions.js";
 import { SessionMenu, sessionTime } from "./session_menu.js";
+import { SessionPage } from "./session_page.js";
 import { SessionStats } from "./session_stats.js";
 
 const DEMO_TICK_MS = 260;
@@ -68,6 +69,7 @@ const stats = new SessionStats(document.getElementById("page-stats"), {
   mongoOk: () => state.mongoOk,
   picture: (range) => map3d?.topPicture(range) ?? Promise.reject(new Error("3D 맵 없음")),
 });
+const sessionPage = new SessionPage(document.getElementById("page-sessions"), { onDeleted: forgetSession });
 map3d?.addExchangeView(document.getElementById("exchange-3d"));
 map3d?.ready.catch((err) => {
   console.error("3D 모양을 불러오지 못했습니다:", err);
@@ -256,11 +258,12 @@ function setDemoMode(on) {
 
 function showPage(page) {
   document.querySelectorAll(".page-tab").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  for (const id of ["overview", "berry", "camera", "stats"]) document.getElementById(`page-${id}`).hidden = id !== page;
+  for (const id of ["overview", "berry", "camera", "stats", "sessions"]) document.getElementById(`page-${id}`).hidden = id !== page;
   berryPage.setShown(page === "berry");
   cctv.setShown(page === "camera");
   stats.setShown(page === "stats");
-  sessions.setSuspended(page === "camera" || page === "stats"); // 재생은 1, 2번 페이지에서만 한다
+  sessionPage.setShown(page === "sessions");
+  sessions.setSuspended(!["overview", "berry"].includes(page)); // 재생은 1, 2번 페이지에서만 한다
 }
 
 function bindControls() {
@@ -342,6 +345,14 @@ function startSession(id, previous) {
   state.estop = false;
   if (!state.rosConnected) Object.assign(replay ? beforeReplay : state, { ...ODOM_ORIGIN, yawDeg: 0, vel: 0, exceptionCode: 0 });
   refreshUI();
+}
+
+// DB 에서 지운 세션을 보고 있었으면 화면에서도 치운다. 최근 세션이었으면 positions 가 그다음 세션을 찾는다
+function forgetSession(id) {
+  if (sessions.replayId === id) sessions.goLive();
+  if (positions.sessionId !== id) return;
+  positions.sessionId = null;
+  startSession(null, null);
 }
 
 function showSessionLabel(id) {

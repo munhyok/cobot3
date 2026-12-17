@@ -11,7 +11,7 @@ export function sessionTime(id) {
   return h ? { date: `${Number(month)}/${Number(day)}`, time: `${h}:${m}` } : null;
 }
 
-function duration(ms) {
+export function duration(ms) {
   const min = Math.round(ms / 60000);
   if (min < 1) return "1분 미만";
   return min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간 ${min % 60}분`;
