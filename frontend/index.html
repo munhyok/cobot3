@@ -36,6 +36,7 @@
         <button class="page-tab" data-page="berry">딸기 정보</button>
         <button class="page-tab" data-page="camera">카메라</button>
         <button class="page-tab" data-page="stats">통계</button>
+        <button class="page-tab" data-page="sessions">세션</button>
       </nav>
 
       <div class="status-controls">
@@ -274,6 +275,34 @@
           <p class="zone-source">실제 익은 딸기: 맵에서 센 숙도 70 이상</p>
         </aside>
       </div>
+    </main>
+
+    <!-- 다섯 번째 페이지: 세션 목록과 삭제 -->
+    <main id="page-sessions" class="sessions-body" hidden>
+      <section class="map-card sessions-card">
+        <div class="stat-head">
+          <h2>세션 목록</h2>
+          <span class="stat-note" data-sessions="count"></span>
+          <span class="stat-note" data-sessions="note" role="status"></span>
+          <button class="session-refresh" data-sessions="refresh">새로고침</button>
+        </div>
+        <div class="sessions-scroll">
+          <table class="sessions-table">
+            <thead><tr><th>시작</th><th>세션 이름</th><th>진행 시간</th><th class="number">수확 시도</th><th class="number">수확 성공</th><th>삭제</th></tr></thead>
+            <tbody data-sessions="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <dialog class="session-dialog" data-sessions="dialog" aria-labelledby="session-dialog-title">
+        <h2 id="session-dialog-title">이 세션을 DB에서 삭제할까요?</h2>
+        <strong data-sessions="target"></strong>
+        <p data-sessions="target-detail"></p>
+        <p class="warning">수확 기록, 로봇 이동 기록, 사진이 모두 지워지고 되돌릴 수 없습니다. 팀원 모두의 화면에서 사라집니다.</p>
+        <div class="session-dialog-buttons">
+          <button data-sessions="cancel">취소</button>
+          <button class="danger" data-sessions="confirm">DB에서 삭제</button>
+        </div>
+      </dialog>
     </main>
 
     <!-- 세 번째 페이지: 카메라 + 로봇 위치·관절 값 -->
