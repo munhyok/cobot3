@@ -2,7 +2,7 @@
 
 import { sessionTime } from "./session_menu.js";
 
-const GRADES = [
+export const GRADES = [
   { key: "r90", label: "숙도 90" },
   { key: "r80", label: "숙도 80" },
   { key: "r70", label: "숙도 70" },

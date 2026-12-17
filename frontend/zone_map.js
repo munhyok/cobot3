@@ -170,6 +170,7 @@ export class ZoneMap {
     tip.hidden = !cell;
     if (!cell) return;
     const zone = this.zones.find((z) => z.id === id);
+    const unused = !zone && !HARVEST_ZONES.find((z) => z.id === id).patrolled;
     const bar = html("div", "zone-bar");
     if (zone) {
       const ok = html("i", "");
@@ -177,10 +178,10 @@ export class ZoneMap {
       bar.append(ok);
     }
     tip.replaceChildren(
-      html("span", "", zoneName(id)),
+      html("span", "", unused ? zoneName(id).replace(/^통로 \d+/, "가운데 통로") : zoneName(id)),
       ...(zone
         ? [html("strong", "", `성공률 ${percent(zone)}`), bar, html("span", "", `성공 ${zone.success} · 실패 ${zone.tried - zone.success}`)]
-        : [html("strong", "none", "수확 기록 없음")]),
+        : [html("strong", "none", unused ? "로봇이 수확하지 않는 구역" : "수확 기록 없음")]),
     );
     const box = cell.getBoundingClientRect();
     const map = this.el("map").getBoundingClientRect();
