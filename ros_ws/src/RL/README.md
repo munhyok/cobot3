@@ -96,8 +96,16 @@ p95 가 0.12 m 근처이거나 기울기가 비정상적이면 체인을 만들�
 
 ## 4. 실행 (`scripts/train_option.py`, `scripts/train_oc.py` 구현 완료)
 
+<<<<<<< Updated upstream
 모든 명령은 `cd ~/cobot3-taewon/ros_ws/src/RL` 에서 `RL_SHARED_DIR` 을 설정한 셸에서 실행한다 (`TERM=xterm` 권장).
 
+=======
+### Pc1 
+### Pc2
+
+모든 명령은 `cd ~/cobot3-taewon/ros_ws/src/RL` 에서 `RL_SHARED_DIR` 을 설정한 셸에서 실행한다 (`TERM=xterm` 권장).
+
+>>>>>>> Stashed changes
 ### 4-1. 환경 스모크
 
 ```bash
@@ -210,3 +218,128 @@ completed = train_with_time_limit(
 - `time_limit_hours=None` 이면 시간 제한 없이 `max_iterations` 만큼 실행 후 저장한다.
 - 시간 만료, 정상 종료, 예외(`KeyboardInterrupt` 등) 모두 `finally:` 에서 `checkpoint_path` 에 저장된다.
 - 단위 테스트: `tests/test_train_utils.py` (`~/isaacsim/python.sh -m pytest tests/test_train_utils.py -q`)
+<<<<<<< Updated upstream
+=======
+
+----
+두 PC 모두 **ROS를 `source`하지 않은 새 터미널**에서 `/home/rokey/shared/strawberry_hrl/RL`로 이동하고 `RL_SHARED_DIR`을 설정한 뒤 실행합니다(`TERM=xterm` 권장).
+
+## PC 1 실행 가이드 (`observe` · `approach` · 상위 `named` OC)
+
+### 1. 환경 준비 및 스모크 테스트
+
+Bash
+
+```shell
+mkdir -p ~/shared/strawberry_hrl
+export RL_SHARED_DIR=~/shared/strawberry_hrl
+cd /home/rokey/shared/strawberry_hrl/RL
+
+# 스모크 테스트 (--option observe|push|approach|retract 로 반복 가능)
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_option.py --option observe --pc 1 --seed 0 --num_envs 16 --max_iterations 1 --headless
+```
+
+### 2. 하위 옵션 사전학습 (`O0 observe`, `O2 approach`)
+
+Bash
+
+```shell
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_option.py --option observe --pc 1 --seed 0 --num_envs 256 --headless && \
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_option.py --option approach --pc 1 --seed 0 --num_envs 256 --headless
+```
+
+### 3. 체크포인트 공유 및 상위 Option-Critic (`named` + VG) 학습
+
+1. 학습이 정상 완료되면 `$RL_SHARED_DIR/pc1_{option}_seed{s}.pt`로 내보내집니다(동일 파일명이 있으면 `FileExistsError`).
+    
+2. **PC 2와 `$RL_SHARED_DIR` 내 `.pt` 파일을 교환**한 뒤 상위 Option-Critic을 실행합니다.
+    
+
+Bash
+
+```shell
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_oc.py --mode named --pc 1 --seed 0 --headless
+```
+
+### 4. PC 1 모니터링·재개·테스트
+
+- **체크포인트:** 최고 보상 모델 `checkpoints/{run_name}.pt`, 중단 재개용 `checkpoints/{run_name}_resume.pt`(10 iteration마다 및 종료 시 저장). 중단 후 재개 시 명령 끝에 `--resume` 추가.
+    
+- **TensorBoard:**
+    
+    Bash
+    
+    ```shell
+    ~/isaacsim/python.sh -m tensorboard.main --logdir /home/rokey/shared/strawberry_hrl/RL/logs
+    ```
+    
+- **유틸리티 단위 테스트:**
+    
+    Bash
+    
+    ```shell
+    ~/isaacsim/python.sh -m pytest tests/test_train_utils.py -q
+    ```
+    
+- **평가(4-4절, 추후 구현 예정 — Task 11):** `scripts/extract_layouts.py` 및 `scripts/evaluate.py` 미구현 상태(Task 11 반영 예정).
+    
+
+## PC 2 실행 가이드 (`push` · `retract` · 상위 `pure` OC)
+
+### 1. 환경 준비 및 스모크 테스트
+
+Bash
+
+```shell
+mkdir -p ~/shared/strawberry_hrl
+export RL_SHARED_DIR=~/shared/strawberry_hrl
+cd /home/rokey/shared/strawberry_hrl/RL
+
+# 스모크 테스트 (--option observe|push|approach|retract 로 반복 가능)
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_option.py --option push --pc 2 --seed 0 --num_envs 16 --max_iterations 1 --headless
+```
+
+### 2. 하위 옵션 사전학습 (`O1 push`, `O3 retract`)
+
+Bash
+
+```shell
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_option.py --option push --pc 2 --seed 0 --num_envs 256 --headless && \
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_option.py --option retract --pc 2 --seed 0 --num_envs 256 --headless
+```
+
+### 3. 체크포인트 공유 및 상위 Option-Critic (`pure` OC 비교안) 학습
+
+1. 학습이 정상 완료되면 `$RL_SHARED_DIR/pc2_{option}_seed{s}.pt`로 내보내집니다(동일 파일명이 있으면 `FileExistsError`).
+    
+2. **PC 1과 `$RL_SHARED_DIR` 내 `.pt` 파일을 교환**한 뒤 상위 Option-Critic을 실행합니다.
+    
+
+Bash
+
+```shell
+TERM=xterm ~/IsaacLab/isaaclab.sh -p scripts/train_oc.py --mode pure --num_options 2 --pc 2 --seed 0 --headless
+```
+
+### 4. PC 2 모니터링·재개·테스트
+
+- **체크포인트:** 최고 보상 모델 `checkpoints/{run_name}.pt`, 중단 재개용 `checkpoints/{run_name}_resume.pt`(10 iteration마다 및 종료 시 저장). 중단 후 재개 시 명령 끝에 `--resume` 추가.
+    
+- **TensorBoard:**
+    
+    Bash
+    
+    ```shell
+    ~/isaacsim/python.sh -m tensorboard.main --logdir /home/rokey/shared/strawberry_hrl/RL/logs
+    ```
+    
+- **유틸리티 단위 테스트:**
+    
+    Bash
+    
+    ```shell
+    ~/isaacsim/python.sh -m pytest tests/test_train_utils.py -q
+    ```
+    
+- **평가(4-4절, 추후 구현 예정 — Task 11):** `scripts/extract_layouts.py` 및 `scripts/evaluate.py` 미구현 상태(Task 11 반영 예정).
+>>>>>>> Stashed changes

@@ -30,7 +30,6 @@ MARKER_COLORS = {
     (True, False): (0.9, 0.1, 0.1),   # 익음·미절단 빨강
     (False, True): (0.6, 0.1, 0.8),   # 덜 익음·절단 보라
 }
-GRIP_PADS = ('/World/M0609/left_grip_pad', '/World/M0609/right_grip_pad')
 
 
 def _berry_file(berry_prim) -> Optional[str]:
@@ -84,6 +83,11 @@ class DamageProbe:
         self._sim_time = 0.0
         self._phys_dt = self._physics_dt()
         self._events = 0
+        self._partner_kind_cache: dict[str, str] = {}
+        self._perf = {'contact_batches': 0, 'contact_headers': 0, 'contact_points': 0,
+                      'contact_seconds': 0.0, 'contact_max_seconds': 0.0,
+                      'paint_calls': 0, 'paint_seconds': 0.0, 'paint_max_seconds': 0.0,
+                      'painted_fruits': 0}
         self._sub = None
         self._polling = False
         self._play_t0: Optional[float] = None
@@ -115,8 +119,8 @@ class DamageProbe:
         for cutter in self.cutters:
             for slot_path in cutter._slots:
                 fruit = self.stage.GetPrimAtPath(slot_path)
-                berry = fruit.GetChild('Berry')
-                body = berry.GetChild('Body') if berry else None
+                berry = fruit.GetChild(self.cfg.berry_child_name)
+                body = berry.GetChild(self.cfg.body_mesh_child_name) if berry else None
                 if not (body and body.IsValid()):
                     print(f'[harvest_eval] 경고: Body 메시 없음 {slot_path} — 제외')
                     continue
@@ -159,9 +163,15 @@ class DamageProbe:
         self._handle(headers, data)
 
     def _handle(self, headers, data) -> None:
+        started = time.perf_counter()
         from omni.physx.bindings._physx import ContactEventType
-        from pxr import PhysicsSchemaTools
+        from pxr import PhysicsSchemaTools, Usd, UsdGeom
         fruit_paths = self._fruits.keys()
+        xform_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
+        local_transforms = {}
+        self._perf['contact_batches'] += 1
+        self._perf['contact_headers'] += len(headers)
+        self._perf['contact_points'] += len(data)
         for h in headers:
             if h.type == ContactEventType.CONTACT_LOST:
                 continue
@@ -178,15 +188,29 @@ class DamageProbe:
             for fruit, partner in ((a0, c1), (a1, c0)):
                 if fruit not in self._fruits:
                     continue
-                kind = classify_partner(partner, fruit_paths, self.cfg)
+                kind = self._partner_kind_cache.get(partner)
+                if kind is None:
+                    kind = classify_partner(partner, fruit_paths, self.cfg)
+                    self._partner_kind_cache[partner] = kind
                 if kind == 'gripper':
                     self._grip_touch[fruit] = self._sim_time
-                self.acc.add_contact(fruit, kind, self._to_fruit_local(fruit, pos), impulse, self._phys_dt, found)
+                self.acc.add_contact(fruit, kind, self._to_fruit_local(
+                    fruit, pos, xform_cache, local_transforms), impulse, self._phys_dt, found)
+        elapsed = time.perf_counter() - started
+        self._perf['contact_seconds'] += elapsed
+        self._perf['contact_max_seconds'] = max(self._perf['contact_max_seconds'], elapsed)
 
-    def _to_fruit_local(self, slot_path: str, pos_world: np.ndarray) -> np.ndarray:
+    def _to_fruit_local(self, slot_path: str, pos_world: np.ndarray, xform_cache=None, local_transforms=None) -> np.ndarray:
         from pxr import Gf, Usd, UsdGeom
-        prim = self._fruits[slot_path]['body'].GetParent().GetParent()
-        w2l = UsdGeom.XformCache(Usd.TimeCode.Default()).GetLocalToWorldTransform(prim).GetInverse()
+        if xform_cache is None:
+            xform_cache = UsdGeom.XformCache(Usd.TimeCode.Default())
+        if local_transforms is None:
+            local_transforms = {}
+        w2l = local_transforms.get(slot_path)
+        if w2l is None:
+            prim = self._fruits[slot_path]['body'].GetParent().GetParent()
+            w2l = xform_cache.GetLocalToWorldTransform(prim).GetInverse()
+            local_transforms[slot_path] = w2l
         return np.array(w2l.Transform(Gf.Vec3d(*map(float, pos_world))), dtype=float)
 
     def _maybe_poll(self) -> None:
@@ -215,7 +239,7 @@ class DamageProbe:
         return self.stage.GetPrimAtPath(slot_path)
 
     def _gripper_center(self) -> Optional[np.ndarray]:
-        ps = [self.stage.GetPrimAtPath(p) for p in GRIP_PADS]
+        ps = [self.stage.GetPrimAtPath(p) for p in self.cfg.gripper_pad_paths]
         if not all(p.IsValid() for p in ps):
             return None
         return 0.5 * (self._world_pos(ps[0]) + self._world_pos(ps[1]))
@@ -251,12 +275,30 @@ class DamageProbe:
 
     # ---------- 화면 ----------
     def _paint(self) -> None:
-        for slot_path in self.acc.pop_dirty():
+        started = time.perf_counter()
+        dirty = self.acc.pop_dirty()
+        self._perf['paint_calls'] += 1
+        self._perf['painted_fruits'] += len(dirty)
+        for slot_path in dirty:
             info = self._fruits[slot_path]
             if self.paint_mode == 'mdl':
                 dm.write_vertex_damage(info['body'], self.acc.vertex_damage(slot_path))
             else:
                 dm.set_override(info['material'], self.acc.damage(slot_path)['display'])
+        elapsed = time.perf_counter() - started
+        self._perf['paint_seconds'] += elapsed
+        self._perf['paint_max_seconds'] = max(self._perf['paint_max_seconds'], elapsed)
+
+    def performance_stats(self) -> dict:
+        """접촉 콜백과 표면 갱신의 누적 CPU 시간을 반환한다."""
+        stats = dict(self._perf)
+        batches = stats['contact_batches']
+        paints = stats['paint_calls']
+        stats['contact_mean_ms'] = 1000.0 * stats['contact_seconds'] / batches if batches else 0.0
+        stats['contact_max_ms'] = 1000.0 * stats['contact_max_seconds']
+        stats['paint_mean_ms'] = 1000.0 * stats['paint_seconds'] / paints if paints else 0.0
+        stats['paint_max_ms'] = 1000.0 * stats['paint_max_seconds']
+        return stats
 
     def _markers(self, records: list) -> None:
         from pxr import Gf, UsdGeom

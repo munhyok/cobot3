@@ -31,11 +31,11 @@ from isaaclab.utils import configclass
 
 from envs.scene_cfg import BED_FRONT_X, BED_TOP_Z, CHAIN_ANCHOR, OBSTACLE_SPACING_Y, PARKED_X, PARKED_Z, HarvestSceneCfg
 from hrl_harvest import env_logic as L
-from hrl_harvest.berry_chain_params import chain_direction
+from hrl_harvest.berry_chain_params import chain_direction, tilt_quat_wxyz
 from hrl_harvest.config import Option, load_config
 from hrl_harvest.geometry import corridor_occupancy, observe_violations, occlusion_grade
-from hrl_harvest.rewards import (camera_below_penalty, reward_approach, reward_high, reward_observe, reward_push,
-                                 reward_retract)
+from hrl_harvest.rewards import (OPTION_CALL_COST, camera_below_penalty, reward_approach, reward_high, reward_observe,
+                                 reward_push, reward_retract)
 from hrl_harvest.vg import SKIP, rule_option
 from strawberry_harvest.m0609_kinematics import (ARM_JOINTS, DEFAULT_WARM_START_RAD, GRIPPER_JOINT, M0609Kinematics,
                                                  build_horizontal_approach_quat)
@@ -43,7 +43,7 @@ from strawberry_zone_harvest_v2.zone_config import roll_about_tool_z
 
 MODES = ("observe", "push", "approach", "retract", "oc")
 TCP_OFFSET = 0.244                            # link_6 → 그리퍼 중심 (m0609_kinematics)
-CAM_OFFSET = (-0.0115, -0.0550, 0.0526)       # link_6 → 카메라 (zones_v2.yaml camera_offset_link6_m)
+CAM_OFFSET = (-0.0115, 0.0450, 0.0526)        # link_6 → D455 컬러 카메라 실측값 (m0609_rg2_cutter_d455_sponge_prismatic_nipper.usd)
 HARVEST_ROLL_DEG = 0.0                        # 카메라(angle_bracket)와 칼날(blade)이 모두 스펀지(grip_pad) 위쪽에 위치하도록 0° 유지
 
 
@@ -78,7 +78,7 @@ class HarvestEnvCfg(DirectRLEnvCfg):
     camera_below_penalty: float = 5.0
     cut_timeout_s: float = 1.0
     retract_start_spread_m: float = 0.005
-    ik_seed_deg: tuple = (0.0, -41.6, 130.3, -108.6, -4.0, 18.7)
+    ik_seed_deg: tuple = (-2.3, -26.7, 139.3, -6.1, -22.7, 95.6)
 
     def __post_init__(self):
         if self.mode not in MODES:
@@ -143,7 +143,7 @@ class HarvestEnv(DirectRLEnv):
         self.gen = torch.Generator(device=dev)
         self.gen.manual_seed(int(cfg.seed) if cfg.seed is not None else 0)
         self.corr_r = self.hrl.nipper_half_width + self.hrl.corridor_margin
-        self.t_off, self.o_off = self._read_fruit_offsets()
+        self.t_off, self.o_off, self.t_quat, self.o_quat = self._read_fruit_offsets()
         z3 = lambda *s: torch.zeros(*s, device=dev)  # noqa: E731
         zb = lambda *s: torch.zeros(*s, dtype=torch.bool, device=dev)  # noqa: E731
         self.act, self.q_des = z3(n, 5), self.robot.data.default_joint_pos[:, self.arm_ids].clone()
@@ -153,6 +153,7 @@ class HarvestEnv(DirectRLEnv):
         self.grasp_cmd, self.grade0 = z3(n, 3), torch.zeros(n, dtype=torch.long, device=dev)
         self.phase = torch.full((n,), L.OC_HIGH, dtype=torch.long, device=dev)
         self.active = torch.full((n,), -1, dtype=torch.long, device=dev)
+        self.opt_call_pen = z3(n)
         self.just_reset, self.dec, self.pushed = torch.ones(n, dtype=torch.bool, device=dev), zb(n), zb(n)
         self.ep_success = zb(n)
         self.cut = L.CutScript(n, dev, self.hrl, cfg.cut_timeout_s)
@@ -180,6 +181,7 @@ class HarvestEnv(DirectRLEnv):
         stage = omni.usd.get_context().get_stage()
         names = ["TargetChain"] + [f"Obstacle_{i}" for i in range(self.k)]
         off = np.zeros((self.num_envs, len(names), 3))
+        quats = np.zeros((self.num_envs, len(names), 4))
         for e in range(self.num_envs):
             for j, nm in enumerate(names):
                 p = stage.GetPrimAtPath(f"/World/envs/env_{e}/{nm}")
@@ -189,13 +191,24 @@ class HarvestEnv(DirectRLEnv):
                     raise RuntimeError(f"체인 속성(hrl:*) 없음: {p.GetPath()} — envs/berry_chain.py --build 결과인지 확인")
                 d = chain_direction(a["tilt_deg"], a["tilt_azimuth_deg"])
                 off[e, j] = d * (a["stem_length"] + 0.5 * a["fruit_length"])
+                quats[e, j] = tilt_quat_wxyz(a["tilt_deg"], a["tilt_azimuth_deg"])
         off = _f(off, self.device)
-        return off[:, 0], off[:, 1:]
+        quats = _f(quats, self.device)
+        return off[:, 0], off[:, 1:], quats[:, 0], quats[:, 1:]
 
     # ------------------------------------------------------------------ 상태
     def set_active_option(self, option_idx: torch.Tensor):
         """oc 모드에서 러너가 고른 옵션 (SELECTABLE 순서: observe=0, push=1, approach=2) [N] 또는 스칼라."""
-        self.active[:] = torch.as_tensor(option_idx, device=self.device).long()
+        new_opt = torch.as_tensor(option_idx, device=self.device).long().expand(self.num_envs)
+        switched = (self.phase == L.OC_HIGH) & (new_opt != self.active)
+        costs = torch.tensor(
+            [OPTION_CALL_COST["observe"], OPTION_CALL_COST["push"], OPTION_CALL_COST["approach"]],
+            dtype=torch.float32,
+            device=self.device,
+        )
+        valid_idx = new_opt.clamp(0, 2)
+        self.opt_call_pen = torch.where(switched & (new_opt >= 0) & (new_opt <= 2), costs[valid_idx], torch.zeros_like(self.opt_call_pen))
+        self.active[:] = new_opt
 
     def _state(self):
         org = self.scene.env_origins
@@ -241,7 +254,7 @@ class HarvestEnv(DirectRLEnv):
         d = self.robot.data
         l6p, l6q = d.body_pos_w[ids, self.link6], d.body_quat_w[ids, self.link6]
         grip = L.tool_frame(l6p, l6q, TCP_OFFSET, CAM_OFFSET)[0]
-        pose = torch.cat([grip - self.t_off[ids], _f([1.0, 0.0, 0.0, 0.0], self.device).expand(len(ids), 4)], -1)
+        pose = torch.cat([grip - self.t_off[ids], self.t_quat[ids]], -1)
         # TODO(verify-isaaclab): 고정 루트 아티큘레이션에 write_root_pose_to_sim 이 매 스텝 순간이동으로 동작하는지
         self.target.write_root_pose_to_sim(pose, env_ids=ids)
         jz = torch.zeros_like(self.target.data.joint_pos[ids])
@@ -319,13 +332,19 @@ class HarvestEnv(DirectRLEnv):
         elif mode == "push":
             od = torch.linalg.norm(s["obst"] - s["tgt"][:, None], dim=-1)
             od = torch.where(self.obst_act, od, torch.full_like(od, 1e3)).min(-1).values
-            r = reward_push(od, s["yaw_err"], s["dist"] < c.contact_dist_m, h)
+            occ = corridor_occupancy(s["pre"], s["tgt"], s["obst"], c.obstacle_radius_m, self.obst_act, self.corr_r)
+            r = reward_push(od, s["yaw_err"], s["dist"] < c.contact_dist_m, h, occupancy=occ)
         elif mode == "approach":
             r = reward_approach(s["grip"], s["tgt"], s["yaw_err"], neighbor, h)
         elif mode == "retract":
-            r = reward_retract(self.success, torch.zeros_like(self.success), neighbor)
-        else:  # oc: 희소 상위 보상, 종료 스텝에만
-            return torch.where(self.ended, reward_high(self.success).to(pen.device), torch.zeros_like(pen))
+            dist_to_safe = (s["tgt"][:, 0] - (BED_FRONT_X - c.safe_zone_margin_m)).clamp(min=0.0)
+            r = reward_retract(self.success, torch.zeros_like(self.success), neighbor, dist_to_safe=dist_to_safe)
+        else:  # oc: 매 스텝 소량 시간 비용 + 옵션 호출 비용 + 카메라 위반 벌점 + 종료 보상
+            call_pen = self.opt_call_pen.clone()
+            self.opt_call_pen.zero_()
+            step_r = torch.full_like(pen, -0.005) - call_pen - pen
+            end_r = reward_high(self.success).to(pen.device) - call_pen - pen
+            return torch.where(self.ended, end_r, step_r)
         return r.to(pen.dtype) - pen
 
     # ------------------------------------------------------------------ 관측
@@ -383,11 +402,11 @@ class HarvestEnv(DirectRLEnv):
         self.grade0[ids] = occlusion_grade(corridor_occupancy(pre, grasp, opos, c.obstacle_radius_m, oact, self.corr_r),
                                            h.grade_bounds)
         # TODO(verify-isaaclab): 고정 루트 체인을 write_root_pose_to_sim 으로 옮기면 고정점이 실제로 옮겨지는지 (Task 8)
-        self._place_chain(self.target, ids, anchor + org, quat_id)
+        self._place_chain(self.target, ids, anchor + org, self.t_quat[ids])
         for j, o in enumerate(self.obstacles):
             park = _f([PARKED_X, OBSTACLE_SPACING_Y * 2.5 * (j - 0.5 * (k - 1)), PARKED_Z], dev).expand(n, 3)
             a = torch.where(oact[:, j, None], opos[:, j] - self.o_off[ids, j], park)
-            self._place_chain(o, ids, a + org, quat_id)
+            self._place_chain(o, ids, a + org, self.o_quat[ids, j])
         # 로봇: 시작 TCP 점에서 카메라-위 접근 자세로 IK (numpy, CPU)
         if c.mode == "retract":
             start = L.sample_start_points(grasp, adir, 0.0, c.retract_start_spread_m, self.gen)
@@ -410,6 +429,7 @@ class HarvestEnv(DirectRLEnv):
         self.snap_pos[ids], self.snap_valid[ids], self.snap_age[ids] = sp, sv, sa
         self.held[ids] = c.mode == "retract"
         self.phase[ids], self.active[ids] = L.OC_HIGH, -1
+        self.opt_call_pen[ids] = 0.0
         self.just_reset[ids], self.pushed[ids], self.ep_success[ids] = True, False, False
         self.cut.reset(ids)
         if c.mode == "retract":
@@ -430,4 +450,6 @@ class HarvestEnv(DirectRLEnv):
                 qs[i], oks[i] = self.kin.inverse_kinematics(start[i], quat, warm_start=seed)
                 if oks[i]:
                     break
+            if not oks[i]:
+                qs[i] = seeds[0]  # 미수렴 시 카메라-위 기본 자세로 안전 폴백
         return qs, oks

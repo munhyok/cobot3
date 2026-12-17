@@ -79,13 +79,13 @@ def _viol(dist=0.6, forward=(0, 0, 1.0), speed=0.0, above=0.1, los=False, kin=Fa
 def test_observe_distance_boundaries_inclusive():
     assert _viol(dist=CFG.d_min) == 0
     assert _viol(dist=CFG.d_max) == 0
-    assert _viol(dist=0.449) == 1
+    assert _viol(dist=CFG.d_min - 1e-3) == 1
     assert _viol(dist=1.001) == 2
 
 
 def test_observe_each_violation_bit():
     assert _viol() == 0
-    assert _viol(dist=0.3) == 1
+    assert _viol(dist=CFG.d_min - 0.05) == 1
     assert _viol(dist=1.5) == 2
     assert _viol(forward=(1.0, 0, 0)) == 4
     assert _viol(los=True) == 8

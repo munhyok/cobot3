@@ -28,12 +28,16 @@ class DamageConfig:
     drop_z_m: float = 0.15          # 절단 높이보다 이만큼 아래면 낙하
     held_radius_m: float = 0.05     # 그리퍼 중심과 이 거리 안이면 쥐고 있음
     grade_bounds: tuple = (0.1, 0.5)  # display 기준 none < b0 <= light < b1 <= severe
+    # USD scene bindings; override these in config/damage.yaml for another robot or asset.
     gripper_prefixes: tuple = (
         '/World/M0609/left_inner_finger',
         '/World/M0609/right_inner_finger',
         '/World/M0609/left_grip_pad',
         '/World/M0609/right_grip_pad',
     )
+    gripper_pad_paths: tuple = ('/World/M0609/left_grip_pad', '/World/M0609/right_grip_pad')
+    berry_child_name: str = 'Berry'
+    body_mesh_child_name: str = 'Body'
 
 
 def load_config(path: Optional[str]) -> DamageConfig:
@@ -47,7 +51,7 @@ def load_config(path: Optional[str]) -> DamageConfig:
     unknown = set(data) - names
     if unknown:
         raise ValueError(f'damage config 에 모르는 키: {sorted(unknown)}')
-    for key in ('grade_bounds', 'gripper_prefixes'):
+    for key in ('grade_bounds', 'gripper_prefixes', 'gripper_pad_paths'):
         if key in data:
             data[key] = tuple(data[key])
     return DamageConfig(**data)
