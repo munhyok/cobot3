@@ -1,10 +1,13 @@
-// 다섯 번째 페이지: DB 에 남아 있는 세션 목록과 삭제 버튼.
+// 다섯 번째 페이지: DB 에 남아 있는 세션 목록과 메모, 삭제 버튼.
+// 메모는 백엔드가 지원하면(목록에 memo 가 있으면) DB 에, 아니면 이 브라우저에 저장한다.
 // 삭제는 백엔드의 DELETE /api/v1/ui/sessions/{session_id} 에 맡긴다. 여러 곳에 나뉜 그 세션의 기록을 백엔드가 모두 지운다.
 
 import { duration, sessionTime } from "./session_menu.js";
 
 const READ_MS = 15000;
 const DELETE_MS = 120000; // 사진까지 지우느라 오래 걸릴 수 있다
+const MEMO_KEY = "session-memos"; // 브라우저에 저장한 메모 { 세션: 메모 }
+const MEMO_LENGTH = 200;
 const RUNNING_MS = 60000; // 로봇 기록이 이 안에 들어왔으면 돌고 있는 세션으로 본다. 기록은 17초까지 비기도 했다
 
 const el = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -17,6 +20,27 @@ async function read(path) {
   const res = await fetch(`/api/v1/ui/${path}`, { signal: AbortSignal.timeout(READ_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()).data;
+}
+
+const localMemos = () => JSON.parse(localStorage.getItem(MEMO_KEY) ?? "{}");
+
+function saveLocalMemo(id, memo) {
+  const memos = localMemos();
+  if (memo) memos[id] = memo;
+  else delete memos[id];
+  localStorage.setItem(MEMO_KEY, JSON.stringify(memos));
+}
+
+async function saveMemo({ session_id: id, memo: inDb }, memo) {
+  if (inDb === undefined) return saveLocalMemo(id, memo);
+  const res = await fetch(`/api/v1/ui/sessions/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ memo }),
+    signal: AbortSignal.timeout(READ_MS),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  saveLocalMemo(id, ""); // DB 에 옮겨졌으니 예전에 이 브라우저에 적어 둔 것은 지운다
 }
 
 // 지우면 안 되는 세션. 가장 최근 세션만 돌고 있을 수 있다
@@ -56,6 +80,7 @@ export class SessionPage {
     const request = (this.request = {});
     if (!this.el("rows").childElementCount) this.message("불러오는 중입니다");
     try {
+      await this.saving; // 방금 적은 메모를 저장한 뒤에 읽는다
       const [list, current] = await Promise.all([read("sessions"), readRunning()]);
       if (this.request !== request) return null;
       this.el("count").textContent = `${list.length}개`;
@@ -72,7 +97,7 @@ export class SessionPage {
 
   message(text) {
     const cell = el("td", "session-empty", text);
-    cell.colSpan = 6;
+    cell.colSpan = 7;
     const row = el("tr", "");
     row.append(cell);
     this.el("rows").replaceChildren(row);
@@ -93,12 +118,43 @@ export class SessionPage {
     row.append(
       el("td", "start", at ? `${at.date} ${at.time}` : "-"),
       el("td", "name", id),
+      this.memoCell(session),
       el("td", "", start === null ? "로봇 기록 없음" : duration(end - start)),
       el("td", "number", `${attempts}개`),
       el("td", "number", `${success}개`),
       action,
     );
     return row;
+  }
+
+  // 바로 적을 수 있는 메모 칸. Enter 를 누르거나 다른 곳을 누르면 저장하고, Esc 는 되돌린다
+  memoCell(session) {
+    const id = session.session_id;
+    let saved = session.memo ?? localMemos()[id] ?? "";
+    const input = el("input", "session-memo");
+    Object.assign(input, { type: "text", value: saved, title: saved, maxLength: MEMO_LENGTH, placeholder: "메모 입력" });
+    input.setAttribute("aria-label", `${nameOf(id)} 메모`);
+    input.addEventListener("keydown", (ev) => {
+      if (ev.isComposing) return; // 한글을 조합하는 중
+      if (ev.key === "Escape") input.value = saved;
+      if (ev.key === "Enter" || ev.key === "Escape") input.blur();
+    });
+    input.addEventListener("blur", () => {
+      const memo = input.value.trim();
+      input.value = memo;
+      if (memo === saved) return;
+      this.saving = saveMemo(session, memo).then(
+        () => {
+          saved = memo;
+          input.title = memo;
+          this.note(`${nameOf(id)}의 메모를 저장했습니다${session.memo === undefined ? " (이 브라우저에만)" : ""}`, "done");
+        },
+        () => this.note(`${nameOf(id)}의 메모를 저장하지 못했습니다`, "failed"), // 적은 글은 칸에 남겨 둔다
+      );
+    });
+    const cell = el("td", "memo");
+    cell.append(input);
+    return cell;
   }
 
   ask({ session_id: id, attempts, success }) {
@@ -128,6 +184,7 @@ export class SessionPage {
     const left = list?.some((s) => s.session_id === id);
     if (list && !left) {
       this.note(`${nameOf(id)}을 DB에서 삭제했습니다`, "done");
+      saveLocalMemo(id, "");
       this.onDeleted(id);
     } else this.note(problem ?? (left ? "삭제 요청은 끝났지만 세션이 아직 남아 있습니다" : "삭제 요청은 끝났지만 목록을 읽지 못해 결과를 확인하지 못했습니다"), "failed");
   }
