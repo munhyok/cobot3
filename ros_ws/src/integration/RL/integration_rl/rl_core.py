@@ -156,3 +156,37 @@ def smooth_action(prev, new, alpha: float) -> np.ndarray:
     if prev is None or alpha >= 1.0:
         return new.copy()
     return alpha * new + (1.0 - alpha) * np.asarray(prev, dtype=float)
+
+
+# RL 접근 성공 뒤 절단 전 처리
+#   rule_line : 남은 거리(≤ 허용치)를 규칙 기반 직선으로 목표까지 진입 (2.5 cm 허용치 모델용, 기본)
+#   none      : RL 이 멈춘 곳에서 바로 절단 (허용치를 줄여 다시 학습한 B 모델용)
+FINAL_MODES = ("rule_line", "none")
+
+
+def check_final_mode(mode: str) -> str:
+    m = str(mode).strip().lower()
+    if m not in FINAL_MODES:
+        raise ValueError(f"rl_final_mode 는 {FINAL_MODES} 중 하나: {mode!r}")
+    return m
+
+
+def final_entry_needed(mode: str, dist_m: float, min_dist_m: float = 0.002) -> bool:
+    return check_final_mode(mode) == "rule_line" and dist_m > min_dist_m
+
+
+# 학습 리셋 IK seed (RL/envs/harvest_env.py HarvestEnvCfg.ik_seed_deg). 학습 때 팔은 이 가지(손목 J4 ≈ 0°)에서 시작했다.
+TRAINING_IK_SEED_DEG = (-2.3, -26.7, 139.3, -6.1, -22.7, 95.6)
+
+
+def training_ik_seed(theta: float) -> np.ndarray:
+    """학습 리셋 IK seed 를 베드 방향 θ 만큼 J1 으로 돌린 값 (베이스 프레임용 warm start)."""
+    q = np.radians(np.array(TRAINING_IK_SEED_DEG, dtype=float))
+    q[0] += theta
+    return q
+
+
+def is_training_branch(q) -> bool:
+    """학습과 같은 손목 가지인지 (J4 가 ±90° 안). 같은 툴 자세라도 손목이 뒤집힌 가지(J4 ≈ ±180°)는
+    정책이 본 적 없는 관절 입력이라 접근이 발산한다 (기구학 폐루프: 뒤집힌 가지 timeout, 정상 가지 51 스텝 성공)."""
+    return abs(wrap_angle(float(np.asarray(q)[3]))) < math.pi / 2

@@ -92,7 +92,7 @@ def _setup(context, *_args, **_kwargs):
         # 접근 구간만 RL (integration_rl.rl_motion_node). 노드 이름은 원본과 같게
         Node(package='integration_rl', executable='rl_motion_node',
              name='strawberry_motion_node', output='screen',
-             parameters=[harvest_params, sim, {'rl_enabled': arg('rl_enabled').lower() == 'true', 'rl_model_path': arg('rl_model_path'), 'rl_unripe_threshold': float(arg('min_ripeness'))}]),
+             parameters=[harvest_params, sim, {'rl_enabled': arg('rl_enabled').lower() == 'true', 'rl_model_path': arg('rl_model_path'), 'rl_unripe_threshold': float(arg('min_ripeness')), 'rl_final_mode': arg('rl_final_mode'), 'rl_approach_tol_m': float(arg('rl_approach_tol_m'))}]),
     ]
 
     if arg('launch_detector').lower() == 'true':
@@ -130,6 +130,9 @@ def generate_launch_description() -> LaunchDescription:
                               default_value=os.path.join(share, 'config', 'zones_v2.yaml')),
         DeclareLaunchArgument('rl_enabled', default_value='true'),
         DeclareLaunchArgument('rl_model_path', default_value=''),
+        # 지금 모델(허용치 2.5 cm) = rule_line / 0.025. B 모델(허용치 축소 재학습) = none / 학습 허용치(예 0.012)
+        DeclareLaunchArgument('rl_final_mode', default_value='rule_line'),
+        DeclareLaunchArgument('rl_approach_tol_m', default_value='0.025'),
         DeclareLaunchArgument('min_ripeness', default_value='0.5'),
         DeclareLaunchArgument('launch_detector', default_value='true'),
         DeclareLaunchArgument('detector_python', default_value=_default_detector_python()),

@@ -45,6 +45,7 @@ from strawberry_harvest.m0609_kinematics import (
 from strawberry_harvest.unit_converter import quat_xyzw_to_rotmat, rotmat_to_quat_xyzw
 
 from integration_rl import rl_core
+from integration_rl.sim_state import Aborted, SimGate
 from integration_rl.rl_policy import NpzPolicy
 
 
@@ -108,6 +109,14 @@ class RlMotionNode(Node):
         # 진동 방지: 정책 1스텝당 관절 변화 상한 [deg/s] (원본 pre_approach_max_speed_deg_s 와 같은 15). 0 이하 = 제한 없음
         self.declare_parameter("rl_max_joint_speed_deg_s", 15.0)
         self.declare_parameter("rl_action_smoothing", 1.0)      # 행동 지수 평활 계수 (1.0 = 끔, 학습 조건 그대로)
+        # RL 접근 성공 뒤 절단 전 처리 (rl_core.FINAL_MODES)
+        #   rule_line: 남은 거리(≤ 허용치)를 규칙 기반 직선으로 목표까지 진입 — 지금 모델(허용치 2.5 cm)용 기본값
+        #   none     : RL 이 멈춘 곳에서 바로 절단 — 허용치를 줄여 다시 학습한 B 모델용
+        self.declare_parameter("rl_final_mode", "rule_line")
+        self.declare_parameter("rl_final_speed_mps", 0.02)      # 최종 직선 진입 속도
+        # Isaac Play/Pause/Stop 따라가기 (integration_v3 코디네이터와 같은 SimGate)
+        self.declare_parameter("rl_follow_sim_state", True)
+        self.declare_parameter("sim_state_topic", "/sim/state")
         self.declare_parameter("rl_vision_service", "/vision/get_grasp_point")
         self.declare_parameter("rl_vision_timeout_s", 5.0)
         self.declare_parameter("rl_unripe_threshold", 0.7)      # 숙도 < 이 값 = 미숙 (코디네이터 min_ripeness 와 맞춤)
@@ -169,6 +178,13 @@ class RlMotionNode(Node):
         self._cut_client = self.create_client(
             GripCutShake, "/gripper/cut_and_shake", callback_group=self._cb_group
         )
+        self._gate = SimGate()       # /sim/state 를 못 받으면 계속 재생 중으로 본다
+        rl_core.check_final_mode(str(self.get_parameter("rl_final_mode").value))   # 잘못된 모드면 기동 때 바로 실패
+        if bool(self.get_parameter("rl_follow_sim_state").value):
+            self.create_subscription(
+                String, str(self.get_parameter("sim_state_topic").value),
+                lambda m: self._gate.set_state(m.data), latched, callback_group=self._cb_group,
+            )
         self._vision_client = self.create_client(
             GetGraspPoint, str(self.get_parameter("rl_vision_service").value), callback_group=self._cb_group
         )
@@ -356,7 +372,8 @@ class RlMotionNode(Node):
         if q is None:
             return {"status": "NO_JOINT_STATES", "q": None, "st": None, "steps": 0}
         st = rl_core.tool_state(q, self._kin)
-        t_snap = time.monotonic()     # 스냅샷 경과 시간은 접근 시작부터 (학습: 리셋 순간 0 에서 시작)
+        t_snap = self._gate.active_time()   # 스냅샷 경과 시간은 접근 시작부터, 재생 시간으로 (학습: 리셋 순간 0)
+        epoch = self._gate.epoch
         obs = rl_core.build_obs(q, qd, finger, st, target, obst, obst_valid, 0.0, theta, False, min_cam)
         option = self._rl_approach_idx
         if self._policy.kind == "oc":
@@ -378,9 +395,20 @@ class RlMotionNode(Node):
         q_cmd_prev = q.copy()          # 직전에 보낸 관절 명령 (명령을 연속으로 잇는 기준점)
         a_prev = None
         jump_max_deg = 0.0
+        lag_max_deg = 0.0
         for step in range(max_steps):
+            try:
+                if self._gate.state != "playing":
+                    self.get_logger().info(f"[RL] Isaac {self._gate.state} → 재생될 때까지 대기 (step={step})")
+                self._gate.checkpoint(epoch)          # Pause 면 Play 까지 대기 (스텝·시간 멈춤), Stop 이면 Aborted
+            except Aborted:
+                q, qd, finger = self._rl_read_state()
+                self.get_logger().warn(f"[RL] Isaac stop → 접근 중단 step={step}")
+                return {"status": "SIM_STOPPED", "q": q, "st": None if q is None else rl_core.tool_state(q, self._kin),
+                        "steps": step}
             t_start = time.monotonic()
             q, qd, finger = self._rl_read_state()
+            lag_max_deg = max(lag_max_deg, float(np.degrees(np.max(np.abs(q_cmd_prev - q)))))
             st = rl_core.tool_state(q, self._kin)
             chk = rl_core.approach_check(st, target, tol, yaw_tol, min_cam)
             if chk["cam_below"]:
@@ -392,7 +420,7 @@ class RlMotionNode(Node):
                 )
                 return {"status": "SUCCESS", "q": q, "st": st, "steps": step}
             obs = rl_core.build_obs(q, qd, finger, st, target, obst, obst_valid,
-                                    time.monotonic() - t_snap, theta, False, min_cam)
+                                    self._gate.active_time() - t_snap, theta, False, min_cam)
             act = rl_core.smooth_action(a_prev, np.clip(self._policy.action(obs, option), -1.0, 1.0), alpha)
             a_prev = act
             tcp_cmd, R_cmd = rl_core.action_to_tcp_target(act, st, theta, self._rl_pos_scale, self._rl_yaw_scale)
@@ -413,8 +441,10 @@ class RlMotionNode(Node):
                 self.get_logger().info(
                     f"[RL] step={step} 거리 {chk['dist'] * 100:.1f} cm yaw 오차 {np.degrees(chk['yaw_err']):.1f}° "
                     f"카메라 여유 {st['cam_above'] * 100:.1f} cm, IK 원래 최대 관절 변화 {jump_max_deg:.1f}°/스텝 "
-                    f"(제한 {np.degrees(max_step):.2f}°)"
+                    f"(제한 {np.degrees(max_step):.2f}°), 명령-실제 관절 차이 지금 "
+                    f"{np.degrees(np.max(np.abs(q_cmd_prev - q))):.1f}° / 최대 {lag_max_deg:.1f}°"
                 )
+                jump_max_deg = 0.0
             self._sleep_sim(max(0.0, dt - (time.monotonic() - t_start)))
         q, qd, finger = self._rl_read_state()
         return {"status": "TIMEOUT", "q": q, "st": rl_core.tool_state(q, self._kin), "steps": max_steps}
@@ -431,6 +461,15 @@ class RlMotionNode(Node):
             q_cur = None if self._current_arm_rad is None else self._current_arm_rad.copy()
         if q_cur is None:
             return False, "NO_JOINT_STATES", 0.0, 0
+
+        rl_on = bool(self.get_parameter("rl_enabled").value)
+        if rl_on and (warm_start is None or not rl_core.is_training_branch(warm_start)):
+            # 사전 접근 IK 가 학습과 같은 손목 가지(J4≈0°)로 풀리도록 학습 리셋 seed 를 쓴다.
+            # 같은 툴 자세라도 손목이 뒤집힌 가지는 정책 입력(관절각)이 학습 밖이라 접근이 발산한다.
+            warm_start = rl_core.training_ik_seed(
+                rl_core.side_angle(target_pos, str(self.get_parameter("rl_frame_mode").value))
+            )
+            self.get_logger().info(f"[RL] 사전 접근 IK warm start = 학습 seed {np.round(np.degrees(warm_start), 1)}")
 
         approach_mode_req = str(self.get_parameter("approach_mode").value).strip().lower()
         approach_finger = float(self.get_parameter("approach_finger_rad").value)
@@ -570,8 +609,12 @@ class RlMotionNode(Node):
         if not ok:
             return False, "IK_FAIL_RETREAT", 0.0, 0
 
-        rl_on = bool(self.get_parameter("rl_enabled").value)
         if rl_on:
+            if not rl_core.is_training_branch(approach_path[0]):
+                self.get_logger().warn(
+                    f"[RL] 사전 접근 자세 손목이 학습과 다른 가지 (J4={np.degrees(approach_path[0][3]):.0f}°) "
+                    f"→ RL 접근이 실패할 수 있음"
+                )
             rl_obst, rl_obst_valid = self._rl_snapshot(adj_target)
 
         # 1. Move to Pre-approach (wedge=1.165 rad 닫힘 / bottom_up=0.55 rad 개방 / straight=0.90 rad)
@@ -657,17 +700,47 @@ class RlMotionNode(Node):
                     publish_feedback("RL_RETRY", 0.0)
                 self._pub_gripper.publish(Float64(data=approach_finger))
                 self._sleep_sim(0.2)
+                try:
+                    self._gate.checkpoint(self._gate.epoch)   # Pause 중이면 재생될 때까지 기다렸다가 복귀
+                except Aborted:
+                    break
                 q_back = rl["q"] if rl["q"] is not None else approach_path[-1]
                 dur_back = max(1.0, float(np.max(np.abs(q_pre - q_back))) / float(pre_max_spd_rad))
                 self._ramp_arm(q_back, q_pre, dur_back, smooth=True)
                 self._sleep_sim(0.30)
             if rl_attempt > 1:
                 self.get_logger().info(f"[RL] 접근 시도 {rl_attempt}/{rl_max_attempts} 번째 결과: {rl['status']}")
-            if rl["q"] is not None:
+            if rl["q"] is not None and rl["st"] is not None:
                 cur_tip_q = rl["q"].copy()
                 cur_tip_pos = rl["st"]["tcp"].copy()
                 chosen_quat = rotmat_to_quat_xyzw(rl["st"]["R"])
                 chosen_approach_dir = rl["st"]["fwd"].copy()
+                final_mode = rl_core.check_final_mode(str(self.get_parameter("rl_final_mode").value))
+                remain = float(np.linalg.norm(adj_target - cur_tip_pos))
+                if rl["status"] == "SUCCESS" and rl_core.final_entry_needed(final_mode, remain):
+                    # 마지막 남은 거리(≤ 허용치)는 원본처럼 목표 위치까지 직선 진입 (규칙 기반)
+                    fin_steps = max(2, int(round(remain / 0.005)))
+                    fin_path, ok_fin = self._kin.plan_cartesian_line(
+                        cur_tip_pos, adj_target, chosen_quat, steps=fin_steps, warm_start=cur_tip_q
+                    )
+                    if ok_fin:
+                        fin_dur = max(0.3, remain / max(1e-3, float(self.get_parameter("rl_final_speed_mps").value)))
+                        self.get_logger().info(
+                            f"[RL] 최종 직선 진입 (rule_line): 남은 {remain * 100:.1f} cm → 목표 {np.round(adj_target, 3)}, "
+                            f"{fin_dur:.2f}s"
+                        )
+                        if publish_feedback:
+                            publish_feedback("RL_FINAL_LINE", 0.0)
+                        self._follow_joint_waypoints(fin_path, fin_dur)
+                        self._sleep_sim(0.15)
+                        cur_tip_q = fin_path[-1].copy()
+                        cur_tip_pos = adj_target.copy()
+                    else:
+                        self.get_logger().warn(
+                            f"[RL] 최종 직선 진입 IK 불가 → RL 이 멈춘 곳(남은 {remain * 100:.1f} cm)에서 절단"
+                        )
+                elif rl["status"] == "SUCCESS":
+                    self.get_logger().info(f"[RL] 최종 진입 생략 (mode={final_mode}, 남은 {remain * 100:.1f} cm) → 바로 절단")
                 retreat_pos = cur_tip_pos - chosen_approach_dir * retreat_dist
                 new_ret, ok_ret = self._kin.plan_cartesian_line(
                     cur_tip_pos, retreat_pos, chosen_quat, steps=cart_steps, warm_start=cur_tip_q

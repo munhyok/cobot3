@@ -92,7 +92,7 @@ def _setup(context, *_args, **_kwargs):
              name='gripper_cutter_ctrl', output='screen', parameters=[harvest_params, sim]),
         # 접근 구간만 RL (integration_rl.rl_motion_node). 노드 이름은 harvest_params.yaml 규칙 설정을 받으려고 원본과 같게
         Node(package='integration_rl', executable='rl_motion_node',
-             name='strawberry_motion_node', output='screen', parameters=[harvest_params, sim, {'rl_enabled': arg('rl_enabled').lower() == 'true', 'rl_model_path': arg('rl_model_path'), 'rl_unripe_threshold': float(arg('min_ripeness'))}]),
+             name='strawberry_motion_node', output='screen', parameters=[harvest_params, sim, {'rl_enabled': arg('rl_enabled').lower() == 'true', 'rl_model_path': arg('rl_model_path'), 'rl_unripe_threshold': float(arg('min_ripeness')), 'rl_final_mode': arg('rl_final_mode'), 'rl_approach_tol_m': float(arg('rl_approach_tol_m'))}]),
         # 11~12단계: 상자 슬롯 관리 + 적재 제어 + Y-스테이션 교환 브리지
         Node(package='integration_rl', executable='crate_manager', name='crate_manager_node',
              output='screen', parameters=[sim, {'zones_file': zones_file}]),
@@ -156,7 +156,10 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('zones_file',
                               default_value=os.path.join(share, 'config', 'zones_mir250_4bed.yaml')),
         DeclareLaunchArgument('rl_enabled', default_value='true'),     # false = 원본 규칙 기반 접근 (비교용)
-        DeclareLaunchArgument('rl_model_path', default_value=''),      # 비면 share/integration_rl/models/pc2_v4_oc_seed7.npz
+        DeclareLaunchArgument('rl_model_path', default_value=''),
+        # 지금 모델(허용치 2.5 cm) = rule_line / 0.025. B 모델(허용치 축소 재학습) = none / 학습 허용치(예 0.012)
+        DeclareLaunchArgument('rl_final_mode', default_value='rule_line'),
+        DeclareLaunchArgument('rl_approach_tol_m', default_value='0.025'),      # 비면 share/integration_rl/models/pc2_v4_oc_seed7.npz
         DeclareLaunchArgument('min_ripeness', default_value='0.7'),  # 7단계 모델 기준: 0.8=c80+(내수), 0.7=c70+(수출)
         DeclareLaunchArgument('launch_detector', default_value='true'),
         DeclareLaunchArgument('detector_python', default_value=_default_detector_python()),

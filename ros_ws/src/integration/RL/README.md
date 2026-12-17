@@ -29,11 +29,22 @@
      MiR 가 넘어졌다. 한 스텝 관절 변화 중 최댓값이 `rl_max_joint_speed_deg_s`/30 을 넘으면 **모든 관절을 같은 비율로** 줄이고
      (관절별로 따로 자르면 손목이 틀어져 cam_below), 60 Hz 로 나눠 보간해 보낸다. IK 시작값·제한 기준은 직전 명령.
      기구학 폐루프(목표 20개): 15°/s 에서 20/20 성공, 성공까지 중앙 50 스텝(≈1.7 s), 스텝당 최대 0.5°.
+   - **손목 가지 맞추기** (2026-12-17 추가): 같은 툴 자세라도 손목이 뒤집힌 관절 배치(J4≈±180°)는 정책이 본 적 없는 입력이라
+     접근이 발산한다 (기구학 폐루프: 뒤집힌 가지 timeout 22 cm, 정상 가지 51 스텝 성공). RL 이 켜져 있고 warm start 가 없거나
+     뒤집혀 있으면 사전 접근 IK 를 학습 리셋 seed(`TRAINING_IK_SEED_DEG`, J1 만 베드 방향으로 회전)로 푼다.
    - **베드 방향 프레임**: 학습은 베드가 로봇 +x(J1≈0), 통합은 베드가 m0609_base ±y(관측 J1=±90°). 베이스를 z 축으로 ±90° 돌린 프레임에서 관측·행동을 계산한다 (`rl_frame_mode=side`).
 4. TCP−목표 ≤ 2.5 cm 이고 yaw 오차 ≤ 10° 면 원본 절단 단계로. 카메라가 TCP 보다 2 cm 미만 위 / 300 스텝 / IK 연속 실패면
    니퍼를 열고 **사전 접근 자세로 돌아가 RL 접근을 다시** 한다 (`rl_max_attempts`, 기본 총 3번, 미숙 딸기 스냅샷은 처음 것 재사용).
    3번 다 실패하면 니퍼 열고 후퇴, `fail_reason=RL_*`, `reapproach_count` = 재시도 횟수.
-5. 절단·재시도·후퇴는 원본 규칙 (후퇴 경로는 RL 이 끝난 자세 기준으로 다시 계획).
+5. **최종 진입 모드 `rl_final_mode`**
+   - `rule_line` (기본, 지금 모델): RL 이 허용치(2.5 cm) 안에 들어오면 남은 거리를 규칙 기반 직선으로 목표까지 진입한 뒤 절단.
+     2026-12-17 실측: RL 이 2.4~2.5 cm 에서 멈춘 4건 중 2건이 절단 미감지 → 원본처럼 목표 위치까지 넣기 위해 추가.
+   - `none` (B 모델용): RL 이 멈춘 곳에서 바로 절단. 허용치를 줄여(예 1.2 cm) 다시 학습한 모델에 쓴다.
+6. **Isaac Play/Pause/Stop 따라가기** (`rl_follow_sim_state`, 기본 true, `/sim/state`): RL 접근 중 Pause 면 스텝·시간을 멈추고 기다리며,
+   Stop 이면 접근을 중단한다(`RL_SIM_STOPPED`, 재시도 안 함). 재시도 복귀 이동도 Pause 가 풀린 뒤 시작한다.
+   (사전 접근 이동·절단·후퇴는 원본 규칙 코드라 이전과 같이 Pause 를 따르지 않는다.)
+7. 절단·재시도·후퇴는 원본 규칙 (후퇴 경로는 RL·최종 진입이 끝난 자세 기준으로 다시 계획).
+8. 로그 `[RL] step=…` 에 **명령-실제 관절 차이**(지금/최대)를 찍는다. 크게 벌어지면 팔이 명령을 못 따라가는 것 (접촉·관절 한계 의심).
 - 상위 정책이 observe·push 를 고르면 경고 후 approach 로 대체한다 (이 노드는 접근 중 장애물을 실시간으로 다시 보지 않으므로 push 종료 판정을 할 수 없음). 학습 환경 평가에서는 approach 100% 였다.
 
 ## 실행
@@ -54,13 +65,17 @@ isaac_python ~/Desktop/cobot3/ros_ws/src/integration/RL/tools/run_full_cycle_sim
 ros2 launch integration_rl full_cycle_mir250.launch.py
 # 비교용 — 같은 패키지에서 원본 규칙 접근
 ros2 launch integration_rl full_cycle_mir250.launch.py rl_enabled:=false
+# B 모델(허용치 축소 재학습)로 바꿀 때 — 최종 직선 진입 끄기
+ros2 launch integration_rl full_cycle_mir250.launch.py rl_model_path:=<B 모델 .npz> rl_final_mode:=none rl_approach_tol_m:=0.012
 ```
 
-런치 인자 (추가분): `rl_enabled` (기본 true), `rl_model_path` (기본 패키지 모델), `min_ripeness` → `rl_unripe_threshold` 로도 전달.
+런치 인자 (추가분): `rl_enabled` (기본 true), `rl_model_path` (기본 패키지 모델), `rl_final_mode` (기본 rule_line),
+`rl_approach_tol_m` (기본 0.025), `min_ripeness` → `rl_unripe_threshold` 로도 전달.
 
 `rl_motion_node` RL 파라미터 (기본값): `rl_control_hz` 30, `rl_max_steps` 300, `rl_frame_mode` side, `rl_approach_tol_m` 0.025,
 `rl_approach_yaw_tol_deg` 10, `rl_min_camera_above_m` 0.02, `rl_ik_fail_max` 5, `rl_max_attempts` 3,
-`rl_max_joint_speed_deg_s` 15 (진동 방지, 원본 사전 접근 속도와 같음, 0 = 제한 없음), `rl_action_smoothing` 1.0 (1 = 끔), `rl_vision_service` /vision/get_grasp_point,
+`rl_max_joint_speed_deg_s` 15 (진동 방지, 원본 사전 접근 속도와 같음, 0 = 제한 없음), `rl_action_smoothing` 1.0 (1 = 끔),
+`rl_final_mode` rule_line, `rl_final_speed_mps` 0.02, `rl_follow_sim_state` true, `sim_state_topic` /sim/state, `rl_vision_service` /vision/get_grasp_point,
 `rl_vision_timeout_s` 5, `rl_unripe_threshold` 0.7, `rl_same_berry_radius_m` 0.02, `rl_fruit_center_offset_m` 0.0
 (목표·장애물이 같은 검출기의 파지점이라 상대 위치가 학습과 같아지도록 0).
 
@@ -73,6 +88,7 @@ ros2 launch integration_rl full_cycle_mir250.launch.py rl_enabled:=false
 | 단위 테스트 `test/test_rl_core.py`, `test_rl_policy.py` | 14 통과 |
 | 복사한 integration_v3 테스트 | 실패 목록이 원본 integration_v3 와 같은 집합 안 (원본도 zone_patrol·coordinator 타이밍 테스트 실패) |
 | 노드 기동 | 모델 로드, `harvest_params.yaml` 적용, 액션 서버 준비 확인 |
+| ROS 액션 + 가짜 로봇 (명령을 그대로 /joint_states 로 되돌림, Isaac 없음) | 학습 seed 로 사전 접근 → RL 61 스텝에 2.5 cm 도달 (20 스텝째 Pause 4 s 동안 대기 후 재개) → 최종 직선 진입 2.5 cm → 절단 단계 진입 (절단 서비스는 없어서 CUT_FAIL, 예상대로) |
 
 **아직 확인 안 함**: Isaac 통합 시뮬레이션에서 실제 수확 (설계 문서 §8 2~4단계), 비전 미숙 딸기 위치 오차, m0609_base 높이가 학습 로컬 프레임(바닥 + 0.5543 m)과 같은지.
 

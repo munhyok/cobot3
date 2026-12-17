@@ -199,3 +199,44 @@ def test_smooth_action():
     assert C.smooth_action(prev, new, 1.0) == pytest.approx(new)           # 1.0 = 끔
     assert C.smooth_action(prev, new, 0.5) == pytest.approx([0.0, 0, 0, 0, 0])
     assert C.smooth_action(None, new, 0.5) == pytest.approx(new)           # 첫 스텝
+
+
+# ---------------------------------------------------------------- 최종 진입 모드 (B 모델 대비 파라미터)
+def test_final_modes():
+    assert C.check_final_mode("rule_line") == "rule_line"
+    assert C.check_final_mode(" NONE ") == "none"
+    with pytest.raises(ValueError):
+        C.check_final_mode("straight")
+
+
+@pytest.mark.parametrize("mode,dist,expect", [
+    ("rule_line", 0.024, True),
+    ("rule_line", 0.001, False),     # 이미 목표 (2 mm 이하) → 생략
+    ("none", 0.024, False),          # B 모델(좁은 허용치)용: RL 이 멈춘 곳에서 바로 절단
+])
+def test_final_entry_needed(mode, dist, expect):
+    assert C.final_entry_needed(mode, dist) is expect
+
+
+# ---------------------------------------------------------------- 손목 가지(branch): 학습과 같은 관절 배치
+def test_training_branch_detection():
+    assert C.is_training_branch(np.radians([88.5, -3.6, 138.5, -2.2, -44.9, 91.6]))
+    assert not C.is_training_branch(np.radians([88.5, -3.6, 138.5, -182.2, 44.9, 271.6]))   # 손목 뒤집힘
+    assert not C.is_training_branch(np.radians([0, 0, 0, 178.0, 0, 0]))
+
+
+def test_training_seed_rotated_by_theta():
+    s0 = C.training_ik_seed(0.0)
+    s1 = C.training_ik_seed(math.pi / 2)
+    assert np.degrees(s0) == pytest.approx([-2.3, -26.7, 139.3, -6.1, -22.7, 95.6])   # 학습 리셋 IK seed
+    assert s1[0] == pytest.approx(s0[0] + math.pi / 2) and s1[1:] == pytest.approx(s0[1:])
+
+
+def test_replan_with_training_seed_fixes_flipped_wrist():
+    target = TARGET_LEFT
+    quat = build_horizontal_approach_quat(target)
+    path, ok = KIN.plan_cartesian_line(target - 0.10 * np.array([0, 1, 0]), target, quat, steps=10, warm_start=None)
+    assert ok and not C.is_training_branch(path[0])            # warm start 없으면 뒤집힌 가지
+    path2, ok2 = KIN.plan_cartesian_line(target - 0.10 * np.array([0, 1, 0]), target, quat, steps=10,
+                                         warm_start=C.training_ik_seed(C.side_angle(target, "side")))
+    assert ok2 and C.is_training_branch(path2[0])
