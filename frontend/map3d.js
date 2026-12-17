@@ -480,6 +480,28 @@ export class FarmMap3D {
     this.resize(view);
   }
 
+  // 로봇과 점을 뺀 온실을 바로 위에서 그린 그림의 주소. x, y: 그릴 범위 [m]
+  async topPicture({ x, y }) {
+    await this.ready;
+    const camera = new THREE.OrthographicCamera((x[0] - x[1]) / 2, (x[1] - x[0]) / 2, (y[1] - y[0]) / 2, (y[0] - y[1]) / 2, 0.1, 40);
+    camera.up.set(0, 1, 0);
+    camera.position.set((x[0] + x[1]) / 2, (y[0] + y[1]) / 2, 20);
+    camera.lookAt(camera.position.x, camera.position.y, 0);
+    const moving = [...Object.values(this.robots).map((r) => r.root), ...this.zones];
+    const shown = moving.map((o) => o.visible);
+    const size = this.renderer.getSize(new THREE.Vector2());
+    const ratio = this.renderer.getPixelRatio();
+    for (const o of moving) o.visible = false;
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize((x[1] - x[0]) * 110, (y[1] - y[0]) * 110, false);
+    this.renderer.render(this.scene, camera);
+    const url = this.renderer.domElement.toDataURL("image/jpeg", 0.9); // 그린 직후에만 읽을 수 있다
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(size.x, size.y, false);
+    moving.forEach((o, i) => (o.visible = shown[i]));
+    return url;
+  }
+
   resize({ container, renderer, camera } = this) {
     const { clientWidth: w, clientHeight: h } = container;
     if (!w || !h) return;

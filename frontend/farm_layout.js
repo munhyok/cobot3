@@ -18,6 +18,18 @@ export const ZONES = [
   { x: [0.0, 5.0], y: [-2.42, -1.42] },
 ];
 
+// 수확 로봇이 멈추는 구역. integration_v3 의 config/zones_mir250_4bed.yaml 과 같아야 한다 (통로마다 11칸, 번호는 서쪽부터).
+// y 범위는 양쪽 베드의 딸기가 들어오도록 베드 가운데까지로 잡았다.
+const ZONES_PER_AISLE = 11;
+const BERRY_X = [0.2, 4.8];
+export const HARVEST_ZONES = [1.92, -1.92].flatMap((y, a) =>
+  Array.from({ length: ZONES_PER_AISLE }, (_, i) => {
+    const length = (BERRY_X[1] - BERRY_X[0]) / ZONES_PER_AISLE;
+    const x = BERRY_X[0] + i * length;
+    return { id: `aisle${a + 1}_z${i + 1}`, x: [x, x + length], y: [y - 0.95, y + 0.95] };
+  }),
+);
+
 export const STATION = {
   label: "Y 스테이션",
   center: [-4.5, 0.29],

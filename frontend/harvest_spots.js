@@ -120,7 +120,7 @@ export class HarvestSpots {
 }
 
 // 맵에 찍을 점 하나. text: 마우스를 올렸을 때 보여줄 설명
-function toSpot({ zone_id: zone, status, fail_reason: reason, ripeness, odom_x: x, odom_y: y }) {
+export function toSpot({ zone_id: zone, status, fail_reason: reason, ripeness, odom_x: x, odom_y: y }) {
   const failed = status === "FAIL";
   const grade = gradeOf(ripeness);
   const result = failed ? `실패 (${FAIL_REASONS[reason]?.short ?? "원인 기록 없음"})` : "성공";
