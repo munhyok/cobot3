@@ -20,13 +20,14 @@ export const ZONES = [
 
 // 수확 로봇이 멈추는 구역. integration_v3 의 config/zones_mir250_4bed.yaml 과 같아야 한다 (통로마다 11칸, 번호는 서쪽부터).
 // y 범위는 양쪽 베드의 딸기가 들어오도록 베드 가운데까지로 잡았다.
+// 마지막의 가운데 통로(베드 2와 3 사이)는 로봇 설정에 없어서 수확하지 않는다. 설정에 aisle3 으로 추가되면 patrolled 를 true 로 바꾼다.
 const ZONES_PER_AISLE = 11;
 const BERRY_X = [0.2, 4.8];
-export const HARVEST_ZONES = [1.92, -1.92].flatMap((y, a) =>
+export const HARVEST_ZONES = [1.92, -1.92, 0].flatMap((y, a) =>
   Array.from({ length: ZONES_PER_AISLE }, (_, i) => {
     const length = (BERRY_X[1] - BERRY_X[0]) / ZONES_PER_AISLE;
     const x = BERRY_X[0] + i * length;
-    return { id: `aisle${a + 1}_z${i + 1}`, x: [x, x + length], y: [y - 0.95, y + 0.95] };
+    return { id: `aisle${a + 1}_z${i + 1}`, x: [x, x + length], y: [y - 0.95, y + 0.95], patrolled: a < 2 };
   }),
 );
 

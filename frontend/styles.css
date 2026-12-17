@@ -912,7 +912,7 @@ body {
 .stats-graphs {
   flex: 1;
   display: grid;
-  grid-template: minmax(230px, 1.1fr) minmax(230px, 1fr) / 1fr 1fr;
+  grid-template: minmax(200px, 0.7fr) minmax(260px, 1fr) / 1fr 1fr;
   gap: 12px;
 }
 .stat-card { min-width: 0; }
@@ -929,17 +929,37 @@ body {
 .stat-plot { display: block; }
 .stat-chart text { font-size: 12px; fill: #5b665f; font-variant-numeric: tabular-nums; }
 .stat-chart .stat-date { font-weight: 700; fill: #18261e; }
-.stat-chart .stat-value { font-size: 13px; font-weight: 800; fill: #18261e; }
+.stat-chart .stat-value { font-size: 13px; font-weight: 800; fill: #18261e; stroke: #fff; stroke-width: 3; paint-order: stroke; }
 .stat-grid { stroke: #e5e9ee; }
 .stat-base { stroke: #aab3bf; }
 .stat-plot { cursor: pointer; }
 .stat-cursor { fill: #eef2f6; }
 .stat-selected { fill: #e3efe8; stroke: #175c39; stroke-width: 1.5; }
-.stat-line { fill: none; stroke: #175c39; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.stat-dot { fill: #175c39; stroke: #fff; stroke-width: 2; }
+.stat-chart .stat-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.stat-line.stat-rate { stroke: #175c39; }
+.stat-line.stat-CUT_FAILED { stroke: #257de0; }
+.stat-line.stat-DROPPED_IN_TRANSIT { stroke: #b7700a; }
+.stat-line.stat-PLACE_FAILED { stroke: #6a4ce2; }
+.stat-line.stat-OTHER { stroke: #94a3b8; }
+.stat-dot { stroke: #fff; stroke-width: 1.5; }
+/* 제목 아래 한 줄. 좁은 화면에서도 두 줄이 되지 않게 작게 둔다 */
+.stat-legend.below { justify-content: flex-start; gap: 2px 10px; margin: 0 0 6px; font-size: 12px; }
+.stat-check { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; cursor: pointer; }
+.stat-check[hidden] { display: none; }
+.stat-check input { width: 13px; height: 13px; margin: 0; accent-color: #175c39; cursor: pointer; }
+.stat-check svg { width: 12px; height: 12px; }
+.stat-check-CUT_FAILED input { accent-color: #257de0; }
+.stat-check-DROPPED_IN_TRANSIT input { accent-color: #b7700a; }
+.stat-check-PLACE_FAILED input { accent-color: #6a4ce2; }
+.stat-check-OTHER input { accent-color: #94a3b8; }
+.stat-chart .stat-in { font-weight: 700; fill: #fff; }
+.stat-chart .stat-in.r70 { fill: #3d0d10; }
 .stat-ok { fill: #d9484b; background: #d9484b; }
 .stat-fail { fill: #4b5563; background: #4b5563; }
-.stat-rate { background: #175c39; }
+.stat-rate { fill: #175c39; background: #175c39; }
+.stat-r90 { fill: var(--r90); background: var(--r90); }
+.stat-r80 { fill: var(--r80); background: var(--r80); }
+.stat-r70 { fill: var(--r70); background: var(--r70); }
 .stat-CUT_FAILED { fill: #257de0; background: #257de0; }
 .stat-DROPPED_IN_TRANSIT { fill: #b7700a; background: #b7700a; }
 .stat-PLACE_FAILED { fill: #6a4ce2; background: #6a4ce2; }
@@ -970,17 +990,18 @@ body {
   gap: 2px;
   padding: 6px 11px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid #c2c9d4;
+  background: #fff;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1.3;
   color: #18261e;
   white-space: nowrap;
   pointer-events: none;
 }
-.zone-tip strong { font-size: 17px; font-weight: 800; }
-.zone-tip strong.none { font-size: 13px; }
+.zone-tip strong { font-size: 15px; font-weight: 800; }
+.zone-tip strong.none { font-size: 12px; }
 .zone-bar { height: 7px; border-radius: 3px; background: #4b5563; overflow: hidden; }
 .zone-bar i { display: block; height: 100%; background: #d9484b; }
 .zone-side h2 { margin-bottom: 8px; font-size: 17px; font-weight: 800; color: #18261e; }
@@ -1033,7 +1054,6 @@ body {
 .stat-tip strong { display: block; margin-bottom: 4px; font-size: 14px; color: #18261e; }
 .stat-tip div { display: flex; align-items: center; line-height: 1.65; }
 .stat-tip b { margin-left: auto; padding-left: 14px; color: #18261e; font-variant-numeric: tabular-nums; }
-.stat-tip hr { margin: 5px 0; border: none; border-top: 1px solid #e5e9ee; }
 
 /* 카메라 페이지 */
 .camera-body { flex: 1; display: flex; flex-direction: column; gap: 12px; }
@@ -1048,7 +1068,7 @@ body {
 }
 
 /* 수확 결과 원그래프: 숙도는 한 색의 진하기(순서), 실패와 미확인은 회색 */
-.result-card, .stat-detail {
+.result-card, .stats-graphs {
   --r70: #ee8f89;
   --r80: #d9484b;
   --r90: #951722;
