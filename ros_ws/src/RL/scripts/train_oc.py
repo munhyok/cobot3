@@ -162,7 +162,12 @@ def main() -> None:
 
                 if done.any():
                     ep_done_sum += int(done.sum().item())
+<<<<<<< Updated upstream
                     ep_succ_sum += int((reward > -0.5).sum().item())
+=======
+                    ep_succ = extras.get("harvest_success", reward > 0.0).bool()
+                    ep_succ_sum += int((ep_succ & done).sum().item())
+>>>>>>> Stashed changes
 
                 prev_opt = out["option"]
                 is_first = done | extras.get("decision_needed", torch.zeros_like(done))

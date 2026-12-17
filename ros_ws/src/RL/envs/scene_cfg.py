@@ -31,7 +31,7 @@ ASSETS_DIR = RL_DIR / "assets"
 BED_SIZE = (0.30, 1.00, 0.05)           # (x 폭, y 길이, z 두께)
 BED_TOP_Z = 0.45                         # Substrate 윗면 높이 (0.4557 m)에 맞춤
 BED_FRONT_X = 0.65                       # 실제 프로젝트 1.30m 통로 기준 로봇 중심↔베드 작업 거리 (0.65 m)
-CHAIN_ANCHOR = (BED_FRONT_X - 0.02, 0.0, BED_TOP_Z)  # 벽 앞쪽(-X 2 cm)에서 줄기가 아래로 매달림
+CHAIN_ANCHOR = (BED_FRONT_X - 0.09, 0.0, BED_TOP_Z)  # 최대 기울기(35°) 체인도 벽(x=0.65)과 겹치지 않도록 벽 앞 9 cm에 고정
 OBSTACLE_SPACING_Y = 0.04                # 장애물 체인 y 간격 기준 (주차 시 2.5배, 실제 배치는 리셋에서)
 # 쓰지 않는 장애물 체인을 치워 두는 곳: 지면 위(고정점 높이 = 베드 윗면), 로봇 뒤쪽(-X) 팔 도달 범위(~0.9 m) 밖.
 # 지면(PhysX 반공간) 아래에 두면 링크·과실이 지면을 파고들어 스폰·주차 때 튄다. 환경 간격(env_spacing)은 이 거리보다 넉넉히 (Task 9).

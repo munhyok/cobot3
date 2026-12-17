@@ -136,12 +136,16 @@ def main() -> None:
     print('[run_eval_sim] 실행 중. ROS 터미널에서 zone_harvest_v2.launch.py 를 실행하세요.')
     last_t = None
     fps_t0, fps_n = time.monotonic(), 0
+    fps_wall_s = 0.0
+    total_frames = 0
+    fps_samples = []
     while app.is_running():
         app.update()
         if sim_state is not None:
             sim_state.update(timeline)
         if not timeline.is_playing():
             last_t = None
+            fps_t0, fps_n = time.monotonic(), 0
             continue
         t = timeline.get_current_time()
         for c in cutters:
@@ -158,11 +162,30 @@ def main() -> None:
             probe.step(t, dt)
         last_t = t
         fps_n += 1
+        total_frames += 1
         now = time.monotonic()
         if now - fps_t0 >= FPS_LOG_PERIOD_S:
-            print(f'[run_eval_sim] 재생 FPS {fps_n / (now - fps_t0):.1f} (eval={"off" if probe is None else "on"})')
+            window_s = now - fps_t0
+            window_fps = fps_n / window_s
+            fps_samples.append(window_fps)
+            fps_wall_s += window_s
+            print(f'[run_eval_sim] 재생 FPS {window_fps:.1f} (eval={"off" if probe is None else "on"})')
             fps_t0, fps_n = now, 0
+    now = time.monotonic()
+    if fps_n:
+        window_s = now - fps_t0
+        fps_wall_s += window_s
+        fps_samples.append(fps_n / max(window_s, 1e-9))
+    fps_mean = total_frames / max(fps_wall_s, 1e-9)
+    print(f'[PERF] eval={"off" if probe is None else "on"} active_s={fps_wall_s:.1f} '
+          f'frames={total_frames} fps_mean={fps_mean:.2f} '
+          f'window_min={min(fps_samples, default=0.0):.2f} window_max={max(fps_samples, default=0.0):.2f}')
     if probe is not None:
+        ps = probe.performance_stats()
+        print(f"[PERF] contact_batches={ps['contact_batches']} headers={ps['contact_headers']} points={ps['contact_points']} "
+              f"callback_mean_ms={ps['contact_mean_ms']:.3f} callback_max_ms={ps['contact_max_ms']:.3f} "
+              f"paint_calls={ps['paint_calls']} painted_fruits={ps['painted_fruits']} "
+              f"paint_mean_ms={ps['paint_mean_ms']:.3f} paint_max_ms={ps['paint_max_ms']:.3f}")
         save_results(probe, cfg, ours.out_dir, args, '종료')
         probe.close()
     if sim_state is not None:

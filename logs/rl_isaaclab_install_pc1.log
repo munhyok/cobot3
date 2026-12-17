@@ -1,0 +1,596 @@
+[3gH    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H[INFO] cmake is already installed.
+[INFO] Installing extensions inside the Isaac Lab repository...
+[INFO] Installing torch==2.7.0 and torchvision==0.22.0 (cu128) from https://download.pytorch.org/whl/cu128...
+Looking in indexes: https://download.pytorch.org/whl/cu128
+Collecting torch==2.7.0
+  Downloading https://download-r2.pytorch.org/whl/cu128/torch-2.7.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (29 kB)
+Collecting torchvision==0.22.0
+  Downloading https://download-r2.pytorch.org/whl/cu128/torchvision-0.22.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Requirement already satisfied: filelock in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (3.13.1)
+Requirement already satisfied: typing-extensions>=4.10.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from torch==2.7.0) (4.16.0)
+Requirement already satisfied: sympy>=1.13.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (1.13.3)
+Requirement already satisfied: networkx in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (3.3)
+Requirement already satisfied: jinja2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from torch==2.7.0) (3.1.6)
+Requirement already satisfied: fsspec in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (2024.6.1)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (12.8.61)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (12.8.57)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (12.8.57)
+Requirement already satisfied: nvidia-cudnn-cu12==9.7.1.26 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (9.7.1.26)
+Requirement already satisfied: nvidia-cublas-cu12==12.8.3.14 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (12.8.3.14)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.3.41 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (11.3.3.41)
+Requirement already satisfied: nvidia-curand-cu12==10.3.9.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (10.3.9.55)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.2.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (11.7.2.55)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.7.53 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (12.5.7.53)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.6.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (0.6.3)
+Requirement already satisfied: nvidia-nccl-cu12==2.26.2 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (2.26.2)
+Requirement already satisfied: nvidia-nvtx-cu12==12.8.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (12.8.55)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (12.8.61)
+Requirement already satisfied: nvidia-cufile-cu12==1.13.0.11 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch==2.7.0) (1.13.0.11)
+Collecting triton==3.3.0 (from torch==2.7.0)
+  Downloading https://download-r2.pytorch.org/whl/triton-3.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.5 kB)
+Requirement already satisfied: numpy in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from torchvision==0.22.0) (1.26.0)
+Requirement already satisfied: pillow!=8.3.*,>=5.3.0 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from torchvision==0.22.0) (11.3.0)
+Requirement already satisfied: setuptools>=40.8.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from triton==3.3.0->torch==2.7.0) (78.1.1)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from sympy>=1.13.3->torch==2.7.0) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from jinja2->torch==2.7.0) (3.0.2)
+Downloading https://download-r2.pytorch.org/whl/cu128/torch-2.7.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl (1097.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 GB 32.6 MB/s eta 0:00:00
+Downloading https://download-r2.pytorch.org/whl/cu128/torchvision-0.22.0%2Bcu128-cp311-cp311-manylinux_2_28_x86_64.whl (8.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.7/8.7 MB 35.6 MB/s eta 0:00:00
+Downloading https://download-r2.pytorch.org/whl/triton-3.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (156.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 156.5/156.5 MB 35.8 MB/s eta 0:00:00
+Installing collected packages: triton, torch, torchvision
+  Attempting uninstall: triton
+    Found existing installation: triton 3.9.0
+    Uninstalling triton-3.9.0:
+      Successfully uninstalled triton-3.9.0
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+stable-baselines3 2.9.2 requires torch<3.0,>=2.8, but you have torch 2.7.0+cu128 which is incompatible.
+Successfully installed torch-2.7.0+cu128 torchvision-0.22.0+cu128 triton-3.3.0
+	 module: /home/rokey/IsaacLab/source/isaaclab_tasks
+Obtaining file:///home/rokey/IsaacLab/source/isaaclab_tasks
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: numpy<2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab_tasks==0.11.6) (1.26.0)
+Requirement already satisfied: torch>=2.7 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_tasks==0.11.6) (2.7.0+cu128)
+Requirement already satisfied: torchvision>=0.14.1 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_tasks==0.11.6) (0.22.0+cu128)
+Requirement already satisfied: protobuf!=5.26.0,>=4.25.8 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_tasks==0.11.6) (7.37.0)
+Requirement already satisfied: tensorboard in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_tasks==0.11.6) (2.22.0)
+Requirement already satisfied: numba in ./_isaac_sim/exts/omni.isaac.core_archive/pip_prebundle (from isaaclab_tasks==0.11.6) (0.59.1)
+Requirement already satisfied: filelock in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (3.13.1)
+Requirement already satisfied: typing-extensions>=4.10.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from torch>=2.7->isaaclab_tasks==0.11.6) (4.16.0)
+Requirement already satisfied: sympy>=1.13.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (1.13.3)
+Requirement already satisfied: networkx in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (3.3)
+Requirement already satisfied: jinja2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (3.1.6)
+Requirement already satisfied: fsspec in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (2024.6.1)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (12.8.61)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (12.8.57)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (12.8.57)
+Requirement already satisfied: nvidia-cudnn-cu12==9.7.1.26 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (9.7.1.26)
+Requirement already satisfied: nvidia-cublas-cu12==12.8.3.14 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (12.8.3.14)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.3.41 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (11.3.3.41)
+Requirement already satisfied: nvidia-curand-cu12==10.3.9.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (10.3.9.55)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.2.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (11.7.2.55)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.7.53 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (12.5.7.53)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.6.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (0.6.3)
+Requirement already satisfied: nvidia-nccl-cu12==2.26.2 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (2.26.2)
+Requirement already satisfied: nvidia-nvtx-cu12==12.8.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (12.8.55)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (12.8.61)
+Requirement already satisfied: nvidia-cufile-cu12==1.13.0.11 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_tasks==0.11.6) (1.13.0.11)
+Requirement already satisfied: triton==3.3.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from torch>=2.7->isaaclab_tasks==0.11.6) (3.3.0)
+Requirement already satisfied: setuptools>=40.8.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from triton==3.3.0->torch>=2.7->isaaclab_tasks==0.11.6) (78.1.1)
+Requirement already satisfied: pillow!=8.3.*,>=5.3.0 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from torchvision>=0.14.1->isaaclab_tasks==0.11.6) (11.3.0)
+Requirement already satisfied: llvmlite<0.43,>=0.42.0dev0 in ./_isaac_sim/exts/omni.isaac.core_archive/pip_prebundle (from numba->isaaclab_tasks==0.11.6) (0.42.0)
+Requirement already satisfied: absl-py>=0.4 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_tasks==0.11.6) (2.5.1)
+Requirement already satisfied: grpcio<2.0,>=1.74.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_tasks==0.11.6) (1.86.1)
+Requirement already satisfied: markdown>=2.6.8 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_tasks==0.11.6) (3.11.4)
+Requirement already satisfied: packaging in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_tasks==0.11.6) (26.4)
+Requirement already satisfied: tensorboard-data-server<0.8.0,>=0.7.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_tasks==0.11.6) (0.7.2)
+Requirement already satisfied: werkzeug>=1.0.1 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_tasks==0.11.6) (3.1.9)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from sympy>=1.13.3->torch>=2.7->isaaclab_tasks==0.11.6) (1.3.0)
+Requirement already satisfied: markupsafe>=2.1.1 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from werkzeug>=1.0.1->tensorboard->isaaclab_tasks==0.11.6) (3.0.2)
+Building wheels for collected packages: isaaclab_tasks
+  Building editable for isaaclab_tasks (pyproject.toml): started
+  Building editable for isaaclab_tasks (pyproject.toml): finished with status 'done'
+  Created wheel for isaaclab_tasks: filename=isaaclab_tasks-0.11.6-0.editable-py3-none-any.whl size=3373 sha256=ef851c0601183bddc7ab7ada3dfe13a668847738680eb8a00fae31ec4b066d56
+  Stored in directory: /tmp/pip-ephem-wheel-cache-84f_hb3a/wheels/41/09/cc/8178360c523b2438348d16f8fca160cec61108fa54ca402f50
+Successfully built isaaclab_tasks
+Installing collected packages: isaaclab_tasks
+Successfully installed isaaclab_tasks-0.11.6
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /home/rokey/IsaacLab/_isaac_sim/kit/python/bin/python3 -m pip install --upgrade pip
+	 module: /home/rokey/IsaacLab/source/isaaclab_mimic
+Obtaining file:///home/rokey/IsaacLab/source/isaaclab_mimic
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting tomli (from isaaclab_mimic==1.0.15)
+  Downloading tomli-2.5.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Collecting ipywidgets==8.1.5 (from isaaclab_mimic==1.0.15)
+  Downloading ipywidgets-8.1.5-py3-none-any.whl.metadata (2.3 kB)
+Collecting comm>=0.1.3 (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading comm-0.2.3-py3-none-any.whl.metadata (3.7 kB)
+Collecting ipython>=6.1.0 (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading ipython-9.19.1-py3-none-any.whl.metadata (4.6 kB)
+Collecting traitlets>=4.3.1 (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+Collecting widgetsnbextension~=4.0.12 (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading widgetsnbextension-4.0.16-py3-none-any.whl.metadata (1.6 kB)
+Collecting jupyterlab-widgets~=3.0.12 (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading jupyterlab_widgets-3.0.17-py3-none-any.whl.metadata (20 kB)
+Collecting ipython-pygments-lexers>=1.0.0 (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading ipython_pygments_lexers-1.2.0-py3-none-any.whl.metadata (1.5 kB)
+Collecting jedi>=0.18.2 (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading jedi-0.20.2-py2.py3-none-any.whl.metadata (24 kB)
+Collecting matplotlib-inline>=0.1.6 (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading matplotlib_inline-0.2.2-py3-none-any.whl.metadata (2.4 kB)
+Collecting pexpect>4.6 (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading pexpect-4.9.0-py2.py3-none-any.whl.metadata (2.5 kB)
+Collecting prompt_toolkit<3.1.0,>=3.0.41 (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading prompt_toolkit-3.0.53-py3-none-any.whl.metadata (6.4 kB)
+Collecting psutil>=7 (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Requirement already satisfied: pygments>=2.14.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (2.21.0)
+Collecting stack_data>=0.6.0 (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading stack_data-0.6.3-py3-none-any.whl.metadata (18 kB)
+Requirement already satisfied: typing_extensions>=4.6 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (4.16.0)
+Collecting parso<0.9.0,>=0.8.7 (from jedi>=0.18.2->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading parso-0.8.8-py2.py3-none-any.whl.metadata (8.4 kB)
+Collecting ptyprocess>=0.5 (from pexpect>4.6->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading ptyprocess-0.7.0-py2.py3-none-any.whl.metadata (1.3 kB)
+Collecting wcwidth>=0.1.4 (from prompt_toolkit<3.1.0,>=3.0.41->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (26 kB)
+Collecting executing>=1.2.0 (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading executing-2.3.0-py3-none-any.whl.metadata (9.1 kB)
+Collecting asttokens>=2.1.0 (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading asttokens-3.0.2-py3-none-any.whl.metadata (5.7 kB)
+Collecting pure-eval (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15)
+  Downloading pure_eval-0.2.4-py3-none-any.whl.metadata (6.4 kB)
+Downloading ipywidgets-8.1.5-py3-none-any.whl (139 kB)
+Downloading tomli-2.5.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (276 kB)
+Downloading comm-0.2.3-py3-none-any.whl (7.3 kB)
+Downloading ipython-9.19.1-py3-none-any.whl (649 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 649.9/649.9 kB 20.7 MB/s eta 0:00:00
+Downloading jupyterlab_widgets-3.0.17-py3-none-any.whl (217 kB)
+Downloading traitlets-5.16.1-py3-none-any.whl (86 kB)
+Downloading widgetsnbextension-4.0.16-py3-none-any.whl (2.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 31.4 MB/s eta 0:00:00
+Downloading ipython_pygments_lexers-1.2.0-py3-none-any.whl (8.7 kB)
+Downloading jedi-0.20.2-py2.py3-none-any.whl (4.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 33.9 MB/s eta 0:00:00
+Downloading matplotlib_inline-0.2.2-py3-none-any.whl (9.5 kB)
+Downloading pexpect-4.9.0-py2.py3-none-any.whl (63 kB)
+Downloading prompt_toolkit-3.0.53-py3-none-any.whl (392 kB)
+Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Downloading stack_data-0.6.3-py3-none-any.whl (24 kB)
+Downloading asttokens-3.0.2-py3-none-any.whl (28 kB)
+Downloading executing-2.3.0-py3-none-any.whl (29 kB)
+Downloading parso-0.8.8-py2.py3-none-any.whl (107 kB)
+Downloading ptyprocess-0.7.0-py2.py3-none-any.whl (13 kB)
+Downloading wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (827 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 827.3/827.3 kB 36.2 MB/s eta 0:00:00
+Downloading pure_eval-0.2.4-py3-none-any.whl (11 kB)
+Building wheels for collected packages: isaaclab_mimic
+  Building editable for isaaclab_mimic (pyproject.toml): started
+  Building editable for isaaclab_mimic (pyproject.toml): finished with status 'done'
+  Created wheel for isaaclab_mimic: filename=isaaclab_mimic-1.0.15-0.editable-py3-none-any.whl size=3130 sha256=7cc8256bfbcb99c7839f739a14eeab1d719e4d2f4b49316acff9583deeea8e51
+  Stored in directory: /tmp/pip-ephem-wheel-cache-_1ibf2z6/wheels/5f/76/3e/6fb1da3fabb948550d518873aa39f99dd4800421fb7085ac34
+Successfully built isaaclab_mimic
+Installing collected packages: pure-eval, ptyprocess, widgetsnbextension, wcwidth, traitlets, tomli, psutil, pexpect, parso, jupyterlab-widgets, ipython-pygments-lexers, executing, comm, asttokens, stack_data, prompt_toolkit, matplotlib-inline, jedi, ipython, ipywidgets, isaaclab_mimic
+  Attempting uninstall: psutil
+    Found existing installation: psutil 5.9.8
+    Uninstalling psutil-5.9.8:
+      Successfully uninstalled psutil-5.9.8
+Successfully installed asttokens-3.0.2 comm-0.2.3 executing-2.3.0 ipython-9.19.1 ipython-pygments-lexers-1.2.0 ipywidgets-8.1.5 isaaclab_mimic-1.0.15 jedi-0.20.2 jupyterlab-widgets-3.0.17 matplotlib-inline-0.2.2 parso-0.8.8 pexpect-4.9.0 prompt_toolkit-3.0.53 psutil-7.2.2 ptyprocess-0.7.0 pure-eval-0.2.4 stack_data-0.6.3 tomli-2.5.0 traitlets-5.16.1 wcwidth-0.9.6 widgetsnbextension-4.0.16
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /home/rokey/IsaacLab/_isaac_sim/kit/python/bin/python3 -m pip install --upgrade pip
+	 module: /home/rokey/IsaacLab/source/isaaclab
+Obtaining file:///home/rokey/IsaacLab/source/isaaclab
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: numpy<2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab==0.47.2) (1.26.0)
+Requirement already satisfied: torch>=2.7 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab==0.47.2) (2.7.0+cu128)
+Collecting onnx>=1.18.0 (from isaaclab==0.47.2)
+  Downloading onnx-1.23.2-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.7 kB)
+Collecting prettytable==3.3.0 (from isaaclab==0.47.2)
+  Downloading prettytable-3.3.0-py3-none-any.whl.metadata (24 kB)
+Requirement already satisfied: toml in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab==0.47.2) (0.10.2)
+Collecting hidapi==0.14.0.post2 (from isaaclab==0.47.2)
+  Downloading hidapi-0.14.0.post2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (3.6 kB)
+Collecting gymnasium==1.2.0 (from isaaclab==0.47.2)
+  Downloading gymnasium-1.2.0-py3-none-any.whl.metadata (9.9 kB)
+Requirement already satisfied: trimesh in ./_isaac_sim/exts/omni.pip.compute/pip_prebundle (from isaaclab==0.47.2) (4.5.1)
+Collecting pyglet<2 (from isaaclab==0.47.2)
+  Downloading pyglet-1.5.31-py3-none-any.whl.metadata (7.6 kB)
+Collecting transformers (from isaaclab==0.47.2)
+  Downloading transformers-5.27.1-py3-none-any.whl.metadata (27 kB)
+Collecting einops (from isaaclab==0.47.2)
+  Downloading einops-0.8.2-py3-none-any.whl.metadata (13 kB)
+Collecting warp-lang (from isaaclab==0.47.2)
+  Downloading warp_lang-1.20.1-py3-none-manylinux_2_28_x86_64.whl.metadata (30 kB)
+Requirement already satisfied: pillow==11.3.0 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab==0.47.2) (11.3.0)
+Requirement already satisfied: starlette==0.45.3 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab==0.47.2) (0.45.3)
+Requirement already satisfied: pytest in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab==0.47.2) (9.2.0)
+Collecting pytest-mock (from isaaclab==0.47.2)
+  Downloading pytest_mock-3.17.0-py3-none-any.whl.metadata (3.9 kB)
+Collecting junitparser (from isaaclab==0.47.2)
+  Downloading junitparser-5.0.3-py3-none-any.whl.metadata (9.6 kB)
+Collecting flatdict==4.0.1 (from isaaclab==0.47.2)
+  Downloading flatdict-4.0.1.tar.gz (8.3 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'error'
+  error: subprocess-exited-with-error
+  
+  × Getting requirements to build wheel did not run successfully.
+  │ exit code: 1
+  ╰─> [21 lines of output]
+      Traceback (most recent call last):
+        File "/home/rokey/IsaacLab/_isaac_sim/kit/python/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 353, in <module>
+          main()
+        File "/home/rokey/IsaacLab/_isaac_sim/kit/python/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 335, in main
+          json_out['return_val'] = hook(**hook_input['kwargs'])
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/home/rokey/IsaacLab/_isaac_sim/kit/python/lib/python3.11/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 118, in get_requires_for_build_wheel
+          return hook(config_settings)
+                 ^^^^^^^^^^^^^^^^^^^^^
+        File "/tmp/pip-build-env-060nqmjo/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 333, in get_requires_for_build_wheel
+          return self._get_build_requires(config_settings, requirements=[])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/tmp/pip-build-env-060nqmjo/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 301, in _get_build_requires
+          self.run_setup()
+        File "/tmp/pip-build-env-060nqmjo/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 520, in run_setup
+          super().run_setup(setup_script=setup_script)
+        File "/tmp/pip-build-env-060nqmjo/overlay/lib/python3.11/site-packages/setuptools/build_meta.py", line 317, in run_setup
+          exec(code, locals())  # noqa: S102 # exec is intentional here
+          ^^^^^^^^^^^^^^^^^^^^
+        File "<string>", line 1, in <module>
+      ModuleNotFoundError: No module named 'pkg_resources'
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /home/rokey/IsaacLab/_isaac_sim/kit/python/bin/python3 -m pip install --upgrade pip
+error: subprocess-exited-with-error
+
+× Getting requirements to build wheel did not run successfully.
+│ exit code: 1
+╰─> See above for output.
+
+note: This error originates from a subprocess, and is likely not a problem with pip.
+There was an error running python
+	 module: /home/rokey/IsaacLab/source/isaaclab_rl
+Obtaining file:///home/rokey/IsaacLab/source/isaaclab_rl
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: numpy<2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab_rl==0.4.4) (1.26.0)
+Requirement already satisfied: torch>=2.7 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (2.7.0+cu128)
+Requirement already satisfied: torchvision>=0.14.1 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (0.22.0+cu128)
+Requirement already satisfied: protobuf!=5.26.0,>=4.25.8 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (7.37.0)
+Collecting hydra-core (from isaaclab_rl==0.4.4)
+  Downloading hydra_core-1.3.8-py3-none-any.whl.metadata (5.7 kB)
+Collecting h5py (from isaaclab_rl==0.4.4)
+  Downloading h5py-3.16.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+Requirement already satisfied: tensorboard in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (2.22.0)
+Collecting moviepy (from isaaclab_rl==0.4.4)
+  Downloading moviepy-2.2.1-py3-none-any.whl.metadata (6.9 kB)
+Requirement already satisfied: pillow==11.3.0 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab_rl==0.4.4) (11.3.0)
+Collecting packaging<24 (from isaaclab_rl==0.4.4)
+  Downloading packaging-23.2-py3-none-any.whl.metadata (3.2 kB)
+Requirement already satisfied: filelock in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (3.13.1)
+Requirement already satisfied: typing-extensions>=4.10.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from torch>=2.7->isaaclab_rl==0.4.4) (4.16.0)
+Requirement already satisfied: sympy>=1.13.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (1.13.3)
+Requirement already satisfied: networkx in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (3.3)
+Requirement already satisfied: jinja2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (3.1.6)
+Requirement already satisfied: fsspec in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (2024.6.1)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.61)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.57)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.57)
+Requirement already satisfied: nvidia-cudnn-cu12==9.7.1.26 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (9.7.1.26)
+Requirement already satisfied: nvidia-cublas-cu12==12.8.3.14 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.3.14)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.3.41 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (11.3.3.41)
+Requirement already satisfied: nvidia-curand-cu12==10.3.9.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (10.3.9.55)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.2.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (11.7.2.55)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.7.53 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.5.7.53)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.6.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (0.6.3)
+Requirement already satisfied: nvidia-nccl-cu12==2.26.2 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (2.26.2)
+Requirement already satisfied: nvidia-nvtx-cu12==12.8.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.55)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.61)
+Requirement already satisfied: nvidia-cufile-cu12==1.13.0.11 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (1.13.0.11)
+Requirement already satisfied: triton==3.3.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from torch>=2.7->isaaclab_rl==0.4.4) (3.3.0)
+Requirement already satisfied: setuptools>=40.8.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from triton==3.3.0->torch>=2.7->isaaclab_rl==0.4.4) (78.1.1)
+Collecting omegaconf<2.4,>=2.2 (from hydra-core->isaaclab_rl==0.4.4)
+  Downloading omegaconf-2.3.1-py3-none-any.whl.metadata (4.5 kB)
+Collecting antlr4-python3-runtime==4.9.* (from hydra-core->isaaclab_rl==0.4.4)
+  Downloading antlr4-python3-runtime-4.9.3.tar.gz (117 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting decorator<6.0,>=4.0.2 (from moviepy->isaaclab_rl==0.4.4)
+  Downloading decorator-5.3.2-py3-none-any.whl.metadata (4.1 kB)
+Requirement already satisfied: imageio<3.0,>=2.5 in ./_isaac_sim/exts/omni.pip.compute/pip_prebundle (from moviepy->isaaclab_rl==0.4.4) (2.37.0)
+Collecting imageio_ffmpeg>=0.2.0 (from moviepy->isaaclab_rl==0.4.4)
+  Downloading imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl.metadata (1.5 kB)
+Collecting proglog<=1.0.0 (from moviepy->isaaclab_rl==0.4.4)
+  Downloading proglog-0.1.12-py3-none-any.whl.metadata (794 bytes)
+Collecting python-dotenv>=0.10 (from moviepy->isaaclab_rl==0.4.4)
+  Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Requirement already satisfied: absl-py>=0.4 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (2.5.1)
+Requirement already satisfied: grpcio<2.0,>=1.74.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (1.86.1)
+Requirement already satisfied: markdown>=2.6.8 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (3.11.4)
+Requirement already satisfied: tensorboard-data-server<0.8.0,>=0.7.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (0.7.2)
+Requirement already satisfied: werkzeug>=1.0.1 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (3.1.9)
+Requirement already satisfied: PyYAML>=5.1.0 in ./_isaac_sim/exts/omni.pip.compute/pip_prebundle (from omegaconf<2.4,>=2.2->hydra-core->isaaclab_rl==0.4.4) (6.0.2)
+Collecting tqdm (from proglog<=1.0.0->moviepy->isaaclab_rl==0.4.4)
+  Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from sympy>=1.13.3->torch>=2.7->isaaclab_rl==0.4.4) (1.3.0)
+Requirement already satisfied: markupsafe>=2.1.1 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from werkzeug>=1.0.1->tensorboard->isaaclab_rl==0.4.4) (3.0.2)
+Downloading packaging-23.2-py3-none-any.whl (53 kB)
+Downloading h5py-3.16.0-cp311-cp311-manylinux_2_28_x86_64.whl (5.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 31.2 MB/s eta 0:00:00
+Downloading hydra_core-1.3.8-py3-none-any.whl (168 kB)
+Downloading moviepy-2.2.1-py3-none-any.whl (129 kB)
+Downloading decorator-5.3.2-py3-none-any.whl (11 kB)
+Downloading imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl (68.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 68.0/68.0 MB 28.5 MB/s eta 0:00:00
+Downloading omegaconf-2.3.1-py3-none-any.whl (79 kB)
+Downloading proglog-0.1.12-py3-none-any.whl (6.3 kB)
+Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+Building wheels for collected packages: isaaclab_rl, antlr4-python3-runtime
+  Building editable for isaaclab_rl (pyproject.toml): started
+  Building editable for isaaclab_rl (pyproject.toml): finished with status 'done'
+  Created wheel for isaaclab_rl: filename=isaaclab_rl-0.4.4-0.editable-py3-none-any.whl size=3542 sha256=dacc86c1abdfb64026ad0c96ab65ac20ac74171d8ee3a04075008ac5a55861c9
+  Stored in directory: /tmp/pip-ephem-wheel-cache-eo3d4kbk/wheels/ba/00/71/621658d64f5b16b4a6e5ae7095e8a3da5c612b236288d3a5af
+  Building wheel for antlr4-python3-runtime (pyproject.toml): started
+  Building wheel for antlr4-python3-runtime (pyproject.toml): finished with status 'done'
+  Created wheel for antlr4-python3-runtime: filename=antlr4_python3_runtime-4.9.3-py3-none-any.whl size=144590 sha256=6726e7483f4fa009be157c2e21161142886c78fd948342788f03c8908a26d213
+  Stored in directory: /home/rokey/.cache/pip/wheels/1a/97/32/461f837398029ad76911109f07047fde1d7b661a147c7c56d1
+Successfully built isaaclab_rl antlr4-python3-runtime
+Installing collected packages: antlr4-python3-runtime, tqdm, python-dotenv, packaging, omegaconf, imageio_ffmpeg, h5py, decorator, proglog, hydra-core, moviepy, isaaclab_rl
+  Attempting uninstall: packaging
+    Found existing installation: packaging 26.4
+    Uninstalling packaging-26.4:
+      Successfully uninstalled packaging-26.4
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+nvidia-srl-usd 2.0.0 requires usd-core<26.0,>=25.2.post1; python_version >= "3.11", which is not installed.
+pytest 9.2.0 requires packaging>=24, but you have packaging 23.2 which is incompatible.
+Successfully installed antlr4-python3-runtime-4.9.3 decorator-5.3.2 h5py-3.16.0 hydra-core-1.3.8 imageio_ffmpeg-0.8.2 isaaclab_rl-0.4.4 moviepy-2.2.1 omegaconf-2.3.1 packaging-23.2 proglog-0.1.12 python-dotenv-1.2.4 tqdm-4.70.1
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /home/rokey/IsaacLab/_isaac_sim/kit/python/bin/python3 -m pip install --upgrade pip
+	 module: /home/rokey/IsaacLab/source/isaaclab_assets
+Obtaining file:///home/rokey/IsaacLab/source/isaaclab_assets
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: isaaclab_assets
+  Building editable for isaaclab_assets (pyproject.toml): started
+  Building editable for isaaclab_assets (pyproject.toml): finished with status 'done'
+  Created wheel for isaaclab_assets: filename=isaaclab_assets-0.2.3-0.editable-py3-none-any.whl size=3030 sha256=8fa636f79d115b14400551dd2b990c85372b5437ed8a5d66fd8473de1526c074
+  Stored in directory: /tmp/pip-ephem-wheel-cache-geyeyx90/wheels/95/31/68/28120c399ad3348363c6c84d61729a3b2ff36d6c546f6df2be
+Successfully built isaaclab_assets
+Installing collected packages: isaaclab_assets
+Successfully installed isaaclab_assets-0.2.3
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /home/rokey/IsaacLab/_isaac_sim/kit/python/bin/python3 -m pip install --upgrade pip
+[INFO] Installing extra requirements such as learning frameworks...
+[INFO] Installing rl-framework: rsl_rl
+Obtaining file:///home/rokey/IsaacLab/source/isaaclab_rl
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: numpy<2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab_rl==0.4.4) (1.26.0)
+Requirement already satisfied: torch>=2.7 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (2.7.0+cu128)
+Requirement already satisfied: torchvision>=0.14.1 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (0.22.0+cu128)
+Requirement already satisfied: protobuf!=5.26.0,>=4.25.8 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (7.37.0)
+Requirement already satisfied: hydra-core in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (1.3.8)
+Requirement already satisfied: h5py in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (3.16.0)
+Requirement already satisfied: tensorboard in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (2.22.0)
+Requirement already satisfied: moviepy in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (2.2.1)
+Requirement already satisfied: pillow==11.3.0 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from isaaclab_rl==0.4.4) (11.3.0)
+Requirement already satisfied: packaging<24 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_rl==0.4.4) (23.2)
+Collecting rsl-rl-lib==3.0.1 (from isaaclab_rl==0.4.4)
+  Downloading rsl_rl_lib-3.0.1-py3-none-any.whl.metadata (5.4 kB)
+Collecting onnxscript>=0.5 (from isaaclab_rl==0.4.4)
+  Downloading onnxscript-0.7.2-py3-none-any.whl.metadata (13 kB)
+Collecting tensordict>=0.7.0 (from rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading tensordict-0.15.7-py3-none-any.whl.metadata (13 kB)
+Collecting GitPython (from rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading gitpython-3.2.1-py3-none-any.whl.metadata (13 kB)
+Collecting onnx (from rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Using cached onnx-1.23.2-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.7 kB)
+Collecting ml_dtypes (from onnxscript>=0.5->isaaclab_rl==0.4.4)
+  Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
+Collecting onnx_ir<2,>=0.1.16 (from onnxscript>=0.5->isaaclab_rl==0.4.4)
+  Downloading onnx_ir-1.2.0-py3-none-any.whl.metadata (3.3 kB)
+Requirement already satisfied: typing_extensions>=4.10 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from onnxscript>=0.5->isaaclab_rl==0.4.4) (4.16.0)
+Requirement already satisfied: filelock in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (3.13.1)
+Requirement already satisfied: sympy>=1.13.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (1.13.3)
+Requirement already satisfied: networkx in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (3.3)
+Requirement already satisfied: jinja2 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (3.1.6)
+Requirement already satisfied: fsspec in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (2024.6.1)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.61)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.57)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.57 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.57)
+Requirement already satisfied: nvidia-cudnn-cu12==9.7.1.26 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (9.7.1.26)
+Requirement already satisfied: nvidia-cublas-cu12==12.8.3.14 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.3.14)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.3.41 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (11.3.3.41)
+Requirement already satisfied: nvidia-curand-cu12==10.3.9.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (10.3.9.55)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.2.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (11.7.2.55)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.7.53 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.5.7.53)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.6.3 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (0.6.3)
+Requirement already satisfied: nvidia-nccl-cu12==2.26.2 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (2.26.2)
+Requirement already satisfied: nvidia-nvtx-cu12==12.8.55 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.55)
+Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.61 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (12.8.61)
+Requirement already satisfied: nvidia-cufile-cu12==1.13.0.11 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from torch>=2.7->isaaclab_rl==0.4.4) (1.13.0.11)
+Requirement already satisfied: triton==3.3.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from torch>=2.7->isaaclab_rl==0.4.4) (3.3.0)
+Requirement already satisfied: setuptools>=40.8.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from triton==3.3.0->torch>=2.7->isaaclab_rl==0.4.4) (78.1.1)
+Requirement already satisfied: omegaconf<2.4,>=2.2 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from hydra-core->isaaclab_rl==0.4.4) (2.3.1)
+Requirement already satisfied: antlr4-python3-runtime==4.9.* in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from hydra-core->isaaclab_rl==0.4.4) (4.9.3)
+Requirement already satisfied: decorator<6.0,>=4.0.2 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from moviepy->isaaclab_rl==0.4.4) (5.3.2)
+Requirement already satisfied: imageio<3.0,>=2.5 in ./_isaac_sim/exts/omni.pip.compute/pip_prebundle (from moviepy->isaaclab_rl==0.4.4) (2.37.0)
+Requirement already satisfied: imageio_ffmpeg>=0.2.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from moviepy->isaaclab_rl==0.4.4) (0.8.2)
+Requirement already satisfied: proglog<=1.0.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from moviepy->isaaclab_rl==0.4.4) (0.1.12)
+Requirement already satisfied: python-dotenv>=0.10 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from moviepy->isaaclab_rl==0.4.4) (1.2.4)
+Requirement already satisfied: absl-py>=0.4 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (2.5.1)
+Requirement already satisfied: grpcio<2.0,>=1.74.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (1.86.1)
+Requirement already satisfied: markdown>=2.6.8 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (3.11.4)
+Requirement already satisfied: tensorboard-data-server<0.8.0,>=0.7.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (0.7.2)
+Requirement already satisfied: werkzeug>=1.0.1 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensorboard->isaaclab_rl==0.4.4) (3.1.9)
+Requirement already satisfied: PyYAML>=5.1.0 in ./_isaac_sim/exts/omni.pip.compute/pip_prebundle (from omegaconf<2.4,>=2.2->hydra-core->isaaclab_rl==0.4.4) (6.0.2)
+INFO: pip is looking at multiple versions of ml-dtypes to determine which version is compatible with other requirements. This could take a while.
+Collecting ml_dtypes (from onnxscript>=0.5->isaaclab_rl==0.4.4)
+  Downloading ml_dtypes-0.6.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+  Downloading ml_dtypes-0.5.4-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.9 kB)
+Requirement already satisfied: tqdm in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from proglog<=1.0.0->moviepy->isaaclab_rl==0.4.4) (4.70.1)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./_isaac_sim/exts/omni.isaac.ml_archive/pip_prebundle (from sympy>=1.13.3->torch>=2.7->isaaclab_rl==0.4.4) (1.3.0)
+INFO: pip is looking at multiple versions of tensordict to determine which version is compatible with other requirements. This could take a while.
+Collecting tensordict>=0.7.0 (from rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading tensordict-0.15.6-py3-none-any.whl.metadata (13 kB)
+  Downloading tensordict-0.15.5-py3-none-any.whl.metadata (13 kB)
+  Downloading tensordict-0.15.4-py3-none-any.whl.metadata (13 kB)
+  Downloading tensordict-0.15.3-py3-none-any.whl.metadata (13 kB)
+  Downloading tensordict-0.15.2-py3-none-any.whl.metadata (13 kB)
+  Downloading tensordict-0.15.1-py3-none-any.whl.metadata (13 kB)
+  Downloading tensordict-0.15.0-py3-none-any.whl.metadata (13 kB)
+INFO: pip is still looking at multiple versions of tensordict to determine which version is compatible with other requirements. This could take a while.
+  Downloading tensordict-0.14.3-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (13 kB)
+Requirement already satisfied: cloudpickle in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from tensordict>=0.7.0->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4) (3.1.3)
+Collecting importlib_metadata (from tensordict>=0.7.0->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading importlib_metadata-10.2.0-py3-none-any.whl.metadata (4.6 kB)
+Collecting orjson (from tensordict>=0.7.0->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+Collecting pyvers<0.3.0,>=0.2.0 (from tensordict>=0.7.0->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading pyvers-0.2.3-py3-none-any.whl.metadata (5.8 kB)
+Requirement already satisfied: markupsafe>=2.1.1 in ./_isaac_sim/extscache/omni.kit.pip_archive-0.0.0+69cbf6ad.lx64.cp311/pip_prebundle (from werkzeug>=1.0.1->tensorboard->isaaclab_rl==0.4.4) (3.0.2)
+Collecting gitdb<5,>=4.0.1 (from GitPython->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading gitdb-4.0.12-py3-none-any.whl.metadata (1.2 kB)
+Collecting smmap<6,>=3.0.1 (from gitdb<5,>=4.0.1->GitPython->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading smmap-5.0.3-py3-none-any.whl.metadata (4.6 kB)
+Collecting zipp>=3.20 (from importlib_metadata->tensordict>=0.7.0->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting lazy-importer>=0.1 (from importlib_metadata->tensordict>=0.7.0->rsl-rl-lib==3.0.1->isaaclab_rl==0.4.4)
+  Downloading lazy_importer-0.1.0-py3-none-any.whl.metadata (7.3 kB)
+Downloading rsl_rl_lib-3.0.1-py3-none-any.whl (48 kB)
+Downloading onnxscript-0.7.2-py3-none-any.whl (754 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 754.2/754.2 kB 27.6 MB/s eta 0:00:00
+Downloading onnx-1.23.2-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (8.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.9/8.9 MB 39.1 MB/s eta 0:00:00
+Downloading ml_dtypes-0.5.4-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (5.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 38.2 MB/s eta 0:00:00
+Downloading onnx_ir-1.2.0-py3-none-any.whl (197 kB)
+Downloading tensordict-0.14.3-cp311-cp311-manylinux_2_28_x86_64.whl (601 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 601.1/601.1 kB 38.8 MB/s eta 0:00:00
+Downloading gitpython-3.2.1-py3-none-any.whl (231 kB)
+Downloading gitdb-4.0.12-py3-none-any.whl (62 kB)
+Downloading pyvers-0.2.3-py3-none-any.whl (11 kB)
+Downloading importlib_metadata-10.2.0-py3-none-any.whl (34 kB)
+Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+Downloading lazy_importer-0.1.0-py3-none-any.whl (12 kB)
+Downloading smmap-5.0.3-py3-none-any.whl (24 kB)
+Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+Building wheels for collected packages: isaaclab_rl
+  Building editable for isaaclab_rl (pyproject.toml): started
+  Building editable for isaaclab_rl (pyproject.toml): finished with status 'done'
+  Created wheel for isaaclab_rl: filename=isaaclab_rl-0.4.4-0.editable-py3-none-any.whl size=3544 sha256=4365195a2795c9d25878fa368e0b3c66c49fd15ce8a601217689379491a05cf7
+  Stored in directory: /tmp/pip-ephem-wheel-cache-o59tax7i/wheels/ba/00/71/621658d64f5b16b4a6e5ae7095e8a3da5c612b236288d3a5af
+Successfully built isaaclab_rl
+Installing collected packages: zipp, smmap, pyvers, orjson, ml_dtypes, lazy-importer, onnx, importlib_metadata, gitdb, onnx_ir, GitPython, tensordict, onnxscript, rsl-rl-lib, isaaclab_rl
+  Attempting uninstall: isaaclab_rl
+    Found existing installation: isaaclab_rl 0.4.4
+    Uninstalling isaaclab_rl-0.4.4:
+      Successfully uninstalled isaaclab_rl-0.4.4
+Successfully installed GitPython-3.2.1 gitdb-4.0.12 importlib_metadata-10.2.0 isaaclab_rl-0.4.4 lazy-importer-0.1.0 ml_dtypes-0.5.4 onnx-1.23.2 onnx_ir-1.2.0 onnxscript-0.7.2 orjson-3.13.0 pyvers-0.2.3 rsl-rl-lib-3.0.1 smmap-5.0.3 tensordict-0.14.3 zipp-4.1.2
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /home/rokey/IsaacLab/_isaac_sim/kit/python/bin/python3 -m pip install --upgrade pip
+Obtaining file:///home/rokey/IsaacLab/source/isaaclab_mimic
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: tomli in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_mimic==1.0.15) (2.5.0)
+Requirement already satisfied: ipywidgets==8.1.5 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from isaaclab_mimic==1.0.15) (8.1.5)
+Requirement already satisfied: comm>=0.1.3 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.2.3)
+Requirement already satisfied: ipython>=6.1.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (9.19.1)
+Requirement already satisfied: traitlets>=4.3.1 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (5.16.1)
+Requirement already satisfied: widgetsnbextension~=4.0.12 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (4.0.16)
+Requirement already satisfied: jupyterlab-widgets~=3.0.12 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (3.0.17)
+WARNING: isaaclab-mimic 1.0.15 does not provide the extra 'rsl-rl'
+Requirement already satisfied: ipython-pygments-lexers>=1.0.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (1.2.0)
+Requirement already satisfied: jedi>=0.18.2 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.20.2)
+Requirement already satisfied: matplotlib-inline>=0.1.6 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.2.2)
+Requirement already satisfied: pexpect>4.6 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (4.9.0)
+Requirement already satisfied: prompt_toolkit<3.1.0,>=3.0.41 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (3.0.53)
+Requirement already satisfied: psutil>=7 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (7.2.2)
+Requirement already satisfied: pygments>=2.14.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (2.21.0)
+Requirement already satisfied: stack_data>=0.6.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.6.3)
+Requirement already satisfied: typing_extensions>=4.6 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (4.16.0)
+Requirement already satisfied: parso<0.9.0,>=0.8.7 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from jedi>=0.18.2->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.8.8)
+Requirement already satisfied: ptyprocess>=0.5 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from pexpect>4.6->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.7.0)
+Requirement already satisfied: wcwidth>=0.1.4 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from prompt_toolkit<3.1.0,>=3.0.41->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.9.6)
+Requirement already satisfied: executing>=1.2.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (2.3.0)
+Requirement already satisfied: asttokens>=2.1.0 in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (3.0.2)
+Requirement already satisfied: pure-eval in ./_isaac_sim/kit/python/lib/python3.11/site-packages (from stack_data>=0.6.0->ipython>=6.1.0->ipywidgets==8.1.5->isaaclab_mimic==1.0.15) (0.2.4)
+Building wheels for collected packages: isaaclab_mimic
+  Building editable for isaaclab_mimic (pyproject.toml): started
+  Building editable for isaaclab_mimic (pyproject.toml): finished with status 'done'
+  Created wheel for isaaclab_mimic: filename=isaaclab_mimic-1.0.15-0.editable-py3-none-any.whl size=3130 sha256=c6629cb83634d96ce43287f87c51d3550e7bbfb61fa6e09d589522891f60b9cd
+  Stored in directory: /tmp/pip-ephem-wheel-cache-ww6u63lz/wheels/5f/76/3e/6fb1da3fabb948550d518873aa39f99dd4800421fb7085ac34
+Successfully built isaaclab_mimic
+Installing collected packages: isaaclab_mimic
+  Attempting uninstall: isaaclab_mimic
+    Found existing installation: isaaclab_mimic 1.0.15
+    Uninstalling isaaclab_mimic-1.0.15:
+      Successfully uninstalled isaaclab_mimic-1.0.15
+Successfully installed isaaclab_mimic-1.0.15
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3.1
+[notice] To update, run: /home/rokey/IsaacLab/_isaac_sim/kit/python/bin/python3 -m pip install --upgrade pip
+[INFO] Setting up vscode settings...

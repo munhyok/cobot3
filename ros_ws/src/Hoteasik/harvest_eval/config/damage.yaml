@@ -11,3 +11,15 @@ update_hz: 5.0        # primvar 쓰기 주기 (값이 바뀐 열매만)
 drop_z_m: 0.15        # m. 절단 높이보다 이만큼 아래면 낙하
 held_radius_m: 0.05   # m. 그립 패드 중점과 이 거리 안이면 쥐고 있음
 grade_bounds: [0.1, 0.5]   # display: none < 0.1 <= light < 0.5 <= severe
+
+# USD scene bindings; change these when using another robot or strawberry asset.
+gripper_prefixes:
+  - /World/M0609/left_inner_finger
+  - /World/M0609/right_inner_finger
+  - /World/M0609/left_grip_pad
+  - /World/M0609/right_grip_pad
+gripper_pad_paths:
+  - /World/M0609/left_grip_pad
+  - /World/M0609/right_grip_pad
+berry_child_name: Berry
+body_mesh_child_name: Body

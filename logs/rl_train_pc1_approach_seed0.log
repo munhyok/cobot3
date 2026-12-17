@@ -1,0 +1,89 @@
+[3gH    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H    H [INFO] Using python from: /home/rokey/IsaacLab/_isaac_sim/python.sh
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/rokey/IsaacLab/apps/isaaclab.python.headless.kit
+Setting seed: 0
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 0
+	Physics step-size     : 0.008333333333333333
+	Rendering step-size   : 0.03333333333333333
+	Environment step-size : 0.03333333333333333
+[INFO]: Time taken for scene creation : 20.850480 seconds
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 256
+	Environment spacing   : 4.0
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : []
+	Replicate physics     : False
+[INFO]: Starting the simulation. This may take a few seconds. Please wait...
+[INFO]: Time taken for simulation start : 2.369305 seconds
+[INFO]: Completed setting up the environment...
+[pc1_approach_seed0 it=001/300] steps=8,192 fps=3,588 rew=-0.4748
+[pc1_approach_seed0 it=010/300] steps=81,920 fps=4,093 rew=-0.4347
+Loading user config located at: '/home/rokey/isaacsim/kit/data/Kit/Isaac-Sim/5.1/user.config.json'
+[Info] [carb] Logging to file: /home/rokey/isaacsim/kit/logs/Kit/Isaac-Sim/5.1/kit_20261216_144229.log
+2026-12-16T05:42:29Z [126ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-16T05:42:29Z [553ms] [Warning] [carb] Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks v1.0] (plugin: <default plugin>), by client: omni.physics.physx.plugin. Add it to CARB_PLUGIN_IMPL_DEPS() macro of a client.
+2026-12-16T05:42:29Z [559ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+2026-12-16T05:42:32Z [3,113ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+2026-12-16T05:42:32Z [3,113ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics (ARL)
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.196.07    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 5080 Laptop.. | Yes: 0 |     | 16303   MB | 10de      | 0          |
+|     |                                  |        |     |            | 2c19      | 439ac439.. |
+|     |                                  |        |     |            | 1         |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Intel(R) Graphics (ARL)          |        |     | 47779   MB | 8086      | 0          |
+|     |                                  |        |     |            | 7d67      | 8680677d.. |
+|     |                                  |        |     |            | 0         |            |
+|=============================================================================================|
+| OS: 24.04.5 LTS (Noble Numbat) ubuntu, Version: 24.04.5, Kernel: 6.14.0-27-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12101011 (1.21.1.11)
+| Processor: Intel(R) Core(TM) Ultra 9 275HX
+| Cores: 24 | Logical Cores: 24
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 63706 | Free Memory: 52660
+| Total Page/Swap (MB): 8191 | Free Page/Swap: 8191
+|---------------------------------------------------------------------------------------------|
+2026-12-16T05:42:32Z [3,385ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-12-16T05:42:32Z [3,395ms] [Warning] [gpu.foundation.plugin] PCIe link width current (8) and maximum (16) for device 0 don't match.
+2026-12-16T05:42:32Z [3,395ms] [Warning] [gpu.foundation.plugin] IOMMU is enabled.
+2026-12-16T05:42:32Z [3,395ms] [Warning] [gpu.foundation.plugin] Detected IOMMU is enabled. Running CUDA peer-to-peer bandwidth and latency validation.
+Unidirectional P2P=Enabled Bandwidth (P2P Writes) Matrix (GB/s)
+   D\D     0 
+     0 522.40 
+P2P=Enabled Latency (P2P Writes) Matrix (us)
+   GPU     0 
+     0   2.06 
+
+   CPU     0 
+     0   1.65 
+2026-12-16T05:42:39Z [10,019ms] [Warning] [omni.fabric.plugin] removePath called on non-existent path /World/Template/Asset_0000/anchor/FixedJoint 
+
+2026-12-16T05:42:56Z [26,932ms] [Warning] [isaaclab.assets.articulation.articulation] Not all actuators are configured! Total number of actuated joints not equal to number of joints available: 9 != 14.
+Traceback (most recent call last):
+  File "/home/rokey/Desktop/cobot3/ros_ws/src/RL/scripts/train_option.py", line 221, in <module>
+    main()
+  File "/home/rokey/Desktop/cobot3/ros_ws/src/RL/scripts/train_option.py", line 178, in main
+    pd = Normal(mean, std)
+         ^^^^^^^^^^^^^^^^^
+  File "/home/rokey/IsaacLab/_isaac_sim/kit/python/lib/python3.11/site-packages/torch/distributions/normal.py", line 60, in __init__
+    super().__init__(batch_shape, validate_args=validate_args)
+  File "/home/rokey/IsaacLab/_isaac_sim/kit/python/lib/python3.11/site-packages/torch/distributions/distribution.py", line 72, in __init__
+    raise ValueError(
+ValueError: Expected parameter loc (Tensor of shape (2048, 5)) of distribution Normal(loc: torch.Size([2048, 5]), scale: torch.Size([2048, 5])) to satisfy the constraint Real(), but found invalid values:
+tensor([[nan, nan, nan, nan, nan],
+        [nan, nan, nan, nan, nan],
+        [nan, nan, nan, nan, nan],
+        ...,
+        [nan, nan, nan, nan, nan],
+        [nan, nan, nan, nan, nan],
+        [nan, nan, nan, nan, nan]], device='cuda:0', grad_fn=<AddmmBackward0>)
+2026-12-16T05:43:36Z [66,946ms] [Warning] [omni.physx.plugin] USD stage detach not called, holding a loose ptr to a stage!
+2026-12-16T05:43:36Z [67,414ms] [Warning] [carb] Recursive unloadAllPlugins() detected!

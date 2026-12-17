@@ -44,15 +44,15 @@ ros2 launch strawberry_zone_harvest_v2 zone_harvest_v2.launch.py
 | `cut_held` | 절단됨, 최근 0.2 s 안에 그리퍼와 접촉했거나 그립 패드 중점에서 `held_radius_m`(5 cm) 안 |
 | `cut` | 절단됨, 위 둘 다 아님 |
 
-| 지표 | 뜻 |
-|---|---|
-| `ripe_harvest_rate` | 익은 열매 중 절단 수 / 익은 열매 수 (익은 열매가 없으면 null) |
-| `unripe_cut` | 덜 익은데 자른 수 |
-| `dropped` | `cut_dropped` 수 |
-| `cut_damage_mean/max` | 절단된 열매의 멍 표시값(0~1) 평균·최대 |
-| `grade_counts` | 절단된 열매의 멍 등급: none < 0.1 ≤ light < 0.5 ≤ severe |
-| `neighbor_damaged` | 자르지 않았는데 멍이 생긴 열매 수 (이웃 열매 손상) |
-| `unknown_ripeness` | `berries.json`에 없는 열매 수 (익음 분모에서 제외) |
+| 지표                    | 뜻                                               |
+| --------------------- | ----------------------------------------------- |
+| `ripe_harvest_rate`   | 익은 열매 중 절단 수 / 익은 열매 수 (익은 열매가 없으면 null)        |
+| `unripe_cut`          | 덜 익은데 자른 수                                      |
+| `dropped`             | `cut_dropped` 수                                 |
+| `cut_damage_mean/max` | 절단된 열매의 멍 표시값(0~1) 평균·최대                        |
+| `grade_counts`        | 절단된 열매의 멍 등급: none < 0.1 ≤ light < 0.5 ≤ severe |
+| `neighbor_damaged`    | 자르지 않았는데 멍이 생긴 열매 수 (이웃 열매 손상)                  |
+| `unknown_ripeness`    | `berries.json`에 없는 열매 수 (익음 분모에서 제외)            |
 
 익음 정답: `world/strawberries/berries.json`의 `ripe`, 열매 prim이 참조하는 `berry_NNN.usd` 이름으로 매칭.
 
@@ -97,13 +97,13 @@ D는 실제 손상량이 아니라 **상대 비교용 지수**다. 값은 `confi
 
 ## 진행 상태 (2026-12-14)
 
-| 항목 | 상태 |
-|---|---|
-| 단위 테스트 (Isaac·ROS 없이) | 24 passed |
-| 멍 재질 확인 (spike) | 완료 — 분홍빛으로 표시, 그대로 사용 |
-| 정지 상태 확인 (모든 열매 멍 0) | 미완 — 첫 실행은 명령 경로 오류로 시작 안 됨 (트러블슈팅 문서 1번) |
-| v2 전체 수확 + 지표 파일 + 2회 일치 + FPS 비교 | 미완 |
-| 임계값 보정 | 미완 (v2 실행 로그 필요) |
+| 항목                                | 상태                                        |
+| --------------------------------- | ----------------------------------------- |
+| 단위 테스트 (Isaac·ROS 없이)             | 24 passed                                 |
+| 멍 재질 확인 (spike)                   | 완료 — 분홍빛으로 표시, 그대로 사용                     |
+| 정지 상태 확인 (모든 열매 멍 0)              | 미완 — 첫 실행은 명령 경로 오류로 시작 안 됨 (트러블슈팅 문서 1번) |
+| v2 전체 수확 + 지표 파일 + 2회 일치 + FPS 비교 | 미완                                        |
+| 임계값 보정                            | 미완 (v2 실행 로그 필요)                          |
 
 트러블슈팅: `docs/troubleshooting/Hoteasik/20261214_1427_hoteasik_수확평가멍표시.md`
 
@@ -115,15 +115,15 @@ D는 실제 손상량이 아니라 **상대 비교용 지수**다. 값은 `confi
 
 ## 파일
 
-| 파일 | 역할 |
-|---|---|
-| `damage_model.py` | 접촉 → 손상 누적, 정점 가중치 (numpy) |
-| `metrics.py` | 결과 판정, 지표, CSV/JSON 저장 |
-| `fruit_registry.py` | 열매 id, 익음 정답 |
-| `damage_material.py` | 멍 재질 만들기·바인딩, primvar 쓰기 (pxr) |
-| `damage_probe.py` | Isaac 안 측정기: 접촉 구독, 칠하기, 판정, 표식, `/eval/fruit_states` 발행 |
-| `run_eval_sim.py` | v2 `run_cut_sim.py` 함수 재사용 + 측정기 |
-| `harvest_eval_node.py` | ROS 평가 노드: `/eval/summary`, 결과 저장 |
-| `tools/spike_damage_mdl.py` | 멍 재질 확인 실험 |
-| `config/damage.yaml` | 임계값·주기·판정 거리 |
-| `world/materials/berry_damage.mdl` | 멍 재질 (모델링 산출물) |
+| 파일                                 | 역할                                                       |
+| ---------------------------------- | -------------------------------------------------------- |
+| `damage_model.py`                  | 접촉 → 손상 누적, 정점 가중치 (numpy)                               |
+| `metrics.py`                       | 결과 판정, 지표, CSV/JSON 저장                                   |
+| `fruit_registry.py`                | 열매 id, 익음 정답                                             |
+| `damage_material.py`               | 멍 재질 만들기·바인딩, primvar 쓰기 (pxr)                           |
+| `damage_probe.py`                  | Isaac 안 측정기: 접촉 구독, 칠하기, 판정, 표식, `/eval/fruit_states` 발행 |
+| `run_eval_sim.py`                  | v2 `run_cut_sim.py` 함수 재사용 + 측정기                         |
+| `harvest_eval_node.py`             | ROS 평가 노드: `/eval/summary`, 결과 저장                        |
+| `tools/spike_damage_mdl.py`        | 멍 재질 확인 실험                                               |
+| `config/damage.yaml`               | 임계값·주기·판정 거리                                             |
+| `world/materials/berry_damage.mdl` | 멍 재질 (모델링 산출물)                                           |
