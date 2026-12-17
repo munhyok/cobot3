@@ -114,6 +114,9 @@ class HarvestCoordinatorV2(Node):
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
         self.declare_parameter('brake_hz', 20.0)
         self.declare_parameter('enable_place_and_exchange', False)  # True면 수확 후 상자 적재 + FULL 시 Y-스테이션 교환
+        self.declare_parameter('min_confidence', 0.50)
+        self.declare_parameter('max_target_abs_x_m', 0.25)
+        self.declare_parameter('min_target_abs_y_m', 0.48)
 
         zones_file = str(self.get_parameter('zones_file').value)
         if not zones_file:
@@ -136,6 +139,9 @@ class HarvestCoordinatorV2(Node):
 
         gp = self.get_parameter
         self._min_ripeness = float(gp('min_ripeness').value)
+        self._min_confidence = float(gp('min_confidence').value)
+        self._max_target_abs_x_m = float(gp('max_target_abs_x_m').value)
+        self._min_target_abs_y_m = float(gp('min_target_abs_y_m').value)
         self._base_frame = str(gp('base_frame').value)
         self._service_timeout = float(gp('service_timeout_s').value)
         self._action_timeout = float(gp('action_timeout_s').value)
@@ -894,6 +900,22 @@ class HarvestCoordinatorV2(Node):
                             self._cp()
                             attempted.append(xyz)
                             berry_id = res.berry_ids[i] if i < len(res.berry_ids) else f'berry_{i}'
+                            conf_i = float(res.confidences[i]) if i < len(res.confidences) else 1.0
+                            if conf_i < self._min_confidence:
+                                stats['skip_cam'] += 1
+                                self._label(canvas, i, 'X', True)
+                                self.get_logger().info(
+                                    f'수확 건너뜀 [{berry_id}]: 신뢰도 낮음 (conf={conf_i:.2f} < {self._min_confidence:.2f})'
+                                )
+                                continue
+                            if abs(xyz[0]) > self._max_target_abs_x_m or abs(xyz[1]) < self._min_target_abs_y_m:
+                                stats['skip_cam'] += 1
+                                self._label(canvas, i, 'X', True)
+                                self.get_logger().info(
+                                    f'수확 건너뜀 [{berry_id}]: 안전 작업영역 외 '
+                                    f'(x={xyz[0]:+.3f}, y={xyz[1]:+.3f}, 한계 |x|<={self._max_target_abs_x_m:.2f}, |y|>={self._min_target_abs_y_m:.2f})'
+                                )
+                                continue
                             target = np.array(xyz, dtype=float)
                             planned_h = self._plan_harvest(target, q, bed_wall_y_m=live_bed_y)
                             if planned_h is None:

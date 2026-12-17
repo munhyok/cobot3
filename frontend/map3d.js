@@ -132,6 +132,111 @@ function buildWaitBay(scene) {
 }
 
 // ---- 로봇 (팔과 벨트는 움직이지 않고 위치만 옮긴다) ----
+const M0609_BASE_Z = 0.52; // MiR250 상판 위 m0609_base 높이 [m]
+// m0609_kinematics.py 와 동일한 URDF 기구학 체인: [x, y, z, roll, pitch, yaw]
+const M0609_JOINTS = [
+  [0.0, 0.0, 0.1345, 0.0, 0.0, 0.0],
+  [0.0, 0.0062, 0.0, 0.0, -1.571, -1.571],
+  [0.411, 0.0, 0.0, 0.0, 0.0, 1.571],
+  [0.0, -0.368, 0.0, 1.571, 0.0, 0.0],
+  [0.0, 0.0, 0.0, -1.571, 0.0, 0.0],
+  [0.0, -0.121, 0.0, 1.571, 0.0, 0.0],
+];
+const M0609_TCP_Z = 0.244;
+
+function linkCylinder(p1, p2, radius, material) {
+  const dir = new THREE.Vector3().subVectors(p2, p1);
+  const len = dir.length();
+  if (len < 1e-4) return null;
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10), material);
+  mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  return mesh;
+}
+
+class ArmOverlay3D {
+  constructor(parent) {
+    this.group = new THREE.Group();
+    this.group.position.set(0, 0, M0609_BASE_Z);
+    parent.add(this.group);
+
+    this.linkMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 });
+    this.jointMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
+    this.tcpMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+
+    const sphereGeo = new THREE.SphereGeometry(0.028, 10, 10);
+    const tcpGeo = new THREE.SphereGeometry(0.038, 12, 12);
+
+    this.frames = [];
+    this.skeletonMeshes = [];
+    let cur = this.group;
+    for (const [x, y, z, r, p, yw] of M0609_JOINTS) {
+      const mount = new THREE.Group();
+      mount.position.set(x, y, z);
+      mount.rotation.set(r, p, yw, "ZYX");
+      cur.add(mount);
+
+      const spin = new THREE.Group();
+      mount.add(spin);
+      const jMesh = new THREE.Mesh(sphereGeo, this.jointMat);
+      spin.add(jMesh);
+      this.skeletonMeshes.push(jMesh);
+      this.frames.push({ mount, spin });
+      cur = spin;
+    }
+
+    // 링크 막대: 각 자식 관절의 로컬 오프셋까지 연결
+    for (let i = 0; i < M0609_JOINTS.length - 1; i++) {
+      const [nx, ny, nz] = M0609_JOINTS[i + 1];
+      const cyl = linkCylinder(new THREE.Vector3(0, 0, 0), new THREE.Vector3(nx, ny, nz), 0.018, this.linkMat);
+      if (cyl) {
+        this.frames[i].spin.add(cyl);
+        this.skeletonMeshes.push(cyl);
+      }
+    }
+    const tcpCyl = linkCylinder(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, M0609_TCP_Z), 0.014, this.linkMat);
+    if (tcpCyl) {
+      cur.add(tcpCyl);
+      this.skeletonMeshes.push(tcpCyl);
+    }
+
+    const tcpBall = new THREE.Mesh(tcpGeo, this.tcpMat);
+    tcpBall.position.set(0, 0, M0609_TCP_Z);
+    cur.add(tcpBall);
+    this.skeletonMeshes.push(tcpBall);
+
+    this.targetDeg = [78, -25, 95, 0, 50, 90];
+    this.curDeg = [...this.targetDeg];
+  }
+
+  attachLinkShapes(shapes) {
+    let attached = 0;
+    for (let k = 1; k <= 6; k++) {
+      const geo = shapes[`arm_link_${k}`];
+      if (!geo) continue;
+      shapeMesh(this.frames[k - 1].spin, geo);
+      attached++;
+    }
+    if (attached === 6) {
+      for (const m of this.skeletonMeshes) m.visible = false;
+    }
+  }
+
+  setJoints(jointsDeg) {
+    if (!Array.isArray(jointsDeg) || jointsDeg.length !== 6) return;
+    for (let i = 0; i < 6; i++) {
+      if (Number.isFinite(jointsDeg[i])) this.targetDeg[i] = jointsDeg[i];
+    }
+  }
+
+  step(k) {
+    for (let i = 0; i < 6; i++) {
+      this.curDeg[i] += (this.targetDeg[i] - this.curDeg[i]) * k;
+      this.frames[i].spin.rotation.z = this.curDeg[i] * DEG;
+    }
+  }
+}
+
 class Robot {
   constructor(scene, id) {
     this.id = id;
@@ -141,12 +246,20 @@ class Robot {
     // 세 대가 같은 회색이라 바닥의 색 판으로 구분한다
     this.accent = new THREE.MeshBasicMaterial({ color: this.color });
     floorRect(this.root, [-MIR.length / 2 - 0.07, MIR.length / 2 + 0.07], [-MIR.width / 2 - 0.07, MIR.width / 2 + 0.07], 0.014, this.accent);
+    if (id === "harvester") {
+      this.arm = new ArmOverlay3D(this.root);
+    }
     scene.add(this.root);
   }
 
   setShapes(shapes) {
     if (this.id === "harvester") {
-      shapeMesh(this.root, shapes.harvester);
+      if (shapes.harvester_base && shapes.arm_link_1 && shapes.arm_link_6) {
+        shapeMesh(this.root, shapes.harvester_base);
+        this.arm?.attachLinkShapes(shapes);
+      } else {
+        shapeMesh(this.root, shapes.harvester);
+      }
       return;
     }
     shapeMesh(this.root, shapes.loader);
@@ -155,12 +268,13 @@ class Robot {
     this.berries.visible = Boolean(this.full);
   }
 
-  set({ pose, source, full }) {
+  set({ pose, source, full, joints }) {
     this.target = pose;
     this.root.visible = Boolean(pose);
     this.accent.color.setHex(source === "stale" ? STALE_COLOR : this.color);
     this.full = full;
     if (this.berries) this.berries.visible = Boolean(full);
+    if (this.arm && joints) this.arm.setJoints(joints);
   }
 
   step(k) {
@@ -173,6 +287,7 @@ class Robot {
     p.x += (x - p.x) * a;
     p.y += (y - p.y) * a;
     this.root.rotation.z += dyaw * a;
+    if (this.arm) this.arm.step(k);
     this.placed = true;
   }
 }

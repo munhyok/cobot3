@@ -147,6 +147,7 @@ function refreshMap() {
     source,
     status,
     label: status.text,
+    joints: state.joints,
   };
   const robots = {
     harvester,
@@ -355,6 +356,9 @@ function showReplayFrame(view, id) {
   if (view.harvester) {
     const { x, y, yaw, vel } = view.harvester;
     Object.assign(state, { x, y, yawDeg: (yaw * 180) / Math.PI, vel: Math.abs(vel), outriggerDown: Math.abs(vel) < 0.01 });
+  }
+  if (Array.isArray(view.joints) && view.joints.length === 6) {
+    state.joints = view.joints;
   }
   showSessionLabel(id);
   berryPage.showReplay(id, view.berries);
