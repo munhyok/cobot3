@@ -20,7 +20,7 @@
         </div>
         <div class="brand-titles">
           <h1>딸기농장 관제</h1>
-          <p>스마트 농장 통합 대시보드<span class="brand-sep"> &nbsp;|&nbsp; </span><span class="mono">HARVEST-AMR-01 (MiR250 + M0609)</span></p>
+          <p title="HARVEST-AMR-01 (MiR250 + M0609)">스마트 농장 통합 대시보드</p>
         </div>
       </div>
 
@@ -35,6 +35,7 @@
         <button class="page-tab active" data-page="overview">종합 현황</button>
         <button class="page-tab" data-page="berry">딸기 정보</button>
         <button class="page-tab" data-page="camera">카메라</button>
+        <button class="page-tab" data-page="stats">통계</button>
       </nav>
 
       <div class="status-controls">
@@ -98,7 +99,7 @@
             <div id="result-demo" class="result-demo" hidden>DEMO · 예시 값</div>
           </div>
           <div class="donut">
-            <svg role="img" aria-label="수확 결과 원그래프. 값은 아래 표에 있습니다"></svg>
+            <svg role="img" aria-label="수확 결과 원그래프. 값은 아래에 있습니다"></svg>
             <div class="donut-center">
               <span class="donut-label"></span>
               <strong class="donut-value"></strong>
@@ -106,10 +107,9 @@
             </div>
           </div>
           <p class="donut-note" hidden></p>
-          <table class="donut-table">
-            <thead><tr><th scope="col">구분</th><th scope="col">개수</th><th scope="col">비율</th></tr></thead>
-            <tbody></tbody>
-          </table>
+          <div class="result-table">
+            <div class="result-row head"><span>구분</span><span>개수</span><span title="수확을 시도한 딸기 전체 기준">비율</span></div>
+          </div>
         </div>
       </section>
 
@@ -212,6 +212,68 @@
           <div class="berry-list" data-berry="list"></div>
         </div>
       </section>
+    </main>
+
+    <!-- 네 번째 페이지: 세션별 통계 -->
+    <main id="page-stats" class="stats-body" hidden>
+      <div class="stats-bar">
+        <div class="stats-tabs">
+          <button class="active" data-stats-mode="graphs">그래프</button>
+          <button data-stats-mode="zones">구역별 맵</button>
+        </div>
+      </div>
+      <div class="stats-graphs" data-stats="graphs">
+      <section class="map-card stat-card wide">
+        <div class="stat-head">
+          <h2>세션별 수확 결과</h2>
+          <span class="stat-note stat-hint">막대를 누르면 그 세션의 정보가 옆에 나옵니다</span>
+          <span class="stat-note" data-stats="note"></span>
+          <div class="stat-legend" data-stats="harvest-legend"></div>
+        </div>
+        <div class="stat-chart" data-stats="harvest" role="img" aria-label="세션별 수확 시도를 성공과 실패로 나눈 막대 그래프"></div>
+      </section>
+      <section class="map-card stat-card">
+        <div class="stat-head">
+          <h2>세션별 수확률</h2>
+          <div class="stat-legend" data-stats="rate-legend"></div>
+        </div>
+        <div class="stat-chart" data-stats="rate" role="img" aria-label="세션별 수확률 변화 꺾은선 그래프"></div>
+      </section>
+      <section class="map-card stat-card">
+        <div class="stat-head">
+          <h2>세션별 실패 원인</h2>
+          <div class="stat-legend" data-stats="reasons-legend"></div>
+        </div>
+        <div class="stat-chart" data-stats="reasons" role="img" aria-label="세션별 실패 원인 개수 막대 그래프"></div>
+      </section>
+      <aside class="map-card stat-detail" data-stats="detail" hidden></aside>
+      <div class="stat-tip" data-stats="tip" hidden></div>
+      </div>
+      <div class="zone-page" data-stats="zones" hidden>
+        <section class="map-card zone-card">
+          <div class="stat-head">
+            <h2>구역별 성공률</h2>
+            <span class="stat-note">구역에 커서를 올리면 성공률이 나옵니다</span>
+            <div class="zone-tools">
+              <button data-zones="prev" aria-label="이전 세션" title="이전 세션">◀</button>
+              <strong data-zones="session"></strong>
+              <button data-zones="next" aria-label="다음 세션" title="다음 세션">▶</button>
+              <button data-zones="dots" aria-pressed="true">점 표시</button>
+            </div>
+          </div>
+          <div class="zone-map" data-zones="map">
+            <div class="zone-tip" data-zones="tip" hidden></div>
+          </div>
+        </section>
+        <aside class="map-card zone-side">
+          <h2>성공률이 낮은 구역</h2>
+          <div class="zone-row head"><span>구역</span><span>성공률</span><span>성공/시도</span></div>
+          <div class="zone-rows" data-zones="rows"></div>
+          <p class="zone-total" data-zones="total"></p>
+          <p class="stat-note" data-zones="note"></p>
+          <div class="zone-legend"><span><i class="stat-key stat-ok"></i>성공</span><span><i class="stat-key stat-fail"></i>실패</span></div>
+        </aside>
+      </div>
     </main>
 
     <!-- 세 번째 페이지: 카메라 + 로봇 위치·관절 값 -->

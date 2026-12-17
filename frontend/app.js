@@ -11,6 +11,7 @@ import { LoaderFleet, pathLengthAt } from "./loader_fleet.js";
 import { FarmMap3D, ROBOTS } from "./map3d.js";
 import { RobotPositions } from "./robot_positions.js";
 import { SessionMenu, sessionTime } from "./session_menu.js";
+import { SessionStats } from "./session_stats.js";
 
 const DEMO_TICK_MS = 260;
 const ESTOP_GRACE_MS = 1500;
@@ -62,6 +63,10 @@ try {
 const spots = new HarvestSpots(document.getElementById("spots-panel"), {
   mongoOk: () => state.mongoOk,
   onChange: (list) => map3d?.setSpots(list),
+});
+const stats = new SessionStats(document.getElementById("page-stats"), {
+  mongoOk: () => state.mongoOk,
+  picture: (range) => map3d?.topPicture(range) ?? Promise.reject(new Error("3D 맵 없음")),
 });
 map3d?.addExchangeView(document.getElementById("exchange-3d"));
 map3d?.ready.catch((err) => {
@@ -251,10 +256,11 @@ function setDemoMode(on) {
 
 function showPage(page) {
   document.querySelectorAll(".page-tab").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  for (const id of ["overview", "berry", "camera"]) document.getElementById(`page-${id}`).hidden = id !== page;
+  for (const id of ["overview", "berry", "camera", "stats"]) document.getElementById(`page-${id}`).hidden = id !== page;
   berryPage.setShown(page === "berry");
   cctv.setShown(page === "camera");
-  sessions.setSuspended(page === "camera");
+  stats.setShown(page === "stats");
+  sessions.setSuspended(page === "camera" || page === "stats"); // 재생은 1, 2번 페이지에서만 한다
 }
 
 function bindControls() {

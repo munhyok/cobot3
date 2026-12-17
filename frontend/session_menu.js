@@ -30,7 +30,7 @@ export class SessionMenu {
     this.currentId = null; // 지금 돌고 있는(가장 늦게 시작한) 세션
     this.live = false; // Isaac Sim / ROS2가 실제로 연결돼 동작 중인지
     this.replayId = null;
-    this.suspended = false; // 카메라 페이지를 보는 동안에는 재생을 멈추고 현재 세션을 보여준다
+    this.suspended = false; // 카메라와 통계 페이지를 보는 동안에는 재생을 멈춘다
     const get = (id) => document.getElementById(id);
     this.button = get("session-button");
     this.list = get("session-list");
@@ -55,7 +55,7 @@ export class SessionMenu {
     return this.replayId !== null;
   }
 
-  // 영상은 저장되지 않아 카메라 페이지에서는 예전 세션을 볼 수 없다. 돌아오면 멈춘 자리부터 이어서 재생한다
+  // 영상은 저장되지 않고, 통계는 모든 세션을 함께 보여주므로 두 페이지에서는 재생하지 않는다. 돌아오면 멈춘 자리부터 이어서 재생한다
   setSuspended(suspended) {
     if (suspended === this.suspended) return;
     this.suspended = suspended;
