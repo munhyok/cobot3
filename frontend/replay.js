@@ -33,10 +33,28 @@ function poseAt(rows, t) {
   return { ...pose, x: a[1] + (b[1] - a[1]) * k, y: a[2] + (b[2] - a[2]) * k, yaw: a[3] + turn * k };
 }
 
+function armAt(rows, t) {
+  if (!rows?.length) return null;
+  const i = indexAt(rows, t);
+  if (i < 0) return null;
+  const a = rows[i];
+  const b = rows[i + 1];
+  const RAD2DEG = 180 / Math.PI;
+  if (!b || b[0] - a[0] > GAP_MS) {
+    return { joints: a[1].map((v) => Math.round(v * RAD2DEG)), gripperRad: a[2] ?? null };
+  }
+  const k = (t - a[0]) / (b[0] - a[0]);
+  return {
+    joints: a[1].map((v, idx) => Math.round((v + (b[1][idx] - v) * k) * RAD2DEG)),
+    gripperRad: a[2] != null && b[2] != null ? a[2] + (b[2] - a[2]) * k : (a[2] ?? null),
+  };
+}
+
 export class SessionRecord {
   // data: GET /api/v1/ui/replay 의 값
-  constructor({ robots, berries }) {
+  constructor({ robots, arms = [], berries }) {
     this.robots = robots;
+    this.arms = arms;
     const rows = Object.values(robots).filter((r) => r.length);
     this.start = Math.min(...rows.map((r) => r[0][0]));
     this.end = Math.max(...rows.map((r) => r.at(-1)[0]));
@@ -72,6 +90,7 @@ export class SessionRecord {
 
   at(t) {
     const harvester = poseAt(this.robots.harvester, t);
+    const arm = armAt(this.arms, t);
     // 아직 끝나지 않은 딸기는 그때 그랬던 것처럼 결과를 비운다
     const berries = this.berries
       .filter((b) => b.startMs <= t)
@@ -81,6 +100,7 @@ export class SessionRecord {
     const grades = finished.filter((b) => b.status === "SUCCESS").map((b) => gradeOf(b.ripeness));
     return {
       harvester: harvester && { ...harvester, x: harvester.x + ODOM_ORIGIN.x, y: harvester.y + ODOM_ORIGIN.y },
+      joints: arm?.joints ?? null,
       activity: this.activityAt(t),
       front: poseAt(this.robots.loader_front, t),
       back: poseAt(this.robots.loader_back, t),

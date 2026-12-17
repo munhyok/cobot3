@@ -235,4 +235,15 @@ async def replay(session_id: str = Query(max_length=64)) -> StatusResponse:
                     log["nav_state_code"],
                 ]
             )
-    return StatusResponse(data={"robots": robots, "berries": await _read_berries(session_id)})
+    arms = []
+    async for alog in db["arm_logs"].find({"session_id": session_id}).sort("timestamp", 1):
+        arms.append(
+            [
+                alog["timestamp"] // 1_000_000,
+                alog["joint_positions"],
+                alog.get("gripper_rad"),
+            ]
+        )
+    return StatusResponse(
+        data={"robots": robots, "arms": arms, "berries": await _read_berries(session_id)}
+    )

@@ -225,6 +225,58 @@ SHAPES = {
     'crate_berries': Shape(LOADER).add('/World/Crates/full_0/Model/Fill', 0.012),
 }
 
+
+def add_articulated_m0609(shapes_dict):
+    """M0609 각 링크(base_link, link_1~link_6+그리퍼)를 개별 파트로 분리해 3D 관절 구동을 가능하게 한다."""
+    base = '/World/M0609'
+    joints = [UsdPhysics.Joint(p) for p in stage.GetPrimAtPath(f'{base}/joints').GetChildren()]
+    owner = {f'{base}/base_link': 'base_link'}
+    for _ in joints:
+        for j in joints:
+            b0, b1 = (str(r.GetTargets()[0]) for r in (j.GetBody0Rel(), j.GetBody1Rel()))
+            if b0 not in owner or b1 in owner:
+                continue
+            jname = j.GetPrim().GetName()
+            if jname.startswith('joint_') and jname[-1].isdigit():
+                owner[b1] = f'link_{jname[-1]}'
+            else:
+                owner[b1] = owner[b0]
+
+    # MiR250 + M0609 base_link -> harvester_base (MiR250 원점 기준)
+    mir_xform = xform('/World/MiR250')
+    base_shape = Shape(mir_xform).add('/World/MiR250', 0.014, ROBOT_SKIP)
+    link_shapes = {f'link_{k}': Shape(xform(f'{base}/link_{k}')) for k in range(1, 7)}
+
+    for prim in Usd.PrimRange(stage.GetPrimAtPath(base), Usd.TraverseInstanceProxies()):
+        path = str(prim.GetPath())
+        if not prim.IsA(UsdGeom.Gprim) or 'collision' in path or 'realsense' in path:
+            continue
+        img = UsdGeom.Imageable(prim)
+        if img.ComputeVisibility() == 'invisible' or img.ComputePurpose() in ('guide', 'proxy'):
+            continue
+        mesh = local_mesh(prim)
+        if mesh is None:
+            continue
+        body_path = '/'.join(path.split('/')[:4])
+        grp = owner.get(body_path, 'base_link')
+        target_shape = base_shape if grp == 'base_link' else link_shapes.get(grp)
+        if target_shape is None:
+            continue
+        m = matrix(UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(0)) @ target_shape.inv
+        pts = np.c_[mesh[0], np.ones(len(mesh[0]))] @ m
+        tri = mesh[1] if np.linalg.det(m[:3, :3]) > 0 else mesh[1][:, ::-1]
+        pts, tri = cluster(pts[:, :3], tri, 0 if len(mesh[1]) < 60 else 0.009)
+        if len(tri):
+            target_shape.parts.append((pts, tri, color_of(prim)))
+
+    shapes_dict['harvester_base'] = base_shape
+    for k in range(1, 7):
+        if link_shapes[f'link_{k}'].parts:
+            shapes_dict[f'arm_link_{k}'] = link_shapes[f'link_{k}']
+
+
+add_articulated_m0609(SHAPES)
+
 header, blobs, offset = {}, [], 0
 for name, shape in SHAPES.items():
     pos, col, idx = shape.arrays()
