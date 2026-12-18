@@ -23,6 +23,7 @@ import time
 from typing import List, Optional, Sequence, Tuple
 
 from geometry_msgs.msg import PointStamped, PoseStamped, Twist
+from nav_msgs.msg import Odometry
 import numpy as np
 import rclpy
 from rclpy.action import ActionClient
@@ -97,6 +98,8 @@ class HarvestCoordinatorV2(Node):
         self.declare_parameter('duplicate_tol_m', 0.03)
         self.declare_parameter('max_reapproach_retries', 3)
         self.declare_parameter('max_shake_retries', 2)
+        self.declare_parameter('max_place_retries', 3)
+        self.declare_parameter('loader_ready_wait_s', 15.0)
         self.declare_parameter('settle_s', -1.0)  # 음수면 zones 파일 값
         self.declare_parameter('arm_speed_deg_s', -1.0)  # 음수면 zones 파일 값, 0이면 보간 없음
         self.declare_parameter('init_arm_on_start', True)   # 시작 시 Home(카메라 위)로 옮긴 뒤 arm_ready
@@ -114,9 +117,12 @@ class HarvestCoordinatorV2(Node):
         self.declare_parameter('cmd_vel_topic', '/cmd_vel')
         self.declare_parameter('brake_hz', 20.0)
         self.declare_parameter('enable_place_and_exchange', False)  # True면 수확 후 상자 적재 + FULL 시 Y-스테이션 교환
-        self.declare_parameter('min_confidence', 0.50)
+        self.declare_parameter('min_confidence', 0.70)
         self.declare_parameter('max_target_abs_x_m', 0.25)
         self.declare_parameter('min_target_abs_y_m', 0.48)
+        self.declare_parameter('max_target_abs_y_m', 0.79)
+        self.declare_parameter('occlusion_min_dy_m', 0.04)
+        self.declare_parameter('occlusion_max_dx_m', 0.08)
 
         zones_file = str(self.get_parameter('zones_file').value)
         if not zones_file:
@@ -142,6 +148,9 @@ class HarvestCoordinatorV2(Node):
         self._min_confidence = float(gp('min_confidence').value)
         self._max_target_abs_x_m = float(gp('max_target_abs_x_m').value)
         self._min_target_abs_y_m = float(gp('min_target_abs_y_m').value)
+        self._max_target_abs_y_m = float(gp('max_target_abs_y_m').value)
+        self._occ_min_dy = float(gp('occlusion_min_dy_m').value)
+        self._occ_max_dx = float(gp('occlusion_max_dx_m').value)
         self._base_frame = str(gp('base_frame').value)
         self._service_timeout = float(gp('service_timeout_s').value)
         self._action_timeout = float(gp('action_timeout_s').value)
@@ -152,6 +161,12 @@ class HarvestCoordinatorV2(Node):
         self._dup_tol = float(gp('duplicate_tol_m').value)
         self._max_reapproach = int(gp('max_reapproach_retries').value)
         self._max_shake = int(gp('max_shake_retries').value)
+        self._max_place_retries = max(0, int(gp('max_place_retries').value))
+        self._loader_ready_wait_s = max(0.0, float(gp('loader_ready_wait_s').value))
+        self._berry_holding: Optional[bool] = None
+        self._last_harvest_retries: Tuple[int, int] = (0, 0)
+        self._loader_status: dict = {'front': 'IDLE', 'back': 'IDLE'}
+        self._loader_moving: dict = {'front': False, 'back': False}
         self._cam_offset = arm.camera_offset_link6_m
         self._min_cam_above = arm.min_camera_above_m
         self._image_wait = float(gp('service_image_wait_s').value)
@@ -230,6 +245,18 @@ class HarvestCoordinatorV2(Node):
         self.create_subscription(
             PoseStamped, '/robot/world_pose', self._on_world_pose, LATCHED_QOS,
             callback_group=self._cb)
+        self.create_subscription(
+            Bool, '/sim/berry_holding', self._on_berry_holding, 10,
+            callback_group=self._cb)
+        self.create_subscription(
+            String, '/sim/exchange_status', self._on_exchange_status, 10,
+            callback_group=self._cb)
+        self.create_subscription(
+            Odometry, '/loader_front/odom', lambda m: self._on_loader_odom('front', m), 10,
+            callback_group=self._cb)
+        self.create_subscription(
+            Odometry, '/loader_back/odom', lambda m: self._on_loader_odom('back', m), 10,
+            callback_group=self._cb)
         if bool(gp('follow_sim_state').value):
             self.create_subscription(
                 String, str(gp('sim_state_topic').value), self._on_sim_state, LATCHED_QOS,
@@ -249,6 +276,24 @@ class HarvestCoordinatorV2(Node):
 
     def _on_zone(self, msg: String) -> None:
         self._zone_id = msg.data
+
+    def _on_berry_holding(self, msg: Bool) -> None:
+        self._berry_holding = bool(msg.data)
+
+    def _on_exchange_status(self, msg: String) -> None:
+        raw = str(msg.data or '').strip()
+        if ':' in raw:
+            lid, st = raw.split(':', 1)
+            lid = lid.strip().lower()
+            st = st.strip().upper()
+        else:
+            lid, st = 'front', raw.upper()
+        if lid in self._loader_status:
+            self._loader_status[lid] = st
+
+    def _on_loader_odom(self, lid: str, msg: Odometry) -> None:
+        tw = msg.twist.twist
+        self._loader_moving[lid] = (abs(float(tw.linear.x)) >= 0.08) or (abs(float(tw.angular.z)) >= 0.12)
 
     def _on_berry_bboxes(self, msg: String) -> None:
         try:
@@ -627,6 +672,7 @@ class HarvestCoordinatorV2(Node):
 
     def _harvest(self, berry_id: str, xyz: np.ndarray, frame_id: str, q: np.ndarray,
                  start_q: Sequence[float]) -> bool:
+        self._last_harvest_retries = (0, 0)
         if not self._harvest_client.wait_for_server(timeout_sec=self._service_timeout):
             self.get_logger().error('/motion/harvest_stem 액션 서버 없음')
             return False
@@ -653,9 +699,12 @@ class HarvestCoordinatorV2(Node):
             self.get_logger().error(f'HarvestStem 결과 시간 초과: {berry_id}')
             return False
         r = wrapped.result
+        reapp_cnt = int(getattr(r, 'reapproach_count', 0))
+        shake_cnt = int(getattr(r, 'shake_retry_count', 0))
+        self._last_harvest_retries = (reapp_cnt, shake_cnt)
         self.get_logger().info(
             f'수확 [{berry_id}] success={r.success} reason={r.fail_reason!r} '
-            f'{r.elapsed_sec:.1f}s')
+            f'retries=({reapp_cnt},{shake_cnt}) {r.elapsed_sec:.1f}s')
         return bool(r.success)
 
     # ------------------------------------------------------------------ 자르는 순서 이미지
@@ -779,6 +828,57 @@ class HarvestCoordinatorV2(Node):
         else:
             self.get_logger().warn(f'상자 적재 실패: {msg}')
         return False, dropped
+
+    def _wait_for_loader_ready(self, loader_slot: Optional[str]) -> None:
+        """적재 카트가 교환/복귀·정렬 중이거나 주행 중이면 정지·완료될 때까지 대기한다."""
+        if not loader_slot or self._loader_ready_wait_s <= 0.0:
+            return
+        lid = str(loader_slot).lower()
+        if lid not in self._loader_status:
+            return
+        st = self._loader_status[lid]
+        moving = self._loader_moving.get(lid, False)
+        if st in ('IDLE', 'DONE') and not moving:
+            return
+        self.get_logger().info(
+            f'[{lid}] 적재 카트 도착·정렬 대기 중 (상태={st}, 주행중={moving}, 최대 {self._loader_ready_wait_s:.0f}s)'
+        )
+        deadline = time.monotonic() + self._loader_ready_wait_s
+        while rclpy.ok() and time.monotonic() < deadline:
+            self._cp()
+            st = self._loader_status[lid]
+            moving = self._loader_moving.get(lid, False)
+            if (st in ('IDLE', 'DONE') and not moving) or st == 'FAILED':
+                self.get_logger().info(f'[{lid}] 적재 카트 정렬 완료 (상태={st}) -> 작업 재개')
+                return
+            self._gate.sleep(0.1, self._run_epoch)
+        self.get_logger().warn(
+            f'[{lid}] 적재 카트 정렬 대기 시간 초과 (상태={self._loader_status[lid]}, '
+            f'주행중={self._loader_moving.get(lid, False)}) -> 작업 진행'
+        )
+
+    def _place_into_slot_with_retry(
+        self, slot_xyz: Sequence[float], scan_q: Sequence[float], loader_slot: Optional[str] = None
+    ) -> Tuple[bool, bool]:
+        """적재 카트 정렬 확인 후 상자 적재를 시도하고, 비탈락 실패 시 슬롯 재예약 후 재시도한다."""
+        cur_xyz = list(slot_xyz)
+        cur_loader = loader_slot
+        for attempt in range(self._max_place_retries + 1):
+            self._wait_for_loader_ready(cur_loader)
+            ok, dropped = self._place_into_slot(cur_xyz)
+            if ok or dropped:
+                return ok, dropped
+            if attempt >= self._max_place_retries:
+                break
+            self.get_logger().warn(
+                f'상자 적재 실패 -> 슬롯 재예약 후 재시도 ({attempt + 1}/{self._max_place_retries})'
+            )
+            self._gate.sleep(0.2, self._run_epoch)
+            re_reserved = self._reserve_slot_or_exchange(scan_q)
+            if re_reserved is not None:
+                cur_xyz = re_reserved[1]
+                cur_loader = re_reserved[2]
+        return False, False
 
     def _resume(self) -> None:
         if not self._resume_client.wait_for_service(timeout_sec=self._service_timeout):
@@ -908,12 +1008,33 @@ class HarvestCoordinatorV2(Node):
                                     f'수확 건너뜀 [{berry_id}]: 신뢰도 낮음 (conf={conf_i:.2f} < {self._min_confidence:.2f})'
                                 )
                                 continue
-                            if abs(xyz[0]) > self._max_target_abs_x_m or abs(xyz[1]) < self._min_target_abs_y_m:
+                            if (
+                                abs(xyz[0]) > self._max_target_abs_x_m
+                                or abs(xyz[1]) < self._min_target_abs_y_m
+                                or abs(xyz[1]) > self._max_target_abs_y_m
+                            ):
                                 stats['skip_cam'] += 1
                                 self._label(canvas, i, 'X', True)
                                 self.get_logger().info(
                                     f'수확 건너뜀 [{berry_id}]: 안전 작업영역 외 '
-                                    f'(x={xyz[0]:+.3f}, y={xyz[1]:+.3f}, 한계 |x|<={self._max_target_abs_x_m:.2f}, |y|>={self._min_target_abs_y_m:.2f})'
+                                    f'(x={xyz[0]:+.3f}, y={xyz[1]:+.3f}, 한계 |x|<={self._max_target_abs_x_m:.2f}, '
+                                    f'{self._min_target_abs_y_m:.2f}<=|y|<={self._max_target_abs_y_m:.2f})'
+                                )
+                                continue
+                            occluded = any(
+                                j != i
+                                and (res.grasp_points[j].point.y * xyz[1]) > 0.0
+                                and abs(res.grasp_points[j].point.y) < abs(xyz[1]) - self._occ_min_dy
+                                and abs(res.grasp_points[j].point.x - xyz[0]) < self._occ_max_dx
+                                and res.grasp_points[j].point.z <= xyz[2] + 0.08
+                                for j in range(len(res.grasp_points))
+                            )
+                            if occluded:
+                                stats['skip_cam'] += 1
+                                self._label(canvas, i, 'X', True)
+                                self.get_logger().info(
+                                    f'수확 건너뜀 [{berry_id}]: 앞줄 딸기 가림 '
+                                    f'(x={xyz[0]:+.3f}, y={xyz[1]:+.3f})'
                                 )
                                 continue
                             target = np.array(xyz, dtype=float)
@@ -926,6 +1047,18 @@ class HarvestCoordinatorV2(Node):
                                     f'{np.round(target, 3)} (bed_y={live_bed_y})')
                                 continue
                             quat, chosen_yaw = planned_h
+                            if self._enable_place and self._berry_holding is True:
+                                self.get_logger().warn(
+                                    f'[{berry_id}] 그리퍼에 딸기 잔류 감지(/sim/berry_holding=True) -> 다음 수확 전 적재 복구 시도'
+                                )
+                                carry_slot = self._reserve_slot_or_exchange(q)
+                                if carry_slot is not None:
+                                    self._place_into_slot_with_retry(carry_slot[1], q, carry_slot[2])
+                                if self._berry_holding is True:
+                                    self.get_logger().error(
+                                        f'[{berry_id}] 그리퍼에 딸기가 계속 남아있어 중복 파지 방지를 위해 수확 중단'
+                                    )
+                                    break
                             reserved = self._reserve_slot_or_exchange(q) if self._enable_place else None
                             if self._enable_place and reserved is None:
                                 self.get_logger().warn(f'[{berry_id}] 상자 슬롯 확보 불가 -> 수확 중단')
@@ -966,9 +1099,12 @@ class HarvestCoordinatorV2(Node):
                                 f'자르는 순서 #{order}: [{berry_id}] {np.round(target, 3)} '
                                 f'(|y|={abs(target[1]):.3f}m, yaw={chosen_yaw:+.0f}°, '
                                 f'r={math.hypot(target[0], target[1]):.3f}m)')
+                            if self._enable_place and reserved is not None:
+                                self._wait_for_loader_ready(reserved[2])
                             t_pick_start = time.monotonic()
                             cut_ok = self._harvest(berry_id, target,
                                                    pt.header.frame_id or self._base_frame, quat, q)
+                            reapp_cnt, shake_cnt = self._last_harvest_retries
                             ok = cut_ok
                             dropped = False
                             place_ok: Optional[bool] = None
@@ -977,7 +1113,7 @@ class HarvestCoordinatorV2(Node):
                             if reserved is not None:
                                 slot_idx, slot_xyz, loader_slot = reserved
                             if cut_ok and self._enable_place and reserved is not None:
-                                place_ok, dropped = self._place_into_slot(slot_xyz)
+                                place_ok, dropped = self._place_into_slot_with_retry(slot_xyz, q, loader_slot)
                                 ok = place_ok
                             cycle_sec = max(0.0, time.monotonic() - t_pick_start)
                             try:
@@ -996,6 +1132,9 @@ class HarvestCoordinatorV2(Node):
                                         'yaw_deg': round(float(chosen_yaw), 2),
                                     },
                                     'cut_success': bool(cut_ok),
+                                    'reapproach_count': int(reapp_cnt),
+                                    'shake_retry_count': int(shake_cnt),
+                                    'cut_retry_count': int(reapp_cnt),
                                     'place_success': place_ok,
                                     'in_transit_dropped': bool(dropped),
                                     'success': bool(ok),

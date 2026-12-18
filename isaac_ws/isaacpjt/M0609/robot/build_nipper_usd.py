@@ -35,7 +35,7 @@ ROOT = "/m0609_rg2_cutter"
 NIPPER_LOCAL_POS_L = Gf.Vec3d(-0.0175, 0.0050, 0.0520)
 NIPPER_LOCAL_POS_R = Gf.Vec3d(+0.0175, 0.0050, 0.0520)
 
-PAD_SIZE = Gf.Vec3f(0.0067, 0.008, 0.020)  # 6.7mm thick x 8mm high x 20mm long (recessed 0.2mm into jaw at rest)
+PAD_SIZE = Gf.Vec3f(0.0067, 0.012, 0.020)  # 6.7mm thick x 12mm high x 20mm long (recessed 0.2mm into jaw at rest)
 PAD_STROKE = 0.0065                        # 6.5mm outward prismatic compression (fully enclosed inside slim jaw!)
 PAD_STIFFNESS = 850.0                      # N/m (~4.6 N clamp at q=1.165 rad)
 PAD_LOCAL_POS_L = Gf.Vec3f(-0.02065, 0.0050, 0.0660)

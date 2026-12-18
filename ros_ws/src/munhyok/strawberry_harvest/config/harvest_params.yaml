@@ -46,7 +46,7 @@ strawberry_motion_node:
     cut_angle_threshold_rad: 1.130
     pre_approach_dist_m: 0.10     # Straight-line lead-in distance before grasp target
     retreat_dist_m: 0.08          # Straight-line horizontal retreat after cut
-    grasp_z_offset_m: 0.025       # Lift sponge center +25 mm above AI grasp_point (calyx/top) squarely onto green stem
+    grasp_z_offset_m: 0.020       # Lift sponge center +20 mm above AI grasp_point (calyx/top) squarely onto green stem
     grasp_forward_offset_m: 0.0   # 전후 오프셋 없음 (파지점 정위치 진입 후 스펀지 탐색으로 ±2cm 자동 보정)
     cut_retry_max: 2               # 1차 재시도: -1.8 cm 후퇴(너클 낌 구출) -> 2차 재시도: +1.2 cm 전진(깊이 부족 보정)
     cut_retry_back_m: 0.018

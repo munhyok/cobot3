@@ -65,7 +65,7 @@ def detect_green_crate_pose_3d(
     T_base_cam: np.ndarray,
     expected_center_xyz: Tuple[float, float, float] = (0.94, 0.0, 0.06),
     search_radius_xy_m: float = 0.45,
-    wall_margin_m: float = 0.065,
+    wall_margin_m: float = 0.085,
     min_depth_m: float = 0.14,
     max_depth_m: float = 1.45,
     hsv_lower: Tuple[int, int, int] = (50, 100, 55),

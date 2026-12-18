@@ -61,9 +61,9 @@ def test_crate_slot_manager_reserve_commit_full_reset() -> None:
 def test_mir250_4bed_zones_config_loads_cleanly() -> None:
     cfg_path = Path(__file__).resolve().parents[1] / 'config' / 'zones_mir250_4bed.yaml'
     plan = load_zone_plan(str(cfg_path))
-    assert len(plan.zones) == 22  # 2 aisles x 11 zones
+    assert len(plan.zones) == 33  # 3 aisles x 11 zones
     assert plan.zones[0].aisle_id == 'aisle1'
-    assert plan.zones[-1].aisle_id == 'aisle2'
+    assert plan.zones[-1].aisle_id == 'aisle3'
     assert plan.arm.harvest_tool_roll_deg == 0.0
 
 

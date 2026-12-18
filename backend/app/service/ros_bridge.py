@@ -302,6 +302,18 @@ if ROS_AVAILABLE:
             self._left_cli = self.create_client(Trigger, "/arm/restore_left_scan")
 
             self.create_subscription(Odometry, "/odom", self._on_odom, qos)
+            self.create_subscription(
+                Odometry,
+                "/loader_front/odom",
+                lambda msg: self._on_loader_odom("loader_front", msg),
+                qos,
+            )
+            self.create_subscription(
+                Odometry,
+                "/loader_back/odom",
+                lambda msg: self._on_loader_odom("loader_back", msg),
+                qos,
+            )
             self.create_subscription(Bool, "/zone/active", self._on_zone, 10)
             self.create_subscription(String, "/zone/active_id", self._on_zone_id, 10)
             self.create_subscription(Int32, "/nav/exception_code", self._on_exc, 10)
@@ -349,6 +361,18 @@ if ROS_AVAILABLE:
                         )
                     except (TypeError, ValueError):
                         pass
+
+        def _on_loader_odom(self, robot_id: str, msg: Odometry) -> None:
+            p = msg.pose.pose.position
+            q = msg.pose.pose.orientation
+            siny = 2.0 * (q.w * q.z + q.x * q.y)
+            cosy = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+            self._store.update_loader(
+                robot_id,
+                float(p.x),
+                float(p.y),
+                math.atan2(siny, cosy),
+            )
 
         def _on_odom(self, msg: Odometry) -> None:
             p = msg.pose.pose.position

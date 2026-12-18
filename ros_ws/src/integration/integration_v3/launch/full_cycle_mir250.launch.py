@@ -83,6 +83,7 @@ def _setup(context, *_args, **_kwargs):
              parameters=[sim, {
                  'zones_file': zones_file,
                  'min_ripeness': float(arg('min_ripeness')),
+                 'min_confidence': float(arg('min_confidence')),
                  'enable_place_and_exchange': enable_place,
              }]),
         # 8~10단계: 수확·파지·절단 (문혁)
@@ -155,6 +156,7 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('zones_file',
                               default_value=os.path.join(share, 'config', 'zones_mir250_4bed.yaml')),
         DeclareLaunchArgument('min_ripeness', default_value='0.7'),  # 7단계 모델 기준: 0.8=c80+(내수), 0.7=c70+(수출)
+        DeclareLaunchArgument('min_confidence', default_value='0.70'),
         DeclareLaunchArgument('launch_detector', default_value='true'),
         DeclareLaunchArgument('detector_python', default_value=_default_detector_python()),
         DeclareLaunchArgument('detector_model', default_value=_default_detector_model()),

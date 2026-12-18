@@ -4,7 +4,7 @@
 
 - **비동기 드라이버**: Motor(EOL) 대신 PyMongo 네이티브 `AsyncMongoClient`와 `AsyncGridFSBucket` 사용
 - **트랜잭션**: 단일 MongoDB 컨테이너를 `1-member replica set` (`rs0`)으로 구성하여 멀티 도큐먼트 트랜잭션(`with_transaction`) 지원
-- **자동 초기화**: 서버 기동(`lifespan`) 시 27개 컬렉션의 `$jsonSchema` validator(`strict` / `error`)와 인덱스를 자동 생성·갱신
+- **자동 초기화**: 서버 기동(`lifespan`) 시 29개 컬렉션의 `$jsonSchema` validator(`strict` / `error`)와 인덱스를 자동 생성·갱신
 
 ---
 
@@ -18,9 +18,9 @@ backend/
 │   │   ├── config.py            # 환경 변수 설정 (MONGO_URI, MONGO_DB_NAME 등)
 │   │   ├── database.py          # AsyncMongoClient, AsyncGridFSBucket, 트랜잭션 헬퍼
 │   │   └── exceptions.py        # EVENT_ID_CONFLICT(409), VALIDATION_ERROR(422) 등
-│   ├── model/                   # Enum 및 27개 컬렉션 $jsonSchema + 인덱스 정의
+│   ├── model/                   # Enum 및 29개 컬렉션 $jsonSchema + 인덱스 정의
 │   │   ├── enums.py
-│   │   ├── navigation.py        # sim_sessions, nav_logs, zone_events, detection_events, stop_pose_logs
+│   │   ├── navigation.py        # sim_sessions, session_memos, nav_logs, zone_events, detection_events, stop_pose_logs
 │   │   ├── perception.py        # world_reference, capture, detection, strawberry, stem_targets, perception_fault
 │   │   ├── harvest.py           # processed_events, robots, crates, work_items, harvest_logs, harvest_results, crate_slots, exchange_missions, error_logs
 │   │   └── mlops.py             # calibration, train_images, annotations, dataset_versions, training_runs, model_registry, metrics
@@ -188,3 +188,10 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | `GET` | `/api/v1/hmi/camera.mjpeg` | 로봇 RGB 카메라 실시간 MJPEG 스트림 (온디맨드 JPEG 인코딩) |
 | `GET` | `/api/v1/hmi/overview.mjpeg` | Isaac Sim 3D 오버뷰 실시간 MJPEG 스트림 (온디맨드 JPEG 인코딩) |
 | `WS` | `/api/v1/hmi/ws/telemetry` | 실시간 포즈·관절각·예외코드·카메라/MongoDB 상태 WebSocket 푸시 |
+
+### H. UI (세션 관리)
+| Method | Endpoint | 설명 | 대상 컬렉션 |
+|---|---|---|---|
+| `GET` | `/api/v1/ui/sessions` | 세션 목록 (`memo` 포함, 메모를 적은 적이 없으면 `null`) | `sim_sessions`, `nav_logs`, `harvest_logs`, `session_memos` |
+| `PATCH` | `/api/v1/ui/sessions/{session_id}` | 세션 메모 저장 (`{"memo": "..."}`, 최대 200자, 빈 글자면 비움) | `session_memos` |
+| `DELETE` | `/api/v1/ui/sessions/{session_id}` | 세션과 메모 등 관련 기록 전체 삭제 (진행 중이면 `409`) | 세션 관련 컬렉션 전체 |
