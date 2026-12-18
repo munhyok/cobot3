@@ -97,7 +97,7 @@ class RlMotionNode(Node):
         self.declare_parameter("unit_test_include_carry_release", False)
         # ---- RL 접근 (integration_rl) ----
         self.declare_parameter("rl_enabled", True)
-        self.declare_parameter("rl_model_path", "")             # 비면 패키지 share/models/pc2_v4_oc_seed7.npz
+        self.declare_parameter("rl_model_path", "")             # 비면 ros_ws/src/RL/RL_integration/ → 패키지 share/models/
         self.declare_parameter("rl_control_hz", 30.0)           # 학습 정책 주기 1/30 s
         self.declare_parameter("rl_max_steps", 300)             # 학습 에피소드 10 s
         self.declare_parameter("rl_frame_mode", "side")         # side | target | none (rl_core.side_angle)
@@ -135,11 +135,12 @@ class RlMotionNode(Node):
         self._current_arm_vel: np.ndarray | None = None
         self._prev_arm_sample: tuple[float, np.ndarray] | None = None
 
-        model_path = str(self.get_parameter("rl_model_path").value).strip()
-        if not model_path:
-            from ament_index_python.packages import get_package_share_directory
+        from ament_index_python.packages import get_package_share_directory
 
-            model_path = f"{get_package_share_directory('integration_rl')}/models/pc2_v4_oc_seed7.npz"
+        # 모델 위치: rl_model_path → ros_ws/src/RL/RL_integration/ → 패키지 share/models/ (rl_core.resolve_model_path)
+        model_path, model_src = rl_core.resolve_model_path(
+            str(self.get_parameter("rl_model_path").value), get_package_share_directory("integration_rl")
+        )
         self._policy = NpzPolicy(model_path)
         meta = self._policy.meta
         self._rl_pos_scale = float(meta["action"]["pos_scale_m"])
@@ -147,7 +148,7 @@ class RlMotionNode(Node):
         names = list(meta["option_names"])
         self._rl_approach_idx = names.index("approach") if "approach" in names else 0
         self.get_logger().info(
-            f"[RL] 정책 {model_path} kind={self._policy.kind} options={names} "
+            f"[RL] 정책 ({model_src}) {model_path} kind={self._policy.kind} options={names} "
             f"pos_scale={self._rl_pos_scale} yaw_scale={self._rl_yaw_scale} "
             f"rl_enabled={bool(self.get_parameter('rl_enabled').value)}"
         )

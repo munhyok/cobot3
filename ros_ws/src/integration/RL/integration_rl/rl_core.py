@@ -190,3 +190,29 @@ def is_training_branch(q) -> bool:
     """학습과 같은 손목 가지인지 (J4 가 ±90° 안). 같은 툴 자세라도 손목이 뒤집힌 가지(J4 ≈ ±180°)는
     정책이 본 적 없는 관절 입력이라 접근이 발산한다 (기구학 폐루프: 뒤집힌 가지 timeout, 정상 가지 51 스텝 성공)."""
     return abs(wrap_angle(float(np.asarray(q)[3]))) < math.pi / 2
+
+
+# 모델 파일 위치 (우선순위): rl_model_path 파라미터 → <ws>/src/RL/RL_integration/ → 패키지 share/models/
+DEFAULT_MODEL_NAME = "pc2_v4_oc_seed7.npz"
+WORKSPACE_MODEL_DIR = ("src", "RL", "RL_integration")
+
+
+def resolve_model_path(param_path: str, share_dir, model_name: str = DEFAULT_MODEL_NAME):
+    """→ (경로, 출처 'param'|'workspace'|'package'). share_dir = <ws>/install/integration_rl/share/integration_rl.
+    워크스페이스 RL 폴더(ros_ws/src/RL/RL_integration)를 먼저 보고, 없으면 패키지에 들어 있는 복사본을 쓴다."""
+    from pathlib import Path
+
+    if str(param_path).strip():
+        p = Path(str(param_path)).expanduser()
+        if not p.is_file():
+            raise FileNotFoundError(f"rl_model_path 파일이 없습니다: {p}")
+        return p, "param"
+    share = Path(share_dir)
+    ws = share.parents[3] if len(share.parents) > 3 else share
+    cand = ws.joinpath(*WORKSPACE_MODEL_DIR, model_name)
+    if cand.is_file():
+        return cand, "workspace"
+    pkg = share / "models" / model_name
+    if pkg.is_file():
+        return pkg, "package"
+    raise FileNotFoundError(f"모델이 없습니다: {cand} / {pkg}")

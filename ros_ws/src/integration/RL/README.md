@@ -5,7 +5,9 @@
 다른 PC 에서도 같은 결과가 나오도록 모델 파일과 추론 코드를 패키지 안에 넣었다 (torch 불필요, numpy 만).
 
 - 설계·플로우차트: `docs/flowchart/RL/20261217_integration_RL_설계_플로우차트.md`
-- 모델: `models/pc2_v4_oc_seed7.npz` (v4 named Option-Critic, 학습 환경 평가 수확 76.0%, 상위 정책 approach 100%)
+- 모델: `pc2_v4_oc_seed7.npz` (v4 named Option-Critic, 학습 환경 평가 수확 76.0%, 상위 정책 approach 100%)
+  - 읽는 순서: `rl_model_path` 파라미터 → **`ros_ws/src/RL/RL_integration/pc2_v4_oc_seed7.npz`** → 패키지 `models/` 복사본(다른 PC 대비).
+    기동 로그 `[RL] 정책 (workspace|package|param) <경로>` 로 실제로 쓴 파일을 확인한다.
   원본 `~/shared/strawberry_hrl/pc2_v4_oc_seed7.pt` → `RL/tools/export_policy_npz.py` 로 변환 (md5 `4b952f33…`)
 - integration_v3 와 노드 이름이 같으므로 **두 런치를 동시에 띄우지 말 것.**
 

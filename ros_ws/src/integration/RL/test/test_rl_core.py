@@ -240,3 +240,40 @@ def test_replan_with_training_seed_fixes_flipped_wrist():
     path2, ok2 = KIN.plan_cartesian_line(target - 0.10 * np.array([0, 1, 0]), target, quat, steps=10,
                                          warm_start=C.training_ik_seed(C.side_angle(target, "side")))
     assert ok2 and C.is_training_branch(path2[0])
+
+
+# ---------------------------------------------------------------- 모델 경로 (ros_ws/src/RL/RL_integration 우선)
+def _ws(tmp_path):
+    share = tmp_path / "install" / "integration_rl" / "share" / "integration_rl"
+    (share / "models").mkdir(parents=True)
+    return tmp_path, share
+
+
+def test_model_path_prefers_workspace_rl_folder(tmp_path):
+    ws, share = _ws(tmp_path)
+    (share / "models" / "pc2_v4_oc_seed7.npz").write_bytes(b"pkg")
+    rl = ws / "src" / "RL" / "RL_integration"; rl.mkdir(parents=True)
+    (rl / "pc2_v4_oc_seed7.npz").write_bytes(b"ws")
+    path, src = C.resolve_model_path("", share)
+    assert path == rl / "pc2_v4_oc_seed7.npz" and src == "workspace"
+
+
+def test_model_path_falls_back_to_package_copy(tmp_path):
+    _, share = _ws(tmp_path)
+    (share / "models" / "pc2_v4_oc_seed7.npz").write_bytes(b"pkg")
+    path, src = C.resolve_model_path("", share)
+    assert path == share / "models" / "pc2_v4_oc_seed7.npz" and src == "package"
+
+
+def test_model_path_explicit_param_wins(tmp_path):
+    _, share = _ws(tmp_path)
+    f = tmp_path / "b_model.npz"; f.write_bytes(b"b")
+    assert C.resolve_model_path(str(f), share) == (f, "param")
+
+
+def test_model_path_missing_raises(tmp_path):
+    _, share = _ws(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        C.resolve_model_path("", share)
+    with pytest.raises(FileNotFoundError):
+        C.resolve_model_path(str(tmp_path / "nope.npz"), share)
