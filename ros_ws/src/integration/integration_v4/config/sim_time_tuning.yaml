@@ -1,0 +1,49 @@
+# 시뮬레이션 시간(use_sim_time:=true) 전용 튜닝값.
+#
+# harvest.launch.py 가 use_sim_time:=true 일 때만 이 파일을 기존 설정 뒤에 얹는다(뒤에 온 값이 이긴다).
+# use_sim_time:=false 로 띄우면 읽지 않으므로 그때는 원래 값 그대로다. integration_v3 는 이 파일을 쓰지 않는다.
+#
+# 초기값의 근거: v3 는 실제 시계로 명령을 보냈고 Isaac 은 약 0.2~0.25 배속으로 돌았다.
+# 그래서 v3 의 팔은 시뮬레이션 안에서 설정값의 약 4 배 속도로 움직였다.
+# 아래는 그 속도를 시뮬레이션 시간에서 그대로 내도록 속도는 x4, 시간은 /4 한 값이다.
+# 각 줄 끝의 (원래 ...) 가 덮어쓰기 전 값이다. 팔이 너무 빠르거나 딸기가 떨어지면 원래 값 쪽으로 되돌린다.
+
+# ---- 수확 동작 (strawberry_harvest, 원본 설정: strawberry_harvest/config/harvest_params.yaml)
+strawberry_motion_node:
+  ros__parameters:
+    move_to_pre_duration_sec: 0.65        # (원래 2.6) 접근 전 자세로 이동
+    pre_approach_max_speed_deg_s: 60.0    # (원래 15.0) 접근 전 이동의 관절 속도 상한
+    approach_duration_sec: 0.45           # (원래 1.8) 줄기까지 직선 접근
+    wedge_approach_duration_sec: 0.30     # (원래 1.2) 닫힘 쐐기 진입
+    wedge_open_settle_sec: 0.06           # (원래 0.25) 줄기 앞 개방 후 안정화
+    final_engulf_duration_sec: 0.22       # (원래 0.9) 개방 후 최종 진입
+    bottom_up_duration_sec: 0.38          # (원래 1.5) bottom_up 대각선 진입
+    retreat_duration_sec: 0.40            # (원래 1.6) 절단 후 후퇴
+    # 이 대기만 노드가 실제 시계로 잰다. 시뮬레이션이 느려도 절단 신호를 기다릴 수 있게 넉넉히 준다.
+    # 절단이 확인되면 바로 끝나므로 성공할 때는 느려지지 않는다.
+    cut_confirm_wait_sec: 2.0             # (원래 0.30)
+
+gripper_cutter_ctrl:
+  ros__parameters:
+    pregrasp_duration_sec: 0.19           # (원래 0.75) 1단계 예비 파지
+    pregrasp_settle_sec: 0.05             # (원래 0.20)
+    cut_duration_sec: 0.19                # (원래 0.75) 2단계 절단 닫기
+    cut_hold_sec: 0.075                   # (원래 0.30)
+    shake_cycle_sec: 0.09                 # (원래 0.35) 흔들기 한 주기
+
+# ---- 관측·이송 (integration_v4, 원본 값: config/zones_mir250_4bed.yaml 의 arm / loading)
+harvest_coordinator_v2:
+  ros__parameters:
+    arm_speed_deg_s: 72.0                 # (원래 18.0) 관측 자세·Home 이동 속도
+    settle_s: 0.15                        # (원래 0.6) 자세 도착 후 안정화
+    capture_interval_s: 0.10              # (원래 0.3) 탐지 호출 사이 대기 (새 카메라 프레임)
+
+place_controller_node:
+  ros__parameters:
+    carry_speed_override_deg_s: 36.0      # (원래 9.0) 딸기를 쥔 채 이송. 탈락이 늘면 먼저 낮출 값
+    descent_speed_override_deg_s: 28.0    # (원래 7.0) 상자 안으로 하강
+    return_speed_override_deg_s: 112.0    # (원래 28.0) 놓은 뒤 빈손 복귀
+    motion_time_scale: 0.25               # (원래 1.0) 코드에 박힌 구간 최소 시간·집게 열기·스캔 전 대기에 곱한다
+    speed_scale: 4.0                      # (원래 1.0) 3x5 방식의 놓기 구간 시간 = 계획 시간 / speed_scale
+    drop_settle_sec: 0.14                 # (원래 0.55) 놓은 뒤 안정화
+    drop_debounce_sec: 0.19               # (원래 0.75) 탈락 판정까지 연속으로 놓친 시간

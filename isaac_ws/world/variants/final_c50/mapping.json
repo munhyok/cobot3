@@ -1,0 +1,626 @@
+{
+ "world": "/home/rokey/Desktop/cobot3/world/integration/final_test.usd",
+ "out_world": "/home/rokey/Desktop/cobot3/world/integration/final_test_c50.usd",
+ "berries": "/home/rokey/Desktop/cobot3/world/strawberries_final_c",
+ "target": "c50",
+ "main_frac": 0.7,
+ "seed": 4,
+ "units": [
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_000.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_072.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_001.usd",
+   "count": 10,
+   "stage": "c40",
+   "file": "berry_085.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_003.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_061.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_007.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_070.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_010.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_060.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_062.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 10,
+   "stage": "c60",
+   "file": "berry_058.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_016.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_067.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_017.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_069.usd"
+  },
+  {
+   "variant": "strawberry_plant_s10_t3_03.usd",
+   "ref": "../../strawberries/berry_018.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_068.usd"
+  },
+  {
+   "variant": "strawberry_plant_s1_t1_00.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_073.usd"
+  },
+  {
+   "variant": "strawberry_plant_s1_t1_01.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 10,
+   "stage": "c40",
+   "file": "berry_077.usd"
+  },
+  {
+   "variant": "strawberry_plant_s1_t1_02.usd",
+   "ref": "../../strawberries/berry_005.usd",
+   "count": 20,
+   "stage": "c50",
+   "file": "berry_066.usd"
+  },
+  {
+   "variant": "strawberry_plant_s2_t1_00.usd",
+   "ref": "../../strawberries/berry_007.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_064.usd"
+  },
+  {
+   "variant": "strawberry_plant_s2_t1_00.usd",
+   "ref": "../../strawberries/berry_012.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_063.usd"
+  },
+  {
+   "variant": "strawberry_plant_s2_t1_01.usd",
+   "ref": "../../strawberries/berry_013.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_065.usd"
+  },
+  {
+   "variant": "strawberry_plant_s2_t1_01.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_071.usd"
+  },
+  {
+   "variant": "strawberry_plant_s2_t2_03.usd",
+   "ref": "../../strawberries/berry_000.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_074.usd"
+  },
+  {
+   "variant": "strawberry_plant_s2_t2_03.usd",
+   "ref": "../../strawberries/berry_019.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_072.usd"
+  },
+  {
+   "variant": "strawberry_plant_s3_t1_00.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 20,
+   "stage": "c50",
+   "file": "berry_061.usd"
+  },
+  {
+   "variant": "strawberry_plant_s3_t1_00.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 20,
+   "stage": "c50",
+   "file": "berry_070.usd"
+  },
+  {
+   "variant": "strawberry_plant_s3_t1_00.usd",
+   "ref": "../../strawberries/berry_018.usd",
+   "count": 20,
+   "stage": "c50",
+   "file": "berry_060.usd"
+  },
+  {
+   "variant": "strawberry_plant_s3_t1_01.usd",
+   "ref": "../../strawberries/berry_000.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_062.usd"
+  },
+  {
+   "variant": "strawberry_plant_s3_t1_01.usd",
+   "ref": "../../strawberries/berry_008.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_067.usd"
+  },
+  {
+   "variant": "strawberry_plant_s3_t1_01.usd",
+   "ref": "../../strawberries/berry_018.usd",
+   "count": 10,
+   "stage": "c40",
+   "file": "berry_075.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t1_03.usd",
+   "ref": "../../strawberries/berry_003.usd",
+   "count": 5,
+   "stage": "c40",
+   "file": "berry_083.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t1_03.usd",
+   "ref": "../../strawberries/berry_009.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_069.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t1_03.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_068.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t1_03.usd",
+   "ref": "../../strawberries/berry_012.usd",
+   "count": 5,
+   "stage": "c60",
+   "file": "berry_046.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_01.usd",
+   "ref": "../../strawberries/berry_006.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_073.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_01.usd",
+   "ref": "../../strawberries/berry_016.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_066.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_01.usd",
+   "ref": "../../strawberries/berry_017.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_064.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_01.usd",
+   "ref": "../../strawberries/berry_018.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_063.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_02.usd",
+   "ref": "../../strawberries/berry_001.usd",
+   "count": 5,
+   "stage": "c40",
+   "file": "berry_082.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_02.usd",
+   "ref": "../../strawberries/berry_002.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_065.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_02.usd",
+   "ref": "../../strawberries/berry_012.usd",
+   "count": 5,
+   "stage": "c40",
+   "file": "berry_076.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t2_02.usd",
+   "ref": "../../strawberries/berry_017.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_071.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t3_00.usd",
+   "ref": "../../strawberries/berry_001.usd",
+   "count": 20,
+   "stage": "c50",
+   "file": "berry_074.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t3_00.usd",
+   "ref": "../../strawberries/berry_003.usd",
+   "count": 20,
+   "stage": "c60",
+   "file": "berry_056.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t3_00.usd",
+   "ref": "../../strawberries/berry_005.usd",
+   "count": 20,
+   "stage": "c50",
+   "file": "berry_072.usd"
+  },
+  {
+   "variant": "strawberry_plant_s4_t3_00.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 20,
+   "stage": "c40",
+   "file": "berry_078.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_01.usd",
+   "ref": "../../strawberries/berry_005.usd",
+   "count": 15,
+   "stage": "c60",
+   "file": "berry_045.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_01.usd",
+   "ref": "../../strawberries/berry_006.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_061.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_01.usd",
+   "ref": "../../strawberries/berry_008.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_070.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_01.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_060.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_01.usd",
+   "ref": "../../strawberries/berry_019.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_062.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_02.usd",
+   "ref": "../../strawberries/berry_001.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_067.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_02.usd",
+   "ref": "../../strawberries/berry_004.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_069.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_02.usd",
+   "ref": "../../strawberries/berry_006.usd",
+   "count": 5,
+   "stage": "c60",
+   "file": "berry_048.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_02.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 5,
+   "stage": "c40",
+   "file": "berry_086.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_02.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 5,
+   "stage": "c60",
+   "file": "berry_055.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_03.usd",
+   "ref": "../../strawberries/berry_001.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_068.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_03.usd",
+   "ref": "../../strawberries/berry_002.usd",
+   "count": 5,
+   "stage": "c60",
+   "file": "berry_054.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_03.usd",
+   "ref": "../../strawberries/berry_008.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_073.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_03.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_066.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t2_03.usd",
+   "ref": "../../strawberries/berry_016.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_064.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t3_00.usd",
+   "ref": "../../strawberries/berry_001.usd",
+   "count": 10,
+   "stage": "c60",
+   "file": "berry_047.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t3_00.usd",
+   "ref": "../../strawberries/berry_005.usd",
+   "count": 10,
+   "stage": "c40",
+   "file": "berry_088.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t3_00.usd",
+   "ref": "../../strawberries/berry_006.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_063.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t3_00.usd",
+   "ref": "../../strawberries/berry_008.usd",
+   "count": 10,
+   "stage": "c60",
+   "file": "berry_053.usd"
+  },
+  {
+   "variant": "strawberry_plant_s5_t3_00.usd",
+   "ref": "../../strawberries/berry_015.usd",
+   "count": 10,
+   "stage": "c40",
+   "file": "berry_084.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_000.usd",
+   "count": 15,
+   "stage": "c60",
+   "file": "berry_059.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_006.usd",
+   "count": 15,
+   "stage": "c40",
+   "file": "berry_081.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_007.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_065.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_013.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_071.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 15,
+   "stage": "c40",
+   "file": "berry_087.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_015.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_074.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_016.usd",
+   "count": 15,
+   "stage": "c60",
+   "file": "berry_057.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_017.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_072.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_00.usd",
+   "ref": "../../strawberries/berry_018.usd",
+   "count": 15,
+   "stage": "c50",
+   "file": "berry_061.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_000.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_070.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_001.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_060.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_003.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_062.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_005.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_067.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_006.usd",
+   "count": 5,
+   "stage": "c40",
+   "file": "berry_080.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_007.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_069.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_009.usd",
+   "count": 5,
+   "stage": "c60",
+   "file": "berry_052.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_010.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_068.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_01.usd",
+   "ref": "../../strawberries/berry_011.usd",
+   "count": 5,
+   "stage": "c50",
+   "file": "berry_073.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_002.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_066.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_003.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_064.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_004.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_063.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_006.usd",
+   "count": 10,
+   "stage": "c60",
+   "file": "berry_051.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_009.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_065.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_014.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_071.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_017.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_074.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_018.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_072.usd"
+  },
+  {
+   "variant": "strawberry_plant_s9_t3_03.usd",
+   "ref": "../../strawberries/berry_019.usd",
+   "count": 10,
+   "stage": "c50",
+   "file": "berry_061.usd"
+  }
+ ]
+}

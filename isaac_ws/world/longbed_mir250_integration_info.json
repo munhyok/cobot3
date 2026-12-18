@@ -1,0 +1,730 @@
+{
+  "usd": "longbed_mir250_integration.usda",
+  "world": "./longbed_mir250_integration_base.usda",
+  "pad": {
+    "prim": "/World/YStationPad",
+    "rect": [
+      -6.5,
+      -3.8,
+      -3.0,
+      3.8
+    ]
+  },
+  "station": {
+    "root": "/World/YStation",
+    "dock_pos": [
+      -4.8,
+      1.92,
+      -2.2351741811588166e-10
+    ],
+    "dock_yaw_deg": -90.0,
+    "belts": {
+      "stem": {
+        "prim": "/World/YStation/Belts/stem",
+        "yaw_deg": 0.0,
+        "kind": "belt",
+        "slats": [
+          "/World/YStation/Visual/stem/Slats/Slat_00",
+          "/World/YStation/Visual/stem/Slats/Slat_01",
+          "/World/YStation/Visual/stem/Slats/Slat_02",
+          "/World/YStation/Visual/stem/Slats/Slat_03",
+          "/World/YStation/Visual/stem/Slats/Slat_04"
+        ],
+        "slat_span": 0.5
+      },
+      "a_out": {
+        "prim": "/World/YStation/Belts/a_out",
+        "yaw_deg": -30.0,
+        "kind": "belt",
+        "slats": [
+          "/World/YStation/Visual/a_out/Slats/Slat_00",
+          "/World/YStation/Visual/a_out/Slats/Slat_01",
+          "/World/YStation/Visual/a_out/Slats/Slat_02",
+          "/World/YStation/Visual/a_out/Slats/Slat_03",
+          "/World/YStation/Visual/a_out/Slats/Slat_04",
+          "/World/YStation/Visual/a_out/Slats/Slat_05",
+          "/World/YStation/Visual/a_out/Slats/Slat_06",
+          "/World/YStation/Visual/a_out/Slats/Slat_07",
+          "/World/YStation/Visual/a_out/Slats/Slat_08",
+          "/World/YStation/Visual/a_out/Slats/Slat_09",
+          "/World/YStation/Visual/a_out/Slats/Slat_10"
+        ],
+        "slat_span": 1.1
+      },
+      "b_feed": {
+        "prim": "/World/YStation/Belts/b_feed",
+        "yaw_deg": 30.0,
+        "kind": "belt",
+        "slats": [
+          "/World/YStation/Visual/b_feed/Slats/Slat_00",
+          "/World/YStation/Visual/b_feed/Slats/Slat_01",
+          "/World/YStation/Visual/b_feed/Slats/Slat_02",
+          "/World/YStation/Visual/b_feed/Slats/Slat_03",
+          "/World/YStation/Visual/b_feed/Slats/Slat_04",
+          "/World/YStation/Visual/b_feed/Slats/Slat_05"
+        ],
+        "slat_span": 0.6000000000000001
+      },
+      "b_store": {
+        "prim": "/World/YStation/Belts/b_store",
+        "yaw_deg": 30.0,
+        "kind": "belt",
+        "slats": [
+          "/World/YStation/Visual/b_store/Slats/Slat_00",
+          "/World/YStation/Visual/b_store/Slats/Slat_01",
+          "/World/YStation/Visual/b_store/Slats/Slat_02",
+          "/World/YStation/Visual/b_store/Slats/Slat_03",
+          "/World/YStation/Visual/b_store/Slats/Slat_04",
+          "/World/YStation/Visual/b_store/Slats/Slat_05",
+          "/World/YStation/Visual/b_store/Slats/Slat_06",
+          "/World/YStation/Visual/b_store/Slats/Slat_07",
+          "/World/YStation/Visual/b_store/Slats/Slat_08",
+          "/World/YStation/Visual/b_store/Slats/Slat_09",
+          "/World/YStation/Visual/b_store/Slats/Slat_10",
+          "/World/YStation/Visual/b_store/Slats/Slat_11"
+        ],
+        "slat_span": 1.2000000000000002
+      },
+      "pivot": {
+        "prim": "/World/YStation/Belts/pivot",
+        "yaw_deg": 0.0,
+        "kind": "pivot",
+        "slats": [
+          "/World/YStation/Visual/pivot/Slats/Slat_00",
+          "/World/YStation/Visual/pivot/Slats/Slat_01",
+          "/World/YStation/Visual/pivot/Slats/Slat_02",
+          "/World/YStation/Visual/pivot/Slats/Slat_03",
+          "/World/YStation/Visual/pivot/Slats/Slat_04",
+          "/World/YStation/Visual/pivot/Slats/Slat_05"
+        ],
+        "slat_span": 0.6000000000000001,
+        "visual": "/World/YStation/Visual/pivot",
+        "rate_deg_s": 20.0
+      },
+      "deck": {
+        "prim": "/World/Robot/Belts/deck",
+        "yaw_deg": 0.0,
+        "kind": "belt",
+        "slats": [
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_00",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_01",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_02",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_03",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_04",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_05",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_06",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_07"
+        ],
+        "slat_span": 0.8,
+        "sv_sign": -1.0
+      }
+    }
+  },
+  "robot": {
+    "root": "/World/Robot",
+    "deck": {
+      "prim": "/World/Robot/Belts/deck",
+      "yaw_deg": 0.0,
+      "kind": "belt",
+      "slats": [
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_00",
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_01",
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_02",
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_03",
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_04",
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_05",
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_06",
+        "/World/Robot/Belts/deck/Visual/Slats/Slat_07"
+      ],
+      "slat_span": 0.8,
+      "sv_sign": -1.0
+    },
+    "mir": "urdf",
+    "mir_prim": "/World/Robot/MiR250",
+    "module_prim": "/World/Robot/Module",
+    "mounted": true,
+    "module": {
+      "module_h": 0.2,
+      "guide_outer": 0.41600000000000004,
+      "side_margin": 0.08199999999999996,
+      "behind_stopper": 0.12949999999999995,
+      "front_of_crate": 0.1275
+    },
+    "base_docked": [
+      -4.8,
+      2.315515,
+      -1.5707963267948966
+    ],
+    "base_link": "/World/Robot/MiR250/base_link",
+    "mount": "/World/Robot/Mount",
+    "deck_mount": "/World/Robot/DeckMount",
+    "lock": "/World/Robot/Lock"
+  },
+  "crates": {
+    "full_0": "/World/Crates/full_0",
+    "empty_0": "/World/Crates/empty_0",
+    "empty_1": "/World/Crates/empty_1",
+    "empty_2": "/World/Crates/empty_2",
+    "back_0": "/World/Crates/back_0"
+  },
+  "b_queue": [
+    "empty_0",
+    "empty_1",
+    "empty_2"
+  ],
+  "crate_models": {
+    "full_0": "./box/harvest_box_050_00.usd",
+    "empty_0": "./box/harvest_box_empty.usd",
+    "empty_1": "./box/harvest_box_empty.usd",
+    "empty_2": "./box/harvest_box_empty.usd",
+    "back_0": "./box/harvest_box_empty.usd"
+  },
+  "full_on_robot": "full_0",
+  "layout": {
+    "config": {
+      "crate": [
+        0.525,
+        0.33,
+        0.08
+      ],
+      "crate_floor": [
+        0.455,
+        0.28
+      ],
+      "crate_mass": 0.9,
+      "full_extra_mass": 2.5,
+      "lane_z": 0.5,
+      "lane_width": 0.37,
+      "belt_speed": 0.25,
+      "wall_h": 0.085,
+      "wall_t": 0.008,
+      "flare": 0.015,
+      "flare_len": 0.08,
+      "branch_angle_deg": 30.0,
+      "dock_gap": 0.01,
+      "stem_len": 0.6,
+      "a_len": 1.2,
+      "b_feed_len": 0.625,
+      "b_store_len": 1.25,
+      "crate_gap": 0.05,
+      "n_empty": 3,
+      "pivot_len": 0.625,
+      "pivot_rate_deg_s": 20.0,
+      "pivot_clearance": 0.008,
+      "plate_min": 0.01,
+      "pivot_tol_deg": 0.2,
+      "center_tol": 0.03,
+      "robot_len": 0.8,
+      "robot_wid": 0.58,
+      "crate_rest_x": null,
+      "seat_tol_xy": 0.005,
+      "seat_tol_yaw_deg": 1.0,
+      "seat_dwell_s": 0.3,
+      "park_tol": 0.02,
+      "unlock_dwell_s": 0.1,
+      "stop_settle_s": 0.15,
+      "stop_speed": 0.01,
+      "verify_dwell_s": 0.2,
+      "step_timeout_s": 15.0,
+      "goal_timeout_s": 40.0,
+      "recover_enabled": false,
+      "recover_reverse_s": 1.0
+    },
+    "P": [
+      1.0142710631832692,
+      0.0
+    ],
+    "table_r": 0.38627106318326915,
+    "swing_r": 0.39427106318326915,
+    "branch_yaw_deg": {
+      "A": -30.0,
+      "B": 30.0
+    },
+    "crate_pitch": 0.5750000000000001,
+    "rest_pos": [
+      -0.4,
+      0.0,
+      0.0
+    ],
+    "a_capacity": 2,
+    "b_capacity": 3,
+    "a_park": [
+      [
+        2.158958381887147,
+        -0.6608855315916344,
+        -30.0
+      ],
+      [
+        1.6609937747110943,
+        -0.37338553159163446,
+        -30.0
+      ]
+    ],
+    "b_queue": [
+      [
+        1.6176925045218726,
+        0.34838553159163455,
+        30.0
+      ],
+      [
+        2.158958381887147,
+        0.6608855315916345,
+        30.0
+      ],
+      [
+        2.700224259252421,
+        0.9733855315916345,
+        30.0
+      ]
+    ],
+    "belts": {
+      "deck": {
+        "center": [
+          -0.4,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "length": 0.8,
+        "width": 0.366
+      },
+      "stem": {
+        "center": [
+          0.31,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "length": 0.6,
+        "width": 0.366
+      },
+      "pivot": {
+        "center": [
+          1.0142710631832692,
+          0.0
+        ],
+        "yaw_deg": 0.0,
+        "length": 0.625,
+        "width": 0.366
+      },
+      "a_out": {
+        "center": [
+          1.8839953161855876,
+          -0.5021355315916345
+        ],
+        "yaw_deg": -30.0,
+        "length": 1.2,
+        "width": 0.366
+      },
+      "b_feed": {
+        "center": [
+          1.6350130125975613,
+          0.3583855315916345
+        ],
+        "yaw_deg": 30.0,
+        "length": 0.625,
+        "width": 0.366
+      },
+      "b_store": {
+        "center": [
+          2.4469118286454723,
+          0.8271355315916344
+        ],
+        "yaw_deg": 30.0,
+        "length": 1.25,
+        "width": 0.366
+      }
+    },
+    "walls": [
+      {
+        "name": "stem_flare_A",
+        "p0": [
+          0.01,
+          -0.20400000000000001
+        ],
+        "p1": [
+          0.09,
+          -0.189
+        ]
+      },
+      {
+        "name": "stem_guide_A",
+        "p0": [
+          0.09,
+          -0.189
+        ],
+        "p1": [
+          0.53,
+          -0.189
+        ]
+      },
+      {
+        "name": "stem_flare_pivot_A",
+        "p0": [
+          0.53,
+          -0.189
+        ],
+        "p1": [
+          0.61,
+          -0.20400000000000001
+        ]
+      },
+      {
+        "name": "deck_flare_A",
+        "p0": [
+          -0.01,
+          -0.20400000000000001
+        ],
+        "p1": [
+          -0.09,
+          -0.189
+        ]
+      },
+      {
+        "name": "deck_guide_A",
+        "p0": [
+          -0.09,
+          -0.189
+        ],
+        "p1": [
+          -0.8,
+          -0.189
+        ]
+      },
+      {
+        "name": "A_outer_flare",
+        "p0": [
+          1.262380073914924,
+          -0.37880471396366006
+        ],
+        "p1": [
+          1.3391621062176793,
+          -0.4058143329068935
+        ]
+      },
+      {
+        "name": "A_outer",
+        "p0": [
+          1.3391621062176793,
+          -0.4058143329068935
+        ],
+        "p1": [
+          2.3091105584562506,
+          -0.9658143329068933
+        ]
+      },
+      {
+        "name": "A_inner_flare",
+        "p0": [
+          1.4663800739149242,
+          -0.025466349219609052
+        ],
+        "p1": [
+          1.5281621062176793,
+          -0.07845673027637565
+        ]
+      },
+      {
+        "name": "A_inner",
+        "p0": [
+          1.5281621062176793,
+          -0.07845673027637565
+        ],
+        "p1": [
+          2.4981105584562506,
+          -0.6384567302763755
+        ]
+      },
+      {
+        "name": "A_end",
+        "p0": [
+          2.3125746600713883,
+          -0.9678143329068933
+        ],
+        "p1": [
+          2.5015746600713884,
+          -0.6404567302763755
+        ]
+      },
+      {
+        "name": "stem_flare_B",
+        "p0": [
+          0.01,
+          0.20400000000000001
+        ],
+        "p1": [
+          0.09,
+          0.189
+        ]
+      },
+      {
+        "name": "stem_guide_B",
+        "p0": [
+          0.09,
+          0.189
+        ],
+        "p1": [
+          0.53,
+          0.189
+        ]
+      },
+      {
+        "name": "stem_flare_pivot_B",
+        "p0": [
+          0.53,
+          0.189
+        ],
+        "p1": [
+          0.61,
+          0.20400000000000001
+        ]
+      },
+      {
+        "name": "deck_flare_B",
+        "p0": [
+          -0.01,
+          0.20400000000000001
+        ],
+        "p1": [
+          -0.09,
+          0.189
+        ]
+      },
+      {
+        "name": "deck_guide_B",
+        "p0": [
+          -0.09,
+          0.189
+        ],
+        "p1": [
+          -0.8,
+          0.189
+        ]
+      },
+      {
+        "name": "B_outer_flare",
+        "p0": [
+          1.262380073914924,
+          0.37880471396366006
+        ],
+        "p1": [
+          1.3391621062176793,
+          0.4058143329068935
+        ]
+      },
+      {
+        "name": "B_outer",
+        "p0": [
+          1.3391621062176793,
+          0.4058143329068935
+        ],
+        "p1": [
+          2.8936777060107466,
+          1.303314332906893
+        ]
+      },
+      {
+        "name": "B_inner_flare",
+        "p0": [
+          1.4663800739149242,
+          0.025466349219609052
+        ],
+        "p1": [
+          1.5281621062176793,
+          0.07845673027637565
+        ]
+      },
+      {
+        "name": "B_inner",
+        "p0": [
+          1.5281621062176793,
+          0.07845673027637565
+        ],
+        "p1": [
+          3.0826777060107466,
+          0.9759567302763753
+        ]
+      },
+      {
+        "name": "B_end",
+        "p0": [
+          2.8971418076258844,
+          1.3053143329068932
+        ],
+        "p1": [
+          3.0861418076258844,
+          0.9779567302763753
+        ]
+      },
+      {
+        "name": "stopper",
+        "p0": [
+          -0.6665000000000001,
+          -0.185
+        ],
+        "p1": [
+          -0.6665000000000001,
+          0.185
+        ]
+      }
+    ],
+    "pivot_walls": [
+      {
+        "name": "guide_L",
+        "p0": [
+          -0.23249999999999998,
+          0.189
+        ],
+        "p1": [
+          0.23249999999999998,
+          0.189
+        ]
+      },
+      {
+        "name": "flare_tail_L",
+        "p0": [
+          -0.3125,
+          0.20400000000000001
+        ],
+        "p1": [
+          -0.23249999999999998,
+          0.189
+        ]
+      },
+      {
+        "name": "flare_head_L",
+        "p0": [
+          0.23249999999999998,
+          0.189
+        ],
+        "p1": [
+          0.3125,
+          0.20400000000000001
+        ]
+      },
+      {
+        "name": "guide_R",
+        "p0": [
+          -0.23249999999999998,
+          -0.189
+        ],
+        "p1": [
+          0.23249999999999998,
+          -0.189
+        ]
+      },
+      {
+        "name": "flare_tail_R",
+        "p0": [
+          -0.3125,
+          -0.20400000000000001
+        ],
+        "p1": [
+          -0.23249999999999998,
+          -0.189
+        ]
+      },
+      {
+        "name": "flare_head_R",
+        "p0": [
+          0.23249999999999998,
+          -0.189
+        ],
+        "p1": [
+          0.3125,
+          -0.20400000000000001
+        ]
+      }
+    ],
+    "footprint": {
+      "depth_m": 3.0806777060107464,
+      "width_m": 2.262200462583511
+    }
+  },
+  "loaders": {
+    "front": {
+      "role": "front",
+      "root": "/World/Robot",
+      "deck": {
+        "prim": "/World/Robot/Belts/deck",
+        "yaw_deg": 0.0,
+        "kind": "belt",
+        "slats": [
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_00",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_01",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_02",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_03",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_04",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_05",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_06",
+          "/World/Robot/Belts/deck/Visual/Slats/Slat_07"
+        ],
+        "slat_span": 0.8,
+        "sv_sign": -1.0
+      },
+      "mir": "urdf",
+      "mir_prim": "/World/Robot/MiR250",
+      "module_prim": "/World/Robot/Module",
+      "mounted": true,
+      "module": {
+        "module_h": 0.2,
+        "guide_outer": 0.41600000000000004,
+        "side_margin": 0.08199999999999996,
+        "behind_stopper": 0.12949999999999995,
+        "front_of_crate": 0.1275
+      },
+      "base_docked": [
+        -4.8,
+        2.315515,
+        -1.5707963267948966
+      ],
+      "base_link": "/World/Robot/MiR250/base_link",
+      "mount": "/World/Robot/Mount",
+      "deck_mount": "/World/Robot/DeckMount",
+      "lock": "/World/Robot/Lock",
+      "crate_id": "full_0",
+      "crate_prim": "/World/Crates/full_0"
+    },
+    "back": {
+      "role": "back",
+      "root": "/World/Robot_back",
+      "deck": {
+        "prim": "/World/Robot_back/Belts/deck",
+        "yaw_deg": 0.0,
+        "kind": "belt",
+        "slats": [
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_00",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_01",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_02",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_03",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_04",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_05",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_06",
+          "/World/Robot_back/Belts/deck/Visual/Slats/Slat_07"
+        ],
+        "slat_span": 0.8,
+        "sv_sign": -1.0
+      },
+      "mir": "urdf",
+      "mir_prim": "/World/Robot_back/MiR250",
+      "module_prim": "/World/Robot_back/Module",
+      "mounted": true,
+      "module": {
+        "module_h": 0.2,
+        "guide_outer": 0.41600000000000004,
+        "side_margin": 0.08199999999999996,
+        "behind_stopper": 0.12949999999999995,
+        "front_of_crate": 0.1275
+      },
+      "base_docked": [
+        -3.395515,
+        3.52,
+        0.0
+      ],
+      "base_link": "/World/Robot_back/MiR250/base_link",
+      "mount": "/World/Robot_back/Mount",
+      "deck_mount": "/World/Robot_back/DeckMount",
+      "lock": "/World/Robot_back/Lock",
+      "crate_id": "back_0",
+      "crate_prim": "/World/Crates/back_0"
+    }
+  }
+}
