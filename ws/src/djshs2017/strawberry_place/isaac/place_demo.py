@@ -52,6 +52,19 @@ ap.add_argument("--loaders", type=int, choices=[1, 2], default=1,
                 help="(--robots) 적재 로봇 수. 2 = 수확 로봇 앞(A)과 뒤(B)에 한 대씩. 먼저 채우는 쪽이 가득 차면 다른 쪽으로 넘어간다")
 ap.add_argument("--max-per-crate", type=int, default=0, metavar="N",
                 help="상자 하나에 N개까지만 놓고 가득 찬 것으로 본다 (0 = 실제로 가득 찰 때까지). 상자 넘어가기를 빨리 볼 때 쓴다")
+ap.add_argument("--measure", choices=["truth", "camera"], default="truth",
+                help="구역 높이를 재는 방법. truth = 놓은 딸기의 정답 자세로 계산 (예전 방식), "
+                     "camera = 손목 D455 컬러·깊이 영상을 렌더링해 strawberry_crate 측정 흐름으로 잰다 (wrist_camera.py)")
+ap.add_argument("--depth-min", type=float, default=0.35,
+                help="(--measure camera) 이보다 가까운 깊이는 측정 실패로 둔다 [m]. 집게·쥔 딸기를 빼는 용도. 실제 D455 한계는 0.52")
+ap.add_argument("--depth-noise", type=float, default=0.001,
+                help="(--measure camera) 0.5 m 거리에서의 깊이 잡음 표준편차 [m] (거리 제곱에 비례). 0 = 잡음 없음")
+ap.add_argument("--shoot-eye", type=float, nargs=3, default=None, metavar=("X", "Y", "Z"),
+                help="촬영할 때 카메라 위치 (상자 좌표) [m]. 주지 않으면 place_demo_logic.LONG_SHOOT_EYES 후보를 차례로 쓴다")
+ap.add_argument("--shoot-target", type=float, nargs=3, default=None, metavar=("X", "Y", "Z"),
+                help="촬영할 때 카메라가 바라보는 점 (상자 좌표) [m]. 주지 않으면 상자 바닥 중심 (--measure camera 에서는 "
+                     "place_demo_logic.CAMERA_SHOOT_TARGET)")
+ap.add_argument("--dump-frames", default="", metavar="DIR", help="(--measure camera) 측정마다 마지막 컬러·깊이 영상을 저장할 폴더")
 ap.add_argument("--shot", default="", metavar="PNG", help="끝난 뒤 화면 한 장을 이 파일로 저장한다")
 ap.add_argument("--first", choices=["a", "b"], default="a", help="(--loaders 2) 먼저 채우는 상자. a = 앞, b = 뒤")
 ap.add_argument("--facing", choices=["out", "in"], default="out",
@@ -149,7 +162,13 @@ def main() -> int:
                     out.extend(L.berry_spheres(inv @ body, FRUIT_RADIUS, 0.010, HeldBerry.STEM_LEN, 0.0016))
             return out
 
-        services = st["services"] = DemoServices(sim, placed_centers, crate_path=st["crate"])
+        if ARGS.measure == "camera":
+            from wrist_camera import CameraServices  # noqa: PLC0415  (configure 뒤에 불러야 한다)
+            services = st["services"] = CameraServices(sim, placed_centers, crate_path=st["crate"], depth_min=ARGS.depth_min,
+                                                       depth_noise=ARGS.depth_noise, dump_dir=ARGS.dump_frames or None,
+                                                       name=st["name"])
+        else:
+            services = st["services"] = DemoServices(sim, placed_centers, crate_path=st["crate"])
         crate = services.crate
         st["world_factory"] = lambda pose, crate=crate: CollisionWorld(ARM, crate_boxes(pose, crate.inner_x, crate.inner_y, crate.depth))
         # 이 정차 위치에서 닿지 않는 구역은 처음부터 후보에서 뺀다 (도달 표). 빼지 않으면 먼 열부터 채우는 순서 때문에
@@ -178,6 +197,9 @@ def main() -> int:
           + (f" | --hold: 딸기를 쥐고 시작, 최대 {len(held)}개" if held else "")
           + (f" | 채우는 순서: {' → '.join(x['name'] for x in STATIONS)}" if len(STATIONS) > 1 else ""))
 
+    cam = ARGS.measure == "camera"
+    shoot = ShootParams(eyes=(tuple(ARGS.shoot_eye),) if ARGS.shoot_eye else L.CAMERA_SHOOT_EYES if cam else L.LONG_SHOOT_EYES,
+                        target=tuple(ARGS.shoot_target) if ARGS.shoot_target else L.CAMERA_SHOOT_TARGET if cam else (0.0, 0.0, 0.0))
     results = []
     stopped = ""
     for i, (rig, stem) in enumerate(zip(items, stems)):
@@ -205,7 +227,7 @@ def main() -> int:
             continue
         berry_pos = lambda rig=rig: P.fruit_pos(rig)  # noqa: E731  (팔 베이스 좌표)
         executor = IsaacExecutor(sim, berry_pos, ARGS.track_tol, services.crate_pose)
-        seq = PlaceSequence(ARM, services, executor, params, world_factory, shoot=ShootParams(eyes=L.LONG_SHOOT_EYES))
+        seq = PlaceSequence(ARM, services, executor, params, world_factory, shoot=shoot)
         sim.crate_contacts.clear()
         sim.body_contacts.clear()
         if ARGS.trace:
@@ -298,13 +320,14 @@ def main() -> int:
         crates[st["name"]] = {
             "loaded_count": bs.loaded_count, "status": str(bs.status), "full": st["full"],
             "fill_ratio": None if math.isnan(bs.fill_ratio) else round(bs.fill_ratio, 3),
-            "zone_peak_mm": [round(v * 1000, 1) for v in sv.last_heights[0]],
-            "zone_mean_mm": [round(v * 1000, 1) for v in sv.last_heights[1]],
+            "zone_peak_mm": [None if math.isnan(v) else round(v * 1000, 1) for v in sv.last_heights[0]],
+            "zone_mean_mm": [None if math.isnan(v) else round(v * 1000, 1) for v in sv.last_heights[1]],
             "unreachable_zones": st["unreachable"],
             "crate_seat_in_arm": [round(float(v), 4) for v in sv.crate_pose()[:3, 3]],
             "robots": None if not st["robots"] else {"side": st["robots"].side, "facing_out": st["robots"].facing_out,
                                                      "robot_gap": st["robots"].robot_gap, "crate_rest": st["robots"].crate_rest,
                                                      "crate_inset": st["robots"].crate_inset, "crate_gap": st["robots"].crate_gap},
+            "measure": ARGS.measure, "measure_compare": getattr(sv, "compare", None),
             "placed": len(mine), "inside": sum(1 for r in mine if r["place"]["success"] and r["berry_inside_crate"]),
         }
     first = crates[STATIONS[0]["name"]]

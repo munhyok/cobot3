@@ -177,8 +177,13 @@ class ArmModel:
         pts = _three_points(t)
         jac = np.zeros((9, self.n))
         for i, (a, o) in enumerate(zip(axes, origins)):
-            for k in range(3):
-                jac[3 * k:3 * k + 3, i] = np.cross(a, pts[k] - o)
+            ax, ay, az = float(a[0]), float(a[1]), float(a[2])
+            for k in range(3):  # a × (pts[k] − o). np.cross 는 3벡터 하나에 20 µs 가 들어 IK 시간의 70 % 였다 (12-18)
+                bx, by, bz = float(pts[k, 0] - o[0]), float(pts[k, 1] - o[1]), float(pts[k, 2] - o[2])
+                r = 3 * k
+                jac[r, i] = ay * bz - az * by
+                jac[r + 1, i] = az * bx - ax * bz
+                jac[r + 2, i] = ax * by - ay * bx
         return pts.reshape(9), jac, t
 
 

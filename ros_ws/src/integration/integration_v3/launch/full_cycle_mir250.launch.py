@@ -96,8 +96,10 @@ def _setup(context, *_args, **_kwargs):
         # 11~12단계: 상자 슬롯 관리 + 적재 제어 + Y-스테이션 교환 브리지
         Node(package='integration_v3', executable='crate_manager', name='crate_manager_node',
              output='screen', parameters=[sim, {'zones_file': zones_file}]),
-        Node(package='integration_v3', executable='place_controller', name='place_controller_node',
-             output='screen', parameters=[sim, {'zones_file': zones_file}]),
+        # place_method:=3x5 → strawberry_crate/strawberry_place 의 3 × 5 높이맵 방식 (place_controller_3x5_node)
+        Node(package='integration_v3',
+             executable='place_controller_3x5' if arg('place_method') == '3x5' else 'place_controller',
+             name='place_controller_node', output='screen', parameters=[sim, {'zones_file': zones_file}]),
         Node(package='integration_v3', executable='transport_exchange', name='transport_exchange_node',
              output='screen', parameters=[sim]),
     ]
@@ -160,6 +162,7 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('launch_detector', default_value='true'),
         DeclareLaunchArgument('detector_python', default_value=_default_detector_python()),
         DeclareLaunchArgument('detector_model', default_value=_default_detector_model()),
+        DeclareLaunchArgument('place_method', default_value='3x3'),  # 3x3 = 기존, 3x5 = 높이맵 15구역
         DeclareLaunchArgument('enable_db_logger', default_value='true'),
         DeclareLaunchArgument('backend_url', default_value='http://localhost:8000/api/v1'),
         OpaqueFunction(function=_setup),
