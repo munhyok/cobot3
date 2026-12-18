@@ -113,7 +113,7 @@ export class SessionMenu {
     this.button.setAttribute("aria-expanded", "true");
     if (!this.list.childElementCount) this.message("불러오는 중입니다");
     try {
-      const res = await fetch("/api/v1/ui/sessions", { signal: AbortSignal.timeout(8000) });
+      const res = await fetch("/api/v1/ui/sessions", { cache: "no-store", signal: AbortSignal.timeout(8000) });
       if (res.status === 404) return this.message("서버를 다시 켜야 세션 목록을 볼 수 있습니다 (hmi_server.py)");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const { data } = await res.json();
@@ -164,7 +164,7 @@ export class SessionMenu {
     this.loading = id;
     this.message("세션 기록을 불러오는 중입니다");
     try {
-      const res = await fetch(`/api/v1/ui/replay?session_id=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(20000) });
+      const res = await fetch(`/api/v1/ui/replay?session_id=${encodeURIComponent(id)}`, { cache: "no-store", signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const record = new SessionRecord((await res.json()).data);
       if (this.loading !== id) return; // 그사이 다른 세션을 골랐다

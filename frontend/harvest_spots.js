@@ -75,7 +75,7 @@ export class HarvestSpots {
     const request = (this.request = {});
     const { all, session } = this;
     let delay = RETRY_MS;
-    if (!this.mongoOk()) this.show([], "DB에 연결되어 있지 않습니다");
+    if (!this.mongoOk()) this.show([], "서버와 연결이 끊겼습니다");
     else if (!all && !session) this.show([], "현재 세션을 찾고 있습니다");
     else {
       delay = all ? ALL_POLL_MS : POLL_MS;
@@ -83,7 +83,7 @@ export class HarvestSpots {
       let spots = null;
       try {
         const query = all ? "" : `?session_id=${encodeURIComponent(session)}`;
-        const res = await fetch(`/api/v1/ui/harvest-map${query}`, { signal: AbortSignal.timeout(15000) });
+        const res = await fetch(`/api/v1/ui/harvest-map${query}`, { cache: "no-store", signal: AbortSignal.timeout(15000) });
         if (res.status === 404) note = "수확 위치를 읽으려면 서버를 다시 켜야 합니다 (hmi_server.py)";
         if (res.ok) spots = (await res.json()).data;
       } catch (_) {

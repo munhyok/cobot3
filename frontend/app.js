@@ -5,36 +5,32 @@ import { Cctv } from "./cctv.js";
 import { Donut } from "./donut.js";
 import { ODOM_ORIGIN, S_PATH } from "./farm_layout.js";
 import { HarvestSpots } from "./harvest_spots.js";
-import { HarvestResults, summarize } from "./harvest_results.js";
-import { ACTIVITY, HarvesterActivity } from "./harvester_activity.js";
-import { LoaderFleet, pathLengthAt } from "./loader_fleet.js";
+import { HarvestResults } from "./harvest_results.js";
+import { HarvesterActivity } from "./harvester_activity.js";
+import { LoaderFleet } from "./loader_fleet.js";
 import { FarmMap3D, ROBOTS } from "./map3d.js";
 import { RobotPositions } from "./robot_positions.js";
 import { SessionMenu, sessionTime } from "./session_menu.js";
 import { SessionPage } from "./session_page.js";
 import { SessionStats } from "./session_stats.js";
 
-const DEMO_TICK_MS = 260;
 const ESTOP_GRACE_MS = 1500;
 const SESSION_START_MS = 2 * 60 * 1000; // 새 세션이 시작되고 첫 위치가 올 때까지 기다려 주는 시간
 
 const state = {
   rosConnected: false,
-  demoMode: true,
-  everLive: false, // 실제 로봇과 한 번이라도 연결됐는지. 끊겨도 데모로 바꾸지 않으려고 둔다
-  mongoOk: false,
-  demoIdx: 0,
+  everLive: false, // 화면을 연 뒤 실제 로봇 위치를 한 번이라도 받았는지
+  mongoOk: null, // 서버가 알려 주는 DB 상태. 서버의 첫 응답을 받기 전에는 null
   x: S_PATH[0][0],
   y: S_PATH[0][1],
   yawDeg: 0.0,
-  vel: 0.25,
+  vel: 0,
   outriggerDown: true,
   joints: [78.0, -25.0, 95.0, 0.0, 50.0, 90.0],
   exceptionCode: 0,
   estop: false,
   estopAt: 0,
   sessionAt: -Infinity, // 화면을 보는 중에 새 세션이 시작된 시각
-  demoHarvestCount: 142,
 };
 
 function updateClock() {
@@ -78,12 +74,12 @@ map3d?.ready.catch((err) => {
   el.hidden = false;
 });
 
-// replay(예전 세션 재생) | live(ROS 실시간) | db(1초마다 기록되는 실제 위치) | stale(연결됐다가 끊김, 마지막 위치) | demo(가짜 주행)
+// replay(예전 세션 재생) | live(ROS 실시간) | db(1초마다 기록되는 실제 위치) | stale(위치가 오지 않음, 마지막 위치)
 function harvesterSource() {
   if (replay) return "replay";
   if (state.rosConnected) return "live";
   if (positions.fresh("harvester")) return "db";
-  return state.everLive ? "stale" : "demo";
+  return "stale";
 }
 
 // E-STOP 은 정지 속도를 한 번 보낼 뿐이라, v3 의 자율 주행이 속도를 다시 보내면 로봇이 계속 움직일 수 있다
@@ -98,27 +94,29 @@ function nearestPathIdx() {
 
 const sessionStarting = () => performance.now() - state.sessionAt < SESSION_START_MS;
 
+// 로봇 위치가 오지 않는 까닭. 서버가 꺼졌거나 서버가 DB(MongoDB)에 닿지 못하면 서버 연결 끊김으로 본다
+function offState() {
+  if (state.mongoOk === null) return { text: "서버 연결 중", led: "led-off", alert: false };
+  if (!state.mongoOk) return { text: "서버 연결 끊김", led: "led-red", alert: true };
+  if (sessionStarting()) return { text: "새 세션 준비 중", led: "led-amber", alert: false };
+  if (state.everLive) return { text: "연결 끊김", led: "led-red", alert: true };
+  return { text: "로봇 미연결", led: "led-off", alert: false };
+}
+
 function harvesterStatus(source) {
   if (source === "replay") return replay.activity;
-  if (source === "stale" && sessionStarting()) return { text: "새 세션 준비 중", kind: "waiting" };
-  if (source === "stale") return { text: "연결 끊김", kind: "alert" };
+  if (source === "stale") return { text: offState().text, kind: offState().alert ? "alert" : "waiting" };
   if (estopIgnored()) return { text: "정지 안 됨!", kind: "alert" };
   if (state.estop) return { text: "긴급 정지", kind: "alert" };
-  if (source === "demo") return state.demoMode && state.vel > 0.01 ? ACTIVITY.moving : ACTIVITY.stopped;
   return activity.current;
 }
 
 const RESULT_NOTES = {
   loading: "불러오는 중입니다",
-  db_off: "DB에 연결되어 있지 않습니다",
+  db_off: "서버와 연결이 끊겼습니다",
   unsupported: "수확 기록을 읽으려면 서버를 frontend/hmi_server.py 로 켜야 합니다",
   error: "수확 기록을 읽지 못했습니다. 다시 시도합니다",
 };
-
-function demoResults() {
-  const grades = Array.from({ length: state.demoHarvestCount }, (_, i) => [90, 80, 80, 90, 70][i % 5]);
-  return summarize(grades.length + 28, grades.length, grades);
-}
 
 function resultNote({ attempts, picking }) {
   if (picking > 0) return `지금 ${picking}개 수확 중 (결과가 나오면 더해집니다)`;
@@ -126,21 +124,17 @@ function resultNote({ attempts, picking }) {
 }
 
 function refreshResults() {
-  const demo = harvesterSource() === "demo" && results.status !== "ok"; // 실제 기록이 있으면 로봇이 없어도 그것을 보여준다
-  document.getElementById("result-demo").hidden = !demo;
-  if (demo) donut.render(demoResults(), "");
-  else if (replay) donut.render(replay.results, resultNote(replay.results));
+  if (replay) donut.render(replay.results, resultNote(replay.results));
   else if (results.status === "ok") donut.render(results.data, resultNote(results.data));
   else donut.render(null, RESULT_NOTES[results.status]);
 }
 
-const SOURCE_TEXT = { replay: "재생", live: "LIVE", db: "DB", est: "추정", report: "보고", demo: "DEMO", stale: "끊김", none: "-" };
+const SOURCE_TEXT = { replay: "재생", live: "LIVE", db: "DB", est: "추정", report: "보고", stale: "끊김", none: "-" };
 
 // 적재 로봇 위치가 지금 들어오고 있는지를 교환 카메라의 신호 상태로 보여준다
 function exchangeState({ front, back }) {
   const sources = [front.source, back.source];
   if (!map3d) return { live: false, text: "3D 화면을 열 수 없습니다" };
-  if (sources.includes("demo")) return { live: true, text: "DEMO" };
   if (sources.some((s) => ["live", "db"].includes(s))) return { live: true, text: "실제 위치 · 3D" };
   if (sources.some((s) => ["est", "report"].includes(s))) return { live: true, text: "마지막 보고 위치 · 3D" };
   return { live: false, text: "로봇 위치를 받지 못하고 있습니다" };
@@ -161,16 +155,18 @@ function refreshMap() {
     front: replay ? fleet.replayView(replay.front) : fleet.view("front", harvester, state.mongoOk, positions.fresh("loader_front")),
     back: replay ? fleet.replayView(replay.back) : fleet.view("back", harvester, state.mongoOk, positions.fresh("loader_back")),
   };
+  // 적재 로봇이 싣고 있는 상자의 딸기 수. 예전 세션을 재생할 때는 그때의 개수 기록이 없어 띄우지 않는다
+  for (const id of ["front", "back"]) robots[id].loaded = replay ? null : fleet.loaded(id);
   map3d?.update(robots);
   cctv.setExchangeState(exchangeState(robots));
   for (const [id, r] of Object.entries(robots)) {
     const row = document.getElementById(`fleet-${id}`);
     row.querySelector(".fleet-state").textContent = r.label;
     const tag = row.querySelector(".fleet-source");
-    tag.textContent = SOURCE_TEXT[r.source];
-    tag.className = `fleet-source ${r.source}`;
+    const shown = id === "harvester" && r.source === "stale" && !offState().alert ? "none" : r.source; // 연결된 적이 없으면 끊김이 아니다
+    tag.textContent = SOURCE_TEXT[shown];
+    tag.className = `fleet-source ${shown}`;
   }
-  document.getElementById("demo-banner").hidden = source !== "demo";
 }
 
 function refreshUI() {
@@ -180,7 +176,7 @@ function refreshUI() {
   document.getElementById("val-yaw").textContent = `${Math.round(state.yawDeg)}°`;
   document.getElementById("val-vel").textContent = `${state.vel.toFixed(2)}m/s`;
 
-  const jointsKnown = harvesterSource() !== "db"; // DB 에는 관절 값이 없다
+  const jointsKnown = ["live", "replay"].includes(harvesterSource()); // 관절 값은 ROS 실시간과 세션 재생에만 있다
   state.joints.forEach((v, idx) => {
     if (!jointsKnown) {
       document.getElementById(`j${idx + 1}`).textContent = "-";
@@ -191,7 +187,7 @@ function refreshUI() {
   });
 
   // KPI
-  const count = (replay?.results ?? results.data)?.success ?? (harvesterSource() === "demo" ? state.demoHarvestCount : null);
+  const count = (replay?.results ?? results.data)?.success ?? null;
   document.getElementById("kpi-harvest").textContent = count === null ? "-" : `${count}개`;
   document.getElementById("kpi-progress").textContent = `${Math.round((nearestPathIdx() / (S_PATH.length - 1)) * 100)}%`;
 
@@ -203,9 +199,9 @@ function refreshUI() {
     txtReady.textContent = estopIgnored() ? "정지 안 됨" : state.estop ? "E-STOP" : `ERR ${state.exceptionCode}`;
   } else {
     const source = harvesterSource();
-    const starting = source === "stale" && sessionStarting();
-    ledReady.className = `dome-led ${{ replay: "led-amber", live: "led-green", db: "led-green", demo: "led-off", stale: starting ? "led-amber" : "led-red" }[source]}`;
-    txtReady.textContent = { replay: "세션 재생", live: "ROS2 READY", db: "DB 수신", demo: "DEMO", stale: starting ? "새 세션 준비 중" : "연결 끊김" }[source];
+    const off = offState();
+    ledReady.className = `dome-led ${{ replay: "led-amber", live: "led-green", db: "led-green", stale: off.led }[source]}`;
+    txtReady.textContent = { replay: "세션 재생", live: "ROS2 READY", db: "DB 수신", stale: off.text }[source];
   }
 
   const ledOut = document.getElementById("led-outrigger");
@@ -228,7 +224,7 @@ function refreshUI() {
     excTag.textContent = `[${state.exceptionCode}] OBSTACLE / SENSOR TIMEOUT`;
   } else {
     pill.className = `monitor-pill ${state.rosConnected ? "" : "off"}`;
-    pill.textContent = state.rosConnected ? "NORMAL" : harvesterSource() === "db" ? "DB 위치만 수신" : "로봇 미연결";
+    pill.textContent = state.rosConnected ? "NORMAL" : harvesterSource() === "db" ? "DB 위치만 수신" : offState().text;
     excTag.className = "exc-tag";
     excTag.textContent = "TELEMETRY & JOINT ANGLES";
   }
@@ -245,15 +241,8 @@ async function sendCommand(action, payload = {}) {
       body: JSON.stringify({ action, ...payload }),
     });
   } catch (_) {
-    // 오프라인/데모 상태에서도 UI 동작 유지
+    // 서버가 꺼져 있어도 화면은 계속 동작한다
   }
-}
-
-function setDemoMode(on) {
-  state.demoMode = on;
-  const btn = document.getElementById("btn-demo-toggle");
-  btn.textContent = on ? "DEMO ON" : "DEMO OFF";
-  btn.classList.toggle("active", on);
 }
 
 function showPage(page) {
@@ -289,14 +278,6 @@ function bindControls() {
     });
   });
 
-  const demoBtn = document.getElementById("btn-demo-toggle");
-  demoBtn.addEventListener("click", () => {
-    if (replay) return;
-    setDemoMode(!state.demoMode);
-    if (state.demoMode) state.everLive = false; // 사용자가 직접 켰을 때만 끊긴 뒤에도 데모로 바꾼다
-    refreshUI();
-  });
-
   // 정지와 재개는 실제 로봇에 보내는 명령이라, 예전 세션을 보고 있었으면 먼저 현재 세션으로 돌아온다
   document.getElementById("btn-estop").addEventListener("click", () => {
     sendCommand("estop");
@@ -313,19 +294,13 @@ function bindControls() {
     state.estop = false;
     state.exceptionCode = 0;
     state.outriggerDown = false;
-    if (harvesterSource() === "demo") {
-      state.demoIdx = nearestPathIdx();
-      setDemoMode(true);
-    }
     sendCommand("resume_patrol");
     refreshUI();
   });
 }
 
 function markLive() {
-  if (state.everLive) return;
   state.everLive = true;
-  setDemoMode(false);
 }
 
 // 새 시뮬레이션 세션이 시작되면 이전 세션의 값을 모두 지우고 처음부터 보여준다
@@ -414,7 +389,7 @@ function connectWebSocket() {
   const ws = new WebSocket(`${proto}://${location.host}/api/v1/hmi/ws/telemetry`);
   ws.onmessage = (ev) => {
     const d = JSON.parse(ev.data);
-    const wasConnected = state.rosConnected;
+    const before = [state.rosConnected, state.mongoOk];
     state.rosConnected = Boolean(d.ros_connected);
     state.mongoOk = Boolean(d.mongo_ok);
     sessions.setLive(state.rosConnected);
@@ -424,7 +399,7 @@ function connectWebSocket() {
       overview: Boolean(d.has_overview),
       exchange: Boolean(d.has_ystation_top),
     });
-    if (wasConnected && !state.rosConnected) refreshUI();
+    if (before[0] !== state.rosConnected || before[1] !== state.mongoOk) refreshUI();
     if (d.ros_connected && !replay) {
       markLive();
       state.x = d.x + ODOM_ORIGIN.x;
@@ -451,25 +426,10 @@ function connectWebSocket() {
   };
 }
 
-// 데모 주행 루프 (DEMO ON 상태일 때 S자 궤적 주행)
-setInterval(() => {
-  if (harvesterSource() !== "demo" || !state.demoMode || state.estop || state.exceptionCode !== 0) return;
-  const nxt = (state.demoIdx + 1) % S_PATH.length;
-  const [x1, y1] = S_PATH[state.demoIdx];
-  const [x2, y2] = S_PATH[nxt];
-  state.x = x2;
-  state.y = y2;
-  state.yawDeg = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-  state.vel = x2 >= 0.0 && x2 <= 5.0 ? 0.25 : 0.50;
-  state.outriggerDown = false;
-  state.demoIdx = nxt;
-  fleet.tickDemo(pathLengthAt(nxt), DEMO_TICK_MS / 1000);
-  refreshUI();
-}, DEMO_TICK_MS);
-
 // 적재 로봇의 실제 위치와 끊김 표시는 수확 로봇 텔레메트리와 따로 갱신한다
 setInterval(refreshMap, 250);
-results.onChange = refreshResults;
+setInterval(refreshUI, 1000); // 로봇 값이 오지 않는 동안에도 위쪽 상태와 수확 개수를 맞춘다
+results.onChange = refreshUI;
 
 for (const [id, { color }] of Object.entries(ROBOTS)) {
   document.querySelector(`#fleet-${id} .fleet-dot`).style.background = `#${color.toString(16).padStart(6, "0")}`;
@@ -481,3 +441,4 @@ connectWebSocket();
 // positions는 최초 세션 ID 1회 조회용으로만 사용한다.
 results.startPolling(() => state.mongoOk, positions);
 positions.startPolling(() => state.mongoOk && !positions.sessionId);
+fleet.startCratePolling(() => state.mongoOk, () => positions.sessionId);

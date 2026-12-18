@@ -9,6 +9,8 @@ const SMOOTH_SEC = 0.18;
 const SNAP_DIST = 1.5; // 이보다 멀리 뛰면 미끄러지지 않고 바로 옮긴다
 const STALE_COLOR = 0x8a94a3;
 
+const HOVER_PX = 45; // 커서가 로봇에서 이만큼 안에 있으면 올린 것으로 본다
+
 export const ROBOTS = {
   harvester: { name: "수확 로봇", color: 0x0ea5e9 },
   front: { name: "적재 로봇 1", color: 0xf59e0b },
@@ -27,7 +29,7 @@ function floorRect(parent, [x1, x2], [y1, y2], z, material) {
 
 // ---- v3 월드에서 뽑은 모양 (tools/export_farm_shapes.py) ----
 async function loadShapes() {
-  const res = await fetch(new URL("./assets/farm_shapes.bin", import.meta.url));
+  const res = await fetch(new URL("./assets/farm_shapes.bin", import.meta.url), { cache: "no-cache" });
   if (!res.ok) throw new Error(`farm_shapes.bin HTTP ${res.status}`);
   const buf = await res.arrayBuffer();
   const headLen = new DataView(buf).getUint32(0, true);
@@ -407,12 +409,19 @@ export class FarmMap3D {
     this.exchange = null;
     this.spotLayer = new SpotLayer(this.scene);
     this.hovered = null;
+    this.pointer = null; // 맵 위의 커서 자리 [px]. 맵 밖이면 null
     this.spotLabel = this.addLabel("", "map-label spot", () => this.hovered && new THREE.Vector3(this.hovered.x, this.hovered.y, SPOT_Z), "-170%");
     this.renderer.domElement.addEventListener("pointermove", (ev) => {
       this.hovered = this.spotLayer.group.visible ? this.spotLayer.nearest(ev.offsetX, ev.offsetY, this.camera, container) : null;
       if (this.hovered) this.spotLabel.textContent = this.hovered.text;
+      this.pointer = { x: ev.offsetX, y: ev.offsetY };
+      this.showLoads();
     });
-    this.renderer.domElement.addEventListener("pointerleave", () => (this.hovered = null));
+    this.renderer.domElement.addEventListener("pointerleave", () => {
+      this.hovered = null;
+      this.pointer = null;
+      this.showLoads();
+    });
     for (const b of BEDS) this.addLabel(b.label, "map-label", () => new THREE.Vector3(b.x[1] + 0.35, b.y, b.top));
     this.addLabel(STATION.label, "map-label", () => new THREE.Vector3(...STATION.center, 0.95));
     this.robotLabels = {};
@@ -450,13 +459,27 @@ export class FarmMap3D {
     return el;
   }
 
+  // 싣고 있는 딸기 수는 커서를 그 로봇에 올렸을 때만 보인다
+  showLoads() {
+    const { clientWidth: w, clientHeight: h } = this.container;
+    for (const [id, labels] of Object.entries(this.robotLabels)) {
+      const root = this.robots[id].root;
+      const p = this.pointer && root.visible ? root.position.clone().setZ(0.3).project(this.camera) : null;
+      const near = p && p.z < 1 && Math.hypot(((p.x + 1) / 2) * w - this.pointer.x, ((1 - p.y) / 2) * h - this.pointer.y) < HOVER_PX;
+      for (const { load } of labels) load.hidden = !near || !load.textContent;
+    }
+  }
+
   addRobotLabel(info, position, shiftY, view = this) {
     const el = this.addLabel("", "map-label robot", position, shiftY, view);
     const name = document.createElement("span");
     const status = document.createElement("b");
-    el.append(status, name);
+    const load = document.createElement("span");
+    load.className = "robot-load";
+    load.hidden = true;
+    el.append(status, name, load);
     el.style.borderColor = `#${info.color.toString(16).padStart(6, "0")}`;
-    return { name, status };
+    return { name, status, load };
   }
 
   // 같은 온실을 교환 구역 위에서 한 번 더 그린다
@@ -532,17 +555,19 @@ export class FarmMap3D {
     this.controls.update();
   }
 
-  // robots: { harvester, front, back }, 값은 { pose: {x, y, yaw[rad]} | null, source, full?, status?: {text, kind} }
+  // robots: { harvester, front, back }, 값은 { pose: {x, y, yaw[rad]} | null, source, full?, status?: {text, kind}, loaded?: {count} }
   update(robots) {
     for (const [id, r] of Object.entries(robots)) {
       this.robots[id].set(r);
-      for (const { name, status } of this.robotLabels[id]) {
+      for (const { name, status, load } of this.robotLabels[id]) {
         name.textContent = ROBOTS[id].name + (r.source === "report" ? " (보고)" : "");
         status.textContent = r.status?.text ?? "";
         status.className = `robot-status ${r.status?.kind ?? ""}`;
         status.hidden = !r.status;
+        load.textContent = r.loaded ? `딸기 ${r.loaded.count}개` : "";
       }
     }
+    this.showLoads();
     const h = robots.harvester.pose;
     this.zones.forEach((mesh, i) => {
       const { x, y } = ZONES[i];

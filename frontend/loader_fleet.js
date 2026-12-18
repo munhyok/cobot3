@@ -5,10 +5,11 @@
 // 그래서 위치는 1초마다 기록되는 nav_logs(robot_positions.js)를 먼저 쓴다. 그 값이 없으면 편대를 유지하는 동안에는
 // 수확 로봇 위치에서 계산하고(추정), 그 밖에는 마지막으로 보고한 위치를 보여준다.
 
-import { FORMATION_DIST, STATION, S_PATH } from "./farm_layout.js";
+import { FORMATION_DIST } from "./farm_layout.js";
 
 const POLL_MS = 500;
 const RETRY_MS = 5000;
+const CRATE_POLL_MS = 2000;
 const LIVE_MS = 3000; // 보고 간격이 이보다 짧으면 실시간 위치로 본다
 const OLD_RECORD_MS = 60 * 60 * 1000; // 화면을 연 뒤 바뀐 적이 없고 이보다 오래됐으면 지난 실행의 기록으로 본다
 
@@ -51,105 +52,46 @@ function formationPose(harvester, slot) {
   return { x: harvester.x + d * Math.cos(harvester.yaw), y: harvester.y + d * Math.sin(harvester.yaw), yaw: harvester.yaw };
 }
 
-// ---- 데모: 경로를 길이 s [m] 로 따라간다 (양 끝 밖은 직선으로 늘림) ----
-const PATH_S = S_PATH.reduce((acc, p, i) => {
-  acc.push(i === 0 ? 0 : acc[i - 1] + Math.hypot(p[0] - S_PATH[i - 1][0], p[1] - S_PATH[i - 1][1]));
-  return acc;
-}, []);
-
-export const pathLengthAt = (idx) => PATH_S[idx];
-
-function pathPose(s) {
-  let i = PATH_S.findIndex((v) => v > s);
-  if (i === -1) i = PATH_S.length - 1;
-  i = Math.max(1, i);
-  while (i > 1 && PATH_S[i] === PATH_S[i - 1]) i -= 1; // 이어 붙인 점은 길이가 0
-  const [ax, ay] = S_PATH[i - 1];
-  const [bx, by] = S_PATH[i];
-  const t = (s - PATH_S[i - 1]) / (PATH_S[i] - PATH_S[i - 1]);
-  return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, yaw: Math.atan2(by - ay, bx - ax) };
-}
-
-// v3 loader_route_planner.py 가 만드는 뒤쪽 로봇의 왕복 경로
-const { dock: DOCK, wait: WAIT } = STATION;
-const TO_STATION = [[-2.2, 1.92], [-2.2, WAIT.y], [WAIT.x, WAIT.y], [WAIT.x, 2.95], [DOCK.x, 2.45], [DOCK.x, DOCK.y]];
-const TO_FORMATION = [[DOCK.x, 2.25], [WAIT.x, 2.95], [-1.3, 2.95], S_PATH[0]];
-const TRIP_START_S = 2.2;
-const TRIP_SPEED = 1.8;
-const EXCHANGE_SEC = 2.5;
-
-class DemoBackLoader {
-  constructor() {
-    this.prevS = Infinity;
-    this.reset();
-  }
-
-  reset() {
-    this.mode = "FOLLOW";
-    this.full = true;
-  }
-
-  tick(harvesterS, dt) {
-    if (harvesterS < this.prevS) this.reset();
-    const slot = harvesterS - FORMATION_DIST;
-    if (this.mode === "FOLLOW" && this.full && this.prevS < TRIP_START_S && harvesterS >= TRIP_START_S) {
-      this.mode = "GO_STATION";
-      this.route = [...TO_STATION];
-    }
-    this.prevS = harvesterS;
-
-    if (this.mode === "FOLLOW") {
-      this.pose = pathPose(slot);
-    } else if (this.mode === "TRANSFER") {
-      this.wait -= dt;
-      if (this.wait <= 0) {
-        this.full = false;
-        this.mode = "RETURN";
-        this.route = [...TO_FORMATION];
-      }
-    } else if (this.route.length > 0) {
-      this.drive(TRIP_SPEED * dt);
-      if (this.route.length === 0) {
-        if (this.mode === "GO_STATION") {
-          this.mode = "TRANSFER";
-          this.wait = EXCHANGE_SEC;
-        } else {
-          this.s = 0;
-        }
-      }
-    } else {
-      this.s += TRIP_SPEED * dt;
-      if (this.s >= slot) this.mode = "FOLLOW";
-      this.pose = pathPose(Math.min(this.s, slot));
-    }
-  }
-
-  drive(dist) {
-    while (dist > 0 && this.route.length > 0) {
-      const [tx, ty] = this.route[0];
-      const dx = tx - this.pose.x;
-      const dy = ty - this.pose.y;
-      const d = Math.hypot(dx, dy);
-      const undocking = this.mode === "RETURN" && this.route.length === TO_FORMATION.length; // 도킹 자리에서는 후진으로 나온다
-      const yaw = undocking || d < 1e-6 ? this.pose.yaw : Math.atan2(dy, dx);
-      const step = Math.min(d, dist);
-      const k = d < 1e-6 ? 0 : step / d;
-      this.pose = { x: this.pose.x + dx * k, y: this.pose.y + dy * k, yaw };
-      dist -= step;
-      if (step >= d) this.route.shift();
-    }
-  }
-}
-
-// ---- 보고 값 + 데모를 합쳐 화면에 줄 값을 만든다 ----
+// ---- 보고 값으로 화면에 줄 값을 만든다 ----
 export class LoaderFleet {
   constructor() {
     this.records = {};
     this.liveLoaders = {};
     this.clockOffset = 0; // 서버 시각 - 브라우저 시각 [ms]
-    this.demoFrontS = 0;
-    this.demoBack = new DemoBackLoader();
-    this.tickDemo(0, 0);
+    this.crates = {}; // front | back -> { count }: 지금 싣고 있는 상자에 들어간 딸기
+  }
+
+  // 로봇이 지금 싣고 있는 상자(robots 의 active_crate_id)에 들어간 딸기 수를 읽는다.
+  // 스테이션에서 상자를 교환하면 새 상자가 되므로 0개부터 다시 센다.
+  // mongoOk, session: startPolling 과 같다
+  startCratePolling(mongoOk, session) {
+    const read = async (path) => {
+      const res = await fetch(`/api/v1/${path}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()).data;
+    };
+    const poll = async () => {
+      const id = session();
+      const found = {};
+      try {
+        if (!mongoOk() || !id) throw new Error("읽을 세션 없음");
+        const loaders = (await read("robots")).filter((d) => IDS[d.robot_id] && d.session_id === id && d.active_crate_id);
+        await Promise.all(loaders.map(async (d) => {
+          const { crate } = await read(`crates/${encodeURIComponent(d.active_crate_id)}`);
+          if (Number.isFinite(crate?.loaded_count)) found[IDS[d.robot_id]] = { count: crate.loaded_count };
+        }));
+      } catch (_) {
+        // 읽지 못했으면 틀린 개수를 남기지 않고 지운다
+      }
+      if (id === session()) this.crates = found;
+      setTimeout(poll, CRATE_POLL_MS);
+    };
+    poll();
+  }
+
+  // 지금 싣고 있는 상자의 딸기 { count } | null(모름)
+  loaded(id) {
+    return this.crates[id] ?? null;
   }
 
   // mongoOk: 텔레메트리의 mongo_ok 를 돌려주는 함수. DB 가 꺼져 있으면 조회하지 않는다.
@@ -159,7 +101,7 @@ export class LoaderFleet {
       let delay = POLL_MS;
       if (mongoOk()) {
         try {
-          const res = await fetch("/api/v1/robots", { signal: AbortSignal.timeout(2000) });
+          const res = await fetch("/api/v1/robots", { cache: "no-store", signal: AbortSignal.timeout(2000) });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const serverNow = Date.parse(res.headers.get("date"));
           if (Number.isFinite(serverNow)) this.clockOffset = serverNow - Date.now();
@@ -175,6 +117,7 @@ export class LoaderFleet {
 
   reset() {
     this.records = {};
+    this.crates = {};
   }
 
   applyLiveLoaders(loaders) {
@@ -212,16 +155,10 @@ export class LoaderFleet {
     }
   }
 
-  tickDemo(harvesterS, dt) {
-    this.demoFrontS = harvesterS + FORMATION_DIST;
-    this.demoBack.tick(harvesterS, dt);
-  }
-
   // harvester: { pose, source }
   // logged: 지금도 갱신되는 nav_logs 위치 | null
-  // source: live(실시간) | db(1초마다 기록되는 위치) | est(편대 추정) | report(마지막 보고 위치) | demo | stale(끊김) | none(보고 없음)
+  // source: live(실시간) | db(1초마다 기록되는 위치) | est(편대 추정) | report(마지막 보고 위치) | stale(끊김) | none(보고 없음)
   view(id, harvester, dbOk, logged = null) {
-    if (harvester.source === "demo") return this.demoView(id);
     const live = this.liveLoaders[id];
     if (live && performance.now() - live.rxAt < 5000) {
       const slot = live.slot ?? this.records[id]?.slot ?? null;
@@ -235,13 +172,13 @@ export class LoaderFleet {
     }
     const rec = this.records[id];
     if (logged && dbOk && harvester.source !== "stale") return this.loggedView(rec, logged);
-    if (!rec) return { source: "none", pose: null, label: dbOk ? "보고 없음" : "DB 꺼짐", full: false };
+    if (!rec) return { source: "none", pose: null, label: dbOk ? "보고 없음" : "서버 끊김", full: false };
 
     const age = Math.max(0, Date.now() + this.clockOffset - rec.version);
     const reported = { pose: rec.pose, full: FULL_STATES.includes(rec.state) };
     const seenChange = rec.interval !== Infinity;
     if (harvester.source === "stale") return { ...reported, source: "stale", label: "연결 끊김" };
-    if (!dbOk) return { ...reported, source: "stale", label: "DB 끊김" };
+    if (!dbOk) return { ...reported, source: "stale", label: "서버 끊김" };
     if (!seenChange && age > OLD_RECORD_MS) return { ...reported, source: "stale", label: `이전 기록 · ${formatAge(age)}` };
 
     const label = describe(rec.slot, rec.state);
@@ -269,12 +206,5 @@ export class LoaderFleet {
       full: FULL_STATES.includes(state),
       status: statusOf(state),
     };
-  }
-
-  demoView(id) {
-    if (id === "front") return { source: "demo", pose: pathPose(this.demoFrontS), label: describe("FRONT", "FOLLOW"), full: false };
-    const { pose, mode } = this.demoBack;
-    const slot = mode === "FOLLOW" || mode === "RETURN" ? "REAR" : null; // v3 도 교환하러 간 동안에는 자리가 없다
-    return { source: "demo", pose, label: describe(slot, mode), full: FULL_STATES.includes(mode), status: statusOf(mode) };
   }
 }

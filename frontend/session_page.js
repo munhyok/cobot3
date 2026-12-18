@@ -17,7 +17,7 @@ const nameOf = (id) => {
 };
 
 async function read(path) {
-  const res = await fetch(`/api/v1/ui/${path}`, { signal: AbortSignal.timeout(READ_MS) });
+  const res = await fetch(`/api/v1/ui/${path}`, { cache: "no-store", signal: AbortSignal.timeout(READ_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()).data;
 }
