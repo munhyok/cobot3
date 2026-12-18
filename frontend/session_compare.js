@@ -1,14 +1,14 @@
 // 통계 페이지의 세션 비교: 고른 세션만으로 수확 결과와 수확률 그래프를 그리고, 평가 지표를 표로 나란히 놓는다.
 
-import { sessionTime } from "./session_menu.js";
+import { duration, sessionTime } from "./session_menu.js";
 import { METRICS, rateOf } from "./zone_map.js";
 
 const MAX_PICKED = 5; // 이보다 많으면 표의 칸과 막대가 좁아진다
-const MIN_ZONES = 5; // 진행한 구역이 이보다 적은 세션은 값이 크게 흔들려서, 가장 높은 값으로 표시하지 않는다
+// 지표 아래에 놓는 줄
 const COUNTS = [
-  { key: "zones", label: "진행한 구역" },
-  { key: "ripe", label: "실제 익은 딸기" },
-  { key: "placed", label: "상자에 적재" },
+  { label: "상자에 적재", show: (sum) => `${sum.placed}개` },
+  { label: "전체 진행 시간", time: true }, // 세션 목록의 진행 시간과 같은 값
+  { label: "진행한 구역", show: (sum) => `${sum.zones}개` },
 ];
 
 function html(tag, className, ...children) {
@@ -117,23 +117,17 @@ export class SessionCompare {
       return el;
     };
     const head = html("tr", "", html("th", "", "항목"), ...list.map((s, i) => cell("th", i, nameOf(s.id))));
-    const counts = COUNTS.map(({ key, label }) => html("tr", "", html("td", "", label), ...sums.map((e, i) => valueCell(e, i, text(e, (sum) => `${sum[key]}개`)))));
-    // 가장 높은 값은 구역을 충분히 돈 세션끼리만 견준다
-    const fair = sums.filter((e) => e?.sum && e.sum.zones >= MIN_ZONES);
+    const counts = COUNTS.map(({ label, show, time }) => {
+      if (time) return html("tr", "", html("td", "", label), ...list.map((s, i) => cell("td", i, s.start === null ? "-" : duration(s.end - s.start))));
+      return html("tr", "", html("td", "", label), ...sums.map((e, i) => valueCell(e, i, text(e, show))));
+    });
+    // 첫 줄(전체 수확 완료율)만 굵게 보인다
     const rates = METRICS.map((metric, m) => {
-      const value = ({ sum }) => (sum[metric.bottom] ? sum[metric.top] / sum[metric.bottom] : -1);
-      const best = fair.length > 1 ? Math.max(...fair.map(value)) : -1;
-      const row = html("tr", m ? "" : "main", html("td", "", metric.label), ...sums.map((e, i) => {
-        const shown = text(e, (sum) => rateOf(sum, metric));
-        const top = best >= 0 && fair.includes(e) && value(e) === best;
-        const el = valueCell(e, i, top ? html("span", "best", shown) : shown);
-        if (top) el.title = `고른 세션 중 가장 높은 값 (진행한 구역이 ${MIN_ZONES}개 이상인 세션끼리)`;
-        return el;
-      }));
+      const row = html("tr", m ? "" : "main", html("td", "", metric.label), ...sums.map((e, i) => valueCell(e, i, text(e, (sum) => rateOf(sum, metric)))));
       row.title = metric.help;
       return row;
     });
-    this.el("table").replaceChildren(html("table", "compare-table", html("thead", "", head), html("tbody", "", ...counts, ...rates)));
+    this.el("table").replaceChildren(html("table", "compare-table", html("thead", "", head), html("tbody", "", ...rates, ...counts)));
     this.hover(this.active ?? -1);
   }
 

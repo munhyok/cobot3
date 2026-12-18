@@ -300,7 +300,7 @@ export class SessionStats {
   }
 
   async read(path) {
-    const res = await fetch(`/api/v1/${path}`, { signal: AbortSignal.timeout(15000) });
+    const res = await fetch(`/api/v1/${path}`, { cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()).data;
   }
@@ -310,14 +310,14 @@ export class SessionStats {
     const request = (this.request = {});
     const stopped = () => this.request !== request;
     let delay = RETRY_MS;
-    if (!this.mongoOk()) this.note(this.sessions.length ? "DB 연결이 끊겨 마지막으로 읽은 값입니다" : "DB에 연결되어 있지 않습니다");
+    if (!this.mongoOk()) this.note(this.sessions.length ? "서버와 연결이 끊겨 마지막으로 읽은 값입니다" : "서버와 연결이 끊겼습니다");
     else {
       try {
         const data = await this.read("ui/sessions");
         if (stopped()) return;
         const tried = data.filter((s) => s.attempts > 0).reverse(); // 오래된 세션이 왼쪽
-        this.sessions = tried.map(({ session_id: id, attempts, success }) => ({
-          id, attempts, success, failed: attempts - success,
+        this.sessions = tried.map(({ session_id: id, attempts, success, start_ms: start, end_ms: end }) => ({
+          id, attempts, success, start, end, failed: attempts - success,
         }));
         const empty = data.length - tried.length;
         const note = !tried.length ? "끝난 수확 기록이 있는 세션이 없습니다" : empty ? `수확 기록이 없는 세션 ${empty}개는 뺐습니다` : "";

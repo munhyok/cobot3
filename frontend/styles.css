@@ -401,24 +401,13 @@ body {
   font-weight: 800;
 }
 .robot-status[hidden] { display: none; }
+.robot-load { display: block; color: #fde68a; font-size: 11.5px; }
+.robot-load[hidden] { display: none; }
 .robot-status.harvesting { background: #15803d; }
 .robot-status.moving { background: #0369a1; }
 .robot-status.waiting { background: #b45309; }
 .robot-status.exchange { background: #7e22ce; }
 .robot-status.alert { background: #b91c1c; }
-.demo-banner {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
-  padding: 4px 10px;
-  border-radius: 5px;
-  background: #facc15;
-  color: #1f2937;
-  font-size: 11.5px;
-  font-weight: 800;
-  pointer-events: none;
-}
 .fleet-panel {
   position: absolute;
   top: 10px;
@@ -527,7 +516,6 @@ body {
 .fleet-source.replay { background: #2b4aa3; }
 .fleet-source.est { background: #0369a1; }
 .fleet-source.report { background: #b45309; }
-.fleet-source.demo { background: #facc15; color: #1f2937; }
 .fleet-source.stale { background: #b91c1c; }
 
 .map-legend-bar {
@@ -1087,11 +1075,10 @@ body {
 .compare-table-card > [data-compare="table"] { flex: 1; min-height: 0; overflow-y: auto; }
 .compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; color: #18261e; font-variant-numeric: tabular-nums; }
 .compare-table :is(th, td) { padding: 5px 12px; border-bottom: 1px solid #e5e9ee; font-size: 15px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.compare-table :is(th, td):first-child { width: 150px; font-size: 13.5px; text-align: left; }
-.compare-table th { background: #eef2f6; font-size: 13.5px; }
+.compare-table :is(th, td):first-child { width: 170px; font-size: 13.5px; text-align: left; }
+.compare-table th { background: #eef2f6; font-size: 13.5px; font-weight: 400; }
 .compare-table tr.main td { font-weight: 800; }
 .compare-table td.active { background: #f1f4f7; }
-.compare-table .best { margin-right: -7px; padding: 2px 7px; border-radius: 5px; background: #dcf3e3; color: #14492a; font-weight: 800; }
 .compare-empty { padding: 24px 8px; font-size: 13.5px; color: #4b5750; text-align: center; }
 
 /* 세션 목록과 삭제 */
@@ -1189,14 +1176,6 @@ body {
   --r90: #951722;
   --failed: #4b5563;
   --unknown: #cbd3de;
-}
-.result-demo {
-  padding: 4px 10px;
-  border-radius: 5px;
-  background: #facc15;
-  color: #1f2937;
-  font-size: 11.5px;
-  font-weight: 800;
 }
 .donut { position: relative; width: min(100%, 340px, 34vh); margin: auto; }
 .donut svg { display: block; width: 100%; }

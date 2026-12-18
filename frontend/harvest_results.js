@@ -56,7 +56,7 @@ export class HarvestResults {
         delay = POLL_MS;
         let next = ["error"];
         try {
-          const res = await fetch(`/api/v1/ui/harvest-counts?session_id=${encodeURIComponent(sessionId)}`, { signal: AbortSignal.timeout(4000) });
+          const res = await fetch(`/api/v1/ui/harvest-counts?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store", signal: AbortSignal.timeout(4000) });
           if (res.ok) next = ["ok", countGroups((await res.json()).data)];
         } catch (_) {
           // 다음 차례에 다시 읽는다

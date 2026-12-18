@@ -21,7 +21,7 @@ export class RobotPositions {
       let delay = POLL_MS;
       if (mongoOk()) {
         try {
-          const res = await fetch("/api/v1/ui/robots", { signal: AbortSignal.timeout(3000) });
+          const res = await fetch("/api/v1/ui/robots", { cache: "no-store", signal: AbortSignal.timeout(3000) });
           this.unsupported = res.status === 404;
           if (this.unsupported) delay = UNSUPPORTED_MS;
           if (!res.ok) throw new Error(`HTTP ${res.status}`);

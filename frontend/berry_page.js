@@ -118,7 +118,7 @@ export class BerryPage {
     else {
       try {
         const query = new URLSearchParams({ session_id: session, limit: LIST_LIMIT });
-        const res = await fetch(`/api/v1/ui/berries?${query}`, { signal: AbortSignal.timeout(4000) });
+        const res = await fetch(`/api/v1/ui/berries?${query}`, { cache: "no-store", signal: AbortSignal.timeout(4000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const berries = (await res.json()).data;
         if (session !== this.session || this.replaying) return; // 그사이 세션이 바뀌어 setSession() 이 새로 읽고 있다
