@@ -1,0 +1,5 @@
+# Standalone tests / USD generation. Tested with CPython 3.12.3 on Linux.
+# Isaac Sim's bundled Python already supplies numpy/pxr: do not install this
+# file into that interpreter; use a separate virtual environment instead.
+numpy==2.5.5
+usd-core==26.11

@@ -1,0 +1,48 @@
+# 1m_test_v2.usd (+ Y자 교환대) 용 도로 지도. frame: map = Isaac world, SI 단위 (m).
+# 좌표는 전부 적재 로봇 base_link (구동 바퀴 축 가운데) 가 지나는 자리다.
+#
+#  y= 3.00  S ───────────── W4 ════ aisle4 ════ E4
+#           │ dock           │                    │
+#  y= 1.90  D                │ west               │ east
+#  y= 1.44   [교환대]        W3 ════ aisle3 ════ E3
+#  y=-0.06                   W2 ════ aisle2 ════ E2
+#  y=-1.56                   W1 ════ aisle1 ════ E1
+#  y=-3.06                   W0 ════ aisle0 ════ E0
+#         x=-4.8           x=-1.5              x=2.0
+
+road_graph:
+  frame_id: 'map'
+
+  # 적재 로봇이 바닥에서 차지하는 크기 (USD 실측: MiR250 + 덱 모듈 0.84 × 0.58). 제자리 회전 반경 = 대각선의 절반 0.51 m
+  footprint:
+    length_m: 0.84
+    width_m: 0.58
+
+  speed_m_s:            # 구간 종류별 제한 속도 (⚠ 가정값. MiR250 최고 속도는 2.0 m/s)
+    aisle: 0.30
+    road: 0.50
+    dock: 0.25
+
+  # 통로 (베드 사이). y 는 수확 로봇 구역 정의 zones_v2.yaml 과 같은 값. 통로 i 의 서쪽 끝 = W<i>, 동쪽 끝 = E<i>
+  aisles:
+    y_m: [-3.06, -1.56, -0.06, 1.44, 3.00]
+    west_x_m: -1.5      # 서쪽 도로 (베드 서쪽 끝 x -0.16 에서 1.34 m)
+    east_x_m: 2.0       # 동쪽 도로 (베드 동쪽 끝 x 1.15 에서 0.85 m, 온실 동쪽 끝 x 3.0 에서 1.0 m)
+
+  nodes:                # 통로 격자 말고 따로 두는 교차점
+    - {id: 'S', x: -4.8, y: 3.0}                        # 도킹 접근 시작점 (여기서 남쪽을 보고 도킹 제어기에 넘긴다)
+    - {id: 'D', x: -4.8, y: 1.8955, can_turn: false}    # 도킹한 base_link 자리 (도킹 지점 y 1.5 + 0.3955)
+
+  edges:
+    - {id: 'link', a: 'W4', b: 'S', kind: 'road'}
+    - {id: 'dock', a: 'S', b: 'D', kind: 'dock'}        # 이 구간은 경로 주행이 아니라 docking.DockingController 가 달린다
+
+  # 차체가 닿으면 안 되는 곳 (USD 실측 범위, z 는 보지 않음). allow_kinds 의 구간은 검사에서 뺀다
+  keepouts:
+    - {id: 'Row_00', x: [-0.16, 1.15], y: [-2.68, -2.02]}
+    - {id: 'Row_01', x: [-0.16, 1.12], y: [-1.17, -0.50]}
+    - {id: 'Row_02', x: [-0.08, 1.11], y: [0.34, 1.00]}
+    - {id: 'Row_03', x: [-0.11, 1.09], y: [1.83, 2.51]}
+    - {id: 'YStation', x: [-5.80, -3.46], y: [-1.61, 1.51], allow_kinds: ['dock']}
+    - {id: 'House_W_corner_N', x: [-3.01, -2.90], y: [3.79, 3.82]}
+    - {id: 'House_W_corner_S', x: [-3.01, -2.90], y: [-3.82, -3.79]}

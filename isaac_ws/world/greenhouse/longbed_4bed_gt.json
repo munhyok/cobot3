@@ -1,0 +1,1339 @@
+{
+ "usd": "longbed_4bed.usd",
+ "config": {
+  "row_ys": [
+   -2.8765,
+   -0.9575,
+   0.969,
+   2.8765
+  ],
+  "n_segments": 5,
+  "segment_len": 1.0,
+  "gutter_width": 0.3,
+  "gutter_height": 1.0,
+  "gutter_depth": 0.2,
+  "front_margin": 3.0,
+  "back_margin": 2.5,
+  "house_width": 7.6,
+  "plant_spacing": 0.45,
+  "plant_start": 0.25,
+  "plant_rim": 0.015,
+  "plant_z": 1.02,
+  "plant_seed": 42,
+  "trusses": 2,
+  "plant_reach_y": 0.31,
+  "plant_reach_x": 0.12,
+  "harvest_aisles": [
+   [
+    1.92,
+    0.0
+   ],
+   [
+    -1.92,
+    180.0
+   ]
+  ],
+  "berry_x": [
+   0.2,
+   4.8
+  ],
+  "zones_per_aisle": 6,
+  "zone_half_width": 0.65,
+  "harvest_start": [
+   -1.5,
+   1.92
+  ],
+  "east_x": 5.85,
+  "west_x": -0.9,
+  "outer_x": -2.2,
+  "link_y": 3.0,
+  "dock_xy": [
+   -4.8,
+   1.92
+  ],
+  "dock_yaw_deg": -90.0,
+  "speed": {
+   "aisle": 0.3,
+   "road": 0.5,
+   "dock": 0.25
+  }
+ },
+ "plants": [
+  {
+   "prim": "/World/Farm/Row_00_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    0.25,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -106.47510374870538,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_00_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    0.25,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 75.96779187340103,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_00_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    0.7,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -95.81844677760084,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_00_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    0.7,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_01_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    1.25,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -99.8253696221447,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_01_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    1.25,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 74.03688520927138,
+   "variant": "strawberry_plant_s3_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_01_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    1.7,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -106.47510374870538,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_01_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    1.7,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_02_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    2.25,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_02_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    2.25,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 75.96779187340103,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_02_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    2.7,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -104.03220812659897,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_02_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    2.7,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_03_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    3.25,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -99.8253696221447,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_03_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    3.25,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_03_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    3.7,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -104.03220812659897,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_03_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    3.7,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_04_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    4.25,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_04_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    4.25,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_04_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    4.7,
+    -3.0115,
+    1.02
+   ],
+   "yaw_deg": -68.41602010575853,
+   "variant": "strawberry_plant_s5_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_04_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    4.7,
+    -2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": 84.18155322239916,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_05_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    0.25,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -104.03220812659897,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_05_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    0.25,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 74.03688520927138,
+   "variant": "strawberry_plant_s3_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_05_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    0.7,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_05_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    0.7,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_06_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    1.25,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -95.81844677760084,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_06_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    1.25,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 74.03688520927138,
+   "variant": "strawberry_plant_s3_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_06_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    1.7,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -99.8253696221447,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_06_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    1.7,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_07_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    2.25,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -106.47510374870538,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_07_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    2.25,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_07_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    2.7,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_07_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    2.7,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_08_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    3.25,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -100.11920048229312,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_08_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    3.25,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_08_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    3.7,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -95.81844677760084,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_08_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    3.7,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 75.96779187340103,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_09_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    4.25,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -68.41602010575853,
+   "variant": "strawberry_plant_s5_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_09_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    4.25,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_09_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    4.7,
+    -1.0925,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_09_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    4.7,
+    -0.8225,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_10_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    0.25,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -95.81844677760084,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_10_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    0.25,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_10_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    0.7,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -99.8253696221447,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_10_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    0.7,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_11_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    1.25,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -104.03220812659897,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_11_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    1.25,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_11_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    1.7,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -95.81844677760084,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_11_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    1.7,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_12_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    2.25,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -99.8253696221447,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_12_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    2.25,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_12_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    2.7,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_12_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    2.7,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 84.18155322239916,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_13_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    3.25,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -68.41602010575853,
+   "variant": "strawberry_plant_s5_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_13_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    3.25,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_13_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    3.7,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -105.96311479072862,
+   "variant": "strawberry_plant_s3_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_13_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    3.7,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_14_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    4.25,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -100.11920048229312,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_14_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    4.25,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_14_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    4.7,
+    0.834,
+    1.02
+   ],
+   "yaw_deg": -95.81844677760084,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_14_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    4.7,
+    1.104,
+    1.02
+   ],
+   "yaw_deg": 73.52489625129462,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_15_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    0.25,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -105.96311479072862,
+   "variant": "strawberry_plant_s3_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_15_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    0.25,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_15_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    0.7,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -105.96311479072862,
+   "variant": "strawberry_plant_s3_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_15_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    0.7,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 111.58397989424147,
+   "variant": "strawberry_plant_s5_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_16_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    1.25,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_16_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    1.25,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 84.18155322239916,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_16_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    1.7,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -99.8253696221447,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_16_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    1.7,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_17_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    2.25,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -104.03220812659897,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_17_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    2.25,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_17_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    2.7,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -104.03220812659897,
+   "variant": "strawberry_plant_s2_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_17_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    2.7,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 79.88079951770688,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_18_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    3.25,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -97.28517107251257,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_18_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    3.25,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 84.18155322239916,
+   "variant": "strawberry_plant_s4_t2_02.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_18_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    3.7,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -106.47510374870538,
+   "variant": "strawberry_plant_s2_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_18_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    3.7,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_19_V2/PlantsV2/Plant_0000",
+   "xyz": [
+    4.25,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -100.11920048229312,
+   "variant": "strawberry_plant_s5_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_19_V2/PlantsV2/Plant_0001",
+   "xyz": [
+    4.25,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 80.1746303778553,
+   "variant": "strawberry_plant_s4_t2_01.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_19_V2/PlantsV2/Plant_0002",
+   "xyz": [
+    4.7,
+    2.7415000000000003,
+    1.02
+   ],
+   "yaw_deg": -68.41602010575853,
+   "variant": "strawberry_plant_s5_t2_03.usd"
+  },
+  {
+   "prim": "/World/Farm/Row_19_V2/PlantsV2/Plant_0003",
+   "xyz": [
+    4.7,
+    3.0115,
+    1.02
+   ],
+   "yaw_deg": 82.71482892748743,
+   "variant": "strawberry_plant_s5_t2_02.usd"
+  }
+ ],
+ "harvest_zones": [
+  {
+   "id": "aisle1_z1",
+   "aisle": 0,
+   "x": 0.5833333333333333,
+   "y": 1.92,
+   "yaw_deg": 0.0,
+   "rect": [
+    0.2,
+    1.27,
+    0.9666666666666666,
+    2.57
+   ]
+  },
+  {
+   "id": "aisle1_z2",
+   "aisle": 0,
+   "x": 1.3499999999999999,
+   "y": 1.92,
+   "yaw_deg": 0.0,
+   "rect": [
+    0.9666666666666666,
+    1.27,
+    1.7333333333333332,
+    2.57
+   ]
+  },
+  {
+   "id": "aisle1_z3",
+   "aisle": 0,
+   "x": 2.1166666666666663,
+   "y": 1.92,
+   "yaw_deg": 0.0,
+   "rect": [
+    1.7333333333333332,
+    1.27,
+    2.5,
+    2.57
+   ]
+  },
+  {
+   "id": "aisle1_z4",
+   "aisle": 0,
+   "x": 2.8833333333333333,
+   "y": 1.92,
+   "yaw_deg": 0.0,
+   "rect": [
+    2.5,
+    1.27,
+    3.2666666666666666,
+    2.57
+   ]
+  },
+  {
+   "id": "aisle1_z5",
+   "aisle": 0,
+   "x": 3.65,
+   "y": 1.92,
+   "yaw_deg": 0.0,
+   "rect": [
+    3.2666666666666666,
+    1.27,
+    4.033333333333333,
+    2.57
+   ]
+  },
+  {
+   "id": "aisle1_z6",
+   "aisle": 0,
+   "x": 4.416666666666666,
+   "y": 1.92,
+   "yaw_deg": 0.0,
+   "rect": [
+    4.033333333333333,
+    1.27,
+    4.8,
+    2.57
+   ]
+  },
+  {
+   "id": "aisle2_z6",
+   "aisle": 1,
+   "x": 4.416666666666666,
+   "y": -1.92,
+   "yaw_deg": 180.0,
+   "rect": [
+    4.033333333333333,
+    -2.57,
+    4.8,
+    -1.27
+   ]
+  },
+  {
+   "id": "aisle2_z5",
+   "aisle": 1,
+   "x": 3.65,
+   "y": -1.92,
+   "yaw_deg": 180.0,
+   "rect": [
+    3.2666666666666666,
+    -2.57,
+    4.033333333333333,
+    -1.27
+   ]
+  },
+  {
+   "id": "aisle2_z4",
+   "aisle": 1,
+   "x": 2.8833333333333333,
+   "y": -1.92,
+   "yaw_deg": 180.0,
+   "rect": [
+    2.5,
+    -2.57,
+    3.2666666666666666,
+    -1.27
+   ]
+  },
+  {
+   "id": "aisle2_z3",
+   "aisle": 1,
+   "x": 2.1166666666666663,
+   "y": -1.92,
+   "yaw_deg": 180.0,
+   "rect": [
+    1.7333333333333332,
+    -2.57,
+    2.5,
+    -1.27
+   ]
+  },
+  {
+   "id": "aisle2_z2",
+   "aisle": 1,
+   "x": 1.3499999999999999,
+   "y": -1.92,
+   "yaw_deg": 180.0,
+   "rect": [
+    0.9666666666666666,
+    -2.57,
+    1.7333333333333332,
+    -1.27
+   ]
+  },
+  {
+   "id": "aisle2_z1",
+   "aisle": 1,
+   "x": 0.5833333333333333,
+   "y": -1.92,
+   "yaw_deg": 180.0,
+   "rect": [
+    0.2,
+    -2.57,
+    0.9666666666666666,
+    -1.27
+   ]
+  }
+ ],
+ "harvest_route": [
+  [
+   -1.5,
+   1.92
+  ],
+  [
+   5.85,
+   1.92
+  ],
+  [
+   5.85,
+   -1.92
+  ],
+  [
+   -0.9,
+   -1.92
+  ]
+ ],
+ "loader_only_lines": [
+  [
+   [
+    -0.9,
+    0.01
+   ],
+   [
+    5.85,
+    0.01
+   ]
+  ],
+  [
+   [
+    -0.9,
+    -1.92
+   ],
+   [
+    -0.9,
+    0.01
+   ]
+  ],
+  [
+   [
+    -0.9,
+    0.01
+   ],
+   [
+    -0.9,
+    1.92
+   ]
+  ],
+  [
+   [
+    -2.2,
+    -1.92
+   ],
+   [
+    -0.9,
+    -1.92
+   ]
+  ],
+  [
+   [
+    -2.2,
+    0.01
+   ],
+   [
+    -0.9,
+    0.01
+   ]
+  ],
+  [
+   [
+    -2.2,
+    1.92
+   ],
+   [
+    -1.5,
+    1.92
+   ]
+  ],
+  [
+   [
+    -2.2,
+    -1.92
+   ],
+   [
+    -2.2,
+    0.01
+   ]
+  ],
+  [
+   [
+    -2.2,
+    0.01
+   ],
+   [
+    -2.2,
+    1.92
+   ]
+  ],
+  [
+   [
+    -2.2,
+    1.92
+   ],
+   [
+    -2.2,
+    3.0
+   ]
+  ],
+  [
+   [
+    -4.8,
+    3.0
+   ],
+   [
+    -2.2,
+    3.0
+   ]
+  ],
+  [
+   [
+    -4.8,
+    2.315515
+   ],
+   [
+    -4.8,
+    3.0
+   ]
+  ]
+ ],
+ "roads": {
+  "road_graph": {
+   "frame_id": "map",
+   "footprint": {
+    "length_m": 0.84,
+    "width_m": 0.58
+   },
+   "speed_m_s": {
+    "aisle": 0.3,
+    "road": 0.5,
+    "dock": 0.25
+   },
+   "aisles": {
+    "y_m": [
+     -1.92,
+     0.01,
+     1.92
+    ],
+    "west_x_m": -0.9,
+    "east_x_m": 5.85
+   },
+   "nodes": [
+    {
+     "id": "C0",
+     "x": -2.2,
+     "y": -1.92
+    },
+    {
+     "id": "C1",
+     "x": -2.2,
+     "y": 0.01
+    },
+    {
+     "id": "C2",
+     "x": -2.2,
+     "y": 1.92
+    },
+    {
+     "id": "N",
+     "x": -2.2,
+     "y": 3.0
+    },
+    {
+     "id": "S",
+     "x": -4.8,
+     "y": 3.0
+    },
+    {
+     "id": "D",
+     "x": -4.8,
+     "y": 2.315515,
+     "can_turn": false
+    }
+   ],
+   "edges": [
+    {
+     "id": "spur0",
+     "a": "W0",
+     "b": "C0",
+     "kind": "road"
+    },
+    {
+     "id": "spur1",
+     "a": "W1",
+     "b": "C1",
+     "kind": "road"
+    },
+    {
+     "id": "spur2",
+     "a": "W2",
+     "b": "C2",
+     "kind": "road"
+    },
+    {
+     "id": "outer01",
+     "a": "C0",
+     "b": "C1",
+     "kind": "road"
+    },
+    {
+     "id": "outer12",
+     "a": "C1",
+     "b": "C2",
+     "kind": "road"
+    },
+    {
+     "id": "outerN",
+     "a": "C2",
+     "b": "N",
+     "kind": "road"
+    },
+    {
+     "id": "link",
+     "a": "N",
+     "b": "S",
+     "kind": "road"
+    },
+    {
+     "id": "dock",
+     "a": "S",
+     "b": "D",
+     "kind": "dock"
+    }
+   ],
+   "keepouts": [
+    {
+     "id": "Row_00",
+     "x": [
+      -0.12,
+      5.12
+     ],
+     "y": [
+      -3.337,
+      -2.417
+     ]
+    },
+    {
+     "id": "Row_01",
+     "x": [
+      -0.12,
+      5.12
+     ],
+     "y": [
+      -1.417,
+      -0.497
+     ]
+    },
+    {
+     "id": "Row_02",
+     "x": [
+      -0.12,
+      5.12
+     ],
+     "y": [
+      0.509,
+      1.429
+     ]
+    },
+    {
+     "id": "Row_03",
+     "x": [
+      -0.12,
+      5.12
+     ],
+     "y": [
+      2.417,
+      3.337
+     ]
+    },
+    {
+     "id": "YStation",
+     "x": [
+      -5.805,
+      -3.458
+     ],
+     "y": [
+      -1.193,
+      1.939
+     ],
+     "allow_kinds": [
+      "dock"
+     ]
+    },
+    {
+     "id": "House_W_corner_N",
+     "x": [
+      -3.02,
+      -2.9
+     ],
+     "y": [
+      3.79,
+      3.82
+     ]
+    },
+    {
+     "id": "House_W_corner_S",
+     "x": [
+      -3.02,
+      -2.9
+     ],
+     "y": [
+      -3.82,
+      -3.79
+     ]
+    }
+   ]
+  }
+ }
+}

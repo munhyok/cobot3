@@ -1,0 +1,17 @@
+# 상자 높이맵 측정 요청 (설계 문서 4.3, 5.1). 임시 패키지 — 팀 합의 후 strawberry_msgs로 옮긴다.
+uint8 BASELINE=0            # T0: 빈 상자 점검 + 구역 편향 → READY
+uint8 PRE_SELECT=1          # T1: 놓기 전 측정 (항상 새로 잰다). target_zone_index를 주면 직전 적재 확인을 겸한다
+uint8 POST_PLACE=2          # T2: 놓은 직후 확인만 따로 할 때
+uint8 reason
+string request_id
+string crate_id
+int32 target_zone_index     # 확인할 구역 (직전에 놓은 구역). POST_PLACE는 필수, PRE_SELECT는 없으면 -1
+float32 timeout_sec         # 사전 조건 대기. 0 이하 = 설정값 (기본 3.0)
+---
+bool success                # 측정 자체의 성공 여부
+string error_code           # 실패 원인, 또는 BERRY_DROPPED / PLACEMENT_UNCERTAIN / HEIGHTMAP_UNCERTAIN
+string message
+CrateHeightMap map
+string placement_result     # 확인할 구역이 있을 때만: OCCUPIED, ROLLED, NOT_FOUND, UNCERTAIN
+int32 detected_zone_index   # 딸기가 실제로 들어간 구역 (OCCUPIED = 목표, ROLLED = 굴러간 구역), 없으면 -1
+float32 rise_volume_m3      # 직전 측정보다 늘어난 부피. 비교하지 않았으면 NaN
