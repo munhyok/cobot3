@@ -1,8 +1,9 @@
-// 통계 페이지: 세션을 x축에 두고 수확 결과, 수확률과 실패 원인, 숙도 비율을 비교한다.
+// 통계 페이지: 세션을 x축에 두고 수확 결과, 수확률과 실패 원인, 숙도 비율을 비교한다. 구역별 맵과 세션 비교도 여기서 연다.
 // 세 그래프는 같은 세션 순서를 쓰고, 한 곳에 마우스를 올리면 세 그래프에서 같은 세션이 함께 표시된다.
 
 import { FAIL_REASONS } from "./berry_page.js";
 import { countGroups } from "./harvest_results.js";
+import { SessionCompare } from "./session_compare.js";
 import { GRADES, SessionDetail } from "./session_detail.js";
 import { sessionTime } from "./session_menu.js";
 import { ZoneMap } from "./zone_map.js";
@@ -248,6 +249,13 @@ export class SessionStats {
     this.el("lines-legend").append(...this.lineChecks.map((c) => c.root));
     this.tip = this.el("tip");
     this.zoneMap = new ZoneMap(this.el("zones"), { read: (path) => this.read(path), picture });
+    const part = (name) => root.querySelector(`[data-compare="${name}"]`);
+    const onCompare = { onHover: (i) => this.compare.hover(i), onSelect: () => {} };
+    this.compare = new SessionCompare(this.el("compare"), {
+      charts: [new SessionChart(part("harvest"), harvestSpec, onCompare), new SessionChart(part("lines"), linesSpec(new Set()), onCompare)],
+      totals: (s) => this.zoneMap.totals(s),
+      lineLegend: (sessions) => usedLines(sessions).map(({ key, label }) => html("span", "", html("i", `stat-key stat-${key}`), label)),
+    });
     this.modes = root.querySelectorAll("[data-stats-mode]");
     this.modes.forEach((b) => b.addEventListener("click", () => this.setMode(b.dataset.statsMode)));
   }
@@ -266,13 +274,14 @@ export class SessionStats {
     return { key, root: html("label", `stat-check stat-check-${key}`, box, icon, label) };
   }
 
-  // graphs | zones. 그래프에서 고른 세션이 있으면 맵도 그 세션으로 연다
+  // graphs | zones | compare. 그래프에서 고른 세션이 있으면 맵도 그 세션으로 연다
   setMode(mode) {
     this.modes.forEach((b) => b.classList.toggle("active", b.dataset.statsMode === mode));
     this.hover(-1);
     this.el("graphs").hidden = mode !== "graphs";
     if (mode === "zones") this.zoneMap.setSessions(this.sessions, this.selectedId ?? undefined);
     this.zoneMap.setShown(mode === "zones");
+    this.compare.setShown(mode === "compare");
   }
 
   // 이 페이지를 보고 있을 때만 DB 를 읽는다
@@ -411,6 +420,7 @@ export class SessionStats {
     const graded = sum((s) => s.grades?.success ?? 0);
     this.el("grades-legend").replaceChildren(...GRADES.map(({ key, label }) => legend(key, label, percent(sum((s) => s.grades?.[key] ?? 0), graded))));
     this.renderDetail();
+    this.compare.setSessions(sessions);
     this.charts.forEach((c) => c.set(sessions, sessions.findIndex((s) => s.id === this.selectedId)));
     if (this.hovered) this.hover(sessions.findIndex((s) => s.id === this.hovered), this.hoverChart);
   }

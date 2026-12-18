@@ -26,7 +26,7 @@ const STEPS = [
   { key: "cut", label: "절단 성공", rate: "절단 성공률", lost: "실패" },
   { key: "placed", label: "상자에 적재", rate: "적재 성공률", lost: "실패" },
 ];
-const METRICS = [
+export const METRICS = [
   { label: "전체 수확 완료율", top: "placed", bottom: "ripe", help: "상자에 적재 ÷ 실제 익은 딸기" },
   { label: "스캔 인식률", top: "tried", bottom: "ripe", help: "인식해서 시도 ÷ 실제 익은 딸기" },
   { label: "수확 절단 성공률", top: "cut", bottom: "tried", help: "절단 성공 ÷ 인식해서 시도" },
@@ -42,7 +42,7 @@ const REASONS = [...Object.entries(FAIL_REASONS).map(([key, { short }]) => ({ ke
 const reasonOf = (spot) => (spot.status !== "FAIL" ? null : spot.fail_reason in FAIL_REASONS ? spot.fail_reason : "OTHER");
 
 const percent = (n, total, digits = 1) => (total > 0 ? `${((n / total) * 100).toFixed(digits)}%` : "-");
-const rateOf = (z, { top, bottom }, digits) => percent(z[top], z[bottom], digits);
+export const rateOf = (z, { top, bottom }, digits) => percent(z[top], z[bottom], digits);
 
 function svg(tag, attrs, text) {
   const el = document.createElementNS(NS, tag);
@@ -253,6 +253,19 @@ export class ZoneMap {
     if (old && (running ? Date.now() - old.at < NAV_REFRESH_MS : !old.running)) return;
     const { robots } = await this.read(`ui/replay?session_id=${encodeURIComponent(id)}`);
     this.stops.set(id, { at: Date.now(), running, zones: stoppedZones(robots.harvester) });
+  }
+
+  // 세션 비교에서 쓰는 그 세션의 합계 { zones, ripe, tried, cut, placed }. 통로 번호를 바꾸기 전 세션이면 null.
+  // 맵과 달리 수확 중인 구역도 넣어서 센다
+  async totals(s) {
+    await this.readCounts(s);
+    await this.readStops(s).catch(() => {}); // 이동 기록을 못 읽으면 하나도 인식하지 못한 구역이 빠진다
+    const { spots, byZone } = this.cache.get(s.id);
+    if (hasOldAisles(spots)) return null;
+    const zones = countSteps(spots, byZone, this.stops.get(s.id)?.zones ?? new Set());
+    const sum = { zones: zones.size, ripe: 0, tried: 0, cut: 0, placed: 0 };
+    for (const z of zones.values()) for (const { key } of STEPS) sum[key] += z[key];
+    return sum;
   }
 
   render() {

@@ -1071,6 +1071,29 @@ body {
   .zone-cell.working .zone-box { animation: none; }
 }
 
+/* 세션 비교 */
+/* 세션을 몇 개 고르든 네 칸의 크기가 바뀌지 않게, 표가 다 들어가는 높이로 고정한다 */
+.compare-page { flex: 1; min-height: 0; display: grid; grid-template: minmax(150px, 1fr) 322px / 230px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.compare-page .stat-plot { cursor: default; }
+.compare-pick { grid-row: 1 / 3; min-width: 0; }
+.compare-list { flex: 1; min-height: 0; margin-top: 6px; contain: size; overflow-y: auto; }
+.compare-list label { display: flex; align-items: center; gap: 9px; padding: 7px 4px; border-bottom: 1px solid #e5e9ee; font-size: 13.5px; font-weight: 700; color: #18261e; cursor: pointer; }
+.compare-list label:hover { background: #f1f4f7; }
+.compare-list label.off { color: #6b7684; cursor: default; }
+.compare-list input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #175c39; }
+.compare-list span { min-width: 0; }
+.compare-list small { display: block; font-size: 12px; font-weight: 400; color: #5b665f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compare-table-card { grid-column: 2 / 4; min-width: 0; min-height: 0; }
+.compare-table-card > [data-compare="table"] { flex: 1; min-height: 0; overflow-y: auto; }
+.compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; color: #18261e; font-variant-numeric: tabular-nums; }
+.compare-table :is(th, td) { padding: 5px 12px; border-bottom: 1px solid #e5e9ee; font-size: 15px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.compare-table :is(th, td):first-child { width: 150px; font-size: 13.5px; text-align: left; }
+.compare-table th { background: #eef2f6; font-size: 13.5px; }
+.compare-table tr.main td { font-weight: 800; }
+.compare-table td.active { background: #f1f4f7; }
+.compare-table .best { margin-right: -7px; padding: 2px 7px; border-radius: 5px; background: #dcf3e3; color: #14492a; font-weight: 800; }
+.compare-empty { padding: 24px 8px; font-size: 13.5px; color: #4b5750; text-align: center; }
+
 /* 세션 목록과 삭제 */
 .sessions-body { flex: 1; min-height: 0; display: flex; }
 .sessions-card { min-width: 0; }

@@ -221,6 +221,7 @@
         <div class="stats-tabs">
           <button class="active" data-stats-mode="graphs">그래프</button>
           <button data-stats-mode="zones">구역별 맵</button>
+          <button data-stats-mode="compare">세션 비교</button>
         </div>
       </div>
       <div class="stats-graphs" data-stats="graphs">
@@ -274,6 +275,35 @@
           <div class="zone-detail" data-zones="side" aria-live="polite"></div>
           <p class="zone-source">실제 익은 딸기: 맵에서 센 숙도 70 이상</p>
         </aside>
+      </div>
+      <div class="compare-page" data-stats="compare" hidden>
+        <aside class="map-card compare-pick">
+          <div class="stat-head">
+            <h2>비교할 세션</h2>
+          </div>
+          <p class="stat-note" data-compare="count"></p>
+          <div class="compare-list" data-compare="list"></div>
+        </aside>
+        <section class="map-card stat-card">
+          <div class="stat-head">
+            <h2>수확 결과</h2>
+            <div class="stat-legend"><span><i class="stat-key stat-ok"></i>성공</span><span><i class="stat-key stat-fail"></i>실패</span></div>
+          </div>
+          <div class="stat-chart" data-compare="harvest" role="img" aria-label="고른 세션의 수확 시도를 성공과 실패로 나눈 막대 그래프"></div>
+        </section>
+        <section class="map-card stat-card">
+          <div class="stat-head">
+            <h2>수확률과 실패 원인</h2>
+          </div>
+          <div class="stat-legend below" data-compare="lines-legend"></div>
+          <div class="stat-chart" data-compare="lines" role="img" aria-label="고른 세션의 수확률과 실패 원인 비율 꺾은선 그래프"></div>
+        </section>
+        <section class="map-card compare-table-card">
+          <div class="stat-head">
+            <h2>평가 지표</h2>
+          </div>
+          <div data-compare="table"></div>
+        </section>
       </div>
     </main>
 
