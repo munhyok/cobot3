@@ -414,7 +414,7 @@ export class FarmMap3D {
     this.renderer.domElement.addEventListener("pointermove", (ev) => {
       this.hovered = this.spotLayer.group.visible ? this.spotLayer.nearest(ev.offsetX, ev.offsetY, this.camera, container) : null;
       if (this.hovered) this.spotLabel.textContent = this.hovered.text;
-      this.pointer = { x: ev.offsetX, y: ev.offsetY };
+      this.pointer = { x: ev.offsetX, y: ev.offsetY, clientX: ev.clientX, clientY: ev.clientY };
       this.showLoads();
     });
     this.renderer.domElement.addEventListener("pointerleave", () => {
@@ -459,14 +459,17 @@ export class FarmMap3D {
     return el;
   }
 
-  // 싣고 있는 딸기 수는 커서를 그 로봇에 올렸을 때만 보인다
+  // 싣고 있는 딸기 수는 커서를 그 로봇이나 그 이름표에 올렸을 때만 보인다
   showLoads() {
     const { clientWidth: w, clientHeight: h } = this.container;
+    const at = this.pointer;
     for (const [id, labels] of Object.entries(this.robotLabels)) {
       const root = this.robots[id].root;
-      const p = this.pointer && root.visible ? root.position.clone().setZ(0.3).project(this.camera) : null;
-      const near = p && p.z < 1 && Math.hypot(((p.x + 1) / 2) * w - this.pointer.x, ((1 - p.y) / 2) * h - this.pointer.y) < HOVER_PX;
-      for (const { load } of labels) load.hidden = !near || !load.textContent;
+      const p = at && root.visible ? root.position.clone().setZ(0.3).project(this.camera) : null;
+      const onRobot = p && p.z < 1 && Math.hypot(((p.x + 1) / 2) * w - at.x, ((1 - p.y) / 2) * h - at.y) < HOVER_PX;
+      const box = at && root.visible ? labels[0].el.getBoundingClientRect() : null; // labels[0]: 이 맵의 이름표
+      const onLabel = box && at.clientX >= box.left && at.clientX <= box.right && at.clientY >= box.top && at.clientY <= box.bottom;
+      for (const { load } of labels) load.hidden = !(onRobot || onLabel) || !load.textContent;
     }
   }
 
@@ -479,7 +482,7 @@ export class FarmMap3D {
     load.hidden = true;
     el.append(status, name, load);
     el.style.borderColor = `#${info.color.toString(16).padStart(6, "0")}`;
-    return { name, status, load };
+    return { el, name, status, load };
   }
 
   // 같은 온실을 교환 구역 위에서 한 번 더 그린다
