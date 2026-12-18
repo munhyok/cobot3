@@ -96,7 +96,7 @@ class MongoManager:
         return await self.ping()
 
     async def ensure_collections_and_indexes(self) -> None:
-        """Create all 27 collections with strict $jsonSchema validators and indexes."""
+        """Create all collections with strict $jsonSchema validators and indexes."""
         if self.db is None:
             raise ServiceUnavailableError("MongoDB is not connected")
         db = self.db

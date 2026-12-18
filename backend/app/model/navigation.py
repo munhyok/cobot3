@@ -20,6 +20,23 @@ NAVIGATION_COLLECTIONS: dict[str, dict] = {
             IndexModel([("session_id", ASCENDING)], unique=True),
         ],
     },
+    # 세션 등록(sim_sessions)에 실패하고 기록만 남은 세션에도 메모를 달 수 있게 따로 둔다
+    "session_memos": {
+        "validator": {
+            "$jsonSchema": {
+                "bsonType": "object",
+                "required": ["session_id", "memo", "updated_at"],
+                "properties": {
+                    "session_id": {"bsonType": "string", "maxLength": 64},
+                    "memo": {"bsonType": "string", "maxLength": 200},
+                    "updated_at": {"bsonType": "date"},
+                },
+            }
+        },
+        "indexes": [
+            IndexModel([("session_id", ASCENDING)], unique=True),
+        ],
+    },
     "nav_logs": {
         "validator": {
             "$jsonSchema": {

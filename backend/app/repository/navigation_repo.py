@@ -41,7 +41,17 @@ class NavigationRepository:
         return [_clean_doc(d) async for d in cursor if d is not None]
 
     async def insert_zone_event(self, doc: dict[str, Any]) -> None:
-        await mongo_manager.get_db()["zone_events"].insert_one(doc)
+        key = {
+            "session_id": doc["session_id"],
+            "zone_id": doc["zone_id"],
+            "enter_time": doc["enter_time"],
+        }
+        set_fields = {k: v for k, v in doc.items() if k not in key and v is not None}
+        insert_only_fields = {k: v for k, v in doc.items() if k not in key and v is None}
+        update_op: dict[str, Any] = {"$setOnInsert": {**key, **insert_only_fields}}
+        if set_fields:
+            update_op["$set"] = set_fields
+        await mongo_manager.get_db()["zone_events"].update_one(key, update_op, upsert=True)
 
     async def insert_detection_event(self, doc: dict[str, Any]) -> None:
         await mongo_manager.get_db()["detection_events"].insert_one(doc)

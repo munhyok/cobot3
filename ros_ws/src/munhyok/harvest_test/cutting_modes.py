@@ -754,7 +754,13 @@ class PlantVariantCutter(BaseCutter):
             if not prim.IsValid():
                 continue
             mat = xf_cache.GetLocalToWorldTransform(prim)
-            stem_pt = np.array(mat.Transform(Gf.Vec3d(0.0, 0.0, -0.020)), dtype=float)
+            # 아래쪽(-0.018m 미만)은 스펀지가 잡을 줄기 길이가 짧아져 낙하하므로 위쪽(-0.018 ~ -0.026m) 선분만 허용
+            p_lo = np.array(mat.Transform(Gf.Vec3d(0.0, 0.0, -0.018)), dtype=float)
+            p_hi = np.array(mat.Transform(Gf.Vec3d(0.0, 0.0, -0.026)), dtype=float)
+            seg = p_hi - p_lo
+            seg_len2 = float(np.dot(seg, seg))
+            t_seg = float(np.clip(np.dot(blade_mid - p_lo, seg) / seg_len2, 0.0, 1.0)) if seg_len2 > 1e-9 else 0.0
+            stem_pt = p_lo + t_seg * seg
             dist = float(np.linalg.norm(stem_pt - blade_mid))
             if dist <= self.shear_radius_m and dist < best_dist:
                 best_dist = dist

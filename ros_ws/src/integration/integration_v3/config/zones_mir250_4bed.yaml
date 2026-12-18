@@ -11,17 +11,22 @@ zone_harvest:
     zones_per_aisle: 11           # 구역당 약 0.42 m (정면 ROI 폭에 맞춘 촘촘한 정차 간격)
   zone_half_width_m: 0.65         # 1.30 m 통로 반폭
 
-  # 4베드 1.30 m 통로 2개 순회 (taewon zones_4bed_130cm.yaml 기준)
+  # 4베드 1.30 m 통로 3개 S자 순회 (taewon zones_4bed_130cm.yaml 기준)
   # aisle1 (y=+1.92, +X): 좌측 Row_03 + 우측 Row_02 양면 수확
-  # aisle2 (y=-1.92, -X): 좌측 Row_00 + 우측 Row_01 양면 수확
+  # aisle2 (y= 0.00, -X): 좌측 Row_01 + 우측 Row_02 양면 수확
+  # aisle3 (y=-1.92, +X): 좌측 Row_01 + 우측 Row_00 양면 수확
   aisles:
     - id: 'aisle1'
       y_m: 1.92
       heading_deg: 0.0
       sides: ['left', 'right']
     - id: 'aisle2'
-      y_m: -1.92
+      y_m: 0.0
       heading_deg: 180.0
+      sides: ['left', 'right']
+    - id: 'aisle3'
+      y_m: -1.92
+      heading_deg: 0.0
       sides: ['left', 'right']
 
   arm:
@@ -46,7 +51,7 @@ zone_harvest:
     harvest_motion:
       pre_approach_dist_m: 0.10
       retreat_dist_m: 0.08
-      grasp_z_offset_m: 0.025
+      grasp_z_offset_m: 0.020
       cartesian_steps: 10
 
   # 적재 로봇 2대 (front: 전방 +X / back: 후방 -X, 각각 MiR250 + 덱 컨베이어 + 빈 수확상자) 슬롯 배치
@@ -55,7 +60,7 @@ zone_harvest:
     enabled: true
     loaders: ['front', 'back']
     loader_center_dist_m: 0.98
-    exchange_threshold: 3          # 상자에 N개 적재되면 해당 로더를 Y-스테이션으로 보내고 반대쪽 로더로 교대 적재
+    exchange_threshold: 10          # 상자에 N개 적재되면 해당 로더를 Y-스테이션으로 보내고 반대쪽 로더로 교대 적재
     crate_center_base_m: [0.94, 0.00, 0.06]         # 기본(front) 상자 중심
     crate_center_front_base_m: [0.94, 0.00, 0.06]   # 전방(front, +X) 적재 로봇 상자 중심
     crate_center_back_base_m: [-0.94, 0.00, 0.06]   # 후방(back,  -X) 적재 로봇 상자 중심

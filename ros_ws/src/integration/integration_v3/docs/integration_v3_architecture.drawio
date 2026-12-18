@@ -1,0 +1,165 @@
+<mxfile host="app.diagrams.net" modified="2026-12-17T06:12:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="integration_v3_arch" name="integration_v3 Architecture">
+    <mxGraphModel dx="2200" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2320" pageHeight="1180" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== LEFT: NODE ARCHITECTURE DIAGRAM ==================== -->
+
+        <!-- 1. Isaac Sim Layer (Gray) -->
+        <mxCell id="grp_isaac" value="Isaac Sim Simulation &amp; Sensors" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=18;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1140" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="sim_cam" value="&lt;b&gt;D455 RGB-D &amp;amp; Overview Cameras&lt;/b&gt;&lt;br&gt;&lt;i&gt;RGB · Depth · Overview · Y-Station 탑뷰 영상 송출&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;fontSize=15;align=center;" vertex="1" parent="grp_isaac">
+          <mxGeometry x="30" y="50" width="480" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="sim_phys" value="&lt;b&gt;run_full_cycle_sim.py (Physics &amp;amp; Actuation)&lt;/b&gt;&lt;br&gt;&lt;i&gt;MiR250 ×3 · 아웃리거 · M0609 절단/파지 · Y-스테이션 물리 구동&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;fontSize=15;align=center;" vertex="1" parent="grp_isaac">
+          <mxGeometry x="550" y="50" width="560" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- 2. Orchestration & Navigation Layer (Blue) -->
+        <mxCell id="grp_orch" value="Navigation &amp; Harvest Orchestration (integration_v3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;fillOpacity=35;strokeColor=#0066cc;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=18;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="230" width="1140" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_zp" value="&lt;b&gt;zone_patrol_node&lt;/b&gt;&lt;br&gt;&lt;i&gt;3통로 33구역 S자 순회 및 통로 정면 미세 정렬&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0066cc;fontSize=15;align=center;" vertex="1" parent="grp_orch">
+          <mxGeometry x="30" y="55" width="320" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="node_hc" value="&lt;b&gt;harvest_coordinator_v2_node&lt;/b&gt;&lt;br&gt;&lt;i&gt;수확 · 적재 · 예외처리 총괄 오케스트레이터&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0066cc;strokeWidth=2;fontSize=16;align=center;" vertex="1" parent="grp_orch">
+          <mxGeometry x="390" y="50" width="380" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="node_det" value="&lt;b&gt;strawberry_detector&lt;/b&gt;&lt;br&gt;&lt;i&gt;3D 파지점 · 숙도 · 신뢰도 추론&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0066cc;fontSize=15;align=center;" vertex="1" parent="grp_orch">
+          <mxGeometry x="810" y="55" width="300" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- 3A. Motion & Loading Control (Green) -->
+        <mxCell id="grp_motion" value="Motion &amp; Loading Control" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;fillOpacity=40;strokeColor=#009900;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=18;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="690" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="node_sm" value="&lt;b&gt;strawberry_motion_node&lt;/b&gt;&lt;br&gt;&lt;i&gt;줄기 접근 · 파지 · 절단 및 재시도&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#009900;fontSize=14;align=center;" vertex="1" parent="grp_motion">
+          <mxGeometry x="20" y="55" width="210" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="node_pc" value="&lt;b&gt;place_controller_node&lt;/b&gt;&lt;br&gt;&lt;i&gt;OpenCV+Depth 상자 인식 적재&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#009900;fontSize=14;align=center;" vertex="1" parent="grp_motion">
+          <mxGeometry x="245" y="55" width="215" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="node_rca" value="&lt;b&gt;robot_control_adapter&lt;/b&gt;&lt;br&gt;&lt;i&gt;Arm + Gripper 관절 명령 병합&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#009900;fontSize=14;align=center;" vertex="1" parent="grp_motion">
+          <mxGeometry x="475" y="55" width="195" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- 3B. Crate & Y-Station Management (Orange) -->
+        <mxCell id="grp_crate" value="Crate &amp; Y-Station Management" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;fillOpacity=45;strokeColor=#d79b00;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=18;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="755" y="460" width="425" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="node_cm" value="&lt;b&gt;crate_manager_node&lt;/b&gt;&lt;br&gt;&lt;i&gt;상자 3×3 슬롯 예약/확정 · FULL 판정&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=14;align=center;" vertex="1" parent="grp_crate">
+          <mxGeometry x="20" y="55" width="185" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="node_te" value="&lt;b&gt;transport_exchange_node&lt;/b&gt;&lt;br&gt;&lt;i&gt;Y-스테이션 상자 교환 브리지&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=14;align=center;" vertex="1" parent="grp_crate">
+          <mxGeometry x="220" y="55" width="185" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- 4. Logging & Backend Layer (Purple) -->
+        <mxCell id="grp_data" value="Database &amp; Backend Layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;fillOpacity=40;strokeColor=#9673a6;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=18;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="690" width="1140" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="node_dbl" value="&lt;b&gt;db_logger_node&lt;/b&gt;&lt;br&gt;&lt;i&gt;수확 · 재시도 · 교환 · 주행 이벤트 집계&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=15;align=center;" vertex="1" parent="grp_data">
+          <mxGeometry x="30" y="55" width="330" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="node_be" value="&lt;b&gt;Backend (FastAPI + ros_bridge)&lt;/b&gt;&lt;br&gt;&lt;i&gt;20Hz 실시간 WebSocket 텔레메트리 &amp;amp; REST API&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=15;align=center;" vertex="1" parent="grp_data">
+          <mxGeometry x="395" y="55" width="390" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="node_mongo" value="&lt;b&gt;MongoDB&lt;/b&gt;&lt;br&gt;&lt;i&gt;세션 · 수확 · 구역 · 주행 · 교환 로그 저장&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=15;align=center;" vertex="1" parent="grp_data">
+          <mxGeometry x="820" y="55" width="290" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- 5. Frontend 3D HMI Layer (Gray) -->
+        <mxCell id="grp_fe" value="3D Web HMI (frontend/)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=18;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="1140" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="fe_3d" value="&lt;b&gt;실시간 3D 관제 (map3d.js / loader_fleet.js)&lt;/b&gt;&lt;br&gt;&lt;i&gt;수확기 · 적재 카트 2대 20Hz 실시간 포즈 &amp;amp; CCTV&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;fontSize=15;align=center;" vertex="1" parent="grp_fe">
+          <mxGeometry x="30" y="52" width="520" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="fe_stats" value="&lt;b&gt;구역 통계 &amp;amp; 리플레이 (zone_map.js / farm_layout.js)&lt;/b&gt;&lt;br&gt;&lt;i&gt;3통로 33구역 성공률 시각화 및 세션 리플레이&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;fontSize=15;align=center;" vertex="1" parent="grp_fe">
+          <mxGeometry x="590" y="52" width="520" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Diagram Edges -->
+        <mxCell id="e1" value="RGB-D / TF" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=12;" edge="1" parent="1" source="sim_cam" target="node_hc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="/sim/state, /sim/berry_holding" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=12;" edge="1" parent="1" source="sim_phys" target="node_hc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="/vision/get_grasp_point" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0066cc;fontSize=12;" edge="1" parent="1" source="node_hc" target="node_det">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="/zone/arm_ready / active_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0066cc;fontSize=12;" edge="1" parent="1" source="node_zp" target="node_hc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="/motion/harvest_stem" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#009900;fontSize=12;" edge="1" parent="1" source="node_hc" target="node_sm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="/motion/place_berry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#009900;fontSize=12;" edge="1" parent="1" source="node_hc" target="node_pc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="/adapter/*_target" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#009900;fontSize=12;" edge="1" parent="1" source="node_pc" target="node_rca">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="/farm/reserve / commit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d79b00;fontSize=12;" edge="1" parent="1" source="node_hc" target="node_cm">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="/transport/exchange / dispatch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d79b00;fontSize=12;" edge="1" parent="1" source="node_hc" target="node_te">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="/db/harvest_event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;fontSize=12;" edge="1" parent="1" source="node_hc" target="node_dbl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="HTTP Insert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;fontSize=12;" edge="1" parent="1" source="node_dbl" target="node_be">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" value="PyMongo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;fontSize=12;" edge="1" parent="1" source="node_be" target="node_mongo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" value="WS Telemetry (20Hz)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=12;" edge="1" parent="1" source="node_be" target="fe_3d">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" value="REST Stats / Replay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=12;" edge="1" parent="1" source="node_mongo" target="fe_stats">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== RIGHT: INTERFACE & DETAILS TABLE ==================== -->
+        <mxCell id="grp_table" value="노드별 인터페이스 · 설계 의도 정리표 (Interfaces &amp; Design Specs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#444444;strokeWidth=2;verticalAlign=top;fontStyle=1;fontSize=18;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1230" y="20" width="1050" height="1065" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_sim" value="&lt;b&gt;1. Isaac Sim (run_full_cycle_sim.py + y_station_conveyor_driver.py)&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Pub&lt;/b&gt;: /odom, /loader_front/odom, /loader_back/odom (20Hz, map 좌표계) · /joint_states · /tf · /sim/state · /sim/berry_holding · /sim/exchange_status&lt;br&gt;• &lt;b&gt;Pub (DB)&lt;/b&gt;: /db/exchange_event (LOADER_NAV 1Hz, ROBOT_STATUS 상태 변경 시)&lt;br&gt;• &lt;b&gt;물리 파지&lt;/b&gt;: 스펀지 고마찰(static=4.0, dynamic=3.5, combine=max) + 절단 후 finger_joint 라쳇 잠금(열림 명령 &amp;lt;0.85rad 시 해제)&lt;br&gt;• &lt;b&gt;편대 · Y-스테이션&lt;/b&gt;: 통로 내 적재 카트 정면(0°/180°)·중심선 고정 추종, 가지 A/B 앞당김 정렬 및 월드 좌표 변환 딸기 정리" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;fontSize=13;align=left;spacingLeft=12;spacingRight=8;" vertex="1" parent="grp_table">
+          <mxGeometry x="25" y="50" width="1000" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_zp" value="&lt;b&gt;2. zone_patrol_node &amp;amp; strawberry_detector&lt;/b&gt;&lt;br&gt;• &lt;b&gt;zone_patrol_node&lt;/b&gt;: Sub /zone/arm_ready · Action NavigateToPose · Pub /zone/active_id, /robot/world_pose · Srv /nav/resume_patrol&lt;br&gt;  - zones_mir250_4bed.yaml 기준 3통로(y=+1.92, 0.0, -1.92 × 11구역=33구역) 순회, 도착 후 통로 정면(±1.5°) 미세 정렬&lt;br&gt;• &lt;b&gt;strawberry_detector&lt;/b&gt;: Srv /vision/get_grasp_point (min_ripeness &amp;gt;= 0.7, min_confidence &amp;gt;= 0.70)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0066cc;fontSize=13;align=left;spacingLeft=12;spacingRight=8;" vertex="1" parent="grp_table">
+          <mxGeometry x="25" y="205" width="1000" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_hc" value="&lt;b&gt;3. harvest_coordinator_v2_node (오케스트레이터)&lt;/b&gt;&lt;br&gt;• &lt;b&gt;안전 · 자세&lt;/b&gt;: Home 이동 후 /zone/arm_ready 발행 · 수확 중 /cmd_vel=0 능동 브레이크 · D455 관측 -&amp;gt; 카메라-위 FK 경로 검증&lt;br&gt;• &lt;b&gt;적재 카트 대기&lt;/b&gt;: Sub /sim/exchange_status, /loader_front/odom, /loader_back/odom -&amp;gt; 카트가 IDLE/DONE &amp;amp; 정지(&amp;lt;0.08m/s) 후 수확/적재 진행&lt;br&gt;• &lt;b&gt;적재 재시도 &amp;amp; 가드&lt;/b&gt;: 비탈락 실패 시 슬롯 재예약 후 최대 3회 재시도(max_place_retries=3) · /sim/berry_holding=True 잔류 시 적재 복구 우선&lt;br&gt;• &lt;b&gt;Client / Pub&lt;/b&gt;: /motion/harvest_stem, /motion/place_berry, /farm/reserve_next_slot, /farm/commit_slot · Pub /zone/harvest_order_image, /db/harvest_event" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0066cc;strokeWidth=2;fontSize=13;align=left;spacingLeft=12;spacingRight=8;" vertex="1" parent="grp_table">
+          <mxGeometry x="25" y="335" width="1000" height="145" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_motion" value="&lt;b&gt;4. strawberry_motion_node · place_controller_node · robot_control_adapter&lt;/b&gt;&lt;br&gt;• &lt;b&gt;strawberry_motion_node&lt;/b&gt;: Action /motion/harvest_stem · cut_retry_max=2 (끼임/벽간섭/후퇴/전진) · Result.reapproach_count 반환&lt;br&gt;• &lt;b&gt;place_controller_node&lt;/b&gt;: Srv /motion/place_berry · OpenCV HSV 초록 상자 검출(wall_margin=0.085m) + Depth 최저 빈 셀 탐색&lt;br&gt;  - _plan_tilted_descent: IK 점프 필터링(q_transit-&amp;gt;hover 95° 이하, 스텝 35° 이하) · 이송 중 DROPPED_IN_TRANSIT 시 즉시 개방&lt;br&gt;• &lt;b&gt;robot_control_adapter&lt;/b&gt;: Sub /adapter/arm_joint_target, /adapter/gripper_joint_target -&amp;gt; Pub /joint_command (7-DOF)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#009900;fontSize=13;align=left;spacingLeft=12;spacingRight=8;" vertex="1" parent="grp_table">
+          <mxGeometry x="25" y="495" width="1000" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_crate" value="&lt;b&gt;5. crate_manager_node · transport_exchange_node (적재/교환)&lt;/b&gt;&lt;br&gt;• &lt;b&gt;crate_manager_node&lt;/b&gt;: Srv /farm/reserve_next_slot, /farm/commit_slot, /farm/reset_front, _back · 3×3 그리드(threshold=3) 교대 적재&lt;br&gt;• &lt;b&gt;transport_exchange_node&lt;/b&gt;: Srv /transport/exchange_crate(동기), /transport/dispatch_front, _back(비동기 백그라운드 출차)&lt;br&gt;  - loader_route_planner: AISLE_YS=(-1.92, 0.0, 1.92) 중 수확기·상대 로더를 피해 동적 우회 경로 생성" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;fontSize=13;align=left;spacingLeft=12;spacingRight=8;" vertex="1" parent="grp_table">
+          <mxGeometry x="25" y="650" width="1000" height="115" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_data" value="&lt;b&gt;6. db_logger_node · Backend (ros_bridge) · MongoDB&lt;/b&gt;&lt;br&gt;• &lt;b&gt;db_logger_node&lt;/b&gt;: Sub /db/harvest_event, /db/capture_event, /db/exchange_event -&amp;gt; reapproach_count, cut_retry_count 포함 HTTP 저장&lt;br&gt;• &lt;b&gt;Backend ros_bridge.py&lt;/b&gt;: Sub /odom, /loader_front/odom, /loader_back/odom (20Hz) + /joint_states + /camera/* -&amp;gt; WS 텔레메트리&lt;br&gt;• &lt;b&gt;MongoDB&lt;/b&gt;: sessions, harvest_logs, zone_events, nav_logs, exchange_events, arm_logs 컬렉션 영구 저장" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=13;align=left;spacingLeft=12;spacingRight=8;" vertex="1" parent="grp_table">
+          <mxGeometry x="25" y="780" width="1000" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tbl_fe" value="&lt;b&gt;7. 3D Web HMI (frontend/)&lt;/b&gt;&lt;br&gt;• &lt;b&gt;실시간 3D 관제&lt;/b&gt;: WebSocket(/api/v1/hmi/ws/telemetry) 기반 20Hz 수확기·적재 로봇 2대 렌더링 (DB 풀링 없음)&lt;br&gt;• &lt;b&gt;구역 통계 &amp;amp; 리플레이&lt;/b&gt;: farm_layout.js [1.92, 0, -1.92] 3통로 33구역 성공률(zone_map.js) 및 세션 리플레이(replay.js)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#808080;fontSize=13;align=left;spacingLeft=12;spacingRight=8;" vertex="1" parent="grp_table">
+          <mxGeometry x="25" y="915" width="1000" height="120" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

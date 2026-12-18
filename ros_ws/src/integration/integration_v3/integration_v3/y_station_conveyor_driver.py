@@ -65,6 +65,7 @@ class YStationConveyorDriver:
         self._crate_rbs: Dict[str, object] = {}
         self._pivot_lock_path = '/World/YStation/PivotLock'
         self._pivot_locked_crate: Optional[str] = None
+        self._parked_empty_crates: List[str] = []
 
         # 팀원 기본값(world/y_station/y_station_layout.py, y_station_usd.py) 그대로 사용:
         # 물리 재질(Belt 1.0/0.9, Crate 0.6/0.5, Wall 0.1/0.05), 상자 충돌체, 벨트 속도(0.25 m/s),
@@ -176,6 +177,7 @@ class YStationConveyorDriver:
                 pass
 
     def reset(self) -> None:
+        self._parked_empty_crates.clear()
         self._set_pivot_lock(None)
         self._set_belts({})
         self._crate_rbs.clear()
@@ -341,27 +343,56 @@ class YStationConveyorDriver:
             if tr_attr and tr_attr.IsValid():
                 tr_attr.Set(self._Gf.Vec3d(float(pos_xyz[0]), float(pos_xyz[1]), float(pos_xyz[2])))
 
+    def _park_crate_offstage(self, crate_id: str) -> None:
+        rb = self._crate_rbs.get(crate_id)
+        if rb is not None:
+            try:
+                rb.set_world_pose(position=np.array([-60.0, -60.0, -20.0], dtype=float))
+                rb.set_linear_velocity(np.zeros(3, dtype=float))
+                rb.set_angular_velocity(np.zeros(3, dtype=float))
+                return
+            except Exception:
+                self._crate_rbs.pop(crate_id, None)
+        prim = self._crate_prims.get(crate_id)
+        if prim and prim.IsValid():
+            tr_attr = prim.GetAttribute('xformOp:translate')
+            if tr_attr and tr_attr.IsValid():
+                tr_attr.Set(self._Gf.Vec3d(-60.0, -60.0, -20.0))
+
     def _belt_crate_world_z(self) -> float:
         """벨트 위 상자의 기준 월드 Z 높이를 읽는다."""
+        min_z = float(self.dock_pos[2]) + float(self.layout.cfg.lane_z) + 0.005
         for cid in (*self.ctrl.a_stored, *self.ctrl.b_queue):
             rb = self._crate_rbs.get(cid)
             if rb is not None:
                 try:
                     p_vec, _q = rb.get_world_pose()
-                    return float(p_vec[2])
+                    if float(p_vec[2]) >= min_z - 0.02:
+                        return max(min_z, float(p_vec[2]))
                 except Exception:
                     pass
-        return float(self.dock_pos[2]) + float(self.layout.cfg.lane_z) + 0.002
+        return min_z
 
     def _recycle_crates_if_needed(self) -> None:
         """가지 A가 가득 찼거나 가지 B 빈 상자가 비었을 때 가장 먼저 들어온 찬 상자를 비워 가지 B로 재순환한다."""
+        z_world = self._belt_crate_world_z()
+        while self._parked_empty_crates and len(self.ctrl.b_queue) < self.layout.b_capacity:
+            parked_id = self._parked_empty_crates.pop(0)
+            target_s = self.layout.b_queue_s(len(self.ctrl.b_queue))
+            bx, by, byaw = self.layout.spot('B', target_s)
+            self._teleport_station_crate(parked_id, bx, by, byaw, z_world)
+            self.ctrl.b_queue.append(parked_id)
+            print(
+                f'[YStation][Recycle] 대기 빈 상자({parked_id}) 가지 B 복귀 '
+                f'(B={list(self.ctrl.b_queue)})'
+            )
+
         need_a_room = len(self.ctrl.a_stored) >= self.layout.a_capacity
         need_b_crate = len(self.ctrl.b_queue) == 0
         if not (need_a_room or need_b_crate) or not self.ctrl.a_stored:
             return
 
         poses = self._read_poses()
-        z_world = self._belt_crate_world_z()
 
         while (len(self.ctrl.a_stored) >= self.layout.a_capacity or len(self.ctrl.b_queue) == 0) and self.ctrl.a_stored:
             recycled_id = self.ctrl.a_stored.pop(0)
@@ -369,7 +400,10 @@ class YStationConveyorDriver:
             old_pose = poses.get(recycled_id)
             if old_pose is not None and self._on_crate_recycled is not None:
                 try:
-                    self._on_crate_recycled(recycled_id, float(old_pose[0]), float(old_pose[1]), float(z_world))
+                    w_old = self.dock_pos[:2] + self._R @ np.array(
+                        [float(old_pose[0]), float(old_pose[1])], dtype=float
+                    )
+                    self._on_crate_recycled(recycled_id, float(w_old[0]), float(w_old[1]), float(z_world))
                 except Exception as exc:
                     print(f'[YStation][Recycle] 딸기 정리 콜백 오류({recycled_id}): {exc}')
 
@@ -378,26 +412,30 @@ class YStationConveyorDriver:
                 ax, ay, ayaw = self.layout.spot('A', self.layout.a_park_s(idx))
                 self._teleport_station_crate(remain_id, ax, ay, ayaw, z_world)
 
-            # 비운 상자를 가지 B 대기열 끝(b_queue_s(k), 앞 상자 뒤쪽 안전 간격 보장)으로 재순환
-            target_s = self.layout.b_queue_s(len(self.ctrl.b_queue))
-            if self.ctrl.b_queue:
-                last_id = self.ctrl.b_queue[-1]
-                if last_id in poses:
-                    min_s = (
-                        self.layout.path_s('B', poses[last_id])
-                        + float(self.layout.cfg.crate[0])
-                        + float(self.layout.cfg.crate_gap)
-                        + 0.02
-                    )
-                    target_s = max(target_s, min_s)
-            bx, by, byaw = self.layout.spot('B', target_s)
-            self._teleport_station_crate(recycled_id, bx, by, byaw, z_world)
-            self.ctrl.b_queue.append(recycled_id)
-            poses[recycled_id] = (float(bx), float(by), float(byaw))
-            print(
-                f'[YStation][Recycle] 가지 A 만차/가지 B 보충 -> 선입 상자({recycled_id}) 비움·재순환 '
-                f'(A={list(self.ctrl.a_stored)}, B={list(self.ctrl.b_queue)})'
-            )
+            if len(self.ctrl.b_queue) < self.layout.b_capacity:
+                # 가지 B에 남은 상자들을 앞 자리(b_queue_s(0), ...)부터 정렬해 겹침 방지
+                for idx, b_id in enumerate(self.ctrl.b_queue):
+                    bx_i, by_i, byaw_i = self.layout.spot('B', self.layout.b_queue_s(idx))
+                    self._teleport_station_crate(b_id, bx_i, by_i, byaw_i, z_world)
+                    poses[b_id] = (float(bx_i), float(by_i), float(byaw_i))
+
+                target_s = self.layout.b_queue_s(len(self.ctrl.b_queue))
+                bx, by, byaw = self.layout.spot('B', target_s)
+                self._teleport_station_crate(recycled_id, bx, by, byaw, z_world)
+                self.ctrl.b_queue.append(recycled_id)
+                poses[recycled_id] = (float(bx), float(by), float(byaw))
+                print(
+                    f'[YStation][Recycle] 가지 A 만차/가지 B 보충 -> 선입 상자({recycled_id}) 비움·재순환 '
+                    f'(A={list(self.ctrl.a_stored)}, B={list(self.ctrl.b_queue)})'
+                )
+            else:
+                # 가지 B가 이미 정원(b_capacity)이면 겹치지 않게 임시 대기 버퍼로 치웠다가 빈 자리 생기면 투입
+                self._park_crate_offstage(recycled_id)
+                self._parked_empty_crates.append(recycled_id)
+                print(
+                    f'[YStation][Recycle] 가지 B 만차({len(self.ctrl.b_queue)}/{self.layout.b_capacity}) -> '
+                    f'상자({recycled_id}) 임시 대기(겹침 방지)'
+                )
 
     def _set_lock(self, loader_id: str, crate_id: Optional[str]) -> None:
         if self._active_lock_state.get(loader_id) == crate_id:
@@ -410,6 +448,43 @@ class YStationConveyorDriver:
         if not lock.IsValid():
             return
         if crate_id is not None and crate_id in self._crates:
+            rb = self._crate_rbs.get(crate_id)
+            if rb is not None:
+                try:
+                    rb.set_linear_velocity(np.zeros(3, dtype=float))
+                    rb.set_angular_velocity(np.zeros(3, dtype=float))
+                except Exception:
+                    pass
+            body0_targets = lock.GetRelationship('physics:body0').GetTargets()
+            c_prim = self._crate_prims.get(crate_id)
+            if body0_targets and c_prim and c_prim.IsValid():
+                b0_prim = self._stage.GetPrimAtPath(body0_targets[0])
+                if b0_prim.IsValid():
+                    self._xform_cache.Clear()
+                    m0 = self._xform_cache.GetLocalToWorldTransform(b0_prim)
+                    m1 = self._xform_cache.GetLocalToWorldTransform(c_prim)
+                    m_rel = self._Gf.Matrix4d(m1 * m0.GetInverse()).RemoveScaleShear()
+                    p_rel = m_rel.ExtractTranslation()
+                    # 상자가 실제로 로더 덱 위(수평 거리 0.35 m 이내)에 있을 때만 잠금 체결
+                    if math.hypot(float(p_rel[0]), float(p_rel[1])) > 0.35:
+                        self._active_lock_state[loader_id] = None
+                        lock.GetAttribute('physics:jointEnabled').Set(False)
+                        return
+                    q_rel = m_rel.ExtractRotationQuat()
+                    # 미세 침투 반발 방지를 위해 Z 여유 +2 mm 부여 후 현재 상대 포즈 그대로 잠금
+                    lock.GetAttribute('physics:localPos0').Set(
+                        self._Gf.Vec3f(float(p_rel[0]), float(p_rel[1]), float(p_rel[2]) + 0.002)
+                    )
+                    lock.GetAttribute('physics:localRot0').Set(
+                        self._Gf.Quatf(
+                            float(q_rel.GetReal()),
+                            float(q_rel.GetImaginary()[0]),
+                            float(q_rel.GetImaginary()[1]),
+                            float(q_rel.GetImaginary()[2]),
+                        )
+                    )
+                    lock.GetAttribute('physics:localPos1').Set(self._Gf.Vec3f(0.0, 0.0, 0.0))
+                    lock.GetAttribute('physics:localRot1').Set(self._Gf.Quatf(1.0, 0.0, 0.0, 0.0))
             lock.GetRelationship('physics:body1').SetTargets([self._crates[crate_id]])
         lock.GetAttribute('physics:jointEnabled').Set(crate_id is not None)
 
@@ -503,17 +578,17 @@ class YStationConveyorDriver:
                     s2_front = self.layout.path_s('B', poses[c2]) - 0.5 * self.layout.cfg.crate[0]
                     if s2_front <= s_boundary + 0.06:
                         belts_out['b_store'] = +0.06  # 2번째 상자를 뒤쪽(b_store)으로 미세 홀드
-        self._set_belts(belts_out)
         self._set_lock(lid, cmd.lock_id)
+        self._set_belts(belts_out)
         if want_pivot_lock:
             self._set_pivot_lock(self.ctrl._crate)
         self._set_pivot(self.pivot_yaw_deg)
         self._animate_belts(belts_out, dt)
         self._elapsed += dt
 
-        if self._coord.done or self._elapsed >= self._timeout_s:
+        if self._coord.done:
             ok = bool(self._coord.ok)
-            err = self._coord.error or ('TIMEOUT' if self._elapsed >= self._timeout_s else '')
+            err = self._coord.error or ''
             # 덱 벨트 정지 및 피벗 클램프 해제 (가지 B REFILL은 background step_idle에서 계속 진행)
             self._set_pivot_lock(None)
             self._set_belts({})

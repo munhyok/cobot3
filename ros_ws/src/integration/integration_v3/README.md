@@ -1,181 +1,188 @@
 # integration_v3
 
-[`strawberry_zone_harvest`](../strawberry_zone_harvest)를 복사해서 개선한 패키지입니다.
-기본 흐름(구역마다 정지 -> 팔만 돌려 양쪽 베드 수확)은 같습니다.
-원본과 노드 이름이 같으므로 두 런치를 동시에 띄우지 마세요.
+MiR250 4베드(1.30 m 통로 × 3개, 총 33구역) 온실에서 **자율 주행 → 딸기 탐지·절단 → 적재 로봇 2대 교대 상자 적재 → Y-스테이션 우회 상자 교환 → MongoDB 로깅·3D 관제**까지 풀 사이클(1~12단계)을 수행하는 통합 패키지입니다.
 
-## v1에서 바뀐 점
+---
 
-### 1. 카메라가 항상 그리퍼 위
+## 1. 노드 & 인터페이스 아키텍처
 
-- 시작할 때 팔을 Home 자세(카메라가 그리퍼보다 약 19 cm 위)로 먼저 옮깁니다.
-  그 다음 `/zone/arm_ready`를 발행하고, 그 신호가 와야 순회를 시작합니다.
-- 관측 자세 -> 사전 접근 -> 직선 접근 -> 절단 -> 후퇴 -> 관측 자세 복귀까지 경로 전체를 FK로 검사합니다.
-  카메라 z와 그리퍼 중심 z의 차이가 `min_camera_above_m`(2 cm) 이상인 yaw 후보만 씁니다.
-- IK warm start는 관측 자세입니다. `goal.backup_joints`로 모션 노드에도 같은 값을 넘겨,
-  모션 노드가 같은 해를 계산하게 합니다.
-- 딸기 하나를 자를 때마다 관측 자세로 돌아갑니다. 그래야 다음 딸기도 같은 출발 자세에서 계획됩니다.
-- 카메라가 위인 경로가 없는 딸기는 자르지 않고 건너뜁니다.
-- 카메라 위치(`camera_offset_link6_m`)는 `world/1m_test_integration_v2.usda`에서 link_6 기준으로 잰 값입니다.
+```mermaid
+flowchart LR
+  subgraph ISAAC["Isaac Sim (tools/run_full_cycle_sim.py)"]
+    SIM_PHYS["물리/제어<br/>아웃리거 · 절단 · 파지 잠금<br/>적재 로봇 2대 · Y-스테이션"]
+    SIM_CAM["센서/영상<br/>D455 RGB/Depth · Overview"]
+  end
 
-### 2. 자르는 순서 표시
+  subgraph NAV["주행/구역 계층"]
+    ZP["zone_patrol_node"]
+    NAV2["Nav2 (NavigateToPose)"]
+  end
 
-- `/grasp_service_image`의 주황색 원 왼쪽에 실제 자르는 순서 `#1`, `#2`…를 그립니다.
-  결과는 `/zone/harvest_order_image`로 발행합니다. 번호는 구역 안에서 이어집니다.
-- 이미 시도한 딸기는 `dup`, 카메라가 위인 경로가 없는 딸기는 `X`로 회색 표시합니다.
+  subgraph HARVEST["수확/적재 오케스트레이션"]
+    HC["harvest_coordinator_v2_node"]
+    DET["탐지기<br/>(/vision/get_grasp_point)"]
+    SM["strawberry_motion_node"]
+    RCA["robot_control_adapter"]
+    PC["place_controller_node"]
+    CM["crate_manager_node"]
+    TE["transport_exchange_node"]
+  end
+
+  subgraph DATA["로깅/관제 계층"]
+    DBL["db_logger_node"]
+    BE["Backend (ros_bridge + MongoDB)"]
+    FE["Frontend 3D HMI"]
+  end
+
+  SIM_PHYS -->|"/joint_states, /tf, /sim/state<br/>/sim/berry_holding, /sim/exchange_status"| HC
+  SIM_PHYS -->|"/odom, /loader_front/odom, /loader_back/odom (20Hz)"| BE
+  SIM_PHYS -->|"/db/exchange_event (1Hz / 상태변경)"| DBL
+  SIM_CAM -->|"/camera/color, /camera/depth"| HC
+  SIM_CAM -->|"/camera/color, /camera/depth"| PC
+
+  HC -->|"/zone/arm_ready"| ZP
+  ZP <-->|"NavigateToPose"| NAV2
+  ZP -->|"/zone/active_id, /robot/world_pose"| HC
+  HC -->|"/nav/resume_patrol"| ZP
+
+  HC <-->|"/vision/get_grasp_point"| DET
+  HC <-->|"/motion/harvest_stem (Action)"| SM
+  SM -->|"/adapter/arm_joint_target<br/>/adapter/gripper_joint_target"| RCA
+  HC -->|"/adapter/arm_joint_target"| RCA
+  PC -->|"/adapter/arm_joint_target<br/>/adapter/gripper_joint_target"| RCA
+  RCA -->|"/joint_command"| SIM_PHYS
+
+  HC <-->|"/farm/reserve_next_slot<br/>/farm/commit_slot"| CM
+  HC -->|"/motion/place_target"| PC
+  HC <-->|"/motion/place_berry"| PC
+  HC <-->|"/transport/exchange_crate<br/>/transport/dispatch_<front|back>"| TE
+  TE -->|"/sim/exchange_cmd"| SIM_PHYS
+  TE -->|"/farm/reset_<front|back>"| CM
+
+  HC -->|"/db/harvest_event, /db/capture_event"| DBL
+  DBL -->|"HTTP API"| BE
+  BE -->|"WebSocket /api/v1/hmi/ws/telemetry"| FE
+```
+
+---
+
+## 2. 설계 의도 (Architecture & Design Intent)
+
+### 1) 3통로 S자 순회 & 동적 우회 (`zones_mir250_4bed.yaml`, `loader_route_planner.py`)
+- **의도**: 4베드 사이의 3개 통로(`aisle1`: `y=+1.92/+X`, `aisle2`: `y=0.0/-X`, `aisle3`: `y=-1.92/+X`, 각 11구역)를 모두 수확하되, 특정 통로를 고정 우회로로 버리지 않습니다.
+- **동작**: `pick_bypass_aisle_y()`가 `AISLE_YS = (-1.92, 0.0, 1.92)` 중 현재 수확기와 상대 로더가 점유하지 않은 빈 통로를 동적으로 골라 Y-스테이션 왕복 우회로로 사용합니다.
+
+### 2) 실시간 HMI 포즈(`/odom`, `/loader_*/odom`)와 DB 로깅(`/db/exchange_event`) 분리
+- **의도**: 적재 로봇 위치를 DB 로깅용 토픽(`/db/exchange_event`, 1Hz)으로만 받으면 3D 관제 화면이 1초마다 끊겨 보이고, 그렇다고 `/db/exchange_event` 주기를 올리면 `db_logger_node`의 MongoDB 쓰기 부하가 급증합니다.
+- **동작**: `run_full_cycle_sim.py`가 `/loader_front/odom`, `/loader_back/odom` (`nav_msgs/Odometry`, `frame_id='map'`)을 20Hz로 별도 발행하고, Backend `ros_bridge.py`가 이를 직접 구독해 WebSocket으로 프론트에 전달합니다. 상태/슬롯 정보와 DB 기록은 기존 1Hz `/db/exchange_event`를 유지합니다.
+
+### 3) 통로 정면 유지 & 수확 중 차체 고정 (`zone_patrol_node.py`, `run_full_cycle_sim.py`)
+- **의도**: 1.30 m 좁은 통로에서 수확기 차체가 베드 쪽으로 90° 틀어지거나, 수확기의 미세한 각도 흔들림에 적재 카트가 연동되어 틀어지면 베드와 충돌할 수 있습니다.
+- **동작**:
+  - `zone_patrol_node`: 구역 도착 시 `align_command()`로 베드 쪽 회전 없이 통로 정면(`0°`/`180°`, `±1.5°`)만 맞춥니다.
+  - 수확 중 고정: `harvest_coordinator_v2`가 `/cmd_vel=0` 능동 브레이크를 유지하고 시뮬레이터가 아웃리거를 전개합니다.
+  - 적재 카트: 통로 구간(`-0.2 <= hx <= 5.2`)에서는 수확기가 살짝 틀어져도 통로 정면(`0°`/`180°`)과 중심선(`nearest_aisle_y`)을 고정 추종합니다.
+
+### 4) 물리 기반 파지 유지 (`run_full_cycle_sim.py`, `harvest_coordinator_v2_node.py`)
+- **의도**: `FixedJoint`로 딸기를 강제 부착하는 대신, PhysX 물리 기반을 유지하면서 이송 중 슬립과 절단 실패를 줄입니다.
+- **동작**:
+  - `min_confidence >= 0.70`: 파지점 오차가 큰 불확실한 딸기는 건너뛰어 절단 직후 낙하를 줄입니다.
+  - 스펀지 패드 고마찰(`static=4.0`, `dynamic=3.5`, `combine=max`) + 절단 후 `finger_joint` 라쳇 잠금(더 조이는 것은 허용, 열림 명령 `< 0.85 rad` 전까지 개방 차단).
+
+### 5) 적재 카트 정렬 대기 · 재시도 · 잔류 딸기 가드 (`harvest_coordinator_v2_node.py`)
+- **의도**: 적재 카트가 교환 후 복귀·이동 중일 때 수확/적재를 강행하거나, `IK_FAIL_PLACE` 등으로 적재에 실패했는데 딸기를 쥔 채 다음 딸기를 자르러 가는 예외 상황을 막습니다.
+- **동작**:
+  - `_wait_for_loader_ready()`: `/sim/exchange_status`가 `IDLE`/`DONE`이고 `/loader_<slot>/odom` 속도가 정지(`< 0.08 m/s`, `< 0.12 rad/s`)일 때까지 대기한 뒤 수확·적재를 시작합니다.
+  - `_place_into_slot_with_retry()`: 실제 탈락(`DROPPED_IN_TRANSIT`)이 아닌 비탈락 실패 시 슬롯을 재예약해 최대 3회(`max_place_retries=3`) 재시도합니다.
+  - 잔류 딸기 가드: 다음 수확 직전 `/sim/berry_holding == True`이면 새 수확 대신 적재 복구를 먼저 시도하고, 복구 불가 시 중복 파지 방지를 위해 구역 수확을 중단합니다.
+
+### 6) OpenCV + Depth 상자 인식 및 안전 하강 (`crate_depth_finder.py`, `place_controller_node.py`)
+- **의도**: 편대 정차 오차가 수 cm 있더라도 상자 림(테두리)에 부딪히지 않고 빈 공간에 정확히 내려놓습니다.
+- **동작**:
+  - `detect_green_crate_pose_3d()`: D455 RGB HSV(`H:50~74`) + Depth로 상자 실제 위치/회전각을 찾고 `wall_margin_m=0.085 m` 안쪽 안전 영역만 사용합니다.
+  - `find_emptiest_crate_slot()`: 안전 영역 내 셀 중 Depth 높이가 가장 낮은 빈 셀을 선택합니다.
+  - `_plan_tilted_descent()`: `q_transit → q_hover` 관절 점프가 `95°` 이하(스텝 간 `35°` 이하)인 해를 우선 선택해 팔꿈치 뒤집힘(elbow-flip)을 방지합니다.
+
+---
+
+## 3. 주요 구성 파일
+
+| 파일 | 역할 |
+|---|---|
+| `config/zones_mir250_4bed.yaml` | 4베드 3통로(총 33구역), 팔 관측/이송 자세, 적재 슬롯, Y-스테이션 도킹 설정 |
+| `launch/full_cycle_mir250.launch.py` | Nav2, 탐지기, 수확 모션, 적재/교환, DB 로거 통합 런치 |
+| `integration_v3/zone_patrol_node.py` | 구역 순회 + `arm_ready` 대기 + 통로 축 미세 정렬 (`align_command`) |
+| `integration_v3/harvest_coordinator_v2_node.py` | 관측·경로 계획·카트 대기·수확·적재 재시도(3회)·잔류 딸기 가드·순서 이미지 |
+| `integration_v3/place_controller_node.py` | 틸트 하강(`IK` 점프 필터) + OpenCV/Depth 상자 적재 + 이송 중 탈락 감지 |
+| `integration_v3/crate_depth_finder.py` | OpenCV 초록 상자 검출 + Depth 빈 셀 및 표면 높이 탐색 |
+| `integration_v3/crate_manager_node.py` | `front`/`back` 상자 슬롯 예약/확정/FULL 판정 및 교환 상태 연동 |
+| `integration_v3/crate_slot_logic.py` | 3×3 상자 슬롯 그리드 및 상태(`EMPTY`/`ACTIVE`/`FULL`) 순수 로직 |
+| `integration_v3/loader_route_planner.py` | 적재 로봇 무충돌 동적 우회 경로 및 교차로 교통 관제 |
+| `integration_v3/transport_exchange_node.py` | 동기/비동기 Y-스테이션 상자 교환 ROS 서비스 ↔ `/sim/exchange_*` 브리지 |
+| `integration_v3/y_station_conveyor_driver.py` | Y-스테이션 물리 컨베이어·피벗 제어, 가지 A/B 정렬 및 만차 상자 비움·재순환 |
+| `integration_v3/db_logger_node.py` | 수확·재시도(`reapproach_count`, `cut_retry_count`)·교환·주행 로그 Backend 전송 |
+| `tools/run_full_cycle_sim.py` | Isaac Sim 5.1 풀 사이클 시뮬레이터 (아웃리거, 절단 물리, 파지 잠금, 적재 로봇 2대, 20Hz odom) |
+
+---
+
+## 4. 주요 인터페이스 명세
+
+### 토픽 (Topics)
+
+| 이름 | 메시지 타입 | 발행 주체 | 구독 주체 | 용도 |
+|---|---|---|---|---|
+| `/odom` | `nav_msgs/Odometry` | Isaac Sim | `zone_patrol`, Backend | 수확기 실시간 오도메트리 |
+| `/loader_front/odom`, `/loader_back/odom` | `nav_msgs/Odometry` | `run_full_cycle_sim` (20Hz) | `harvest_coordinator_v2`, Backend | 적재 로봇 2대 실시간 월드 포즈·속도 |
+| `/sim/state` | `std_msgs/String` (latched) | `run_full_cycle_sim` | `zone_patrol`, `harvest_coordinator_v2` | 타임라인 상태 (`playing`/`paused`/`stopped`) |
+| `/sim/berry_holding` | `std_msgs/Bool` | `run_full_cycle_sim` | `place_controller`, `harvest_coordinator_v2` | 절단 딸기 그리퍼 파지 유지 여부 |
+| `/sim/exchange_status` | `std_msgs/String` | `run_full_cycle_sim` | `transport_exchange`, `crate_manager`, `harvest_coordinator_v2` | 로더 교환 상태 (`<front\|back>:<STATUS>`) |
+| `/sim/exchange_cmd` | `std_msgs/String` | `transport_exchange` | `run_full_cycle_sim` | 상자 교환 출차 명령 (`START_EXCHANGE:<lid>`) |
+| `/zone/arm_ready` | `std_msgs/Bool` (latched) | `harvest_coordinator_v2` | `zone_patrol` | 팔 Home 정렬 완료 신호 |
+| `/zone/active_id`, `/robot/world_pose` | `String`, `PoseStamped` | `zone_patrol` | `harvest_coordinator_v2`, `db_logger` | 구역 정차 완료 및 수확 시작 트리거 |
+| `/adapter/arm_joint_target`, `/adapter/gripper_joint_target` | `JointState`, `Float64` | `harvest_coordinator_v2`, `strawberry_motion`, `place_controller` | `robot_control_adapter`, `run_full_cycle_sim` | 6축 관절·그리퍼 목표 명령 |
+| `/db/harvest_event`, `/db/capture_event`, `/db/exchange_event` | `std_msgs/String` (JSON) | `harvest_coordinator_v2`, `run_full_cycle_sim` | `db_logger`, Backend | 수확·재시도·캡처·교환·로더 주행 이벤트 |
+
+### 서비스 · 액션 (Services & Actions)
+
+| 구분 | 이름 | 타입 | 서버 | 클라이언트 | 용도 |
+|---|---|---|---|---|---|
+| Action | `/motion/harvest_stem` | `HarvestStem` | `strawberry_motion_node` | `harvest_coordinator_v2` | 줄기 접근·파지·절단·재시도 실행 |
+| Service | `/vision/get_grasp_point` | `GetGraspPoint` | 탐지기 노드 | `harvest_coordinator_v2` | 3D 파지점·숙도·신뢰도 추론 |
+| Service | `/nav/resume_patrol` | `Trigger` | `zone_patrol` | `harvest_coordinator_v2` | 구역 수확 완료 후 다음 구역 이동 재개 |
+| Service | `/farm/reserve_next_slot`, `/farm/commit_slot` | `Trigger` | `crate_manager` | `harvest_coordinator_v2` | 상자 빈 슬롯 예약 및 적재 확정 |
+| Service | `/motion/place_berry` | `Trigger` | `place_controller` | `harvest_coordinator_v2` | OpenCV+Depth 상자 적재 시퀀스 |
+| Service | `/transport/exchange_crate`, `/transport/dispatch_<lid>` | `Trigger` | `transport_exchange` | `harvest_coordinator_v2` | 동기/비동기 상자 교환 출차 |
+
+---
+
+## 5. 실행 및 테스트
+
+### 1) Isaac Sim (ROS를 source하지 않은 터미널)
 
 ```bash
-ros2 run rqt_image_view rqt_image_view /zone/harvest_order_image
+/home/ubuntu/isaacsim/python.sh ~/cobot3/ros_ws/src/integration/integration_v3/tools/run_full_cycle_sim.py 2>&1 | tee /tmp/isaac_sim_run.log
 ```
 
-### 3. 딸기 늘어짐 수정 (`tools/run_cut_sim.py`)
-
-- 원인: 절단 물리(`PlantVariantCutter`)는 딸기를 아주 약한 D6 드라이브(0.00025 N·m/deg)로 매달고,
-  딸기가 움직인 만큼 줄기(Stalk) 메시 아래쪽을 끌어당깁니다. Play하면 비스듬히 달린 딸기가
-  중력에 처지고, 그만큼 과육 위 줄기가 늘어나 보입니다. 절단 물리가 붙은 식물에서만 생깁니다.
-- 수정: 잘리기 전 딸기는 중력을 끕니다. 드라이브 목표가 원래 자세라 그대로 멈춰 있고,
-  니퍼에 밀리면 여전히 부드럽게 휩니다. 잘리는 순간 그 딸기만 중력을 켜서 떨어지게 합니다.
-- Play 후 `--sag-report-s`초(기본 3초)에 `딸기 처짐 최대 … mm`를 출력합니다.
-- 예전 동작과 비교하려면 `--fruit-gravity-before-cut`을 붙입니다.
-- 화면 없이 실행해서 확인한 결과(aisle0_z1, 딸기 16개, Play 3초 후 처짐):
-  중력을 켜면 최대 1158 mm(딸기가 떨어져 나감), 끄면 16개 중 14개는 0 mm, 1개는 5 mm, 1개(`Truss_2_Fruit_1_8`)는 24 mm.
-  남은 2개는 원인을 아직 모릅니다(다른 충돌체와 겹친 것으로 추정).
-
-### 시작 크래시 방지 (`tools/run_cut_sim.py`)
-
-- 앱이 다 뜨기 전에 스테이지를 열면, 여는 중 첫 update에서 Isaac OmniGraph(`omni.graph.image.core`)가
-  간헐적으로 크래시합니다. v1 스크립트에서도 똑같이 났습니다.
-- 스테이지를 열기 전에 `app.update()`를 `--warmup-updates`번(기본 30) 돌립니다.
-  2026-12-14 시험: 이 단계 없이 7번 중 6번 크래시, 넣은 뒤 7번 모두 정상.
-
-### 4. 구역 정렬
-
-- Nav2 도착 허용오차를 줄였습니다 (`config/nav2_params_v2.yaml`).
-  위치 0.15 m -> 0.05 m, 방향 0.25 rad -> 0.10 rad.
-- Nav2 도착 후 `zone_patrol`이 map->base_link TF를 보고 `cmd_vel`로 직접 맞춥니다.
-  목표점 쪽으로 돌고, 직진하거나 후진한 뒤, 구역 방향으로 회전합니다.
-  기본 목표는 위치 1 cm, 방향 1°입니다. 30초 안에 못 맞추면 경고만 남기고 진행합니다.
-- 정렬 전후 오차와 정지 시 오차를 로그로 남깁니다.
-
-### 5. Isaac Play / Pause / Stop 따라가기
-
-`isaac_ws/isaacpjt/M0609/basic/L5_main_loop_*.py`의 메인 루프 패턴(Stop을 감지해 두고 다음 Play 때 처음부터, Play 중에만 제어)을 ROS 노드까지 넓혔습니다.
-
-- `tools/run_cut_sim.py`가 타임라인 상태를 `/sim/state`(`std_msgs/String`, latched)로 냅니다. 값은 `playing`, `paused`, `stopped`이고, 바뀔 때 바로, 그리고 1초마다 다시 냅니다.
-- **Pause**: 그 자리에서 대기합니다.
-  - `zone_patrol`은 주행 중이면 Nav2 Goal을 취소하고, Play하면 같은 구역으로 다시 출발합니다.
-  - 코디네이터는 팔 보간과 다음 명령을 멈춥니다.
-  - 정렬·안정화·도달 대기 같은 시간 제한도 멈춥니다(재생 시간으로 잼).
-- **Stop**: 하던 일을 취소합니다.
-  - 주행 Goal과 수확 Goal을 취소하고 `/zone/arm_ready`를 false로 내립니다.
-  - 순회는 첫 구역으로 되돌아가고, 취소한 구역의 주행 재개는 하지 않습니다.
-- **Stop 다음 Play**: 처음부터 다시 합니다. 코디네이터가 팔을 Home으로 옮기고 arm_ready를 내면, 첫 구역부터 출발합니다.
-- `/sim/state`를 한 번도 받지 못했으면 계속 재생 중으로 봅니다. 그래서 `run_cut_sim.py` 없이 띄워도 예전처럼 동작합니다.
-  끄려면 두 노드에 `follow_sim_state:=false`를, Isaac 쪽에 `--no-sim-state`를 줍니다.
-- **한계**: 문혁 `strawberry_motion_node`는 수정하지 않았습니다. 이미 시작된 수확 동작(접근 → 절단 → 후퇴, 약 4초)은 Pause·Stop 중에도 명령을 끝까지 보냅니다. Isaac이 멈춰 있으면 팔은 움직이지 않습니다.
-
-## 흐름
-
-```
-harvest_coordinator_v2: 팔 -> Home (카메라 위) -> /zone/arm_ready
-zone_patrol: arm_ready 대기 -> 구역 정지 위치로 NavigateToPose
-  -> 미세 정렬 (cmd_vel) -> 정지 안정화 -> /zone/active_id, /robot/world_pose
-harvest_coordinator_v2: 쪽(left/right)마다 관측 자세 3개
-  -> /vision/get_grasp_point -> 순서 이미지 발행
-  -> 새 딸기마다: 카메라-위 경로 계획 -> #n 표시 -> /motion/harvest_stem -> 관측 자세 복귀
-  -> Home -> /nav/resume_patrol
-```
-
-## 실행
-
-Isaac Sim (ROS를 source하지 않은 터미널)
+### 2) ROS 2 빌드 및 런치
 
 ```bash
-isaac_ros
-isaac_python ~/Desktop/cobot3/ros_ws/src/integration/integration_v3/tools/run_cut_sim.py
-# 옵션: --cut-zones aisle0_z1 aisle0_z2  --stem-flexibility medium|soft
-#       --fruit-gravity-before-cut  --sag-report-s 3  --headless  --no-play
-```
-
-ROS
-
-```bash
-cd ~/Desktop/cobot3/ros_ws
+cd ~/cobot3/ros_ws
 colcon build --packages-select integration_v3
 source install/setup.bash
-ros2 launch integration_v3 zone_harvest_v2.launch.py   # use_sim_time 기본값 false 그대로
-ros2 run rqt_image_view rqt_image_view /zone/harvest_order_image
+ros2 launch integration_v3 full_cycle_mir250.launch.py
 ```
 
-`use_sim_time:=true`는 쓰지 마세요. 이 월드는 `/clock`을 발행하지 않고 영상·TF·joint_states를 시스템 시간으로 냅니다.
-`true`로 띄우면 ROS 시계가 0에 멈춥니다. 그러면 `robot_control_adapter` 타이머가 돌지 않아 팔이 움직이지 않고,
-`/zone/arm_ready`가 나오지 않아 순회도 시작되지 않습니다.
-확인: `ros2 topic echo --once /clock`이 "not published"이면 `false`(기본값)로 실행합니다.
+- 주요 런치 인자 (기본값):
+  - `min_ripeness:=0.7` (숙도 기준 70%)
+  - `min_confidence:=0.70` (파지점 신뢰도 기준 70%)
+  - `enable_place_and_exchange:=true`
+  - `enable_db_logger:=true`
+  - `use_sim_time:=false` (`true` 사용 시 `/clock` 미발행으로 타이머 정지)
 
-런치 인자: `use_sim_time`, `map`, `nav2_params_file`(기본 `config/nav2_params_v2.yaml`),
-`zones_file`, `min_ripeness`(0.5), `launch_detector`(true), `detector_python`.
-
-## 구성
-
-| 경로 | 내용 |
-|---|---|
-| `integration_v3/zone_patrol_node.py` | 구역 순회 + arm_ready 대기 + 미세 정렬 (`align_command`) |
-| `integration_v3/harvest_coordinator_v2_node.py` | 시작 자세, 구역 수확, 순서 이미지 |
-| `integration_v3/approach_planner.py` | 카메라-위 접근 계획과 경로 전체 카메라 높이 검사 |
-| `integration_v3/order_overlay.py` | 순서 라벨 그리기, 투영, 이미지 변환 (ROS 의존 없음) |
-| `integration_v3/zone_config.py` | `zones_v2.yaml` 읽기 (카메라 설정 추가) |
-| `config/zones_v2.yaml` | 구역·팔 설정 (`camera_offset_link6_m`, `min_camera_above_m` 추가) |
-| `config/nav2_params_v2.yaml` | `taewon_nav_vision` Nav2 설정 복사본 (허용오차만 변경) |
-| `tools/run_cut_sim.py` | Isaac Sim 실행 + 절단 물리 + 딸기 중력 처리 |
-| `tools/build_v2_assets.py` | 지도·구역 USD 레이어 생성 (v1과 같음) |
-
-## v2에서 추가된 토픽·파라미터
-
-| 노드 | 종류 | 이름 |
-|---|---|---|
-| harvest_coordinator_v2 | 발행 (latched) | `/zone/arm_ready` (`std_msgs/Bool`) |
-| harvest_coordinator_v2 | 발행 | `/zone/harvest_order_image` (`sensor_msgs/Image`, bgr8) |
-| harvest_coordinator_v2 | 구독 | `/grasp_service_image`, `/camera/color/camera_info`, TF |
-| zone_patrol | 구독 | `/zone/arm_ready` |
-| zone_patrol | 발행 | `/cmd_vel` (미세 정렬 중에만) |
-
-harvest_coordinator_v2
-
-| 이름 | 기본값 | 설명 |
-|---|---|---|
-| `init_arm_on_start` | `true` | 시작 시 Home으로 옮긴 뒤 arm_ready 발행 |
-| `service_image_topic` | `/grasp_service_image` | 탐지기 서비스 이미지 |
-| `camera_info_topic` | `/camera/color/camera_info` | 투영용 K |
-| `order_image_topic` | `/zone/harvest_order_image` | 순서 이미지 출력 |
-| `service_image_wait_s` | `1.0` | 응답과 같은 시각의 이미지를 기다리는 시간 |
-
-zone_patrol
-
-| 이름 | 기본값 | 설명 |
-|---|---|---|
-| `wait_arm_ready` | `true` | arm_ready 전에는 출발하지 않음 |
-| `align_enabled` | `true` | Nav2 도착 후 미세 정렬 |
-| `align_xy_tol_m` | `0.01` | 위치 허용오차 |
-| `align_yaw_tol_deg` | `1.0` | 방향 허용오차 |
-| `align_max_lin_mps` | `0.05` | 최대 직진 속도 |
-| `align_max_ang_radps` | `0.25` | 최대 회전 속도 |
-| `align_kp_lin`, `align_kp_ang` | `1.0`, `1.5` | 비례 이득 |
-| `align_timeout_s` | `30.0` | 정렬 시간 제한 |
-
-## 테스트
+### 3) 단위 테스트
 
 ```bash
-cd ~/Desktop/cobot3/ros_ws/src/integration/integration_v3
-source /opt/ros/jazzy/setup.bash && source ../../../install/setup.bash
-python3 -m pytest test -q
+cd ~/cobot3/ros_ws
+PYTHONPATH=src/integration/integration_v3:src/munhyok/strawberry_harvest \
+  python3 -m pytest src/integration/integration_v3/test/test_loading_pipeline.py src/integration/integration_v3/test/test_zone_config.py
 ```
-
-37개 테스트가 있습니다. 경로 전체 카메라 높이, v1 계획이 카메라를 내리는 경우(회귀 확인),
-순서 라벨 위치·색, 시작 자세 후 arm_ready, arm_ready 전 출발 안 함, 차동 구동 정렬 수렴을 확인합니다.
-
-## 아직 확인 안 된 것
-
-- Isaac Sim에서 직접 돌려보지 않았습니다 (단위·노드 테스트만 통과).
-- 실행 중에 `disableGravity`를 바꾸는 게 PhysX에 바로 반영되는지 확인해야 합니다.
-  `딸기 처짐 최대` 로그와 잘린 딸기가 떨어지는지 보세요.
-- 수확 중 로봇 몸체가 밀리는 것은 다루지 않습니다. 정렬은 구역 도착 때만 합니다.

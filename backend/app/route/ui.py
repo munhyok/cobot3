@@ -1,12 +1,14 @@
+from datetime import datetime, timezone
 import math
 import re
 from time import time_ns
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
 from app.core.config import settings
 from app.core.database import mongo_manager
 from app.schema.common import StatusResponse
+from app.schema.ui import SessionMemoUpdate
 
 FIELDS = (
     "berry_id",
@@ -26,7 +28,7 @@ NAV_GAP_NS = 20 * 1_000_000_000
 MAX_SPOTS = 5000
 _spot_cache: dict[str, tuple[float, float]] = {}
 
-router = APIRouter(prefix="/ui", tags=["UI (read only)"])
+router = APIRouter(prefix="/ui", tags=["UI"])
 
 
 async def _read_berries(session_id: str, limit: int | None = None) -> list[dict]:
@@ -192,7 +194,7 @@ async def all_sessions() -> StatusResponse:
     def entry(session_id: str) -> dict:
         return sessions.setdefault(
             session_id,
-            {"session_id": session_id, "start_ms": None, "end_ms": None, "attempts": 0, "success": 0},
+            {"session_id": session_id, "start_ms": None, "end_ms": None, "attempts": 0, "success": 0, "memo": None},
         )
 
     async for doc in db["sim_sessions"].find({}, {"session_id": 1}):
@@ -214,9 +216,33 @@ async def all_sessions() -> StatusResponse:
         ]
     ):
         entry(row["_id"]).update(attempts=row["attempts"], success=row["success"])
+    async for doc in db["session_memos"].find({}, {"session_id": 1, "memo": 1}):
+        if doc["session_id"] in sessions:
+            sessions[doc["session_id"]]["memo"] = doc["memo"]
     return StatusResponse(
         data=sorted(sessions.values(), key=lambda s: _started_key(s["session_id"]), reverse=True)
     )
+
+
+async def _session_exists(session_id: str) -> bool:
+    db = mongo_manager.get_db()
+    for name in ("sim_sessions", "nav_logs", "harvest_logs"):
+        if await db[name].find_one({"session_id": session_id}, {"_id": 1}):
+            return True
+    return False
+
+
+@router.patch("/sessions/{session_id}", response_model=StatusResponse)
+async def update_session_memo(session_id: str, req: SessionMemoUpdate) -> StatusResponse:
+    """세션 메모를 저장한다. 빈 글자를 보내면 메모를 비운다."""
+    if not await _session_exists(session_id):
+        raise HTTPException(status_code=404, detail="Session not found")
+    await mongo_manager.get_db()["session_memos"].update_one(
+        {"session_id": session_id},
+        {"$set": {"memo": req.memo, "updated_at": datetime.now(timezone.utc)}},
+        upsert=True,
+    )
+    return StatusResponse(data={"session_id": session_id, "memo": req.memo})
 
 
 @router.get("/replay", response_model=StatusResponse)
@@ -246,4 +272,93 @@ async def replay(session_id: str = Query(max_length=64)) -> StatusResponse:
         )
     return StatusResponse(
         data={"robots": robots, "arms": arms, "berries": await _read_berries(session_id)}
+    )
+
+
+SESSION_COLLECTIONS = (
+    "sim_sessions",
+    "session_memos",
+    "nav_logs",
+    "arm_logs",
+    "zone_events",
+    "detection_events",
+    "stop_pose_logs",
+    "harvest_logs",
+    "harvest_results",
+    "exchange_missions",
+    "crates",
+    "work_items",
+    "processed_events",
+    "world_reference",
+    "capture",
+    "detection",
+    "strawberry",
+    "stem_targets",
+    "perception_fault",
+    "metrics",
+)
+RUNNING_GUARD_MS = 60_000
+
+
+async def _is_session_running(session_id: str) -> bool:
+    cur = await _current_session()
+    if session_id != cur:
+        return False
+    db = mongo_manager.get_db()
+    if await db["sim_sessions"].find_one({"session_id": session_id, "status": "STOPPED"}):
+        return False
+    now_ms = time_ns() // 1_000_000
+    any_nav = False
+    for robot_id in ROBOT_IDS:
+        log = await db["nav_logs"].find_one(
+            {"session_id": session_id, "robot_id": robot_id}, sort=[("timestamp", -1)]
+        )
+        if log is not None:
+            any_nav = True
+            if (now_ms - (log["timestamp"] // 1_000_000)) < RUNNING_GUARD_MS:
+                return True
+    return not any_nav
+
+
+@router.delete("/sessions/{session_id}", response_model=StatusResponse)
+async def delete_session(session_id: str) -> StatusResponse:
+    if await _is_session_running(session_id):
+        raise HTTPException(status_code=409, detail="Cannot delete a running session")
+
+    db = mongo_manager.get_db()
+    berry_ids = await db["harvest_logs"].distinct("berry_id", {"session_id": session_id})
+    capture_ids = await db["capture"].distinct("capture_id", {"session_id": session_id})
+    crate_ids = await db["crates"].distinct("crate_id", {"session_id": session_id})
+
+    or_filters: list[dict] = [{"metadata.session_id": session_id}]
+    if berry_ids:
+        or_filters.append({"metadata.berry_id": {"$in": berry_ids}})
+    if capture_ids:
+        or_filters.append({"metadata.capture_id": {"$in": capture_ids}})
+
+    bucket = mongo_manager.get_bucket()
+    files_col = db[f"{settings.GRIDFS_BUCKET_NAME}.files"]
+    deleted_images = 0
+    async for fdoc in files_col.find({"$or": or_filters}, {"_id": 1}):
+        try:
+            await bucket.delete(fdoc["_id"])
+            deleted_images += 1
+        except Exception:
+            pass
+
+    deleted: dict[str, int] = {}
+    for col in SESSION_COLLECTIONS:
+        res = await db[col].delete_many({"session_id": session_id})
+        if res.deleted_count:
+            deleted[col] = int(res.deleted_count)
+    if crate_ids:
+        res_slots = await db["crate_slots"].delete_many({"crate_id": {"$in": crate_ids}})
+        if res_slots.deleted_count:
+            deleted["crate_slots"] = int(res_slots.deleted_count)
+
+    for bid in berry_ids:
+        _spot_cache.pop(bid, None)
+
+    return StatusResponse(
+        data={"session_id": session_id, "deleted": deleted, "deleted_images": deleted_images}
     )

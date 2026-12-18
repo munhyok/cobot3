@@ -83,7 +83,7 @@ def _diff_drive_to_pose(
     ey_body = -s * dx + c * dy
 
     # Longitudinal position reached (and lateral offset within unrecoverable deadband): calm pure heading align
-    if abs(ex_body) <= pos_tol and abs(ey_body) <= 0.12:
+    if abs(ex_body) <= pos_tol and abs(ey_body) <= 0.06:
         if abs(e_yaw) <= yaw_tol:
             return 0.0, 0.0, True
         w_cap = min(max_w, 0.85)
@@ -91,7 +91,7 @@ def _diff_drive_to_pose(
         return 0.0, (w_mag if e_yaw >= 0.0 else -w_mag), False
 
     # If still laterally far while longitudinally close, nudge slightly so diff-drive can correct y
-    if abs(ex_body) <= pos_tol and abs(ey_body) > 0.12:
+    if abs(ex_body) <= pos_tol and abs(ey_body) > 0.06:
         ex_drive = 0.15 if ey_body * math.sin(e_yaw) >= 0 else -0.15
     else:
         ex_drive = ex_body
@@ -151,13 +151,15 @@ class FullCycleRosBridge:
         self.exchange_requests: dict[str, bool] = {'front': False, 'back': False}
         self.front_goal: Optional[tuple[float, float, float]] = None
         self.overview_view: str = 'iso'
+        self.last_place_cmd_t: float = 0.0
         self._cut_seq = 0
         try:
             import rclpy
-            from geometry_msgs.msg import PoseStamped, TransformStamped, Twist
+            from geometry_msgs.msg import PointStamped, PoseStamped, TransformStamped, Twist
+            from nav_msgs.msg import Odometry
             from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy
             from sensor_msgs.msg import Image, JointState
-            from std_msgs.msg import Bool, String
+            from std_msgs.msg import Bool, Float64, String
             from tf2_msgs.msg import TFMessage
         except ImportError as exc:
             print(f'[run_full_cycle_sim] ROS 브리지 비활성 (rclpy 없음: {exc})')
@@ -169,6 +171,7 @@ class FullCycleRosBridge:
         self._String = String
         self._Image = Image
         self._JointState = JointState
+        self._Odometry = Odometry
         self._TFMessage = TFMessage
         self._TransformStamped = TransformStamped
         self._node = rclpy.create_node('isaac_full_cycle_bridge')
@@ -185,11 +188,16 @@ class FullCycleRosBridge:
         self._holding_pub = self._node.create_publisher(Bool, '/sim/berry_holding', 10)
         self._last_hold_pub_t = 0.0
         self._last_hold_val: Optional[bool] = None
+        self.gripper_target: Optional[float] = None
         self.cut_armed: bool = True  # /motion/cut_armed 미수신 시 단독 테스트 호환을 위해 기본 True
         self._cut_armed_seen: bool = False
         self.cut_fired_this_arm: bool = False
         self._joint_pub = self._node.create_publisher(JointState, '/joint_states', 10)
         self._tf_pub = self._node.create_publisher(TFMessage, '/tf', 10)
+        self._loader_odom_pubs = {
+            'front': self._node.create_publisher(Odometry, '/loader_front/odom', 10),
+            'back': self._node.create_publisher(Odometry, '/loader_back/odom', 10),
+        }
         self._overview_pub = self._node.create_publisher(Image, '/sim/overview/image_raw', cam_qos)
         self._ystation_top_pub = self._node.create_publisher(Image, '/sim/ystation_top/image_raw', cam_qos)
         self._node.create_subscription(Bool, '/motion/cut_armed', self._on_cut_armed, latched)
@@ -198,8 +206,16 @@ class FullCycleRosBridge:
         self._node.create_subscription(String, '/sim/overview_view', self._on_overview_view, 10)
         self._node.create_subscription(PoseStamped, '/loader/formation_goal', self._on_loader_goal, latched)
         self._node.create_subscription(PoseStamped, '/loader/front/formation_goal', self._on_loader_goal, latched)
+        self._node.create_subscription(PointStamped, '/motion/place_target', self._on_place_target, 10)
+        self._node.create_subscription(Float64, '/adapter/gripper_joint_target', self._on_gripper_target, 10)
         self._ok = True
         print('[run_full_cycle_sim] ROS 브리지 시작 (/sim/state, /sim/cut_event, /sim/overview/image_raw, /sim/ystation_top/image_raw, /joint_states, /tf, /loader/front/formation_goal, /cmd_vel->아웃리거, /sim/exchange_cmd)')
+
+    def _on_place_target(self, _msg) -> None:
+        self.last_place_cmd_t = time.monotonic()
+
+    def _on_gripper_target(self, msg) -> None:
+        self.gripper_target = float(msg.data)
 
     def _on_overview_view(self, msg) -> None:
         v = str(msg.data or '').strip().lower()
@@ -298,6 +314,28 @@ class FullCycleRosBridge:
             return True
         return (time.monotonic() - self._last_moving_t) >= OUTRIGGER_STOP_DELAY_S
 
+    def publish_loader_odom(
+        self, loader_id: str, x: float, y: float, yaw: float,
+        lin_vel: float = 0.0, ang_vel: float = 0.0,
+    ) -> None:
+        if not self._ok:
+            return
+        pub = self._loader_odom_pubs.get(loader_id)
+        if pub is None:
+            return
+        msg = self._Odometry()
+        msg.header.stamp = self._node.get_clock().now().to_msg()
+        msg.header.frame_id = 'map'
+        msg.child_frame_id = f'loader_{loader_id}/base_link'
+        msg.pose.pose.position.x = float(x)
+        msg.pose.pose.position.y = float(y)
+        half = 0.5 * float(yaw)
+        msg.pose.pose.orientation.z = math.sin(half)
+        msg.pose.pose.orientation.w = math.cos(half)
+        msg.twist.twist.linear.x = float(lin_vel)
+        msg.twist.twist.angular.z = float(ang_vel)
+        pub.publish(msg)
+
     def publish_exchange_status(self, loader_id: str, status: str) -> None:
         if self._ok:
             self._exch_pub.publish(self._String(data=f'{loader_id}:{status}'))
@@ -379,6 +417,7 @@ def main() -> None:
         direct_station_segment_from_inbound,
         follow_waypoint_cmd,
         make_station_wait_park_waypoint,
+        nearest_aisle_y,
         pick_nearest_free_slot,
         slot_formation_pose,
         station_wait_bay_pose,
@@ -1174,8 +1213,11 @@ def main() -> None:
             'realign_active': False,
             'realign_until_t': 0.0,
             'realign_cooldown_t': 0.0,
+            'pending_done_slot': None,
+            'pending_done_since_t': 0.0,
             'last_dock_err': None,
             'last_db_state': None,
+            'last_odom_pub_t': 0.0,
             'last_nav_log_t': 0.0,
         }
         for lid, spec in loader_specs.items()
@@ -1202,7 +1244,7 @@ def main() -> None:
             if fpos is None:
                 cut_fruit_rbs.pop(fpath, None)
                 continue
-            if abs(fpos[0] - cx) <= 0.35 and abs(fpos[1] - cy) <= 0.35 and abs(fpos[2] - cz) <= 0.30:
+            if abs(fpos[0] - cx) <= 0.42 and abs(fpos[1] - cy) <= 0.42 and abs(fpos[2] - cz) <= 0.35:
                 if fprim.IsValid():
                     try:
                         UsdGeom.Imageable(fprim).MakeInvisible()
@@ -1249,6 +1291,123 @@ def main() -> None:
         left_pad_prim = stage.GetPrimAtPath('/World/M0609/left_triangle_blade')
         right_pad_prim = stage.GetPrimAtPath('/World/M0609/right_triangle_blade')
 
+    # 스펀지 패드 마찰 계수 상향 (static=4.0, dynamic=3.5, combine=max) + finger_joint 잠금 준비
+    try:
+        hf_mat_path = '/World/M0609/Looks/HighFrictionSpongePad'
+        hf_mat = UsdShade.Material.Define(stage, hf_mat_path)
+        hf_prim = hf_mat.GetPrim()
+        hf_phys = UsdPhysics.MaterialAPI.Apply(hf_prim)
+        hf_phys.CreateStaticFrictionAttr(4.0)
+        hf_phys.CreateDynamicFrictionAttr(3.5)
+        hf_phys.CreateRestitutionAttr(0.0)
+        hf_schemas = list(hf_prim.GetMetadata('apiSchemas').prependedItems) if hf_prim.HasMetadata('apiSchemas') else []
+        if 'PhysxMaterialAPI' not in hf_schemas:
+            hf_prim.AddAppliedSchema('PhysxMaterialAPI')
+        hf_prim.CreateAttribute('physxMaterial:frictionCombineMode', Sdf.ValueTypeNames.Token, False).Set('max')
+        hf_prim.CreateAttribute('physxMaterial:restitutionCombineMode', Sdf.ValueTypeNames.Token, False).Set('min')
+        _pad_size_12mm = Gf.Vec3f(0.0067, 0.012, 0.020)
+        _pad_half_12mm = Gf.Vec3f(0.00335, 0.006, 0.010)
+        for pad_root_path in ('/World/M0609/left_grip_pad', '/World/M0609/right_grip_pad'):
+            for _sub in ('visuals', 'collisions'):
+                _m0 = stage.GetPrimAtPath(f'{pad_root_path}/{_sub}/mesh_0')
+                if _m0.IsValid() and _m0.HasAttribute('xformOp:scale'):
+                    _m0.GetAttribute('xformOp:scale').Set(_pad_size_12mm)
+                _bx = stage.GetPrimAtPath(f'{pad_root_path}/{_sub}/mesh_0/box')
+                if _bx.IsValid() and _bx.HasAttribute('extent'):
+                    _bx.GetAttribute('extent').Set([-_pad_half_12mm, _pad_half_12mm])
+            for sub_rel in ('', '/collisions', '/collisions/mesh_0', '/collisions/mesh_0/box'):
+                p_mat_tgt = stage.GetPrimAtPath(pad_root_path + sub_rel)
+                if p_mat_tgt.IsValid():
+                    UsdShade.MaterialBindingAPI.Apply(p_mat_tgt).Bind(
+                        hf_mat, bindingStrength=UsdShade.Tokens.strongerThanDescendants, materialPurpose='physics'
+                    )
+        print('[run_full_cycle_sim] 스펀지 패드 고마찰(mu=4.0/3.5, combine=max) 적용 완료')
+    except Exception as _hf_exc:
+        print(f'[run_full_cycle_sim] 스펀지 패드 마찰 적용 건너뜀: {_hf_exc}')
+
+    finger_joint_prim = None
+    pad_joint_prims: list[tuple[object, Optional[float], Optional[float]]] = []
+    m0609_root_prim = stage.GetPrimAtPath('/World/M0609')
+    if m0609_root_prim.IsValid():
+        for _p in Usd.PrimRange(m0609_root_prim):
+            _pname = _p.GetName()
+            if _pname == 'finger_joint' and _p.IsA(UsdPhysics.RevoluteJoint):
+                finger_joint_prim = _p
+            elif _pname in ('left_grip_pad_joint', 'right_grip_pad_joint') and _p.IsA(UsdPhysics.PrismaticJoint):
+                _ps = (
+                    float(_p.GetAttribute('drive:linear:physics:stiffness').Get())
+                    if _p.HasAttribute('drive:linear:physics:stiffness') else None
+                )
+                _pd = (
+                    float(_p.GetAttribute('drive:linear:physics:damping').Get())
+                    if _p.HasAttribute('drive:linear:physics:damping') else None
+                )
+                pad_joint_prims.append((_p, _ps, _pd))
+    # M0609 Articulation 솔버 반복 횟수 상향 (접촉 슬립/크리프 감소)
+    if m0609_root_prim.IsValid():
+        for _p in Usd.PrimRange(m0609_root_prim):
+            if _p.HasAttribute('physxArticulation:solverPositionIterationCount'):
+                cur_pi = int(_p.GetAttribute('physxArticulation:solverPositionIterationCount').Get() or 32)
+                _p.GetAttribute('physxArticulation:solverPositionIterationCount').Set(max(cur_pi, 64))
+            if _p.HasAttribute('physxArticulation:solverVelocityIterationCount'):
+                cur_vi = int(_p.GetAttribute('physxArticulation:solverVelocityIterationCount').Get() or 1)
+                _p.GetAttribute('physxArticulation:solverVelocityIterationCount').Set(max(cur_vi, 16))
+    orig_finger_lower_deg = (
+        float(finger_joint_prim.GetAttribute('physics:lowerLimit').Get())
+        if (finger_joint_prim is not None and finger_joint_prim.HasAttribute('physics:lowerLimit'))
+        else 0.0
+    )
+    orig_finger_stiff = (
+        float(finger_joint_prim.GetAttribute('drive:angular:physics:stiffness').Get())
+        if (finger_joint_prim is not None and finger_joint_prim.HasAttribute('drive:angular:physics:stiffness'))
+        else None
+    )
+    orig_finger_max_force = (
+        float(finger_joint_prim.GetAttribute('drive:angular:physics:maxForce').Get())
+        if (finger_joint_prim is not None and finger_joint_prim.HasAttribute('drive:angular:physics:maxForce'))
+        else None
+    )
+    finger_lock_armed = False
+    finger_lock_active = False
+
+    def _set_finger_lock(locked: bool, current_rad: Optional[float] = None) -> None:
+        nonlocal finger_lock_active
+        if finger_joint_prim is None or not finger_joint_prim.IsValid():
+            return
+        if locked:
+            if not finger_lock_active:
+                if orig_finger_stiff is not None:
+                    finger_joint_prim.GetAttribute('drive:angular:physics:stiffness').Set(
+                        max(orig_finger_stiff * 5.0, 5000.0)
+                    )
+                if orig_finger_max_force is not None and orig_finger_max_force > 0.0:
+                    finger_joint_prim.GetAttribute('drive:angular:physics:maxForce').Set(
+                        max(orig_finger_max_force * 3.0, 200.0)
+                    )
+                for _pp, _ps, _pd in pad_joint_prims:
+                    # 6g 경량 패드에 과도한 강성/감쇠를 주면 고주파 채터링이 발생하므로 원래 튜닝값 유지
+                    pass
+                finger_lock_active = True
+            if current_rad is not None and finger_joint_prim.HasAttribute('physics:lowerLimit'):
+                cur_deg = math.degrees(float(current_rad)) - 0.5
+                cur_lim = float(finger_joint_prim.GetAttribute('physics:lowerLimit').Get())
+                target_lim = max(orig_finger_lower_deg, cur_lim, cur_deg)
+                if target_lim > cur_lim + 0.05:
+                    finger_joint_prim.GetAttribute('physics:lowerLimit').Set(target_lim)
+        elif finger_lock_active:
+            if finger_joint_prim.HasAttribute('physics:lowerLimit'):
+                finger_joint_prim.GetAttribute('physics:lowerLimit').Set(orig_finger_lower_deg)
+            if orig_finger_stiff is not None:
+                finger_joint_prim.GetAttribute('drive:angular:physics:stiffness').Set(orig_finger_stiff)
+            if orig_finger_max_force is not None:
+                finger_joint_prim.GetAttribute('drive:angular:physics:maxForce').Set(orig_finger_max_force)
+            for _pp, _ps, _pd in pad_joint_prims:
+                if _ps is not None:
+                    _pp.GetAttribute('drive:linear:physics:stiffness').Set(_ps)
+                if _pd is not None:
+                    _pp.GetAttribute('drive:linear:physics:damping').Set(_pd)
+            finger_lock_active = False
+
     def _invalidate_physics_handles() -> None:
         nonlocal outrigger_art, outrigger_deployed, harvester_chassis_rb
         outrigger_art = None
@@ -1263,8 +1422,10 @@ def main() -> None:
             ys_driver.invalidate_handles()
 
     def _on_stop(_event):
-        nonlocal station_dock_owner, prev_sim_t, held_lost_sim_t, held_drop_logged
+        nonlocal station_dock_owner, prev_sim_t, held_lost_sim_t, held_drop_logged, finger_lock_armed
         _invalidate_physics_handles()
+        finger_lock_armed = False
+        _set_finger_lock(False)
         station_dock_owner = None
         prev_sim_t = None
         held_candidates.clear()
@@ -1363,6 +1524,7 @@ def main() -> None:
                 except Exception:
                     pass
 
+        current_finger_rad: Optional[float] = None
         # 1. Physical outrigger auto deploy/retract + /joint_states + camera TF
         if outrigger_art is not None and bridge is not None:
             try:
@@ -1376,8 +1538,12 @@ def main() -> None:
                         )
                         outrigger_deployed = want
                         print(f'[run_full_cycle_sim] 아웃리거 {"전개(고정)" if want else "수납(주행)"}: {target:+.3f}m')
+                _cur_jpos = outrigger_art.get_joint_positions()
+                if _cur_jpos is not None and 'finger_joint' in art_dof_names:
+                    _f_idx = art_dof_names.index('finger_joint')
+                    current_finger_rad = float(_cur_jpos.reshape(-1)[_f_idx])
                 bridge.publish_joint_states(
-                    art_dof_names, outrigger_art.get_joint_positions(), outrigger_art.get_joint_velocities()
+                    art_dof_names, _cur_jpos, outrigger_art.get_joint_velocities()
                 )
             except Exception:
                 _invalidate_physics_handles()
@@ -1488,6 +1654,7 @@ def main() -> None:
                 tracked_cut_slots.update(newly_all)
                 held_lost_sim_t = 0.0
                 held_drop_logged = False
+                finger_lock_armed = True
                 for np_path in newly_all:
                     rb_new = None
                     try:
@@ -1560,6 +1727,14 @@ def main() -> None:
                             f'최단 거리={min_d * 100.0:.1f} cm (> 18 cm, {held_lost_sim_t:.2f}s 지속)'
                         )
             bridge.publish_berry_holding(is_holding_berry)
+            # 절단 후 그리퍼 열림 방지 잠금(라쳇) / 열림 명령 시 즉시 해제
+            if bridge.gripper_target is not None and bridge.gripper_target < 0.85:
+                finger_lock_armed = False
+                _set_finger_lock(False)
+            elif finger_lock_armed and (
+                is_holding_berry or (current_finger_rad is not None and current_finger_rad >= 0.95)
+            ):
+                _set_finger_lock(True, current_finger_rad)
 
         # 3. Dual Loader robots (front / back) autonomous wheel driving & Y-station shuttle
         if outrigger_art is not None and any(st['art'] is not None for st in loaders.values()):
@@ -1671,9 +1846,16 @@ def main() -> None:
                     )
 
                 rx_off, ry_off = lst['rel_offset']
-                form_x = hx + ch * rx_off - sh * ry_off
-                form_y = hy + sh * rx_off + ch * ry_off
-                form_yaw = _wrap_angle(hyaw + float(lst['rel_yaw']))
+                if -0.2 <= hx <= 5.2 and abs(math.sin(hyaw)) < 0.35:
+                    # 통로 안에서는 수확기가 살짝 틀어져도 적재 카트는 통로 정면(0°/180°)과 중심선(y)을 유지
+                    aisle_yaw = 0.0 if math.cos(hyaw) >= 0.0 else math.pi
+                    form_x = hx + math.cos(aisle_yaw) * rx_off
+                    form_y = nearest_aisle_y(hy)
+                    form_yaw = _wrap_angle(aisle_yaw + float(lst['rel_yaw']))
+                else:
+                    form_x = hx + ch * rx_off - sh * ry_off
+                    form_y = hy + sh * rx_off + ch * ry_off
+                    form_yaw = _wrap_angle(hyaw + float(lst['rel_yaw']))
 
                 cur_slot = lst['assigned_slot']
                 if (
@@ -1735,37 +1917,89 @@ def main() -> None:
                     ex_f = cg * dx_f + sg * dy_f
                     ey_f = -sg * dx_f + cg * dy_f
                     now_realign = time.monotonic()
-                    away_sign = 1.0 if lst['assigned_slot'] == 'front' else -1.0
+                    away_sign = 1.0 if rx_off >= 0.0 else -1.0
+                    arm_placing_busy = (
+                        is_holding_berry
+                        or (bridge is not None and (now_realign - bridge.last_place_cmd_t) < 5.0)
+                    )
+                    if not arm_placing_busy and left_pad_prim.IsValid() and right_pad_prim.IsValid():
+                        try:
+                            pl_p = xform_cache.GetLocalToWorldTransform(left_pad_prim).ExtractTranslation()
+                            pr_p = xform_cache.GetLocalToWorldTransform(right_pad_prim).ExtractTranslation()
+                            gx_pad = 0.5 * (float(pl_p[0]) + float(pr_p[0]))
+                            gy_pad = 0.5 * (float(pl_p[1]) + float(pr_p[1]))
+                            if math.hypot(gx_pad - lx, gy_pad - ly) < 0.70:
+                                arm_placing_busy = True
+                        except Exception:
+                            pass
 
                     if lst['realign_active']:
-                        if now_realign > lst['realign_until_t'] or math.hypot(dx_f, dy_f) > 0.70:
+                        if (
+                            arm_placing_busy
+                            or now_realign > lst['realign_until_t']
+                            or math.hypot(dx_f, dy_f) > 1.05
+                        ):
                             lst['realign_active'] = False
                             lst['realign_cooldown_t'] = now_realign + 5.0
                         else:
-                            rx = gx + away_sign * 0.45 * cg
-                            ry = gy + away_sign * 0.45 * sg
+                            rx = gx + away_sign * 0.75 * ch
+                            ry = gy + away_sign * 0.75 * sh
                             v_cmd, w_cmd, backed_ok = _diff_drive_to_pose(
                                 lx, ly, lyaw, rx, ry, gyaw,
-                                pos_tol=0.06, yaw_tol=0.03, max_v=0.32, max_w=0.55,
+                                pos_tol=0.06, yaw_tol=0.025, max_v=0.30, max_w=0.55,
                             )
                             if backed_ok:
                                 lst['realign_active'] = False
                                 lst['realign_cooldown_t'] = now_realign + 6.0
                     if not lst['realign_active']:
-                        v_cmd, w_cmd, _ = _diff_drive_to_pose(
-                            lx, ly, lyaw, gx, gy, gyaw,
-                            pos_tol=0.03, yaw_tol=0.015, max_v=0.50, max_w=0.60,
-                        )
+                        e_yaw_f_now = abs(_wrap_angle(gyaw - lyaw))
                         if (
-                            abs(ex_f) <= 0.06
-                            and abs(ey_f) > 0.045
+                            (arm_placing_busy and abs(ex_f) <= 0.12 and abs(ey_f) <= 0.18)
+                            or (abs(ex_f) <= 0.08 and abs(ey_f) <= 0.12 and e_yaw_f_now <= 0.04)
+                        ):
+                            v_cmd, w_cmd = 0.0, 0.0
+                        else:
+                            v_cmd, w_cmd, _ = _diff_drive_to_pose(
+                                lx, ly, lyaw, gx, gy, gyaw,
+                                pos_tol=0.03, yaw_tol=0.015,
+                                max_v=(0.30 if abs(ey_f) > 0.04 else 0.50), max_w=0.60,
+                            )
+                        if (
+                            not arm_placing_busy
+                            and abs(ex_f) <= 0.15
+                            and abs(ey_f) > 0.18
+                            and lin_spd_now < 0.03
                             and now_realign >= lst['realign_cooldown_t']
                         ):
                             lst['realign_active'] = True
-                            lst['realign_until_t'] = now_realign + 5.0
+                            lst['realign_until_t'] = now_realign + 6.0
                             print(
                                 f'[Formation] [{lid}] 정렬 이탈 감지(ey={ey_f:+.3f}m) -> '
-                                f'수확기 반대편으로 0.45m 이격 후 재정렬 시작'
+                                f'수확기 반대편으로 0.75m 이격 후 재정렬 시작'
+                            )
+                    if lst.get('pending_done_slot') is not None and not lst['realign_active']:
+                        e_yaw_f = abs(_wrap_angle(gyaw - lyaw))
+                        settled_ok = (
+                            abs(ex_f) <= 0.15
+                            and abs(ey_f) <= 0.15
+                            and e_yaw_f <= 0.10
+                            and lin_spd_now < 0.06
+                        )
+                        timed_out = (
+                            (now_realign - float(lst.get('pending_done_since_t') or now_realign)) >= 4.0
+                            and math.hypot(dx_f, dy_f) <= 0.35
+                        )
+                        if settled_ok or timed_out:
+                            done_slot = lst.pop('pending_done_slot')
+                            lst['pending_done_slot'] = None
+                            if bridge is not None:
+                                if done_slot == 'front':
+                                    bridge.front_goal = None
+                                bridge.publish_exchange_status(done_slot, 'DONE')
+                                bridge.exchange_requests[done_slot] = False
+                            reason = '정위치 정차·정렬 완료' if settled_ok else '정위치 대기 타임아웃(4s) 폴백'
+                            print(
+                                f'[run_full_cycle_sim] [{lid}] 슬롯({done_slot}) {reason} -> DONE 발행'
                             )
                 elif mode == 'TO_STATION':
                     cur_wp = lst['route'][lst['wp_idx']]
@@ -1854,17 +2088,17 @@ def main() -> None:
                             and ys_driver is not None
                         ):
                             dcfg = docking_mod.DockConfig(
-                                tol_xy=0.006,
-                                tol_yaw=math.radians(0.8),
-                                v_max=0.30,
+                                tol_xy=0.004,
+                                tol_yaw=math.radians(0.5),
+                                v_max=0.18,
                                 v_creep=0.010,
-                                k_v=1.8,
-                                k_lat=3.5,
-                                k_head=3.5,
-                                slope_max=0.40,
-                                w_max=0.75,
+                                k_v=1.5,
+                                k_lat=3.0,
+                                k_head=3.0,
+                                slope_max=0.35,
+                                w_max=0.45,
                                 align_dist=0.25,
-                                stop_ahead=0.001,
+                                stop_ahead=0.002,
                                 stop_speed=0.008,
                                 settle_s=0.25,
                                 max_retries=3,
@@ -2065,15 +2299,12 @@ def main() -> None:
                             lst['mode'] = 'FORMATION'
                             lst['route'] = []
                             lst['wp_idx'] = 0
+                            lst['pending_done_slot'] = done_slot
+                            lst['pending_done_since_t'] = time.monotonic()
                             if station_dock_owner == lid:
                                 station_dock_owner = None
-                            if bridge is not None:
-                                if done_slot == 'front':
-                                    bridge.front_goal = None
-                                bridge.publish_exchange_status(done_slot, 'DONE')
-                                bridge.exchange_requests[done_slot] = False
                             print(
-                                f'[run_full_cycle_sim] [{lid}] 슬롯({done_slot}) 편대 복귀 완료 -> 교대 적재 대기'
+                                f'[run_full_cycle_sim] [{lid}] 슬롯({done_slot}) 복귀 경로 도착 -> 정위치 정렬 확인 후 DONE 대기'
                             )
 
                 if bridge is not None:
@@ -2110,6 +2341,9 @@ def main() -> None:
                             'stamp_ns': time.time_ns(),
                         })
                     now_nav_mono = time.monotonic()
+                    if (now_nav_mono - float(lst['last_odom_pub_t'])) >= 0.05:
+                        lst['last_odom_pub_t'] = now_nav_mono
+                        bridge.publish_loader_odom(lid, lx, ly, lyaw, lin_spd_now, ang_spd_now)
                     if (now_nav_mono - float(lst['last_nav_log_t'])) >= 1.0:
                         lst['last_nav_log_t'] = now_nav_mono
                         nav_lbl = 'LOADER_WAIT_STATION' if (lst['mode'] == 'TO_STATION' and lst['waiting_for_dock']) else f'LOADER_{lst["mode"]}'

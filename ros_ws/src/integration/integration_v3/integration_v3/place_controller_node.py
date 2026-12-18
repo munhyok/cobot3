@@ -489,28 +489,50 @@ class PlaceControllerNode(Node):
         warm_start: np.ndarray,
         steps: int = 12,
     ) -> Optional[tuple[np.ndarray, list[np.ndarray], float]]:
-        """가능한 수직에 가까운 하향각(45° 우선 -> 50/55/60°) 순으로 상자 시야를 확보하며 하강 경로를 생성한다."""
+        """가능한 수직에 가까운 하향각 순으로 탐색하되, 급격한 관절 점프(팔꿈치 뒤집힘)가 없는 해를 우선 선택한다."""
         x_dir = -1.0 if float(hover_xyz[0]) < 0.0 else 1.0
-        # 가까운 열은 하향 45°(tilt=45°), 먼 열은 하향 30°(tilt=60°)로 자동 선택 (전 셀 9/9 도달)
         tilt_candidates = []
         for t in (self._place_tilt_deg, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0):
             if t not in tilt_candidates:
                 tilt_candidates.append(t)
-        for tilt in tilt_candidates:
-            quat = build_downward_place_quat(tilt_deg=tilt, x_dir=x_dir)
+
+        smooth_jump_limit = math.radians(95.0)
+        step_jump_limit = math.radians(35.0)
+        fallback_best: Optional[tuple[float, np.ndarray, list[np.ndarray], float]] = None
+
+        def _max_jump(a: np.ndarray, b: np.ndarray) -> float:
+            diff = (b - a + math.pi) % (2.0 * math.pi) - math.pi
+            return float(np.max(np.abs(diff)))
+
+        def _eval_candidate(quat: np.ndarray, tilt_val: float):
+            nonlocal fallback_best
             q_hover, ok_h = self._kin.inverse_kinematics(hover_xyz, quat, warm_start=warm_start)
             if not ok_h:
-                continue
+                return None
             path, ok_p = self._kin.plan_cartesian_line(hover_xyz, bottom_xyz, quat, steps=steps, warm_start=q_hover)
-            if ok_p:
-                return q_hover, path, float(tilt)
+            if not ok_p or not path:
+                return None
+            hover_jump = _max_jump(warm_start, q_hover)
+            path_jump = max((_max_jump(path[k], path[k + 1]) for k in range(len(path) - 1)), default=0.0)
+            worst_jump = max(hover_jump, path_jump)
+            if hover_jump <= smooth_jump_limit and path_jump <= step_jump_limit:
+                return q_hover, path, float(tilt_val)
+            if fallback_best is None or worst_jump < fallback_best[0]:
+                fallback_best = (worst_jump, q_hover, path, float(tilt_val))
+            return None
+
+        for tilt in tilt_candidates:
+            quat = build_downward_place_quat(tilt_deg=tilt, x_dir=x_dir)
+            res = _eval_candidate(quat, tilt)
+            if res is not None:
+                return res
         # 최종 폴백: 수평 자세
         quat_h = build_horizontal_approach_quat(bottom_xyz)
-        q_hover, ok_h = self._kin.inverse_kinematics(hover_xyz, quat_h, warm_start=warm_start)
-        if ok_h:
-            path, ok_p = self._kin.plan_cartesian_line(hover_xyz, bottom_xyz, quat_h, steps=steps, warm_start=q_hover)
-            if ok_p:
-                return q_hover, path, 90.0
+        res_h = _eval_candidate(quat_h, 90.0)
+        if res_h is not None:
+            return res_h
+        if fallback_best is not None:
+            return fallback_best[1], fallback_best[2], fallback_best[3]
         return None
 
     def _on_place(self, _req: Trigger.Request, res: Trigger.Response) -> Trigger.Response:
