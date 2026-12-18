@@ -31,6 +31,11 @@ import numpy as np
 BLADE_ABOVE_PAD = 0.0165
 # 세로 배치 촬영 위치 후보 (상자 좌표, 팔 쪽에서 내려다봄). test/_common.py의 LONG_SHOOT_EYES와 같은 값 (가정값)
 LONG_SHOOT_EYES = ((-0.30, 0.0, 0.50), (-0.34, 0.0, 0.46), (-0.26, 0.0, 0.54))
+# 손목 카메라로 실제로 잴 때(--measure camera)의 촬영 위치와 바라보는 점 (2026-12-18 Isaac 영상으로 정함).
+# 위의 후보에서는 집게가 영상 아래 가운데를 가려 가까운 열(구역 5, 10)이 보이지 않았다 → 뒤로 10 cm 물러나고 시선을 낮춰
+# 상자가 영상 위쪽 2/3 에 들어오게 한다. 가까운 테두리까지 0.53 m (D455 최소 거리 0.52 m 이상)
+CAMERA_SHOOT_EYES = ((-0.40, 0.0, 0.50),)
+CAMERA_SHOOT_TARGET = (-0.123, 0.0, 0.0)
 
 
 @dataclass(frozen=True)

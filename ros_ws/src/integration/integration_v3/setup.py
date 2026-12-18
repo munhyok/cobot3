@@ -29,6 +29,7 @@ setup(
             'harvest_coordinator_v2 = integration_v3.harvest_coordinator_v2_node:main',
             'crate_manager = integration_v3.crate_manager_node:main',
             'place_controller = integration_v3.place_controller_node:main',
+            'place_controller_3x5 = integration_v3.place_controller_3x5_node:main',
             'transport_exchange = integration_v3.transport_exchange_node:main',
             'db_logger = integration_v3.db_logger_node:main',
         ],
