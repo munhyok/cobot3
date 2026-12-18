@@ -75,10 +75,19 @@ export class LoaderFleet {
       const found = {};
       try {
         if (!mongoOk() || !id) throw new Error("읽을 세션 없음");
-        const loaders = (await read("robots")).filter((d) => IDS[d.robot_id] && d.session_id === id && d.active_crate_id);
-        await Promise.all(loaders.map(async (d) => {
-          const { crate } = await read(`crates/${encodeURIComponent(d.active_crate_id)}`);
-          if (Number.isFinite(crate?.loaded_count)) found[IDS[d.robot_id]] = { count: crate.loaded_count };
+        // 상자 이름은 세션 id 끝 8자로 시작한다. 로봇 보고에 이 세션의 상자가 없으면(교환 전이거나 보고가 아직 없을 때)
+        // 세션을 시작할 때 만들어지는 처음 상자를 읽는다
+        const prefix = `${id.slice(-8)}_`;
+        const docs = await read("robots");
+        await Promise.all(Object.entries(IDS).map(async ([robotId, key]) => {
+          const reported = docs.find((d) => d.robot_id === robotId)?.active_crate_id;
+          const crateId = reported?.startsWith(prefix) ? reported : `${prefix}crate_${key}_0`;
+          try {
+            const { crate } = await read(`crates/${encodeURIComponent(crateId)}`);
+            if (crate?.session_id === id && Number.isFinite(crate.loaded_count)) found[key] = { count: crate.loaded_count };
+          } catch (_) {
+            // 이 로봇의 상자만 모르는 것으로 둔다
+          }
         }));
       } catch (_) {
         // 읽지 못했으면 틀린 개수를 남기지 않고 지운다
