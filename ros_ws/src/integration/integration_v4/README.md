@@ -12,7 +12,6 @@ MiR250 4베드(1.30 m 통로 × 3개, 총 33구역) 온실에서 **자율 주행
 | 스캔 사진 → DB | 탐지기가 쓴 `/tmp/grasp_service_latest.png`를 `db_logger`가 읽음 | `db_logger`가 `/grasp_service_image` 토픽을 받아 업로드 |
 | 수확 대상 사진 → DB | `/tmp/grasp_raw_latest.png` → `/tmp/harvest_target_latest.png` | `harvest_coordinator_v2`가 `/camera/color/image_raw`에서 원본을 받아 `/zone/harvest_target_image`로 발행, `db_logger`가 받아 업로드 |
 | 시각 기준 | 실제 시계 (`use_sim_time:=false`) | 시뮬레이션 시간 (`use_sim_time:=true`가 기본, Isaac이 `/clock` 발행) |
-| 적재 방식 | 3×3 (`place_controller`)가 기본, `place_method:=3x5`로 전환 | 3×5 높이맵(`place_controller_3x5`)이 기본, `place_method:=3x3`으로 기존 방식 |
 | 월드(USD) | `world/` | `isaac_ws/world/` (복사본) |
 | 적재 팀 코드 | `ws/src/djshs2017/` | `ros_ws/src/djshs2017/` (복사본) |
 
@@ -141,7 +140,7 @@ flowchart LR
 | `integration_v4/zone_patrol_node.py` | 구역 순회 + `arm_ready` 대기 + 통로 축 미세 정렬 (`align_command`) |
 | `integration_v4/harvest_coordinator_v2_node.py` | 관측·경로 계획·카트 대기·수확·적재 재시도(3회)·잔류 딸기 가드·순서 이미지 |
 | `integration_v4/place_controller_node.py` | 틸트 하강(`IK` 점프 필터) + OpenCV/Depth 상자 적재 + 이송 중 탈락 감지 |
-| `integration_v4/place_controller_3x5_node.py` | 3×5 높이맵 적재 (기본). `ros_ws/src/djshs2017`의 `strawberry_crate`·`strawberry_place`를 써서 손목 카메라로 15구역 높이를 재고 놓을 구역을 고름. 통합 배치에서는 팔 쪽 두 열(6구역)만 닿음 |
+| `integration_v4/place_controller_3x5_node.py` | 3×5 높이맵 적재 (선택, `place_method:=3x5`). `ros_ws/src/djshs2017`의 `strawberry_crate`·`strawberry_place`를 써서 손목 카메라로 15구역 높이를 재고 놓을 구역을 고름. 통합 배치에서는 팔 쪽 두 열(6구역)만 닿음 |
 | `integration_v4/crate_depth_finder.py` | OpenCV 초록 상자 검출 + Depth 빈 셀 및 표면 높이 탐색 |
 | `integration_v4/crate_manager_node.py` | `front`/`back` 상자 슬롯 예약/확정/FULL 판정 및 교환 상태 연동 |
 | `integration_v4/crate_slot_logic.py` | 3×3 상자 슬롯 그리드 및 상태(`EMPTY`/`ACTIVE`/`FULL`) 순수 로직 |
@@ -200,7 +199,7 @@ source install/setup.bash
 ros2 launch integration_v4 full_cycle_mir250.launch.py
 ```
 
-- 주요 런치 인자 (기본값): `min_ripeness:=0.7`, `min_confidence:=0.70`, `enable_place_and_exchange:=true`, `enable_db_logger:=true`, `backend_url:=http://localhost:8000/api/v1`, `launch_detector:=true`, `place_method:=3x5`
+- 주요 런치 인자 (기본값): `min_ripeness:=0.7`, `min_confidence:=0.70`, `enable_place_and_exchange:=true`, `enable_db_logger:=true`, `backend_url:=http://localhost:8000/api/v1`, `launch_detector:=true`, `place_method:=3x3`
 - `use_sim_time`의 기본값은 `true`입니다. Isaac이 재생 중이어야 `/clock`이 나오고, 그 전에는 ROS 노드의 타이머가 멈춰 있습니다.
 - v3 방식(실제 시계)으로 돌리려면 Isaac에 `--wall-time`, 런치에 `use_sim_time:=false`를 같이 줍니다.
 
