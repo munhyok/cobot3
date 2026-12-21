@@ -1,0 +1,9 @@
+# RGB-D 한 장 촬영 (scan_grasp). 서버: scan_grasp/capture_synced.py, 클라이언트: scan_grasp/grasp_point_server.py
+# Request: 없음 (요청 이후 stamp 의 동기 프레임을 돌려준다)
+---
+# Response
+bool success                    # 촬영 성공 여부
+string message                  # "OK" | "CAPTURE_FAILED: <사유>"
+sensor_msgs/Image rgb           # 컬러 (rgb8 / bgr8)
+sensor_msgs/Image depth         # 깊이 (32FC1 m / 16UC1 mm), 컬러와 정렬
+sensor_msgs/CameraInfo camera_info

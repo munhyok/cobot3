@@ -1,0 +1,308 @@
+{
+  "seed": 0,
+  "count": 20,
+  "ripe_fraction": 0.7,
+  "tex_size": 1024,
+  "berries": [
+    {
+      "name": "berry_000",
+      "file": "berry_000.usd",
+      "seed": [
+        0,
+        0
+      ],
+      "ripe": true,
+      "ripeness": 0.941,
+      "shape_class": "short_wedge",
+      "length": 0.03082,
+      "mean_radius": 0.01531,
+      "max_radius": 0.01579,
+      "n_achenes": 121
+    },
+    {
+      "name": "berry_001",
+      "file": "berry_001.usd",
+      "seed": [
+        0,
+        1
+      ],
+      "ripe": false,
+      "ripeness": 0.4939,
+      "shape_class": "globose",
+      "length": 0.04302,
+      "mean_radius": 0.02301,
+      "max_radius": 0.02891,
+      "n_achenes": 250
+    },
+    {
+      "name": "berry_002",
+      "file": "berry_002.usd",
+      "seed": [
+        0,
+        2
+      ],
+      "ripe": true,
+      "ripeness": 0.8678,
+      "shape_class": "globose",
+      "length": 0.0345,
+      "mean_radius": 0.02101,
+      "max_radius": 0.02516,
+      "n_achenes": 215
+    },
+    {
+      "name": "berry_003",
+      "file": "berry_003.usd",
+      "seed": [
+        0,
+        3
+      ],
+      "ripe": true,
+      "ripeness": 0.898,
+      "shape_class": "globose",
+      "length": 0.03408,
+      "mean_radius": 0.01821,
+      "max_radius": 0.01886,
+      "n_achenes": 169
+    },
+    {
+      "name": "berry_004",
+      "file": "berry_004.usd",
+      "seed": [
+        0,
+        4
+      ],
+      "ripe": true,
+      "ripeness": 0.9534,
+      "shape_class": "oblate",
+      "length": 0.02802,
+      "mean_radius": 0.01911,
+      "max_radius": 0.02024,
+      "n_achenes": 166
+    },
+    {
+      "name": "berry_005",
+      "file": "berry_005.usd",
+      "seed": [
+        0,
+        5
+      ],
+      "ripe": true,
+      "ripeness": 0.8648,
+      "shape_class": "short_wedge",
+      "length": 0.03695,
+      "mean_radius": 0.01911,
+      "max_radius": 0.0206,
+      "n_achenes": 184
+    },
+    {
+      "name": "berry_006",
+      "file": "berry_006.usd",
+      "seed": [
+        0,
+        6
+      ],
+      "ripe": true,
+      "ripeness": 0.9736,
+      "shape_class": "long_conic",
+      "length": 0.04458,
+      "mean_radius": 0.01419,
+      "max_radius": 0.01741,
+      "n_achenes": 141
+    },
+    {
+      "name": "berry_007",
+      "file": "berry_007.usd",
+      "seed": [
+        0,
+        7
+      ],
+      "ripe": false,
+      "ripeness": 0.1619,
+      "shape_class": "long_wedge",
+      "length": 0.04598,
+      "mean_radius": 0.01668,
+      "max_radius": 0.02095,
+      "n_achenes": 203
+    },
+    {
+      "name": "berry_008",
+      "file": "berry_008.usd",
+      "seed": [
+        0,
+        8
+      ],
+      "ripe": true,
+      "ripeness": 0.9483,
+      "shape_class": "conic",
+      "length": 0.03301,
+      "mean_radius": 0.01454,
+      "max_radius": 0.0149,
+      "n_achenes": 113
+    },
+    {
+      "name": "berry_009",
+      "file": "berry_009.usd",
+      "seed": [
+        0,
+        9
+      ],
+      "ripe": false,
+      "ripeness": 0.2991,
+      "shape_class": "long_wedge",
+      "length": 0.0347,
+      "mean_radius": 0.01154,
+      "max_radius": 0.01212,
+      "n_achenes": 100
+    },
+    {
+      "name": "berry_010",
+      "file": "berry_010.usd",
+      "seed": [
+        0,
+        10
+      ],
+      "ripe": true,
+      "ripeness": 0.8792,
+      "shape_class": "necked",
+      "length": 0.04234,
+      "mean_radius": 0.01117,
+      "max_radius": 0.01294,
+      "n_achenes": 100
+    },
+    {
+      "name": "berry_011",
+      "file": "berry_011.usd",
+      "seed": [
+        0,
+        11
+      ],
+      "ripe": true,
+      "ripeness": 0.9353,
+      "shape_class": "conic",
+      "length": 0.03745,
+      "mean_radius": 0.01713,
+      "max_radius": 0.01797,
+      "n_achenes": 153
+    },
+    {
+      "name": "berry_012",
+      "file": "berry_012.usd",
+      "seed": [
+        0,
+        12
+      ],
+      "ripe": true,
+      "ripeness": 0.9872,
+      "shape_class": "necked",
+      "length": 0.03579,
+      "mean_radius": 0.00955,
+      "max_radius": 0.00981,
+      "n_achenes": 100
+    },
+    {
+      "name": "berry_013",
+      "file": "berry_013.usd",
+      "seed": [
+        0,
+        13
+      ],
+      "ripe": false,
+      "ripeness": 0.4557,
+      "shape_class": "conic",
+      "length": 0.03851,
+      "mean_radius": 0.01745,
+      "max_radius": 0.01975,
+      "n_achenes": 161
+    },
+    {
+      "name": "berry_014",
+      "file": "berry_014.usd",
+      "seed": [
+        0,
+        14
+      ],
+      "ripe": true,
+      "ripeness": 0.9705,
+      "shape_class": "globose_conic",
+      "length": 0.04632,
+      "mean_radius": 0.02348,
+      "max_radius": 0.02923,
+      "n_achenes": 250
+    },
+    {
+      "name": "berry_015",
+      "file": "berry_015.usd",
+      "seed": [
+        0,
+        15
+      ],
+      "ripe": true,
+      "ripeness": 0.961,
+      "shape_class": "globose_conic",
+      "length": 0.04539,
+      "mean_radius": 0.02276,
+      "max_radius": 0.03099,
+      "n_achenes": 250
+    },
+    {
+      "name": "berry_016",
+      "file": "berry_016.usd",
+      "seed": [
+        0,
+        16
+      ],
+      "ripe": true,
+      "ripeness": 0.8558,
+      "shape_class": "globose_conic",
+      "length": 0.04441,
+      "mean_radius": 0.02173,
+      "max_radius": 0.02892,
+      "n_achenes": 250
+    },
+    {
+      "name": "berry_017",
+      "file": "berry_017.usd",
+      "seed": [
+        0,
+        17
+      ],
+      "ripe": true,
+      "ripeness": 0.8979,
+      "shape_class": "long_conic",
+      "length": 0.04614,
+      "mean_radius": 0.01481,
+      "max_radius": 0.01781,
+      "n_achenes": 150
+    },
+    {
+      "name": "berry_018",
+      "file": "berry_018.usd",
+      "seed": [
+        0,
+        18
+      ],
+      "ripe": false,
+      "ripeness": 0.3864,
+      "shape_class": "oblate",
+      "length": 0.02858,
+      "mean_radius": 0.01944,
+      "max_radius": 0.02086,
+      "n_achenes": 173
+    },
+    {
+      "name": "berry_019",
+      "file": "berry_019.usd",
+      "seed": [
+        0,
+        19
+      ],
+      "ripe": false,
+      "ripeness": 0.229,
+      "shape_class": "oblate",
+      "length": 0.02185,
+      "mean_radius": 0.01677,
+      "max_radius": 0.01722,
+      "n_achenes": 119
+    }
+  ]
+}

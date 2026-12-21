@@ -1,0 +1,19 @@
+# 상자 교환 임무 (임시). 통합 명세 ExchangeCrate 와 같은 필드. 통로 → 교환대 → 상자 교환 → 통로 복귀.
+# Goal
+string session_id
+string mission_id
+string robot_id              # 액션 이름의 로봇과 같아야 한다 (다르면 거절)
+string crate_id              # 지금 덱에 실린 (찬) 상자
+string lane_id               # ⚠ 아직 쓰지 않는다 (돌아올 자리 = 출발한 자리)
+string station_id
+string formation_position    # FRONT, REAR
+int8 exit_direction
+---
+# Result
+strawberry_crate_msgs/ExchangeResult result
+---
+# Feedback
+string current_state         # "<단계>/<상태>"
+geometry_msgs/PoseStamped current_pose
+float32 progress_ratio
+uint8 retry_count

@@ -1,0 +1,81 @@
+# config/zones.yaml
+# ※ 아래 좌표값은 템플릿 예시입니다. Isaac Sim 온실 USD 실측 후 값을 채워 넣으세요.
+# ※ 주행 전략: 한쪽 훑기 -> 통로 밖 회차 -> 반대편 훑기 (구역 정중앙 정렬 정지)
+
+zone_config:
+  frame_id: 'map'
+  hysteresis_margin_m: 0.08     # 경계선 깜빡임 방지용 이탈 여유 마진 (m)
+  check_rate_hz: 15.0           # TF2 기반 구역 진입 판정 주기 (Hz)
+  yaw_tolerance_deg: 30.0       # 진행 방향 허용 오차 (deg)
+  resume_service: 'nav/resume_patrol'  # 6~12단계 완료 후 주행 재개 서비스 (⚠ 팀 합의 필요)
+
+route_order:
+  - 'row1_left_zone1'
+  - 'row1_left_zone2'
+  - 'row1_right_zone1'
+  - 'row1_right_zone2'
+
+zones:
+  row1_left_zone1:
+    row: 1
+    side: 'left_pass'
+    center_pose:
+      x: 1.6
+      y: 0.0
+      yaw_deg: 0.0
+    robot_bounds:
+      x1: 1.0
+      y1: -0.45
+      x2: 2.2
+      y2: 0.45
+    target_yaw_deg: 0.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  row1_left_zone2:
+    row: 1
+    side: 'left_pass'
+    center_pose:
+      x: 2.8
+      y: 0.0
+      yaw_deg: 0.0
+    robot_bounds:
+      x1: 2.2
+      y1: -0.45
+      x2: 3.4
+      y2: 0.45
+    target_yaw_deg: 0.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  row1_right_zone1:
+    row: 1
+    side: 'return_pass'
+    center_pose:
+      x: 2.8
+      y: 0.0
+      yaw_deg: 180.0
+    robot_bounds:
+      x1: 2.2
+      y1: -0.45
+      x2: 3.4
+      y2: 0.45
+    target_yaw_deg: 180.0
+    max_speed_mps: 0.25
+    status: 'PENDING'
+
+  row1_right_zone2:
+    row: 1
+    side: 'return_pass'
+    center_pose:
+      x: 1.6
+      y: 0.0
+      yaw_deg: 180.0
+    robot_bounds:
+      x1: 1.0
+      y1: -0.45
+      x2: 2.2
+      y2: 0.45
+    target_yaw_deg: 180.0
+    max_speed_mps: 0.25
+    status: 'PENDING'

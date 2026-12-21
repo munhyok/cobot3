@@ -1,0 +1,25 @@
+# harvest_eval 손상·판정 설정 (키 = damage_model.DamageConfig 필드)
+# D는 상대 비교용 지수. 초기값은 아래 근거로 두고 v2 실행 로그로 보정한다 (보정 근거는 README).
+
+f_grip_n: 10.0        # N. 그리퍼 압축 임계 힘. 문헌: 딸기 과육 파지 안전 힘 < 10 N (arXiv 2207.12552 인용)
+k_grip: 0.1           # 1/(N·s). 임계를 넘는 힘 × 시간에 곱함
+j_impact_ns: 0.02     # N·s. 충격 임계 충격량 (30 g 열매가 약 0.7 m/s로 부딪히는 정도)
+k_impact: 10.0        # 1/(N·s)
+d_full: 1.0           # display 1(완전 갈색)이 되는 D
+sigma_m: 0.006        # m. 접촉점 주변 칠하기 반경
+update_hz: 5.0        # primvar 쓰기 주기 (값이 바뀐 열매만)
+drop_z_m: 0.15        # m. 절단 높이보다 이만큼 아래면 낙하
+held_radius_m: 0.05   # m. 그립 패드 중점과 이 거리 안이면 쥐고 있음
+grade_bounds: [0.1, 0.5]   # display: none < 0.1 <= light < 0.5 <= severe
+
+# USD scene bindings; change these when using another robot or strawberry asset.
+gripper_prefixes:
+  - /World/M0609/left_inner_finger
+  - /World/M0609/right_inner_finger
+  - /World/M0609/left_grip_pad
+  - /World/M0609/right_grip_pad
+gripper_pad_paths:
+  - /World/M0609/left_grip_pad
+  - /World/M0609/right_grip_pad
+berry_child_name: Berry
+body_mesh_child_name: Body

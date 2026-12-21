@@ -1,0 +1,17 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-14-11-15-24-432870-IsaacSim13-39949
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [capture_synced-1]: process started with pid [39953]
+[INFO] [detect_objects-2]: process started with pid [39954]
+[INFO] [grasp_point_server-3]: process started with pid [39955]
+[capture_synced-1] [INFO] [1797214524.740910013] [capture_synced]: 촬영 서비스 perception/capture
+[grasp_point_server-3] [INFO] [1797214524.864416435] [grasp_point_server]: 트리거 arm/scan_pose_reached | 조회 vision/get_grasp_point | 전송 vision/grasp_points (끔)
+[detect_objects-2] [INFO] [1797214525.534179302] [detect_objects]: 모델 /home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt | 서비스 perception/detect | 연속 탐지 끔
+[capture_synced-1] [WARN] [1797214538.255341267] [capture_synced]: 촬영 실패: CAPTURE_FAILED: timeout
+[grasp_point_server-3] [WARN] [1797214539.216209156] [grasp_point_server]: 결과 | CAPTURE_FAILED: service timeout 2.0 s | 파지점 0 개 | 2002 ms
+[capture_synced-1] [WARN] [1797214539.260531846] [capture_synced]: 촬영 실패: CAPTURE_FAILED: timeout
+[capture_synced-1] [WARN] [1797214543.447014884] [capture_synced]: 촬영 실패: CAPTURE_FAILED: timeout
+[grasp_point_server-3] [WARN] [1797214543.448508429] [grasp_point_server]: 결과 | CAPTURE_FAILED: timeout | 파지점 0 개 | 1005 ms
+[capture_synced-1] [WARN] [1797214544.455196556] [capture_synced]: 촬영 실패: CAPTURE_FAILED: timeout
+[grasp_point_server-3] [WARN] [1797214550.769783650] [grasp_point_server]: 결과 | CAPTURE_FAILED: timeout | 파지점 0 개 | 1015 ms
+[capture_synced-1] [WARN] [1797214550.770713395] [capture_synced]: 촬영 실패: CAPTURE_FAILED: timeout
+[capture_synced-1] [WARN] [1797214551.799407708] [capture_synced]: 촬영 실패: CAPTURE_FAILED: timeout

@@ -21,16 +21,21 @@ import argparse
 import json
 import os
 import sys
+from scene_paths import DEFAULT_HOUSE, load_scene_inputs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--usd", default=os.path.join(HERE, "out", "strawberry_farm.usd"))
+ap.add_argument("--usd", default=str(DEFAULT_HOUSE))
 ap.add_argument("--gt", default=None, help="기본값: <usd>_gt.json")
 ap.add_argument("--max", type=int, default=10, help="수확할 최대 개수")
 ap.add_argument("--headless", action="store_true")
 args = ap.parse_args()
-gt_path = args.gt or os.path.splitext(args.usd)[0] + "_gt.json"
+try:
+    house_path, gt_path, _ = load_scene_inputs(args.usd, args.gt)
+    args.usd = str(house_path)
+except (OSError, ValueError) as error:
+    ap.error(str(error))
 
 try:
     from isaacsim import SimulationApp  # Isaac Sim 4.5+

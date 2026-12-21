@@ -1,0 +1,17 @@
+# train.py --balance 설정 (S2 전용, 2026-12-11 결정). 근거 문서 3.5 4번·3.6.
+# ripe:unripe ≈ 2.7:1 불균형 → 오버샘플링 + 복제분만 기하 증강 강하게 + Focal Loss, 그리고 오래 학습.
+
+oversample: 2        # unripe가 1개 이상 있는 train 이미지를 몇 배로 (2 = 한 번 더 넣음)
+
+# 복제분(추가로 넣은 이미지)에만 쓰는 증강. 여기 없는 키는 hyp.yaml 값을 그대로 쓴다.
+# 색(hsv_*)은 숙도 단서라 바꾸지 않는다 (hyp.yaml 주석: hsv_s를 크게 올리면 오수확률 증가).
+# scale은 hyp.yaml 주석(0.7↑은 극단 크기만 늘어남)에 따라 0.6 유지.
+strong_aug:
+  degrees: 20.0      # hyp 10.0
+  translate: 0.2     # hyp 0.1
+
+# 분류 손실 BCE → Focal Loss (Lin et al. 2017). 값은 Ultralytics 8.4.233 FocalLoss 기본값.
+focal_gamma: 1.5
+focal_alpha: 0.25
+
+patience: 50         # hyp.yaml 10 대신

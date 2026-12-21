@@ -14,12 +14,22 @@
          → 같은 seed 는 항상 같은 하우스. day 만 바꾸면 같은 포기가 자라는 모습(타임랩스)이 된다.
          → populate_x 로 일부 구간만 만들어도 그 구간의 포기 모양은 전체를 만들 때와 같다
            (과실끼리 겹쳐서 하나를 빼는 경우만 이웃에 따라 달라질 수 있음).
-pxr 없이 동작하며, 결과(Plant 리스트)를 build_scene.py 가 USD 로 만든다.
+pxr 없이 동작한다.
+
+포기 에셋: build_scene.py 는 태호님이 만든 모종 변형 USD (world/variants/v2) 를 자리마다 참조로 심는다.
+    plant_slots() 가 자리(위치·방향)와 그 자리에 심을 변형 파일을 정한다.
+    generate_bed() / generate_farm() (growth_model·plant_model 로 포기를 직접 만드는 방식) 은
+    모종 에셋이 나오기 전의 임시 구현으로, build_scene.py 는 더 이상 쓰지 않는다.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
+from math import isfinite
+from pathlib import Path
+
+import numpy as np
 
 from growth_model import GrowthConfig
 from plant_model import BerrySpec, Plant, _Occupancy, grow_plant  # noqa: F401  (BerrySpec 재노출)
@@ -47,10 +57,22 @@ class FarmConfig:
     plant_spacing: float = 0.20  # 주간 (같은 줄 안 포기 간격) [m]
     line_offset: float = 0.08  # 베드 중심 ~ 식재 줄 [m]
     stagger: bool = True  # 두 줄을 반 칸 엇갈려 심기
+    plant_z_offset: float = 0.008  # 베드 윗면 ~ 모종 USD 원점 [m] (world/1m_test_v2.usd 와 같은 값)
     populate_x: tuple | None = None  # 포기를 심을 X 구간 (None = 베드 전체). 개발·디버그용 부분 생성
     detail: str = "low"  # 잎 mesh 해상도: low (하우스 전체용) / high (근접 촬영용)
     # --- 생육 (growth_model) ---
     day: float = 75.0  # 정식 후 일수: 1화방 수확기 + 2화방 개화기
+    # 과실 상태
+    #   mature : 다 자란 과실로 통일 (기본). 열매가 맺힌 화방만 남기고, 그 화방의 꽃 자리는 전부 과실.
+    #            대부분은 다 익은 과실, unripe_fraction 만큼은 비교용으로 살짝 덜 자란(작고 덜 착색된) 과실
+    #   growth : 생육 모델 그대로 (봉오리·꽃·녹색과·수확된 자리가 섞임)
+    fruit_mode: str = "mature"
+    unripe_fraction: float = 0.3  # 살짝 덜 자란 과실 비율
+    ripe_ripeness: tuple = (0.88, 0.94)  # 다 자란 과실: 착색 거의 100 % (0.95 넘으면 과숙)
+    unripe_ripeness: tuple = (0.45, 0.78)  # 덜 자란 과실: 착색 시작 ~ 약 75 %
+    unripe_size: tuple = (0.85, 0.95)  # 덜 자란 과실의 크기 (다 자란 과실 대비 선형 크기)
+    shape_source: str = "d4"  # D4 윤곽 형상 / procedural: 기존 무작위 형상
+    fruit_density: float = 950.0  # kg/m³, 최종 중량과 실제 형상 부피로 크기를 맞춤
     growth: GrowthConfig = field(default_factory=GrowthConfig)  # 기온, 적산온도, 화방·꽃 규칙
     # --- 잎 형상 (잎 수·나이는 growth 가 정함) ---
     petiole_len: tuple = (0.10, 0.22)  # 잎자루 [m]
@@ -60,6 +82,12 @@ class FarmConfig:
     pedicel_len: tuple = (0.03, 0.08)  # 분기점 → 꽃받침 [m]
     cut_offset: float = 0.015  # 꽃받침 위 절단 위치 [m]
     seed: int = 0
+
+    def __post_init__(self):
+        if self.shape_source not in ("d4", "procedural"):
+            raise ValueError("shape_source must be d4 or procedural")
+        if not isfinite(self.fruit_density) or self.fruit_density <= 0:
+            raise ValueError("fruit_density must be finite and positive")
 
     @property
     def house_width(self) -> float:
@@ -162,3 +190,64 @@ def generate_farm(cfg: FarmConfig) -> list[Plant]:
 
 def generate_berries(cfg: FarmConfig) -> list[BerrySpec]:
     return [b for p in generate_farm(cfg) for b in p.berries]
+
+
+# ---------------------------------------------------------------------------
+# 모종 변형 USD (world/variants/v2) 배치
+# ---------------------------------------------------------------------------
+@dataclass
+class PlantSlot:
+    """모종 1포기를 심을 자리. variant = 그 자리에 참조할 변형 파일 이름."""
+
+    id: int
+    row: int
+    line: int  # -1 / +1 (베드 중심 기준 식재 줄)
+    index: int  # 줄 안 순번 (populate_x 로 일부만 만들어도 바뀌지 않는다)
+    position: tuple[float, float, float]  # 모종 USD 원점 [m]
+    yaw_deg: float  # Z 회전. 모종 원본은 딸기가 -y 로 늘어지므로 +1 줄은 180° 돌려 통로 쪽을 보게 한다
+    variant: str
+
+
+def load_variants(variants_dir: str | Path) -> list[dict]:
+    """variants.json 의 변형 목록 (파일 이름 순). 과실마다 berries.json 의 성숙도·크기를 붙인다.
+
+    반환 항목: {"file", "n", "k", "fruits": [{"truss", "index", "berry", "order", "ripe", "ripeness",
+               "shape_class", "length", "max_radius"}]}
+    """
+    variants_dir = Path(variants_dir)
+    with (variants_dir / "variants.json").open(encoding="utf-8") as f:
+        data = json.load(f)
+    with (variants_dir / data["berries_dir"] / "berries.json").open(encoding="utf-8") as f:
+        berry_info = {b["file"]: b for b in json.load(f)["berries"]}
+    out = []
+    for v in sorted(data["variants"], key=lambda v: v["file"]):
+        if not (variants_dir / v["file"]).is_file():
+            raise FileNotFoundError(f"variants.json 에 있는 모종 USD 가 없습니다: {variants_dir / v['file']}")
+        fruits = []
+        for truss in v["trusses"]:
+            for j, fr in enumerate(truss["fruits"]):
+                info = berry_info[fr["berry"]]
+                fruits.append({"truss": truss["index"], "index": j, "berry": fr["berry"], "order": fr["order"],
+                               "ripe": bool(fr["ripe"]), "ripeness": info["ripeness"], "shape_class": info["shape_class"],
+                               "length": info["length"], "max_radius": info["max_radius"]})
+        out.append({"file": v["file"], "n": v["n"], "k": v["k"], "fruits": fruits})
+    if not out:
+        raise ValueError(f"모종 변형이 없습니다: {variants_dir}")
+    return out
+
+
+def plant_slots(cfg: FarmConfig, row: int, variant_files: list[str], first_plant_id: int = 0) -> list[PlantSlot]:
+    """베드 한 줄의 자리마다 변형 하나를 고른다.
+
+    자리마다 독립 난수열 키 [seed, row, line, i] 를 쓰므로 같은 seed 는 항상 같은 하우스이고,
+    populate_x 로 일부 구간만 만들어도 그 구간의 모종은 전체를 만들 때와 같다.
+    """
+    if not variant_files:
+        raise ValueError("variant_files 가 비어 있습니다")
+    z = cfg.gutter_height + cfg.plant_z_offset
+    out = []
+    for line, i, x, y in bed_plant_slots(cfg, row):
+        rng = np.random.default_rng([cfg.seed, row, 0 if line < 0 else 1, i])
+        variant = variant_files[int(rng.integers(len(variant_files)))]
+        out.append(PlantSlot(first_plant_id + len(out), row, line, i, (x, y, z), 0.0 if line < 0 else 180.0, variant))
+    return out

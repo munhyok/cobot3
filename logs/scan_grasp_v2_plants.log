@@ -1,0 +1,65 @@
+[INFO] [launch]: All log files can be found below /home/rokey/.ros/log/2026-12-13-15-10-15-586549-IsaacSim13-41088
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [capture_synced-1]: process started with pid [41092]
+[INFO] [detect_objects-2]: process started with pid [41093]
+[INFO] [grasp_point_server_v2-3]: process started with pid [41094]
+[capture_synced-1] [INFO] [1797142215.872597011] [capture_synced]: 촬영 서비스 perception/capture
+[grasp_point_server_v2-3] [INFO] [1797142216.039689223] [grasp_point_server]: 트리거 arm/scan_pose_reached | 조회 vision/get_grasp_point | 전송 vision/grasp_points (끔)
+[detect_objects-2] [INFO] [1797142216.614628671] [detect_objects]: 모델 /home/rokey/Desktop/cobot3/ros_ws/src/Hoteasik/models/best.pt | 서비스 perception/detect | 연속 탐지 끔
+[capture_synced-1] [INFO] [1797142234.928241925] [capture_synced]: 촬영 OK | stamp 120.716672962 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142237.219776487] [detect_objects]: 탐지 OK | 딸기 1 개
+[grasp_point_server_v2-3] [INFO] [1797142237.248797576] [grasp_point_server]: 탐지 1 개 → 파지점 1 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [INFO] [1797142237.253994784] [grasp_point_server]: 결과 | OK | 파지점 1 개 | 2488 ms
+[grasp_point_server_v2-3] [INFO] [1797142237.254226586] [grasp_point_server]:   [0] 120_716672962_0 conf 0.81 | m0609_base x 0.888 y 0.022 z 0.541 m
+[capture_synced-1] [INFO] [1797142256.532912262] [capture_synced]: 촬영 OK | stamp 162.816675158 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142256.579106881] [detect_objects]: 탐지 OK | 딸기 2 개
+[grasp_point_server_v2-3] [INFO] [1797142256.581845653] [grasp_point_server]: 탐지 2 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142256.587157235] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 103 ms
+[capture_synced-1] [INFO] [1797142271.923519056] [capture_synced]: 촬영 OK | stamp 190.000009909 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142272.024954633] [detect_objects]: 탐지 OK | 딸기 4 개
+[grasp_point_server_v2-3] [INFO] [1797142272.028093972] [grasp_point_server]: 탐지 4 개 → 파지점 1 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [INFO] [1797142272.031674627] [grasp_point_server]: 결과 | OK | 파지점 1 개 | 276 ms
+[grasp_point_server_v2-3] [INFO] [1797142272.031867732] [grasp_point_server]:   [0] 190_9909_0 conf 0.84 | m0609_base x 1.044 y 0.090 z 0.565 m
+[capture_synced-1] [INFO] [1797142290.599028380] [capture_synced]: 촬영 OK | stamp 222.416678266 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142290.652784846] [detect_objects]: 탐지 OK | 딸기 0 개
+[grasp_point_server_v2-3] [INFO] [1797142290.654385176] [grasp_point_server]: 탐지 0 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142290.656638201] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 222 ms
+[capture_synced-1] [INFO] [1797142309.978712950] [capture_synced]: 촬영 OK | stamp 254.566679943 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142310.055863805] [detect_objects]: 탐지 OK | 딸기 2 개
+[grasp_point_server_v2-3] [INFO] [1797142310.063862898] [grasp_point_server]: 탐지 2 개 → 파지점 1 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [INFO] [1797142310.068555475] [grasp_point_server]: 결과 | OK | 파지점 1 개 | 141 ms
+[grasp_point_server_v2-3] [INFO] [1797142310.068735888] [grasp_point_server]:   [0] 254_566679943_0 conf 0.83 | m0609_base x 1.007 y 0.001 z 0.561 m
+[capture_synced-1] [INFO] [1797142348.080659223] [capture_synced]: 촬영 OK | stamp 315.816683137 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142348.188545342] [detect_objects]: 탐지 OK | 딸기 2 개
+[grasp_point_server_v2-3] [INFO] [1797142348.195061907] [grasp_point_server]: 탐지 2 개 → 파지점 1 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [INFO] [1797142348.199756234] [grasp_point_server]: 결과 | OK | 파지점 1 개 | 271 ms
+[grasp_point_server_v2-3] [INFO] [1797142348.199979130] [grasp_point_server]:   [0] 315_816683137_0 conf 0.82 | m0609_base x 1.007 y 0.001 z 0.561 m
+[capture_synced-1] [INFO] [1797142386.615407684] [capture_synced]: 촬영 OK | stamp 377.350019680 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142386.645515557] [detect_objects]: 탐지 OK | 딸기 0 개
+[grasp_point_server_v2-3] [INFO] [1797142386.650702029] [grasp_point_server]: 탐지 0 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142386.653946373] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 109 ms
+[capture_synced-1] [INFO] [1797142410.520126482] [capture_synced]: 촬영 OK | stamp 414.983354976 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142410.607119549] [detect_objects]: 탐지 OK | 딸기 1 개
+[grasp_point_server_v2-3] [INFO] [1797142410.609041284] [grasp_point_server]: 탐지 1 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142410.612984424] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 195 ms
+[capture_synced-1] [INFO] [1797142555.389285309] [capture_synced]: 촬영 OK | stamp 644.550033615 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142555.453171225] [detect_objects]: 탐지 OK | 딸기 1 개
+[grasp_point_server_v2-3] [INFO] [1797142555.454768209] [grasp_point_server]: 탐지 1 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142555.458287880] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 126 ms
+[capture_synced-1] [INFO] [1797142589.398795600] [capture_synced]: 촬영 OK | stamp 697.816703060 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142589.450715280] [detect_objects]: 탐지 OK | 딸기 1 개
+[grasp_point_server_v2-3] [INFO] [1797142589.455324249] [grasp_point_server]: 탐지 1 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142589.457560606] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 146 ms
+[capture_synced-1] [INFO] [1797142607.156959922] [capture_synced]: 촬영 OK | stamp 725.350037829 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142607.194914811] [detect_objects]: 탐지 OK | 딸기 1 개
+[grasp_point_server_v2-3] [INFO] [1797142607.196950156] [grasp_point_server]: 탐지 1 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142607.199489044] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 199 ms
+[capture_synced-1] [INFO] [1797142618.369836262] [capture_synced]: 촬영 OK | stamp 742.800038740 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142618.426019641] [detect_objects]: 탐지 OK | 딸기 3 개
+[grasp_point_server_v2-3] [INFO] [1797142618.559145692] [grasp_point_server]: 탐지 3 개 → 파지점 1 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [INFO] [1797142618.563947058] [grasp_point_server]: 결과 | OK | 파지점 1 개 | 315 ms
+[grasp_point_server_v2-3] [INFO] [1797142618.569559878] [grasp_point_server]:   [0] 742_800038740_0 conf 0.85 | m0609_base x 0.800 y -0.022 z 0.522 m
+[capture_synced-1] [INFO] [1797142648.008647746] [capture_synced]: 촬영 OK | stamp 785.683374309 | 640x640 rgb8 / 32FC1
+[detect_objects-2] [INFO] [1797142648.072745121] [detect_objects]: 탐지 OK | 딸기 0 개
+[grasp_point_server_v2-3] [INFO] [1797142648.074448998] [grasp_point_server]: 탐지 0 개 → 파지점 0 개 (min_ripeness 0.80)
+[grasp_point_server_v2-3] [WARN] [1797142648.076884805] [grasp_point_server]: 결과 | NO_TARGET | 파지점 0 개 | 261 ms

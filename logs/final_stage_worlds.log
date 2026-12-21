@@ -1,0 +1,9 @@
+딸기 세트 | c90 15 · c80 15 · c70 15 · c60 15 · c50 15 · c40 15 · u40 15
+원본 | final_test.usd 열매 855 | 변형 20종 | 참조 단위 88
+완료 | final_test_c90.usd 열매 855 | c90 600 (70%) · c80 255 (30%) | 딸기 파일 30종 | 변형 → /home/rokey/Desktop/cobot3/world/variants/final_c90
+완료 | final_test_c80.usd 열매 855 | c90 130 (15%) · c80 600 (70%) · c70 125 (15%) | 딸기 파일 41종 | 변형 → /home/rokey/Desktop/cobot3/world/variants/final_c80
+완료 | final_test_c70.usd 열매 855 | c80 130 (15%) · c70 600 (70%) · c60 125 (15%) | 딸기 파일 41종 | 변형 → /home/rokey/Desktop/cobot3/world/variants/final_c70
+완료 | final_test_c60.usd 열매 855 | c70 130 (15%) · c60 600 (70%) · c50 125 (15%) | 딸기 파일 41종 | 변형 → /home/rokey/Desktop/cobot3/world/variants/final_c60
+완료 | final_test_c50.usd 열매 855 | c60 130 (15%) · c50 600 (70%) · c40 125 (15%) | 딸기 파일 41종 | 변형 → /home/rokey/Desktop/cobot3/world/variants/final_c50
+완료 | final_test_c40.usd 열매 855 | c50 130 (15%) · c40 600 (70%) · u40 125 (15%) | 딸기 파일 41종 | 변형 → /home/rokey/Desktop/cobot3/world/variants/final_c40
+원본 불변

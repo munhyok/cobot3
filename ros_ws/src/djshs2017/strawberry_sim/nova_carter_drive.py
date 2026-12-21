@@ -24,10 +24,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 import math
 import os
 import sys
+from scene_paths import asset_location, export_portable_scene, load_scene_inputs, project_path
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--house", default="out/strawberry_house.usd", help="build_scene.py 로 만든 하우스 USD")
@@ -46,6 +46,14 @@ ap.add_argument("--max-seconds", type=float, default=1800.0, help="시뮬레이�
 ap.add_argument("--save", default=None, help="로봇을 넣은 씬(루트 레이어)을 이 경로로 저장")
 ap.add_argument("--headless", action="store_true")
 args, _ = ap.parse_known_args()
+try:
+    HOUSE_PATH, GT_PATH, SCENE_GT = load_scene_inputs(args.house, args.gt)
+    if args.asset:
+        args.asset = asset_location(args.asset)
+    if args.save:
+        args.save = str(project_path(args.save))
+except (OSError, ValueError) as error:
+    ap.error(str(error))
 
 from isaacsim import SimulationApp  # noqa: E402
 
@@ -147,10 +155,7 @@ def beds_to_load(gt, route_aisles: list[int]) -> list[int]:
 
 
 def main():
-    house = os.path.abspath(args.house)
-    gt_path = args.gt or os.path.splitext(house)[0] + "_gt.json"
-    with open(gt_path, encoding="utf-8") as f:
-        gt = json.load(f)
+    house, gt_path, gt = str(HOUSE_PATH), GT_PATH, SCENE_GT
     h = gt["house"]
     log(f"하우스 {h['width']:.1f} m × {h['length']:.0f} m, 베드 {h['n_beds']}줄, 통로 폭 {h['aisle_width']:.2f} m")
 
@@ -193,8 +198,8 @@ def main():
     quat = np.array([math.cos(yaw0 / 2), 0.0, 0.0, math.sin(yaw0 / 2)])  # w, x, y, z
 
     if args.save:
-        stage.GetRootLayer().Export(os.path.abspath(args.save))
-        log(f"로봇 씬 저장: {args.save} (하우스는 sublayer 로 참조)")
+        export_portable_scene(stage, args.save, gt_path)
+        log(f"이동용 로봇 씬 저장: {args.save} (동명의 _assets 폴더·GT·bundle JSON과 함께 이동)")
 
     world = World(stage_units_in_meters=1.0, physics_dt=args.physics_dt, rendering_dt=1.0 / 60.0)
     robot = world.scene.add(WheeledRobot(prim_path=art_path, name="nova_carter", wheel_dof_names=[lj, rj],

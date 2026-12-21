@@ -9,3 +9,12 @@
 # Python 캐시
 __pycache__/
 *.pyc
+
+.venv
+# scan_grasp image_saver 저장 이미지
+ros_ws/src/Hoteasik/scan_grasp/images/
+
+# 테스트/강화학습 로그 및 대용량 체크포인트
+**/.pytest_cache/
+isaac_ws/isaacpjt/taewon/rl/tb_logs/
+isaac_ws/isaacpjt/taewon/rl/models/

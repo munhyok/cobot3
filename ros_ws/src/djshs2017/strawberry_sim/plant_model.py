@@ -29,7 +29,7 @@ from dataclasses import asdict, dataclass, field
 
 import numpy as np
 
-from growth_model import FlowerState, GrowthConfig, PlantState, TrussState, simulate_plant
+from growth_model import FlowerState, GrowthConfig, PlantState, TrussState, progress_from_ripeness, simulate_plant
 from plant_mesh import (
     LEAF_DARK,
     LEAF_YOUNG,
@@ -46,7 +46,8 @@ from plant_mesh import (
     truncate_from_end,
     tube_mesh,
 )
-from strawberry_mesh import FruitShape, MeshData, random_shape
+from strawberry_mesh import FRUIT_DENSITY, FruitShape, MeshData, fruit_bound_radius, fruit_mass
+from shape_library import sample_shape
 
 DOWN = -UP
 LEAF_RES = {"high": (12, 7), "low": (7, 4)}  # 소엽 격자 해상도 (cfg.detail)
@@ -74,14 +75,17 @@ class BerrySpec:
     days_to_ripe: float = 0.0
     final_mass_g: float = 0.0
     fert: float = 0.9
+    size_frac: float = 1.0
+    density: float = FRUIT_DENSITY
+    flower_path: tuple = ()  # 같은 꽃의 날짜별 형상 추적용 (화방 안 분기 경로)
 
     @property
     def fruit_center(self) -> np.ndarray:
-        return np.asarray(self.calyx_point) + np.asarray(self.direction) * (0.45 * self.shape.length)
+        return np.asarray(self.calyx_point) + np.asarray(self.direction) * (0.001 + 0.5 * self.shape.length)
 
     @property
     def bound_radius(self) -> float:
-        return max(self.shape.radius, 0.5 * self.shape.length) * 1.1
+        return fruit_bound_radius(self.shape)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -253,18 +257,24 @@ def _pedicel(rng, start, out_dir, length, cut_offset, hang: float):
     return curve, upper, cut, end_dir
 
 
-def _fruit_shape(rng, fl: FlowerState, g: GrowthConfig) -> FruitShape:
-    """모양은 random_shape, 크기는 생육 모델: 최종 무게 [A] × S자 비대(size_frac)."""
-    shape = random_shape(rng)
-    aspect = shape.length / (2 * shape.radius)
-    m = fl.final_mass_g / 1000.0
-    r_final = (m / (4.0 / 3.0 * np.pi * aspect * 0.8 * 950.0)) ** (1 / 3)  # fruit_mass() 의 역함수
-    shape.radius = float(r_final * max(fl.size_frac, 0.12))
-    shape.length = float(2 * shape.radius * aspect)
+def _fruit_shape(rng, fl: FlowerState, g: GrowthConfig, source="d4", density=FRUIT_DENSITY) -> FruitShape:
+    """형상 선택 → 수정 부족 변형 → 최종 중량 정규화 → 생육 선형 크기 적용."""
+    if not np.isfinite(fl.final_mass_g) or fl.final_mass_g <= 0:
+        raise ValueError("final_mass_g must be finite and positive")
+    if not np.isfinite(fl.size_frac) or not 0 < fl.size_frac <= 1:
+        raise ValueError("size_frac must be in (0, 1]")
+    shape = sample_shape(rng, source)
     if fl.fert < g.normal_fert:  # 수정 부족 → 기형 경향 [A]
         k = (g.normal_fert - fl.fert) / g.normal_fert
         shape.lobe_amp += 1.5 * k
         shape.noise = [(a + 0.6 * k, kk, ph, c) for a, kk, ph, c in shape.noise]
+    # p/q・굴곡까지 포함한 부피를 사용한다. 같은 중량이라도 형상에 따라 폭/길이가 달라진다.
+    scale = (fl.final_mass_g / 1000.0 / fruit_mass(shape, density)) ** (1 / 3)
+    shape.radius *= scale * fl.size_frac
+    shape.length *= scale * fl.size_frac
+    shape.growth_scale = fl.size_frac
+    # 성장 중 씨 개수가 늘지 않도록 밀도는 면적 축소의 역수로 보정한다.
+    shape.achene_density /= fl.size_frac**2
     return shape
 
 
@@ -323,16 +333,19 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
             counts["harvested"] += 1
             continue
 
-        shape = _fruit_shape(frng, fl, g)
-        r = max(shape.radius, 0.5 * shape.length) * 1.1
+        shape = _fruit_shape(_sub_rng(key, 7, truss.index, _path_code(fl.path)), fl, g,
+                             cfg.shape_source, cfg.fruit_density)
+        r = fruit_bound_radius(shape)
         placed = False
-        for _try in range(8):
-            spread = _rot_z(bdir, frng.uniform(-0.9, 0.9))
-            length = base_len * frng.uniform(0.9, 1.1)
+        for _try in range(16 if fl.size_frac > 0.8 else 8):  # 다 큰 과실은 자리를 더 찾아봄
+            # 실패할수록 과경을 조금씩 길게·넓게 → 한 화방 과실들이 높이를 달리해 층층이 매달림
+            grow = 1.0 + 0.05 * _try
+            spread = _rot_z(bdir, frng.uniform(-0.9, 0.9) * min(grow, 1.5))
+            length = base_len * frng.uniform(0.9, 1.1) * grow
             full, upper, cut, fdir = _pedicel(frng, start, spread, length, cfg.cut_offset, hang)
             calyx = full[-1]
             fdir = _unit(calyx - cut)
-            center = calyx + fdir * 0.45 * shape.length
+            center = calyx + fdir * (0.001 + 0.5 * shape.length)
             if fdir[2] > -(0.5 + 0.35 * fl.size_frac):  # 다 큰 과실은 무게로 거의 수직 → 너무 기운 후보는 다시 뽑음
                 continue
             if occ.free(center, r):
@@ -345,6 +358,7 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
                     stem_len=polyline_length(full), cut_offset=cfg.cut_offset, ripeness=fl.ripeness, shape=shape,
                     truss_index=truss.index, progress=fl.progress, gdd_since_anthesis=fl.gdd_since_anthesis,
                     days_to_ripe=fl.days_to_ripe, final_mass_g=fl.final_mass_g, fert=fl.fert,
+                    size_frac=fl.size_frac, density=cfg.fruit_density, flower_path=fl.path,
                 ))
                 counts["fruit"] += 1
                 placed = True
@@ -352,6 +366,39 @@ def _grow_truss(key, cfg, g: GrowthConfig, crown, y_row, truss: TrussState, plan
         if not placed:
             counts["aborted"] += 1  # 자리가 없어 생략 (낙과로 간주)
     return berries
+
+
+def _mature_state(key, cfg, g: GrowthConfig, state: PlantState) -> PlantState:
+    """fruit_mode='mature': 열매가 맺힌 화방만 남기고 그 화방의 꽃 자리를 전부 다 자란 과실로 바꾼다.
+
+    - 열매(과실·수확된 자리)가 하나도 없는 화방(봉오리·꽃뿐)은 뺀다 → 빈 꽃대가 남지 않음
+    - 과실마다 독립 난수열 (key, 6, 화방, 꽃 경로) 로 '다 익음' / '살짝 덜 자람' 을 정한다
+      → 날짜·구간을 바꿔도 같은 과실은 같은 상태
+    - 화방대는 다 자란 길이로 (과실 무게로 가장자리 밖에 늘어진 모습)
+    """
+    full_age = g.bud_gdd + g.open_gdd + 150.0
+    rate = g.gdd_per_day(g.tbase_fruit)
+    kept = []
+    for t in state.trusses:
+        if not any(f.stage in ("fruit", "harvested") for f in t.flowers):
+            continue
+        t.age_gdd = max(t.age_gdd, full_age)
+        for f in t.flowers:
+            r = _sub_rng(key, 6, t.index, _path_code(f.path))
+            unripe = r.random() < cfg.unripe_fraction
+            if unripe:
+                f.ripeness = float(r.uniform(*cfg.unripe_ripeness))
+                f.size_frac = float(r.uniform(*cfg.unripe_size))
+            else:
+                f.ripeness = float(r.uniform(*cfg.ripe_ripeness))
+                f.size_frac = 1.0
+            f.stage = "fruit"
+            f.progress = progress_from_ripeness(f.ripeness)
+            f.gdd_since_anthesis = f.progress * g.ripen_gdd
+            f.days_to_ripe = max(0.0, (1.0 - f.progress) * g.ripen_gdd / max(rate, 1e-9))
+        kept.append(t)
+    state.trusses = kept
+    return state
 
 
 def grow_plant(key, cfg, plant_id: int, row: int, line: int, crown_xy, y_row: float, occ: _Occupancy,
@@ -368,6 +415,8 @@ def grow_plant(key, cfg, plant_id: int, row: int, line: int, crown_xy, y_row: fl
         cfg.gutter_height + 0.008,
     ])
     state = simulate_plant(_sub_rng(key, 9), g, cfg.day, orientation=line)
+    if getattr(cfg, "fruit_mode", "growth") == "mature":
+        state = _mature_state(key, cfg, g, state)
     leaf_parts = _grow_leaves(key, cfg, g, crown, y_row, state)
 
     stem_parts, flower_parts, berries = [crown_mesh(crown)], [], []

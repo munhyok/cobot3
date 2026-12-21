@@ -1,0 +1,503 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    doc = """1m_test_v2.usd 위에 구역 시각화와 ROS 보완 노드를 더하는 레이어 (원본 미수정).
+- /World/ZoneViz: 구역(반투명 판)·정지 위치(노란 원판)·진행 방향(노란 막대). 물리·충돌 없음, 그림자 없음.
+  끄려면 ZoneViz 가시성만 끄면 된다.
+- PublishMapTF: map -> odom 을 로봇 시작 위치(-0.6, -3.46)로 보정 (map 좌표 = Isaac world 좌표).
+- PublishCameraTF: /tf m0609_base -> camera_color_optical_frame (팔 자세를 따라 매 틱).
+- PublishCameraInfo: camera/color/camera_info.
+- PublishJointState: joint_states.
+- PublishRGB / PublishDepth: useSystemTime = true (영상 시각을 TF와 같은 시스템 시간으로).
+- /World/Farm: 베드 전체 z +0.3 m.
+- /World/M0609: 그리퍼 에셋 교체 (../isaac_ws/isaacpjt/M0609/robot/m0609_rg2_cutter_d455_sponge_prismatic_nipper_vgroove.usd).
+생성: integration_v2/tools/build_v2_assets.py (zones_v2.yaml 기준)"""
+    metersPerUnit = 1
+    subLayers = [
+        @./1m_test_v2.usd@
+    ]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    def Scope "ZoneViz"
+    {
+        def Xform "aisle0_z1" (
+            doc = "aisle=aisle0 sides=left stop=(0.180, -3.060, yaw 0 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.2, 0.45, 0.95)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.18, -3.06, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.18, -3.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.28, -3.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle0_z2" (
+            doc = "aisle=aisle0 sides=left stop=(0.800, -3.060, yaw 0 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.1, 0.75, 0.75)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.8, -3.06, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.8, -3.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.9, -3.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle1_z2" (
+            doc = "aisle=aisle1 sides=left,right stop=(0.800, -1.560, yaw 180 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.2, 0.45, 0.95)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.8, -1.56, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.8, -1.56, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 180)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.7, -1.56, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle1_z1" (
+            doc = "aisle=aisle1 sides=left,right stop=(0.180, -1.560, yaw 180 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.1, 0.75, 0.75)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.18, -1.56, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.18, -1.56, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 180)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.08, -1.56, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle2_z1" (
+            doc = "aisle=aisle2 sides=left,right stop=(0.180, -0.060, yaw 0 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.2, 0.45, 0.95)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.18, -0.06, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.18, -0.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.28, -0.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle2_z2" (
+            doc = "aisle=aisle2 sides=left,right stop=(0.800, -0.060, yaw 0 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.1, 0.75, 0.75)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.8, -0.06, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.8, -0.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.9, -0.06, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle3_z2" (
+            doc = "aisle=aisle3 sides=left,right stop=(0.800, 1.440, yaw 180 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.2, 0.45, 0.95)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.8, 1.44, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.8, 1.44, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 180)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.7, 1.44, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle3_z1" (
+            doc = "aisle=aisle3 sides=left,right stop=(0.180, 1.440, yaw 180 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.1, 0.75, 0.75)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.18, 1.44, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.18, 1.44, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 180)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.08, 1.44, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle4_z1" (
+            doc = "aisle=aisle4 sides=right stop=(0.180, 3.000, yaw 0 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.2, 0.45, 0.95)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.18, 3, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.18, 3, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.28, 3, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+
+        def Xform "aisle4_z2" (
+            doc = "aisle=aisle4 sides=right stop=(0.800, 3.000, yaw 0 deg)"
+        )
+        {
+            def Cube "area"
+            {
+                color3f[] primvars:displayColor = [(0.1, 0.75, 0.75)]
+                float[] primvars:displayOpacity = [0.35]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:scale = (0.6, 0.88, 0.002)
+                double3 xformOp:translate = (0.8, 3, 0.001)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+
+            def Cylinder "stop"
+            {
+                token axis = "Z"
+                double height = 0.004
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double radius = 0.05
+                double3 xformOp:translate = (0.8, 3, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+            }
+
+            def Cube "heading"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.85, 0.1)]
+                bool primvars:doNotCastShadows = 1
+                double size = 1
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (0.12, 0.02, 0.004)
+                double3 xformOp:translate = (0.9, 3, 0.003)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            }
+        }
+    }
+
+    over "Farm"
+    {
+        double3 xformOp:translate = (0, 0, 0.3)
+    }
+
+    over "M0609" (
+        references = @../isaacpjt/M0609/robot/m0609_rg2_cutter_d455_sponge_prismatic_nipper_vgroove.usd@
+    )
+    {
+        over "base_link"
+        {
+            def Xform "m0609_base"
+            {
+            }
+        }
+
+        over "angle_bracket"
+        {
+            over "realsense_d455"
+            {
+                float3 xformOp:rotateZYX = (-90, 0, -90)
+                float3 xformOp:scale = (1, 1, 1)
+                double3 xformOp:translate = (0, 0.045, 0.05)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZYX", "xformOp:scale"]
+
+                over "RSD455"
+                {
+                    over "Camera_OmniVision_OV9782_Color"
+                    {
+                        def Xform "camera_color_optical_frame"
+                        {
+                            quatd xformOp:orient = (0, 1, 0, 0)
+                            uniform token[] xformOpOrder = ["xformOp:orient"]
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    over "ROS2_Bridge"
+    {
+        over "PublishMapTF"
+        {
+            custom double3 inputs:translation = (-0.6, -3.46, 0)
+        }
+
+        over "PublishRGB"
+        {
+            custom bool inputs:useSystemTime = 1
+        }
+
+        over "PublishDepth"
+        {
+            custom bool inputs:useSystemTime = 1
+        }
+
+        def OmniGraphNode "PublishCameraTF"
+        {
+            custom uint inputs:execIn
+            prepend uint inputs:execIn.connect = </World/ROS2_Bridge/OnPlaybackTick.outputs:tick>
+            custom rel inputs:parentPrim = </World/M0609/base_link/m0609_base>
+            custom rel inputs:targetPrims = </World/M0609/angle_bracket/realsense_d455/RSD455/Camera_OmniVision_OV9782_Color/camera_color_optical_frame>
+            custom double inputs:timeStamp
+            prepend double inputs:timeStamp.connect = </World/ROS2_Bridge/ReadSysTime.outputs:systemTime>
+            custom string inputs:topicName = "tf"
+            token node:type = "isaacsim.ros2.bridge.ROS2PublishTransformTree"
+            int node:typeVersion = 1
+        }
+
+        def OmniGraphNode "PublishCameraInfo"
+        {
+            custom uint inputs:execIn
+            prepend uint inputs:execIn.connect = </World/ROS2_Bridge/RgbRenderProduct.outputs:execOut>
+            custom string inputs:frameId = "camera_color_optical_frame"
+            custom token inputs:renderProductPath
+            prepend token inputs:renderProductPath.connect = </World/ROS2_Bridge/RgbRenderProduct.outputs:renderProductPath>
+            custom string inputs:topicName = "camera/color/camera_info"
+            custom bool inputs:useSystemTime = 1
+            token node:type = "isaacsim.ros2.bridge.ROS2CameraInfoHelper"
+            int node:typeVersion = 1
+        }
+
+        def OmniGraphNode "PublishJointState"
+        {
+            custom uint inputs:execIn
+            prepend uint inputs:execIn.connect = </World/ROS2_Bridge/OnPlaybackTick.outputs:tick>
+            custom rel inputs:targetPrim = </World/NovaCarter/chassis_link>
+            custom double inputs:timeStamp
+            prepend double inputs:timeStamp.connect = </World/ROS2_Bridge/ReadSysTime.outputs:systemTime>
+            custom string inputs:topicName = "joint_states"
+            token node:type = "isaacsim.ros2.bridge.ROS2PublishJointState"
+            int node:typeVersion = 1
+        }
+    }
+}
+

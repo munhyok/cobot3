@@ -1,0 +1,8 @@
+berry_000: unripe 0.40, 길이 24.6 mm, 지름 18.4 mm, 모양 real
+berry_001: unripe 0.45, 길이 24.6 mm, 지름 18.4 mm, 모양 real
+berry_002: unripe 0.60, 길이 24.4 mm, 지름 14.9 mm, 모양 real
+berry_003: unripe 0.80, 길이 20.0 mm, 지름 15.3 mm, 모양 real
+berry_004: ripe 0.93, 길이 42.4 mm, 지름 31.7 mm, 모양 real
+berry_005: ripe 0.95, 길이 43.2 mm, 지름 31.9 mm, 모양 real
+berry_006: ripe 1.00, 길이 42.4 mm, 지름 34.0 mm, 모양 real
+7개 생성: /home/rokey/strawberry_ml/berry_color/sp0.3

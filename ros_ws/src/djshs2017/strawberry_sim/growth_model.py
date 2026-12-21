@@ -97,9 +97,16 @@ def ripeness_from_progress(p: float) -> float:
     p 1.00~1.25 : 과숙 (0.90~1.00, 0.95 넘으면 검붉게)
     색이 마지막 25 % 기간에 빠르게 변하는 것은 '백색 16일 → 전체 적색 20일' 같은 관찰과 맞춘 것.
     """
-    xs = [0.0, 0.60, 0.75, 1.00, 1.25]
-    ys = [0.0, 0.25, 0.45, 0.90, 1.00]
-    return float(np.interp(p, xs, ys))
+    return float(np.interp(p, _P_XS, _P_YS))
+
+
+_P_XS = [0.0, 0.60, 0.75, 1.00, 1.25]
+_P_YS = [0.0, 0.25, 0.45, 0.90, 1.00]
+
+
+def progress_from_ripeness(r: float) -> float:
+    """ripeness_from_progress 의 역함수 (색 → 개화 후 진행도)."""
+    return float(np.interp(r, _P_YS, _P_XS))
 
 
 # ---------------------------------------------------------------------------
