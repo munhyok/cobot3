@@ -84,7 +84,7 @@ def _setup(context, *_args, **_kwargs):
         # 11~12단계: 상자 슬롯 관리 + 적재 제어 + Y-스테이션 교환 브리지
         Node(package='integration_v4', executable='crate_manager', name='crate_manager_node',
              output='screen', parameters=[sim, {'zones_file': zones_file}]),
-        # place_method:=3x5 (기본) → strawberry_crate/strawberry_place 의 3 × 5 높이맵 방식, 3x3 → 기존 방식.
+        # place_method:=3x3 (기본) → place_controller_node, 3x5 → strawberry_crate/strawberry_place 의 3 × 5 높이맵 방식.
         # 노드 이름이 같아서 sim_time_tuning.yaml 의 place_controller_node 값이 두 방식 모두에 적용된다.
         Node(package='integration_v4',
              executable='place_controller_3x5' if arg('place_method') == '3x5' else 'place_controller',
@@ -117,7 +117,7 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('map', default_value=os.path.join(nav_share, 'maps', 'house_4bed_130cm.yaml')),
         DeclareLaunchArgument('nav2_params_file',
                               default_value=os.path.join(share, 'config', 'nav2_params_v2.yaml')),
-        DeclareLaunchArgument('place_method', default_value='3x5'),  # 3x5 = 높이맵 15구역, 3x3 = 기존
+        DeclareLaunchArgument('place_method', default_value='3x3'),  # 3x3 = 기존(기본), 3x5 = 높이맵 15구역
         DeclareLaunchArgument('sim_time_tuning_file',
                               default_value=os.path.join(share, 'config', 'sim_time_tuning.yaml')),
         DeclareLaunchArgument('zones_file',
